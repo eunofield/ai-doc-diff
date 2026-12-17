@@ -1,11 +1,11 @@
 ---
 name: ai-doc-diff
-description: Generate a standalone HTML diff and margin-note review panel for AI-assisted long-form editing (.md, .qmd, .tex, .txt), with strict note/rule auditing and a Markdown feedback loop.
+description: Generate a standalone HTML diff and margin-note review panel for AI-assisted editing across Word (.docx/.doc), ODT, RTF, HTML, EPUB, Markdown/Quarto, LaTeX, RST/AsciiDoc/Org, and plain text (UTF-8/UTF-16/GB18030), with strict note/rule auditing and a Markdown feedback loop.
 ---
 
 # AI Doc Diff — Agent Operation Protocol
 
-Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or polish a long-form document (`.md`, `.qmd`, `.tex`, `.txt`) and present changes in an interactive HTML diff + margin-note review panel, or apply exported Markdown review feedback back to a draft.
+Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or polish a document in any supported format (**Word `.docx`/`.doc`**, `.odt`, `.rtf`, `.html`/`.htm`/`.xhtml`, `.epub`, `.md`/`.qmd`/`.rmd`/`.mdx`, `.tex`/`.ltx`, `.rst`, `.adoc`, `.org`, `.txt` in UTF-8/UTF-16/GB18030, optional `.pdf`, or **cross-format pairs** like `.docx` vs `.md`) and present changes in an interactive HTML diff + margin-note review panel, or apply exported Markdown review feedback back to a draft.
 
 ## 1. One-Time Local Setup (Tool Isolation)
 
@@ -23,10 +23,15 @@ Follow this end-to-end workflow for every document revision task:
 1. **Preserve a baseline before editing**:
    - If the manuscript is in a Git repository, ensure the pre-edit state is committed (or note the base commit SHA) so you can use `--repo <repo> --git-range <base>..HEAD --file <rel_path>`, OR keep a pre-edit copy (`--old` vs `--new`).
 2. **Edit the manuscript** cleanly according to the user's instructions.
-3. **Author `notes.json` (and optional `rules.json`)**:
+3. **Inspect exact `section` IDs with `--list-sections` (Recommended for Word/HTML/EPUB/LaTeX)**:
+   ```bash
+   python3 <tool_dir>/generate_diff.py --old <before_file> --new <after_file> --list-sections
+   ```
+   *(Or with `--repo ... --git-range ... --file ... --list-sections`.)* Use the returned JSON `section` IDs directly so `notes.json` never points to a missing section.
+4. **Author `notes.json` (and optional `rules.json`)**:
    - Write concrete margin notes covering every meaningful edit, section deletion, new paragraph, or cross-section move.
    - Save temporary `notes.json` / `rules.json` / output `.html` outside clean manuscript commits (or in a scratch/review directory) unless the user wants them tracked.
-4. **Generate with `--strict` validation (MANDATORY)**:
+5. **Generate with `--strict` validation (MANDATORY)**:
    ```bash
    python3 <tool_dir>/generate_diff.py \
      --old <before_file> \
@@ -38,29 +43,35 @@ Follow this end-to-end workflow for every document revision task:
      -o <review.html>
    ```
    *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`.)*
-5. **Fix any `--strict` errors before finishing**:
+6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
-6. **Hand off to the user**:
+7. **Hand off to the user**:
    - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and two margin modes (`按文章顺序` / `按脉络顺序`), mark cards as `符合意图` / `待调整`, and export Markdown review comments.
-7. **Apply exported feedback (next round)**:
+8. **Apply exported feedback (next round)**:
    - When the user pastes exported Markdown review comments back to you, address every `待调整` item and remark, keep `符合意图` parts intact, and regenerate a new HTML review panel.
 
-## 3. How `section` IDs Are Assigned
+## 3. Supported Formats & How `section` IDs Are Assigned
 
-Your `section` field in `notes.json` must match the exact `sec_id` produced by `split_sections()` in `generate_diff.py`:
+Prefer running `--list-sections` before writing `notes.json`. Behind the scenes, `generate_diff.py` normalizes documents via `load_document()` (pure Python 3.9+ stdlib for `.docx`, `.odt`, `.rtf`, `.html`, `.epub`, `.md`, `.tex`, `.rst`, `.adoc`, `.org`, `.txt`) and splits sections via `split_sections()`:
 
-- **Markdown / Quarto (`.md`, `.qmd`, `.markdown`)**:
-  - Splits on level-1 and level-2 headings (`# ` and `## `).
-  - Content before the first heading (if non-empty) is `sec-front`.
-  - Each `# ` or `## ` heading in order becomes `sec-1`, `sec-2`, `sec-3`, ...
+- **Word (`.docx` / `.doc`) & OpenDocument (`.odt`)**:
+  - `.docx` is parsed natively via `zipfile` + `xml.etree.ElementTree` (headings from `Title`/`Subtitle`/`Heading 1..4`/`标题 1..4`/outline levels, bold/italic, lists, pipe tables; Word Track Changes `w:ins` kept and `w:del`/`w:moveFrom` excluded).
+  - `.doc` (legacy binary) converts automatically via `textutil` (macOS built-in), `soffice`/`libreoffice`, or `antiword`.
+  - Headings level 1–2 map to `sec-1`, `sec-2`, ...; content before the first heading is `sec-front`; unheaded long documents chunk every 10 paragraphs (`sec-1`, `sec-2`, ...).
+- **Rich Text / Web / E-book (`.rtf`, `.html`, `.htm`, `.xhtml`, `.epub`)**:
+  - Parsed into structured headings (`h1`/`h2`), lists, blockquotes, and tables; chapters in `.epub` follow OPF spine order. Sections follow the same `sec-front` / `sec-1`, `sec-2` rule.
+- **Markdown / Quarto / Org / AsciiDoc / reST (`.md`, `.qmd`, `.rmd`, `.mdx`, `.org`, `.adoc`, `.rst`)**:
+  - Splits on level-1 and level-2 headings (`# ` and `## ` after markup normalization).
+  - Content before the first heading (if non-empty) is `sec-front`; headings become `sec-1`, `sec-2`, ...
   - **Watch out**: if the document starts with `# Document Title` followed by `## 1. Intro`, then `# Document Title` is `sec-1` and `## 1. Intro` is `sec-2`!
-- **LaTeX (`.tex`)**:
+- **LaTeX (`.tex`, `.ltx`)**:
   - Splits inside `\begin{document}...\end{document}` on `\section{...}` / `\section*{...}`.
   - Content/abstract before the first `\section` (if non-empty) is `sec-abstract`.
   - Subsequent `\section` blocks become `sec-1`, `sec-2`, ...
-- **Plain Text (`.txt`)**:
-  - `<= 12` paragraphs -> single `sec-1`.
-  - `> 12` paragraphs -> 10-paragraph chunks `sec-1`, `sec-2`, ...
+- **Plain Text (`.txt`, `.csv`, `.log`, etc.) & Optional PDF (`.pdf`)**:
+  - Automatically decodes UTF-8 (`utf-8-sig`/`utf-8`), UTF-16 BOM, and GB18030/GBK. (`.pdf` uses `pdftotext` if installed.)
+  - `<= 12` paragraphs -> single `sec-1`; `> 12` paragraphs -> 10-paragraph chunks `sec-1`, `sec-2`, ...
+- **Cross-format comparison**: `--old` and `--new` may have different formats (e.g. `draft_v1.docx` vs `draft_v2.md`).
 
 ## 4. `--notes` JSON Schema
 

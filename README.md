@@ -1,6 +1,18 @@
 # AI Doc Diff — 面向 AI 协作长文审校的单文件 HTML Diff 面板
 
-一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的长文档。支持 **Markdown (`.md`)、Quarto (`.qmd`)、LaTeX (`.tex`) 与纯文本 (`.txt`)**，输出单个可直接用浏览器打开的 HTML 审校面板。
+一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。全面支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）与纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
+
+## 支持的文档与文本格式
+
+| 格式类别 | 后缀名 | 解析方式与能力说明 |
+| :--- | :--- | :--- |
+| **Microsoft Word** | `.docx` / `.doc` | `.docx` 纯标准库原生解析（识别标题层级、加粗斜体、列表、表格，自动按修订定稿处理——保留 `w:ins` 插入、排除 `w:del` 删除）；`.doc` 自动调用 `textutil`（macOS 自带）/ LibreOffice / `antiword` 转换 |
+| **开放文档与富文本** | `.odt` / `.rtf` | `.odt` 纯标准库解析；`.rtf` 支持标准库中文 `\uN` / `\ansicpg936` 解码（macOS 下亦可自动调用 `textutil`） |
+| **网页与电子书** | `.html` / `.htm` / `.xhtml` / `.epub` | 纯标准库提取正文标题、列表、引用与表格，自动剥离脚本样式；`.epub` 按 OPF `spine` 章节顺序解析 |
+| **轻量标记与排版** | `.md` / `.qmd` / `.rmd` / `.mdx` / `.tex` / `.ltx` | `.md`/`.qmd` 支持三级以下子标题、列表、引用块、管道表格与公式保护；`.tex` 完整渲染引用、图表、表格、列表与 MathJax 公式 |
+| **技术文档标记** | `.rst` / `.adoc` / `.asciidoc` / `.org` | 自动将章节标题规范化为结构化分节并支持完整对照 |
+| **纯文本与 PDF** | `.txt` / 其他文本 / `.pdf` | 纯文本自动兼容 UTF-8（含 BOM）、UTF-16 与 GB18030/GBK，无标题长文每 10 段自动分节；`.pdf` 在安装 `pdftotext`（poppler）时可直接对照 |
+| **跨格式对照** | 任意组合 | 支持 `--old` 与 `--new` 使用不同格式（例如旧稿为 `.docx`、AI 改稿为 `.md`） |
 
 ## 核心特点
 
@@ -15,13 +27,28 @@
 
 本仓库已开启 GitHub Template（可直接点击主页 **Use this template** 复用），并在根目录内置面向 AI Agent 的标准操作协议 [`SKILL.md`](SKILL.md)。无需手动研究 CLI 参数，只需把下面的提示词与仓库链接直接发给你的 AI Agent（Antigravity / Claude Code / Cursor / Codex 等）：
 
-> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色长文档后，严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；收到我导出的 Markdown 审校意见后再按意见做下一轮修改与对照。
+> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word `.docx`/`.doc`、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 `--list-sections` 核对章节 ID，再严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；收到我导出的 Markdown 审校意见后再按意见做下一轮修改与对照。
 
 ## 快速开始
 
 需要 Python 3.9+（仅使用标准库，无需 `pip install`）。
 
-### 1. 直接对比两个本地文件
+### 1. 对比 Word 文档（`.docx` / `.doc`）
+
+```bash
+# 第一步（可选）：查看自动识别的章节 ID，方便编写旁批 notes.json
+python3 generate_diff.py --old draft_v1.docx --new draft_v2.docx --list-sections
+
+# 第二步：生成带旁批质检的单文件 HTML 审校面板（也支持 .docx 与 .md 跨格式对照）
+python3 generate_diff.py \
+  --old draft_v1.docx \
+  --new draft_v2.docx \
+  --notes my_notes.json \
+  --strict \
+  -o review.html
+```
+
+### 2. 对比本地 Markdown / LaTeX / 其他文本文件
 
 ```bash
 python3 generate_diff.py \
@@ -34,7 +61,7 @@ python3 generate_diff.py \
   -o examples/demo_review.html
 ```
 
-### 2. 对比 Git 仓库中的两个版本
+### 3. 对比 Git 仓库中的两个版本
 
 ```bash
 python3 generate_diff.py \
@@ -81,7 +108,8 @@ python3 generate_diff.py \
 ## 目录结构
 
 - `SKILL.md`：面向 AI Agent 的一键配置、工作流与 `--notes` / `--rules` 完整 Schema 协议
-- `generate_diff.py`：核心 CLI 生成脚本（支持 `.md` / `.qmd` / `.tex` / `.txt`、Git 区间与 `--strict` 旁注质检）
+- `generate_diff.py`：核心 CLI 生成脚本（支持 Word `.docx`/`.doc`、`.odt`、`.rtf`、`.html`、`.epub`、`.md`/`.qmd`、`.tex`、`.rst`/`.adoc`/`.org`、`.txt`、Git 区间、`--list-sections` 与 `--strict` 旁注质检）
 - `template.html`：单文件前端模板（连续手稿三视图、6 色原子意图荧光、可停靠目录、对称双栏联动与去向/由来双向跳转引擎）
 - `examples/`：完整虚构示例（含 `sample_old.md`、`sample_new.md`、`sample_notes.json`、`sample_rules.json` 及生成的 `demo_review.html`）
+- `tests/test_formats.py`：覆盖 Word `.docx`/`.doc`、`.odt`、`.rtf`、`.html`、`.epub`、多编码 `.txt`、跨格式对照与富文本渲染的标准库单元测试集
 - `LICENSE`：MIT 开源协议

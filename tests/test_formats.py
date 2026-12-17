@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Stdlib test suite for multi-format extraction, cross-format diffing, and --list-sections."""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import generate_diff as gd  # noqa: E402
+
+
+def _make_docx(path: Path, body_xml: str) -> None:
+    w_ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+    styles_xml = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        f'<w:styles xmlns:w="{w_ns}">'
+        f'<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/></w:style>'
+        f'<w:style w:type="paragraph" w:styleId="2"><w:name w:val="标题 2"/></w:style>'
+        f'<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/></w:style>'
+        f'<w:style w:type="paragraph" w:styleId="CustomH1"><w:name w:val="MySection"/><w:basedOn w:val="Heading1"/></w:style>'
+        f"</w:styles>"
+    )
+    doc_xml = (
+        f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        f'<w:document xmlns:w="{w_ns}"><w:body>{body_xml}</w:body></w:document>'
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("word/styles.xml", styles_xml)
+        zf.writestr("word/document.xml", doc_xml)
+
+
+def _make_odt(path: Path, body_xml: str) -> None:
+    office_ns = "urn:oasis:names:tc:opendocument:xmlns:office:1.0"
+    text_ns = "urn:oasis:names:tc:opendocument:xmlns:text:1.0"
+    table_ns = "urn:oasis:names:tc:opendocument:xmlns:table:1.0"
+    content_xml = (
+        f'<?xml version="1.0" encoding="UTF-8"?>'
+        f'<office:document-content xmlns:office="{office_ns}" xmlns:text="{text_ns}" xmlns:table="{table_ns}">'
+        f"<office:body><office:text>{body_xml}</office:text></office:body>"
+        f"</office:document-content>"
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("content.xml", content_xml)
+
+
+def _make_epub(path: Path, chapters: list[tuple[str, str]]) -> None:
+    container_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+        "<rootfiles>"
+        '<rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>'
+        "</rootfiles></container>"
+    )
+    manifest_items = "\n".join(
+        f'<item id="ch{i}" href="{name}" media-type="application/xhtml+xml"/>'
+        for i, (name, _) in enumerate(chapters, 1)
+    )
+    spine_items = "\n".join(f'<itemref idref="ch{i}"/>' for i in range(1, len(chapters) + 1))
+    opf_xml = (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<package xmlns="http://www.idpf.org/2007/opf" version="3.0">'
+        f"<manifest>{manifest_items}</manifest>"
+        f"<spine>{spine_items}</spine>"
+        "</package>"
+    )
+    with zipfile.ZipFile(path, "w") as zf:
+        zf.writestr("META-INF/container.xml", container_xml)
+        zf.writestr("OEBPS/content.opf", opf_xml)
+        for name, xhtml in chapters:
+            zf.writestr(f"OEBPS/{name}", xhtml)
+
+
+class MultiFormatTests(unittest.TestCase):
+    def _run_cli(self, *args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(
+            [sys.executable, str(ROOT / "generate_diff.py"), *args],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+
+    def test_docx_extraction_track_changes_table_and_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            old_docx = td / "old.docx"
+            new_docx = td / "new.docx"
+            notes_json = td / "notes.json"
+            out_html = td / "review.html"
+
+            old_xml = (
+                "<w:p><w:pPr><w:pStyle w:val=\"CustomH1\"/></w:pPr><w:r><w:t>研究报告</w:t></w:r></w:p>"
+                "<w:p><w:pPr><w:pStyle w:val=\"2\"/></w:pPr><w:r><w:t>一、背景</w:t></w:r></w:p>"
+                "<w:p><w:r><w:t>原始表述略显冗余。</w:t></w:r></w:p>"
+                "<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\"/></w:numPr></w:pPr><w:r><w:t>旧列表项</w:t></w:r></w:p>"
+                "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>指标</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>数值</w:t></w:r></w:p></w:tc></w:tr>"
+                "<w:tr><w:tc><w:p><w:r><w:t>样本</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>100</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
+            )
+            new_xml = (
+                "<w:p><w:pPr><w:pStyle w:val=\"CustomH1\"/></w:pPr><w:r><w:t>研究报告</w:t></w:r></w:p>"
+                "<w:p><w:pPr><w:pStyle w:val=\"2\"/></w:pPr><w:r><w:t>一、背景</w:t></w:r></w:p>"
+                "<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>精炼表述</w:t></w:r>"
+                "<w:del><w:r><w:delText>已删修订文本</w:delText></w:r></w:del>"
+                "<w:ins><w:r><w:t>直接聚焦核心结论。</w:t></w:r></w:ins></w:p>"
+                "<w:p><w:pPr><w:pStyle w:val=\"Heading3\"/></w:pPr><w:r><w:t>小结</w:t></w:r></w:p>"
+                "<w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\"/></w:numPr></w:pPr><w:r><w:t>新列表项</w:t></w:r></w:p>"
+                "<w:tbl><w:tr><w:tc><w:p><w:r><w:t>指标</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>数值</w:t></w:r></w:p></w:tc></w:tr>"
+                "<w:tr><w:tc><w:p><w:r><w:t>样本</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>200</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
+            )
+            _make_docx(old_docx, old_xml)
+            _make_docx(new_docx, new_xml)
+
+            extracted_new = gd.extract_docx(new_docx.read_bytes())
+            self.assertIn("# 研究报告", extracted_new)
+            self.assertIn("## 一、背景", extracted_new)
+            self.assertIn("### 小结", extracted_new)
+            self.assertIn("**精炼表述**直接聚焦核心结论。", extracted_new)
+            self.assertNotIn("已删修订文本", extracted_new)
+            self.assertIn("| 指标 | 数值 |", extracted_new)
+
+            sec_res = self._run_cli("--old", str(old_docx), "--new", str(new_docx), "--list-sections")
+            secs = json.loads(sec_res.stdout)
+            self.assertEqual([s["section"] for s in secs], ["sec-1", "sec-2"])
+            self.assertTrue(secs[1]["changed"])
+
+            notes_json.write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "docx-s2",
+                            "section": "sec-2",
+                            "round": "语风精修",
+                            "kind": "style",
+                            "title": "收紧背景表述并更新样本数",
+                            "anchors": ["精炼表述"],
+                            "action": "删去冗余词并更新表格样本数",
+                            "destination": "保留原位",
+                            "reason": "让结论前置，样本数同步至最新统计。",
+                        }
+                    ],
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            self._run_cli(
+                "--old", str(old_docx),
+                "--new", str(new_docx),
+                "--notes", str(notes_json),
+                "--strict",
+                "-o", str(out_html),
+            )
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("docx-s2", html_out)
+            self.assertIn('<table class="preview-table">', html_out)
+            self.assertIn('<h3 class="preview-h3">', html_out)
+            self.assertIn("小结", html_out)
+
+    def test_cross_format_docx_vs_md(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            old_docx = td / "draft.docx"
+            new_md = td / "draft.md"
+            out_html = td / "cross.html"
+            _make_docx(
+                old_docx,
+                "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr><w:r><w:t>引言</w:t></w:r></w:p>"
+                "<w:p><w:r><w:t>第一版文字。</w:t></w:r></w:p>",
+            )
+            new_md.write_text("# 引言\n\n第二版文字。\n", encoding="utf-8")
+            self._run_cli("--old", str(old_docx), "--new", str(new_md), "-o", str(out_html))
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("<del>一</del><ins>二</ins>", html_out)
+
+    @unittest.skipUnless(shutil.which("textutil"), "macOS textutil not present")
+    def test_legacy_doc_via_textutil(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            src_txt_old = td / "old.txt"
+            src_txt_new = td / "new.txt"
+            old_doc = td / "old.doc"
+            new_doc = td / "new.doc"
+            out_html = td / "doc_review.html"
+            src_txt_old.write_text("旧版 Word 二进制文档第一段。\n", encoding="utf-8")
+            src_txt_new.write_text("新版 Word 二进制文档第一段，补充说明。\n", encoding="utf-8")
+            subprocess.run(["textutil", "-convert", "doc", "-output", str(old_doc), str(src_txt_old)], check=True)
+            subprocess.run(["textutil", "-convert", "doc", "-output", str(new_doc), str(src_txt_new)], check=True)
+            self._run_cli("--old", str(old_doc), "--new", str(new_doc), "-o", str(out_html))
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("补充说明", html_out)
+
+    def test_odt_html_epub_rtf_and_markup(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+
+            # ODT
+            old_odt = td / "old.odt"
+            new_odt = td / "new.odt"
+            _make_odt(old_odt, '<text:h text:outline-level="1">章一</text:h><text:p>旧内容</text:p>')
+            _make_odt(
+                new_odt,
+                '<text:h text:outline-level="1">章一</text:h><text:p>新内容</text:p>'
+                "<text:list><text:list-item><text:p>条目甲</text:p></text:list-item></text:list>",
+            )
+            self._run_cli("--old", str(old_odt), "--new", str(new_odt), "-o", str(td / "odt.html"))
+            self.assertIn("条目甲", (td / "odt.html").read_text(encoding="utf-8"))
+
+            # HTML
+            old_html = td / "old.html"
+            new_html = td / "new.html"
+            old_html.write_text(
+                "<html><head><style>body{}</style></head><body><h1>标题</h1><p>旧句</p><script>bad()</script></body></html>",
+                encoding="utf-8",
+            )
+            new_html.write_text(
+                "<html><body><h1>标题</h1><p><strong>新句</strong></p><blockquote>引文</blockquote></body></html>",
+                encoding="utf-8",
+            )
+            self._run_cli("--old", str(old_html), "--new", str(new_html), "-o", str(td / "html.html"))
+            out_h = (td / "html.html").read_text(encoding="utf-8")
+            self.assertIn("<del>旧</del>", out_h)
+            self.assertIn("新", out_h)
+            self.assertIn("引文", out_h)
+            self.assertNotIn("bad()", out_h)
+
+            # EPUB
+            old_ep = td / "old.epub"
+            new_ep = td / "new.epub"
+            _make_epub(old_ep, [("c1.xhtml", "<html><body><h1>第一章</h1><p>原段</p></body></html>")])
+            _make_epub(new_ep, [("c1.xhtml", "<html><body><h1>第一章</h1><p>改段</p></body></html>")])
+            self._run_cli("--old", str(old_ep), "--new", str(new_ep), "-o", str(td / "epub.html"))
+            self.assertIn("改段", (td / "epub.html").read_text(encoding="utf-8"))
+
+            # RTF (stdlib Chinese + codepage)
+            rtf_bytes = (
+                rb"{\rtf1\ansi\ansicpg936{\fonttbl{\f0 SimSun;}}{\*\generator Test;}"
+                rb"\uc1 \u20013?\u25991?\'b2\'e2\'ca\'d4\par \u31532?\u20108?\u27573?\par}"
+            )
+            rtf_txt = gd.extract_rtf_stdlib(rtf_bytes)
+            self.assertIn("中文测试", rtf_txt)
+            self.assertIn("第二段", rtf_txt)
+            self.assertNotIn("SimSun", rtf_txt)
+            old_rtf = td / "old.rtf"
+            new_rtf = td / "new.rtf"
+            old_rtf.write_bytes(rb"{\rtf1\ansi\uc1 \u26087?\u25991?\par}")
+            new_rtf.write_bytes(rb"{\rtf1\ansi\uc1 \u26032?\u25991?\par}")
+            self._run_cli("--old", str(old_rtf), "--new", str(new_rtf), "-o", str(td / "rtf.html"))
+            rtf_html = (td / "rtf.html").read_text(encoding="utf-8")
+            self.assertIn("<del>旧</del><ins>新</ins>", rtf_html)
+            self.assertIn("文", rtf_html)
+
+            # RST / AsciiDoc / Org
+            for ext, old_src, new_src in [
+                ("rst", "Title\n=====\n\nOld text.\n", "Title\n=====\n\nNew text.\n"),
+                ("adoc", "= Title\n\nOld text.\n", "= Title\n\nNew text.\n"),
+                ("org", "#+TITLE: Title\n\n* Section\nOld text.\n", "#+TITLE: Title\n\n* Section\nNew text.\n"),
+            ]:
+                p1, p2 = td / f"a.{ext}", td / f"b.{ext}"
+                p1.write_text(old_src, encoding="utf-8")
+                p2.write_text(new_src, encoding="utf-8")
+                self._run_cli("--old", str(p1), "--new", str(p2), "-o", str(td / f"{ext}.html"))
+                self.assertIn("New", (td / f"{ext}.html").read_text(encoding="utf-8"))
+
+            # TXT GB18030 & UTF-16
+            t1 = td / "gb_old.txt"
+            t2 = td / "u16_new.txt"
+            t1.write_bytes("第一行中文。\n\n第二行。".encode("gb18030"))
+            t2.write_bytes("第一行中文修订。\n\n第二行。".encode("utf-16"))
+            self._run_cli("--old", str(t1), "--new", str(t2), "-o", str(td / "enc.html"))
+            enc_html = (td / "enc.html").read_text(encoding="utf-8")
+            self.assertIn("第一行中文", enc_html)
+            self.assertIn("<ins>修订</ins>", enc_html)
+
+    def test_md_rich_blocks_and_math_protection(self) -> None:
+        html_list = gd.render_md_block("- 第一项\n- 第二项 $a * b$")
+        self.assertIn('<ul class="preview-list">', html_list)
+        self.assertIn("$a * b$", html_list)
+        self.assertNotIn("<em>", html_list)
+
+        html_quote = gd.render_md_block("> 引用 **重点**")
+        self.assertIn('<blockquote class="mp-quote">', html_quote)
+        self.assertIn("<strong>重点</strong>", html_quote)
+
+
+if __name__ == "__main__":
+    unittest.main()
