@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Doc Diff — 面向 AI 协作长文审校的单文件 HTML Diff 面板</title>
+  <meta name="description" content="零第三方依赖的本地文档审校工具：支持 Word (.docx/.doc)、Markdown、LaTeX、HTML、RTF、EPUB 与纯文本，生成带右栏旁批、去向跳转与 --strict 质检的单文件 HTML 审校面板。">
+  <meta property="og:title" content="AI Doc Diff — Eunofield">
+  <meta property="og:description" content="面向 AI 协作改稿的人机审校工作台：左文右注、三视图对照、6 色原子荧光、去向由来双向跳转与一键导出审校意见。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://diff.eunofield.com">
+  <link rel="canonical" href="https://diff.eunofield.com/">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-group" aria-label="AI Doc Diff home">
+        <img class="brand-icon" src="./favicon.svg" alt="" width="26" height="26">
+        <span class="wordmark">AI Doc Diff</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#agent" data-i18n="nav_agent">AI 接入</a>
+        <a href="#formats" data-i18n="nav_formats">支持格式</a>
+        <a href="#features" data-i18n="nav_features">核心能力</a>
+        <a href="#quickstart" data-i18n="nav_quickstart">快速开始</a>
+      </nav>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-option is-active" data-lang="zh" aria-pressed="true">中文</button>
+          <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="nav-gh" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-kicker" data-i18n="hero_kicker">Python 3.9+ 零第三方依赖 · MIT 开源</span>
+          <h1 class="hero-title" data-i18n="hero_title">让 AI 改过的每一处文档，都一眼看清、逐条可核。</h1>
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            专为 AI 协作改稿打造的单文件 HTML 审校工作台。全面支持 Word（.docx/.doc）、Markdown、LaTeX、HTML、RTF、EPUB 与纯文本，自动呈现在地左文右注、6 色意图荧光与去向由来跳转。
+          </p>
+          <div class="hero-cta-row">
+            <a class="btn btn-primary" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="cta_demo">在线体验交互 Demo ↗</a>
+            <a class="btn btn-secondary" href="#agent" data-i18n="cta_agent">复制给 AI Agent</a>
+            <a class="btn btn-secondary" href="https://github.com/eunofield/ai-doc-diff/generate" target="_blank" rel="noopener noreferrer" data-i18n="cta_template">Use this template</a>
+          </div>
+        </div>
+
+        <a class="preview-shell" href="./demo.html" target="_blank" rel="noopener noreferrer" aria-label="Open interactive demo">
+          <div class="preview-bar">
+            <span class="preview-dots"><span></span><span></span><span></span></span>
+            <span data-i18n="preview_label">示例审校面板 · 点击打开完整交互 Demo</span>
+          </div>
+          <div class="preview-split">
+            <div class="preview-text">
+              <p><span class="hl-del">在信息洪流的持续冲击下，城市公共图书馆作为知识存储与文化传承的底层引擎</span> <span class="hl-yellow">随着数字媒介的普及，城市公共图书馆在知识积累与公共文化服务中的定位正在发生变化。</span></p>
+              <p><span class="hl-cyan">然而，算法推送与碎片化界面也使深度阅读变得愈发困难。</span></p>
+            </div>
+            <div class="preview-notes">
+              <div class="note-mini">
+                <span class="note-tag" data-i18n="mock_tag_1">语风精修</span>
+                <div class="note-title" data-i18n="mock_title_1">去工程与几何隐喻</div>
+                <div class="note-prov" data-i18n="mock_prov_1">位置：保留原位</div>
+              </div>
+              <div class="note-mini note-mini-cyan">
+                <span class="note-tag" data-i18n="mock_tag_2">结构顺排</span>
+                <div class="note-title" data-i18n="mock_title_2">移入第二节统一讨论</div>
+                <div class="note-prov" data-i18n="mock_prov_2">由来：由「一、变迁」移入 · 双向跳转 ↗</div>
+              </div>
+            </div>
+          </div>
+          <div class="preview-footer">
+            <span data-i18n="preview_footer_l">行内标改 · 左右分栏 · 上下对照 · 按脉络顺序</span>
+            <span data-i18n="preview_footer_r">打开 Demo ↗</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <section id="agent" class="section section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="agent_eyebrow">Agent-Native Setup</p>
+          <h2 class="section-title" data-i18n="agent_title">给 AI Agent 一键配置：把链接和指令发给它即可</h2>
+          <p class="section-lead" data-i18n="agent_lead">
+            仓库根目录内置面向 Antigravity、Claude Code、Cursor、Codex 等工具的 SKILL.md 标准协议。对方无需手动学命令行参数，直接把下面的指令粘贴给自己的 AI Agent 即可完成独立部署与自动生成。
+          </p>
+        </div>
+
+        <div class="prompt-card">
+          <div class="prompt-head">
+            <span class="prompt-label" data-i18n="prompt_label">发给 AI Agent 的标准配置指令</span>
+            <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">复制指令</button>
+          </div>
+          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；收到我导出的 Markdown 审校意见后再按意见做下一轮修改与对照。</pre>
+        </div>
+
+        <div class="steps-row">
+          <div class="step-card">
+            <div class="step-num">01 · SKILL.md</div>
+            <div class="step-title" data-i18n="step1_title">独立克隆、零依赖即用</div>
+            <p class="step-desc" data-i18n="step1_desc">Agent 仅使用系统自带 Python 3.9+ 标准库即可运行，不污染用户自己的文章仓库。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02 · --list-sections &amp; --strict</div>
+            <div class="step-title" data-i18n="step2_title">先对齐章节，再严格质检</div>
+            <p class="step-desc" data-i18n="step2_desc">先用 --list-sections 读取精准章节 ID，生成旁批后经 --strict 排查断链、重复理由或缺失去向。</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03 · Markdown Loop</div>
+            <div class="step-title" data-i18n="step3_title">逐条批注、一键回传闭环</div>
+            <p class="step-desc" data-i18n="step3_desc">审阅者在浏览器勾选「符合意图 / 待调整」并写备注，导出 Markdown 发回 AI 进入下一轮修订。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="formats" class="section section-bordered">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="formats_eyebrow">Universal Input</p>
+          <h2 class="section-title" data-i18n="formats_title">容纳所有常见文档与文本形式</h2>
+          <p class="section-lead" data-i18n="formats_lead">
+            不限于 Markdown：从 Microsoft Word 到学术 LaTeX、网页、电子书与多编码纯文本均可直接对照，甚至支持不同格式之间的跨格式比较。
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <span class="card-badge">.docx / .doc</span>
+            <h3 data-i18n="fmt_word_t">Microsoft Word</h3>
+            <p data-i18n="fmt_word_d">.docx 纯标准库原生解析标题层级、加粗斜体、列表与表格，并按修订定稿语义保留 w:ins、排除 w:del；.doc 自动调用 textutil / LibreOffice / antiword。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">.odt / .rtf</span>
+            <h3 data-i18n="fmt_odt_t">开放文档与富文本</h3>
+            <p data-i18n="fmt_odt_d">.odt 纯标准库解析；.rtf 内置中文 \uN 与 \ansicpg936 (GB18030) 解码，macOS 下亦可走 textutil 高保真提取。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">.html / .epub</span>
+            <h3 data-i18n="fmt_web_t">网页与电子书</h3>
+            <p data-i18n="fmt_web_d">.html/.htm/.xhtml 自动剥离脚本样式并提取正文结构；.epub 按 OPF spine 章节顺序抽取全书正文。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">.md / .qmd / .tex</span>
+            <h3 data-i18n="fmt_md_t">Markdown 与 LaTeX</h3>
+            <p data-i18n="fmt_md_d">.md/.qmd 支持子标题、引用、列表、表格与公式保护；.tex 完整渲染参考文献引用、图表、表格、列表与 MathJax。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">.rst / .adoc / .org</span>
+            <h3 data-i18n="fmt_tech_t">技术文档标记</h3>
+            <p data-i18n="fmt_tech_d">自动识别 reStructuredText、AsciiDoc 与 Org-mode 标题并映射为统一结构化分节。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge">.txt / .pdf / 跨格式</span>
+            <h3 data-i18n="fmt_txt_t">纯文本、PDF 与跨格式</h3>
+            <p data-i18n="fmt_txt_d">纯文本自动兼容 UTF-8 / UTF-16 / GB18030（无标题长文自动每 10 段分节）；安装 pdftotext 可对照 .pdf；支持 .docx 与 .md 跨格式对照。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section section-bordered section-subtle">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="feat_eyebrow">Review Workbench</p>
+          <h2 class="section-title" data-i18n="feat_title">为长文深度审校设计的符号与交互体系</h2>
+        </div>
+
+        <div class="cards-grid-2">
+          <article class="card">
+            <span class="card-badge" data-i18n="feat1_b">三视图对照</span>
+            <h3 data-i18n="feat1_t">连续手稿排版，不把文章切碎</h3>
+            <p data-i18n="feat1_d">支持「行内标改」「左右分栏」「上下对照」切换；保持连续阅读体验，精确高亮发生增删改的字词句（同节纯移位段落不误标亮）。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge" data-i18n="feat2_b">6 色荧光 + 双轨旁批</span>
+            <h3 data-i18n="feat2_t">「按文章顺序」与「按脉络顺序」</h3>
+            <p data-i18n="feat2_d">冷暖交替 6 色序列一一绑定高亮正文与右栏卡片；可按修改脉络重排旁批（附跨章 threadSummary 总述），用 ↑/↓ 或 [/] 快速巡检。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge" data-i18n="feat3_b">去向与由来</span>
+            <h3 data-i18n="feat3_t">大段删改与跨节移位双向跳转</h3>
+            <p data-i18n="feat3_d">整段删除明确写清去向，全新撰写写明由来；跨节移位双方互填 jumpToNote 后支持一键直达核实，并弹出「↩ 返回原处」按钮。</p>
+          </article>
+          <article class="card">
+            <span class="card-badge" data-i18n="feat4_b">--strict 质检</span>
+            <h3 data-i18n="feat4_t">堵死 AI 敷衍、漏项与断链</h3>
+            <p data-i18n="feat4_d">自动拦截重复旁注 ID、无效 section、空理由或重复理由、大段增删移位缺 provenance、单向断链跳转以及 rule-general-edit 兜底卡。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section section-bordered">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-eyebrow" data-i18n="qs_eyebrow">CLI Reference</p>
+          <h2 class="section-title" data-i18n="qs_title">三行命令快速上手</h2>
+        </div>
+
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-card-head">
+              <span data-i18n="cmd1_t">Word (.docx / .doc)</span>
+              <button type="button" class="copy-btn" data-copy-target="cmd-word" data-i18n="btn_copy_short">复制</button>
+            </div>
+            <pre id="cmd-word">python3 generate_diff.py \
+  --old draft_v1.docx \
+  --new draft_v2.docx \
+  --list-sections
+
+python3 generate_diff.py \
+  --old draft_v1.docx \
+  --new draft_v2.docx \
+  --notes my_notes.json \
+  --strict \
+  -o review.html</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-head">
+              <span data-i18n="cmd2_t">Markdown / 跨格式</span>
+              <button type="button" class="copy-btn" data-copy-target="cmd-md" data-i18n="btn_copy_short">复制</button>
+            </div>
+            <pre id="cmd-md">git clone https://github.com/eunofield/ai-doc-diff.git
+cd ai-doc-diff
+
+python3 generate_diff.py \
+  --old examples/sample_old.md \
+  --new examples/sample_new.md \
+  --notes examples/sample_notes.json \
+  --rules examples/sample_rules.json \
+  --strict \
+  -o demo_review.html</pre>
+          </div>
+
+          <div class="code-card">
+            <div class="code-card-head">
+              <span data-i18n="cmd3_t">Git 提交区间对照</span>
+              <button type="button" class="copy-btn" data-copy-target="cmd-git" data-i18n="btn_copy_short">复制</button>
+            </div>
+            <pre id="cmd-git">python3 generate_diff.py \
+  --repo /path/to/manuscript-repo \
+  --git-range HEAD~1..HEAD \
+  --file docs/chapter1.tex \
+  --notes my_notes.json \
+  --rules my_rules.json \
+  --strict \
+  -o review.html</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span data-i18n="footer_copy">© 2026 Eunofield · AI Doc Diff (MIT License)</span>
+      <div class="footer-links">
+        <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">在线 Demo</a>
+        <a href="https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md" target="_blank" rel="noopener noreferrer">SKILL.md</a>
+        <a href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">eunofield.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./main.js"></script>
+</body>
+</html>

@@ -2,6 +2,9 @@
 
 一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。全面支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）与纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
 
+- **项目主页**：[diff.eunofield.com](https://diff.eunofield.com)
+- **在线交互 Demo**：[diff.eunofield.com/demo.html](https://diff.eunofield.com/demo.html)
+
 ## 支持的文档与文本格式
 
 | 格式类别 | 后缀名 | 解析方式与能力说明 |
@@ -110,6 +113,7 @@ python3 generate_diff.py \
 - `SKILL.md`：面向 AI Agent 的一键配置、工作流与 `--notes` / `--rules` 完整 Schema 协议
 - `generate_diff.py`：核心 CLI 生成脚本（支持 Word `.docx`/`.doc`、`.odt`、`.rtf`、`.html`、`.epub`、`.md`/`.qmd`、`.tex`、`.rst`/`.adoc`/`.org`、`.txt`、Git 区间、`--list-sections` 与 `--strict` 旁注质检）
 - `template.html`：单文件前端模板（连续手稿三视图、6 色原子意图荧光、可停靠目录、对称双栏联动与去向/由来双向跳转引擎）
+- `docs/`：静态项目主页与在线 Demo（Cloudflare Pages 输出目录：`docs`，构建命令留空，自定义域名 `diff.eunofield.com`）
 - `examples/`：完整虚构示例（含 `sample_old.md`、`sample_new.md`、`sample_notes.json`、`sample_rules.json` 及生成的 `demo_review.html`）
 - `tests/test_formats.py`：覆盖 Word `.docx`/`.doc`、`.odt`、`.rtf`、`.html`、`.epub`、多编码 `.txt`、跨格式对照与富文本渲染的标准库单元测试集
 - `LICENSE`：MIT 开源协议
