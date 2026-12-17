@@ -141,7 +141,8 @@ def _wrap_tokens_safely(tokens: List[str], tag_name: str, cls: str = "", keep_ta
                 out.append(tok)
         elif tok.startswith('<div class="mp-math">'):
             flush()
-            out.append(f'<div class="mp-math mp-math-{tag_name}">{tok[len("<div class=\"mp-math\">"):-len("</div>")]}</div>')
+            math_inner = tok[len('<div class="mp-math">'):-len("</div>")]
+            out.append(f'<div class="mp-math mp-math-{tag_name}">{math_inner}</div>')
         else:
             buf.append(tok)
     flush()

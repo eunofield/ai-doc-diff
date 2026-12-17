@@ -11,6 +11,12 @@
 - **大段增删与跨节移位的去向/由来双向跳转**：大段删除明确告知「整段删除（不再保留）」或「已移入某节」，大段新增明确告知「全新撰写」或「由某节移入」；配置 `jumpToNote` 后支持一键直达目标位置核实，并自动弹出浮动「↩ 返回原处」按钮随时跳回。
 - **工具与内容完全解耦 + 内置质检**：脚本与模板不包含任何具体文章内容；内置 `--strict` 旁注质检，自动排查重复理由、断链跳转、缺失去向/由来说明以及 `rule-general-edit` 兜底卡片。
 
+## 给 AI Agent 一键配置（推荐）
+
+本仓库已开启 GitHub Template（可直接点击主页 **Use this template** 复用），并在根目录内置面向 AI Agent 的标准操作协议 [`SKILL.md`](SKILL.md)。无需手动研究 CLI 参数，只需把下面的提示词与仓库链接直接发给你的 AI Agent（Antigravity / Claude Code / Cursor / Codex 等）：
+
+> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色长文档后，严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；收到我导出的 Markdown 审校意见后再按意见做下一轮修改与对照。
+
 ## 快速开始
 
 需要 Python 3.9+（仅使用标准库，无需 `pip install`）。
@@ -22,6 +28,7 @@ python3 generate_diff.py \
   --old examples/sample_old.md \
   --new examples/sample_new.md \
   --notes examples/sample_notes.json \
+  --rules examples/sample_rules.json \
   --strict \
   --title "示例审校｜城市公共图书馆与数字阅读" \
   -o examples/demo_review.html
@@ -42,7 +49,7 @@ python3 generate_diff.py \
 
 ## 旁注写作规范与 JSON 格式
 
-生成高质量审校面板时，建议遵循以下四条旁注规范：
+完整字段表、`section` 编号映射与 `--strict` 质检清单见 [`SKILL.md`](SKILL.md)，可复用规则示例见 [`examples/sample_rules.json`](examples/sample_rules.json)。生成高质量审校面板时，建议遵循以下四条旁注规范：
 
 1. **两层分离（局部旁注 vs. 脉络总述）**：单张旁注卡片只聚焦说明**本处本身**改了什么、为何改，不塞入全局背景；跨章节的完整修改脉络通过 `threadSummary` 提供整合性总述。
 2. **明确大段增删与移位的去向/由来**：凡涉及整段删除（`kind: "del"`）、整段新增（`kind: "ins"`）或跨节移位（`kind: "move"`），务必填写 `provenance`（如 `"整段删除（不再保留）"`、`"全新撰写"`、`"已移入第二节"`、`"由第一节移入"`），移位双方互填 `jumpToNote` 以启用双向核验与「↩ 返回原处」。
@@ -73,7 +80,8 @@ python3 generate_diff.py \
 
 ## 目录结构
 
+- `SKILL.md`：面向 AI Agent 的一键配置、工作流与 `--notes` / `--rules` 完整 Schema 协议
 - `generate_diff.py`：核心 CLI 生成脚本（支持 `.md` / `.qmd` / `.tex` / `.txt`、Git 区间与 `--strict` 旁注质检）
 - `template.html`：单文件前端模板（连续手稿三视图、6 色原子意图荧光、可停靠目录、对称双栏联动与去向/由来双向跳转引擎）
-- `examples/`：完整虚构示例（含语风精修、整段删除、全新撰写、跨节移位双向跳转与跨节脉络）及生成的 `demo_review.html`
+- `examples/`：完整虚构示例（含 `sample_old.md`、`sample_new.md`、`sample_notes.json`、`sample_rules.json` 及生成的 `demo_review.html`）
 - `LICENSE`：MIT 开源协议

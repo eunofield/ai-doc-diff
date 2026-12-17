@@ -1,0 +1,126 @@
+---
+name: ai-doc-diff
+description: Generate a standalone HTML diff and margin-note review panel for AI-assisted long-form editing (.md, .qmd, .tex, .txt), with strict note/rule auditing and a Markdown feedback loop.
+---
+
+# AI Doc Diff — Agent Operation Protocol
+
+Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or polish a long-form document (`.md`, `.qmd`, `.tex`, `.txt`) and present changes in an interactive HTML diff + margin-note review panel, or apply exported Markdown review feedback back to a draft.
+
+## 1. One-Time Local Setup (Tool Isolation)
+
+1. Clone this repository into a standalone local tool directory (for example `~/.tools/ai-doc-diff` or `~/dev_projects/ai-doc-diff`). **Do not** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
+2. Verify Python 3.9+ works with zero third-party dependencies (no `pip install` needed):
+   ```bash
+   python3 <tool_dir>/generate_diff.py --help
+   ```
+3. Optional: if you want a global CLI or skill discovery, link or keep `<tool_dir>` recorded in your local agent configuration.
+
+## 2. Standard Editing & Review Loop
+
+Follow this end-to-end workflow for every document revision task:
+
+1. **Preserve a baseline before editing**:
+   - If the manuscript is in a Git repository, ensure the pre-edit state is committed (or note the base commit SHA) so you can use `--repo <repo> --git-range <base>..HEAD --file <rel_path>`, OR keep a pre-edit copy (`--old` vs `--new`).
+2. **Edit the manuscript** cleanly according to the user's instructions.
+3. **Author `notes.json` (and optional `rules.json`)**:
+   - Write concrete margin notes covering every meaningful edit, section deletion, new paragraph, or cross-section move.
+   - Save temporary `notes.json` / `rules.json` / output `.html` outside clean manuscript commits (or in a scratch/review directory) unless the user wants them tracked.
+4. **Generate with `--strict` validation (MANDATORY)**:
+   ```bash
+   python3 <tool_dir>/generate_diff.py \
+     --old <before_file> \
+     --new <after_file> \
+     --notes <notes.json> \
+     --rules <rules.json> \
+     --strict \
+     --title "<Document Review Title>" \
+     -o <review.html>
+   ```
+   *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`.)*
+5. **Fix any `--strict` errors before finishing**:
+   - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
+6. **Hand off to the user**:
+   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and two margin modes (`按文章顺序` / `按脉络顺序`), mark cards as `符合意图` / `待调整`, and export Markdown review comments.
+7. **Apply exported feedback (next round)**:
+   - When the user pastes exported Markdown review comments back to you, address every `待调整` item and remark, keep `符合意图` parts intact, and regenerate a new HTML review panel.
+
+## 3. How `section` IDs Are Assigned
+
+Your `section` field in `notes.json` must match the exact `sec_id` produced by `split_sections()` in `generate_diff.py`:
+
+- **Markdown / Quarto (`.md`, `.qmd`, `.markdown`)**:
+  - Splits on level-1 and level-2 headings (`# ` and `## `).
+  - Content before the first heading (if non-empty) is `sec-front`.
+  - Each `# ` or `## ` heading in order becomes `sec-1`, `sec-2`, `sec-3`, ...
+  - **Watch out**: if the document starts with `# Document Title` followed by `## 1. Intro`, then `# Document Title` is `sec-1` and `## 1. Intro` is `sec-2`!
+- **LaTeX (`.tex`)**:
+  - Splits inside `\begin{document}...\end{document}` on `\section{...}` / `\section*{...}`.
+  - Content/abstract before the first `\section` (if non-empty) is `sec-abstract`.
+  - Subsequent `\section` blocks become `sec-1`, `sec-2`, ...
+- **Plain Text (`.txt`)**:
+  - `<= 12` paragraphs -> single `sec-1`.
+  - `> 12` paragraphs -> 10-paragraph chunks `sec-1`, `sec-2`, ...
+
+## 4. `--notes` JSON Schema
+
+`notes.json` is a JSON array of note objects. See [`examples/sample_notes.json`](examples/sample_notes.json) for a full working example.
+
+| Field | Required | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | Yes | `string` | Unique identifier across all notes (e.g. `"s2-style-1"`). Do not start curated IDs with `"rule-"` unless intended as a rule. |
+| `section` | Yes | `string` | Exact target `sec_id` (e.g. `"sec-2"`). Must exist in the aligned sections. |
+| `round` | Yes | `string` | Short category badge (e.g. `"语风精修"`, `"结构顺排"`, `"论证补强"`). |
+| `kind` | Yes | `string` | One of `"style"`, `"mod"`, `"del"`, `"ins"`, `"move"`. |
+| `title` | Yes | `string` | Concise summary of *this specific edit* (1 short line). |
+| `anchors` | Yes* | `string[]` | 1–2 short exact substrings present in the rendered paragraph (before or after edit) so the UI binds this note to the exact paragraph. (*Required unless `diffAnchors` is provided.) |
+| `diffAnchors` | No | `string[]` | Optional substrings matched strictly against the diff/changed snippet context. |
+| `action` | Yes | `string` | Concrete description of what changed in this paragraph. |
+| `reason` | Yes | `string` | Why this change was made. **Must be non-empty and unique across all notes.** |
+| `destination` | Conditional | `string` | Location status for in-place edits (e.g. `"保留原位"`). |
+| `provenance` | **Yes for `del`/`ins`/`move`** | `string` | Explicit origin/destination (e.g. `"整段删除（不再保留）"`, `"全新撰写"`, `"已移入「二、……」"`, `"由「一、……」移入"`). |
+| `jumpToNote` | **Yes for `move` pairs** | `string` | Target note `id` for cross-section moves. **Must be bidirectional**: if A has `"jumpToNote": "B"`, then B must have `"jumpToNote": "A"`. |
+| `thread` | Recommended | `string` | Shared thematic thread ID (e.g. `"thread-structure"`) grouping related edits across sections. |
+| `threadLabel` | Recommended | `string` | Human-readable name for the thread shown in `按脉络顺序` mode. |
+| `threadSummary` | Recommended | `string` | Cross-section synthesis explaining the overall arc of this thread. |
+
+## 5. `--rules` JSON Schema (Optional Reusable Rules)
+
+`rules.json` is a JSON array of rule objects used to classify recurring mechanical edits that do not have a specific curated note. See [`examples/sample_rules.json`](examples/sample_rules.json).
+
+| Field | Required | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `ruleId` | Yes | `string` | Must start with `"rule-"` (e.g. `"rule-de-jargon"`). **NEVER use `"rule-general-edit"`** (`--strict` rejects it). |
+| `round` | Yes | `string` | Category label (e.g. `"语风精修"`). |
+| `title` | Yes | `string` | Rule title. |
+| `action` | Yes | `string` | What the mechanical pattern replaces/fixes. |
+| `destination` | Yes | `string` | Typically `"保留原位"`. |
+| `reason` | Yes | `string` | Why this recurring pattern is adjusted. |
+| `strictDiffPatterns` | Matching* | `string[]` | Priority 1: substrings matched against the raw diff snippet (`diffText`). |
+| `delPatterns` / `insPatterns` | Matching* | `string[]` | Priority 2: substrings matched against deleted text (`delCtx`) and/or inserted text (`insCtx`). |
+| `patterns` | Matching* | `string[]` | Priority 3: substrings matched against the local edit window (`winCtx`). |
+| `thread` / `threadLabel` / `threadSummary` | No | `string` | Optional thread grouping metadata. |
+
+## 6. `--strict` Audit Rules (Do Not Violate)
+
+`--strict` fails if `audit_notes_and_rules()` detects any of these 6 issues:
+1. Duplicate `id` in `notes.json`.
+2. `section` points to a non-existent `sec_id`.
+3. Missing `reason` or two notes have identical `reason` text.
+4. `kind` is `"del"`, `"ins"`, or `"move"` without a non-empty `provenance`.
+5. `jumpToNote` points to a missing note `id`, or is one-way (missing the reciprocal `jumpToNote` on the target note).
+6. Any rule in `rules.json` uses the fallback ID `"rule-general-edit"`.
+
+## 7. Quick Self-Test
+
+Verify the repository works end-to-end on your machine:
+```bash
+python3 generate_diff.py \
+  --old examples/sample_old.md \
+  --new examples/sample_new.md \
+  --notes examples/sample_notes.json \
+  --rules examples/sample_rules.json \
+  --strict \
+  --title "示例审校｜城市公共图书馆与数字阅读" \
+  -o /tmp/ai_doc_diff_test.html
+```

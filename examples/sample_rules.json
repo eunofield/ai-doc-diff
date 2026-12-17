@@ -1,0 +1,27 @@
+[
+  {
+    "ruleId": "rule-de-jargon",
+    "round": "语风精修",
+    "title": "清除工程与几何隐喻",
+    "action": "将“信息洪流”“底层引擎”“正交结构轴线”替换为自然平实的中文表述",
+    "destination": "保留原位",
+    "reason": "避免使用常见 AI 工程/几何隐喻，保持人文与公共议题论述的自然语感。",
+    "delPatterns": ["信息洪流", "底层引擎", "正交结构轴线"],
+    "insPatterns": ["维度"],
+    "thread": "thread-style",
+    "threadLabel": "平实语风精修",
+    "threadSummary": "清除工程/几何隐喻与冗余自我表态词，使全文更贴近自然平实的中文论述语感。"
+  },
+  {
+    "ruleId": "rule-self-meta",
+    "round": "语风精修",
+    "title": "删去冗余自我表态词",
+    "action": "删去“坦诚交代”等主观表态短语，改为直接陈述讨论范围",
+    "destination": "保留原位",
+    "reason": "删除不必要的口头表态词，让论点陈述更克制直接。",
+    "strictDiffPatterns": ["坦诚交代"],
+    "thread": "thread-style",
+    "threadLabel": "平实语风精修",
+    "threadSummary": "清除工程/几何隐喻与冗余自我表态词，使全文更贴近自然平实的中文论述语感。"
+  }
+]
