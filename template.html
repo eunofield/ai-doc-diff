@@ -5657,10 +5657,42 @@ updateProg();
 
   let activeTimeWindow = 'all';
   let activeThreadId = '';
-  let activeSearchView = 'list';
-  let activeThreadChip = 'all';
-  let activeTimelineKey = 'all';
-  let timelineSortAsc = false;
+  const UI_VIEW_STORAGE_KEY = 'ai-doc-diff:view:' + (location.pathname || document.title || 'default');
+  function loadSavedUiView() {
+    try {
+      const raw = localStorage.getItem(UI_VIEW_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+  function saveUiView() {
+    try {
+      const payload = {
+        activeSearchView,
+        activeThreadChip,
+        activeTimelineKey,
+        timelineSortAsc,
+        roundFilter: roundFilter ? roundFilter.value : 'all',
+        layoutUnified: document.body.classList.contains('layout-unified'),
+        cleanRead: document.body.classList.contains('clean-read')
+      };
+      localStorage.setItem(UI_VIEW_STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+  }
+  const _savedUiView = loadSavedUiView();
+  let activeSearchView = ['list', 'threads', 'timeline'].includes(_savedUiView.activeSearchView)
+    ? _savedUiView.activeSearchView
+    : 'list';
+  let activeThreadChip = typeof _savedUiView.activeThreadChip === 'string' && _savedUiView.activeThreadChip
+    ? _savedUiView.activeThreadChip
+    : 'all';
+  let activeTimelineKey = typeof _savedUiView.activeTimelineKey === 'string' && _savedUiView.activeTimelineKey
+    ? _savedUiView.activeTimelineKey
+    : 'all';
+  let timelineSortAsc = Boolean(_savedUiView.timelineSortAsc);
   const THREAD_COLORS = new Map(); // threadId -> colorIdx (0..5)
   const THREAD_ORDER = []; // ordered list of multi-note threadIds
   let activeThreadStepIdx = 0;
@@ -6055,6 +6087,7 @@ updateProg();
   });
 
   function renderSearchResults() {
+    saveUiView();
     if (!searchListEl) return;
     const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
     const sortMode = activeSearchView === 'timeline' ? (timelineSortAsc ? 'time-asc' : 'time-desc') : 'doc-order';
@@ -6831,6 +6864,32 @@ updateProg();
       enterThreadAt(nextTid, 0, true);
     });
   }
+  if (viewToggleWrap) {
+    viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => {
+      b.classList.toggle('active', (b.dataset.view || 'list') === activeSearchView);
+    });
+  }
+  if (roundFilter && _savedUiView.roundFilter) {
+    const hasOpt = Array.from(roundFilter.options).some(o => o.value === _savedUiView.roundFilter);
+    if (hasOpt) roundFilter.value = _savedUiView.roundFilter;
+  }
+  if (typeof _savedUiView.layoutUnified === 'boolean') {
+    const btnUnified = document.getElementById('btn-unified');
+    const btnSplit = document.getElementById('btn-split');
+    if (_savedUiView.layoutUnified && !document.body.classList.contains('layout-unified') && btnUnified) {
+      btnUnified.click();
+    } else if (!_savedUiView.layoutUnified && document.body.classList.contains('layout-unified') && btnSplit) {
+      btnSplit.click();
+    }
+  }
+  if (_savedUiView.cleanRead && !document.body.classList.contains('clean-read')) {
+    const btnClean = document.getElementById('btn-clean-read');
+    if (btnClean) btnClean.click();
+  }
+  ['btn-unified', 'btn-split', 'btn-clean-read'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('click', () => setTimeout(saveUiView, 0));
+  });
   renderSearchResults();
   requestAnimationFrame(syncRailPanelGeometry);
 
