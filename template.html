@@ -1865,6 +1865,12 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   background: var(--mn-bg-hi, var(--surface-2));
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
 }
+.mn-search-item.is-active {
+  opacity: 1 !important;
+  background: var(--mn-bg-hi, var(--surface-2));
+  outline: 2px solid var(--mn-c, #2563eb);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
 .mn-search-item-top {
   display: flex;
   flex-wrap: wrap;
@@ -4520,12 +4526,8 @@ updateProg();
       const railShown = railVisible && window.innerWidth > 980;
       if (railShown) {
         pinNote(nid, false, el);
-        const card = (typeof threadRailOpen !== 'undefined' && threadRailOpen)
-          ? document.querySelector(`#mn-thread-rail .mn-card[data-note-id="${nid}"]`)
-          : (document.querySelector(`#mn-search-list .mn-card[data-note-id="${nid}"]`) || document.querySelector(`.card-margin-rail .mn-card[data-note-id="${nid}"]`));
+        const card = scrollRightCardIntoView(nid);
         if (card) {
-          card.classList.remove('is-hidden-outview');
-          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           setTimeout(() => drawLeaderLine(nid, el), 180);
         }
       } else {
@@ -4723,10 +4725,8 @@ updateProg();
           const railShown = railVisible && window.innerWidth > 980;
           if (railShown) {
             pinNote(inst.id, false, sup);
-            const card = document.querySelector(`.mn-card[data-note-id="${inst.id}"]`);
+            const card = scrollRightCardIntoView(inst.id);
             if (card) {
-              card.classList.remove('is-hidden-outview');
-              card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               setTimeout(() => drawLeaderLine(inst.id, sup), 180);
             }
           } else {
@@ -4958,10 +4958,8 @@ updateProg();
             const railShown = railVisible && window.innerWidth > 980;
             if (railShown) {
               pinNote(inst.id, false, sup);
-              const card = document.querySelector(`#mn-search-list .mn-card[data-note-id="${inst.id}"]`) || document.querySelector(`.mn-card[data-note-id="${inst.id}"]`);
+              const card = scrollRightCardIntoView(inst.id);
               if (card) {
-                card.classList.remove('is-hidden-outview');
-                card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 setTimeout(() => drawLeaderLine(inst.id, sup), 180);
               }
             } else {
@@ -5297,8 +5295,21 @@ updateProg();
   });
 
   // Bidirectional highlight (supports block scopes, inline spans, superscript pins & SVG leader line)
+  function scrollRightCardIntoView(noteId) {
+    const card = (typeof threadRailOpen !== 'undefined' && threadRailOpen)
+      ? document.querySelector(`#mn-thread-rail .mn-card[data-note-id="${noteId}"]`)
+      : (document.querySelector(`#mn-search-list .mn-card[data-note-id="${noteId}"]`)
+        || document.querySelector(`#mn-search-list .mn-search-item[data-note-id="${noteId}"]`)
+        || document.querySelector(`.card-margin-rail .mn-card[data-note-id="${noteId}"]`));
+    if (card) {
+      card.classList.remove('is-hidden-outview');
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return card;
+  }
+
   function clearHighlight() {
-    document.querySelectorAll('.mn-card.is-active, .mn-pin.is-active, .mn-sup-pin.is-active, .mn-scope.is-active, .mn-inline-mark.is-active').forEach(el => el.classList.remove('is-active'));
+    document.querySelectorAll('.mn-card.is-active, .mn-search-item.is-active, .mn-pin.is-active, .mn-sup-pin.is-active, .mn-scope.is-active, .mn-inline-mark.is-active').forEach(el => el.classList.remove('is-active'));
     activeLeaderNoteId = null;
     activeLeaderAnchorEl = null;
     clearLeaderLine();
@@ -5325,7 +5336,7 @@ updateProg();
     clearHighlight();
     activeLeaderNoteId = noteId;
     activeLeaderAnchorEl = preferredAnchorEl || null;
-    const cards = Array.from(document.querySelectorAll(`.mn-card[data-note-id="${noteId}"]`));
+    const cards = Array.from(document.querySelectorAll(`.mn-card[data-note-id="${noteId}"], .mn-search-item[data-note-id="${noteId}"]`));
     const isSplit = document.body.classList.contains('layout-split');
     const isCleanRead = document.body.classList.contains('clean-read');
     const inlineMarks = Array.from(document.querySelectorAll(`.mn-inline-mark[data-note-id="${noteId}"]`));
@@ -5451,12 +5462,7 @@ updateProg();
           });
         }
       } else {
-        const card = document.querySelector(`#mn-search-list .mn-card[data-note-id="${inst.id}"]`)
-          || document.querySelector(`.card-margin-rail .mn-card[data-note-id="${inst.id}"]`);
-        if (card) {
-          card.classList.remove('is-hidden-outview');
-          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
+        scrollRightCardIntoView(inst.id);
       }
       setTimeout(scheduleViewportSync, 320);
     });
@@ -6021,6 +6027,8 @@ updateProg();
           <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
         </div>
       `;
+      btn.addEventListener('mouseenter', () => highlightPair(inst.id, false, null));
+      btn.addEventListener('mouseleave', () => restorePinnedOrClear());
       btn.addEventListener('click', (e) => {
         if (e.target.closest('button, a, textarea, .mn-actions, .mn-memo-wrap')) return;
         jumpToNoteInstance(inst);
@@ -6678,10 +6686,8 @@ updateProg();
       const railShown = railVisible && window.innerWidth > 980;
       if (railShown) {
         pinNote(noteId, false, pin);
-        const card = document.querySelector(`.mn-card[data-note-id="${noteId}"]`);
+        const card = scrollRightCardIntoView(noteId);
         if (card) {
-          card.classList.remove('is-hidden-outview');
-          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           setTimeout(() => drawLeaderLine(noteId, pin), 180);
         }
       } else {
@@ -6689,13 +6695,32 @@ updateProg();
       }
       return;
     }
+    const blockTarget = !e.target.closest('a, button, input, textarea, select, summary, .mn-pin, .mn-sup-pin, .mn-inline-mark, .mn-card, .mn-search-item')
+      ? e.target.closest('.mp-math-ins[data-note-id], .mp-math-del[data-note-id], .mn-scope[data-note-id]')
+      : null;
+    if (blockTarget) {
+      const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+      if (!sel) {
+        const noteId = blockTarget.dataset.noteId || (blockTarget.dataset.noteIds ? blockTarget.dataset.noteIds.split(',')[0] : '');
+        if (noteId) {
+          const railShown = railVisible && window.innerWidth > 980;
+          if (railShown) {
+            pinNote(noteId, false, blockTarget);
+            scrollRightCardIntoView(noteId);
+          } else {
+            openFloatPopFor(noteId, blockTarget);
+          }
+          return;
+        }
+      }
+    }
     if (document.body.classList.contains('mn-filters-open') && !e.target.closest('.tb-filter-wrap')) {
       setSearchDrawerOpen(false);
     }
     if (floatPop.classList.contains('is-open') && !e.target.closest('.mn-float-pop')) {
       closeFloatPop();
     }
-    if (pinnedNoteId && !e.target.closest('.mn-card, .mn-pin, .mn-sup-pin, .mn-inline-mark, .mn-search-drawer, #mn-thread-rail')) {
+    if (pinnedNoteId && !e.target.closest('.mn-card, .mn-search-item, .mn-pin, .mn-sup-pin, .mn-inline-mark, .mn-scope, .mp-math-ins, .mp-math-del, .mn-search-drawer, #mn-thread-rail')) {
       pinnedNoteId = null;
       clearHighlight();
     }
