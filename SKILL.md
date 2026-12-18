@@ -48,7 +48,7 @@ Follow this end-to-end workflow for every document revision task:
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
-   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), mark each card as `✓ 已认可` (turns body & card highlights into a subtle light-gray tint) or `✎ 待调整` (with inline revision comments), and click `💾 保存` to write the review state directly back into the same `.html` file.
+   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), mark each card as `✓ 接受` (turns body & card highlights into a subtle light-gray tint) or `✎ 需修改` (with inline revision comments), and click `💾 保存` to write the review state directly back into the same `.html` file.
 8. **Read saved HTML feedback & run the next round (Zero Markdown Export)**:
    - When the user says they have finished reviewing and saved `<review.html>`, run:
      ```bash
@@ -56,7 +56,7 @@ Follow this end-to-end workflow for every document revision task:
      ```
    - Inspect the returned JSON summary:
      - **`approved` items**: Treat these passages as **confirmed/locked** — do not casually rewrite or alter them in the next round unless explicitly instructed.
-     - **`revise` items**: Address every `✎ 待调整` item and its `comment`.
+     - **`revise` items**: Address every `✎ 需修改` item and its `comment`.
    - When generating the next round's HTML review panel, pass `--prev-review <review.html>` so previously `approved` items inherit their subtle light-gray mark automatically:
      ```bash
      python3 <tool_dir>/generate_diff.py \
@@ -146,3 +146,7 @@ Verify the repository works end-to-end on your machine:
 ```bash
 python3 tests/smoke_test.py
 ```
+
+
+### Multi-Target Relocation Verification (`jumpToNotes`)
+- For any deletion, split, merge, or relocation affecting multiple locations, use `jumpToNotes: [{"noteId": "...", "label": "核实移入：第 X 节 ↗"}, ...]` on the card so every source and destination can be verified one by one (backward-compatible with single `jumpToNote`). `--strict` validates that all targets exist and form bidirectional links.

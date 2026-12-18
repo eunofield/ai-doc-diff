@@ -2172,15 +2172,28 @@ def audit_notes_and_rules(
             )
 
     for nid, note in note_by_id.items():
-        target = str(note.get("jumpToNote", "")).strip()
-        if target:
+        def _extract_targets(n_obj):
+            t_ids = []
+            raw_list = n_obj.get("jumpToNotes")
+            if isinstance(raw_list, list):
+                for entry in raw_list:
+                    if isinstance(entry, str) and entry.strip():
+                        t_ids.append(entry.strip())
+                    elif isinstance(entry, dict) and str(entry.get("noteId", "")).strip():
+                        t_ids.append(str(entry["noteId"]).strip())
+            single = str(n_obj.get("jumpToNote", "")).strip()
+            if single and single not in t_ids:
+                t_ids.append(single)
+            return t_ids
+
+        for target in _extract_targets(note):
             if target not in note_by_id:
-                warnings.append(f"旁注 {nid} 的 jumpToNote='{target}' 不存在")
+                warnings.append(f"旁注 {nid} 的跳转目标 '{target}' 不存在")
             else:
-                back = str(note_by_id[target].get("jumpToNote", "")).strip()
-                if back != nid:
+                back_targets = _extract_targets(note_by_id[target])
+                if nid not in back_targets:
                     warnings.append(
-                        f"旁注 {nid} -> {target} 仅为单向跳转（建议在 {target} 中补充 jumpToNote='{nid}' 形成双向核验）"
+                        f"旁注 {nid} -> {target} 仅为单向跳转（建议在 {target} 中补充 jumpToNotes/jumpToNote 指向 '{nid}' 形成双向核验）"
                     )
 
     for rule in rules:
@@ -2227,7 +2240,7 @@ def extract_review_state(path: Path) -> Dict[str, object]:
 
 
 def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
-    """整理供 AI Agent 直接读取的审阅摘要（已认可锁定项 + 待调整意见 + 已审阅章节）。"""
+    """整理供 AI Agent 直接读取的审阅摘要（已接受锁定项 + 需修改意见 + 已审阅章节）。"""
     notes = state.get("notes") if isinstance(state.get("notes"), dict) else {}
     sections = state.get("sections") if isinstance(state.get("sections"), dict) else {}
     approved = []
@@ -2279,7 +2292,7 @@ def main() -> None:
     )
     parser.add_argument("--notes", type=Path, help="可选：自定义修改旁批 JSON 文件")
     parser.add_argument("--rules", type=Path, help="可选：全局可复用批注规则 JSON 文件")
-    parser.add_argument("--prev-review", type=Path, help="可选：继承上一轮已保存 HTML（或 JSON）中的审阅状态（已认可/待调整与批注）")
+    parser.add_argument("--prev-review", type=Path, help="可选：继承上一轮已保存 HTML（或 JSON）中的审阅状态（接受/需修改与批注）")
     parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
     parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复或断链时退出报错）")
     parser.add_argument("--list-sections", action="store_true", help="仅以 JSON 输出对齐后的章节编号与标题（供生成 notes.json 前定位 section），不生成 HTML")
@@ -2414,7 +2427,10 @@ def main() -> None:
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(out_html, encoding="utf-8")
     threads = {str(n.get("thread")) for n in notes if n.get("thread")}
-    jumps = sum(1 for n in notes if n.get("jumpToNote") or n.get("jumpTo"))
+    jumps = sum(
+        (len(n.get("jumpToNotes")) if isinstance(n.get("jumpToNotes"), list) and n.get("jumpToNotes") else (1 if (n.get("jumpToNote") or n.get("jumpTo")) else 0))
+        for n in notes
+    )
     print(
         f"Generated {args.out} ({len(out_html):,} bytes, {len(aligned)} sections, "
         f"{len(notes)} curated notes, {len(threads)} threads, {jumps} jump links)"

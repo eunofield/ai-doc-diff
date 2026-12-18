@@ -1357,19 +1357,30 @@ del.is-review-approved {
   color: var(--muted, #64748b);
   margin-right: 3px;
 }
+.mn-jump-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 5px;
+}
 .mn-jump {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin-left: 4px;
-  padding: 0 6px;
+  padding: 2px 7px;
   border-radius: 999px;
   border: 1px solid var(--mn-c, #93c5fd);
   background: var(--surface, #ffffff);
   color: var(--mn-c, #1d4ed8);
   font-size: 11px;
+  line-height: 1.35;
   text-decoration: none;
   cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.mn-jump:hover {
+  background: var(--mn-c, #2563eb);
+  color: #ffffff;
 }
 
 .mn-actions {
@@ -3383,14 +3394,137 @@ body.margin-notes-off .tb-rail-tabs {
   background: var(--surface-2, #f1f5f9);
   color: var(--accent, #2563eb);
 }
+.tb-body-search,
+.tb-mn-search {
+  position: relative;
+}
+.search-dropdown {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 380px;
+  max-width: min(380px, 86vw);
+  max-height: 360px;
+  overflow-y: auto;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  z-index: 960;
+  padding: 4px;
+  text-align: left;
+}
+.search-dropdown.is-open {
+  display: block;
+}
+.search-dd-head {
+  font-size: 11px;
+  color: var(--muted, #64748b);
+  padding: 5px 8px 6px;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+  margin-bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.search-dd-empty {
+  padding: 12px 10px;
+  font-size: 12px;
+  color: var(--muted, #64748b);
+  text-align: center;
+}
+.search-dd-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  padding: 7px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  color: var(--text, #1e293b);
+  transition: background 0.12s ease;
+}
+.search-dd-item:hover {
+  background: var(--surface-2, #f1f5f9);
+}
+.search-dd-item.is-active {
+  background: rgba(37, 99, 235, 0.10);
+  outline: 1.5px solid rgba(37, 99, 235, 0.45);
+}
+.search-dd-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--muted, #64748b);
+  margin-bottom: 3px;
+}
+.search-dd-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  background: var(--surface-2, #e2e8f0);
+  color: var(--text, #334155);
+}
+.search-dd-sec {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.search-dd-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text, #0f172a);
+  margin-bottom: 2px;
+}
+.search-dd-snip {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-soft, #475569);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.search-kw-hl {
+  background: #fde047;
+  color: #1e293b;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+@keyframes searchPulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+  70% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
 .body-search-hit {
-  outline: 2px solid rgba(245, 158, 11, 0.55);
-  outline-offset: 3px;
+  outline: 1.5px dashed rgba(245, 158, 11, 0.55);
+  outline-offset: 2px;
   border-radius: 4px;
 }
 .body-search-hit.body-search-current {
-  outline: 2.5px solid #2563eb;
-  background: rgba(37, 99, 235, 0.08) !important;
+  outline: 2.5px solid #d97706;
+  outline-offset: 3px;
+  background: rgba(254, 240, 138, 0.34) !important;
+  animation: searchPulse 0.9s ease-out 1;
+}
+mark.body-search-kw-active {
+  background: #facc15;
+  color: #0f172a;
+  padding: 1px 3px;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1.5px rgba(217, 119, 6, 0.55);
+  font-weight: 600;
 }
 
 </style>
@@ -3451,9 +3585,10 @@ window.MathJax = {
             <button type="button" class="body-search-btn" id="body-search-next" aria-label="下一处">▼</button>
             <button type="button" class="body-search-btn" id="body-search-close" aria-label="清空正文搜索">✕</button>
           </span>
+          <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
         <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
-        <button class="btn-standalone" id="btn-save-review" data-tip="将当前审阅状态（已认可/待调整与修改意见）保存进这份 HTML 文件，便于发给他人或交给 AI 直接读取">💾 保存</button>
+        <button class="btn-standalone" id="btn-save-review" data-tip="将当前审阅状态（接受/需修改与修改意见）保存进这份 HTML 文件，便于发给他人或交给 AI 直接读取">💾 保存</button>
         <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
       </div>
       <div class="tb-group tb-rail-tabs">
@@ -3464,6 +3599,7 @@ window.MathJax = {
           </div>
           <span class="mn-rail-count-pill" id="mn-search-count">0</span>
           <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
+          <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
         </div>
         <div class="tb-filter-wrap">
           <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" data-tip="按修改阶段与修改批次筛选右侧旁注">修改阶段 ▾</button>
@@ -4196,6 +4332,7 @@ updateProg();
           reason: cn.reason,
           provenance: cn.provenance || '',
           jumpToNote: cn.jumpToNote || '',
+          jumpToNotes: Array.isArray(cn.jumpToNotes) ? cn.jumpToNotes : [],
           jumpTo: cn.jumpTo || '',
           thread: cn.thread || '',
           threadLabel: cn.threadLabel || '',
@@ -4473,7 +4610,7 @@ updateProg();
         top.appendChild(pill);
       }
       pill.className = 'mn-status-pill ' + (rec.status === 'approved' ? 'is-approved' : 'is-revise');
-      pill.textContent = rec.status === 'approved' ? '✓ 已认可' : '✎ 待调整';
+      pill.textContent = rec.status === 'approved' ? '✓ 接受' : '✎ 需修改';
     });
   }
 
@@ -4596,10 +4733,35 @@ updateProg();
     const kind = inst.changeKind || 'mod';
     const provText = inst.provenance || (kind === 'del' ? '整段删除（不再保留）' : (kind === 'ins' ? '全新撰写' : ''));
     const provLabel = kind === 'del' ? '去向：' : (kind === 'ins' ? '由来：' : '去向/由来：');
-    const jumpLabel = kind === 'del' ? '跳去核实 ↗' : (kind === 'ins' ? '查看原处 ↗' : '跳至关联处 ↗');
-    const jumpHtml = inst.jumpToNote
-      ? `<button type="button" class="mn-jump" data-jump-note="${escapeHtml(inst.jumpToNote)}">${jumpLabel}</button>`
-      : (inst.jumpTo ? `<a href="#${inst.jumpTo}" class="mn-jump" data-jump="${inst.jumpTo}">跳至目标节 ↗</a>` : '');
+    const defaultJumpLabel = kind === 'del' ? '跳去核实 ↗' : (kind === 'ins' ? '查看原处 ↗' : '跳至关联处 ↗');
+    const getJumpTargets = (item) => {
+      const list = [];
+      const seen = new Set();
+      if (Array.isArray(item.jumpToNotes)) {
+        item.jumpToNotes.forEach(entry => {
+          if (typeof entry === 'string' && entry.trim()) {
+            const nid = entry.trim();
+            if (!seen.has(nid)) { seen.add(nid); list.push({ noteId: nid, label: defaultJumpLabel }); }
+          } else if (entry && typeof entry === 'object' && entry.noteId) {
+            const nid = String(entry.noteId).trim();
+            if (nid && !seen.has(nid)) {
+              seen.add(nid);
+              list.push({ noteId: nid, label: String(entry.label || defaultJumpLabel) });
+            }
+          }
+        });
+      }
+      if (item.jumpToNote && !seen.has(String(item.jumpToNote).trim())) {
+        const nid = String(item.jumpToNote).trim();
+        seen.add(nid);
+        list.push({ noteId: nid, label: defaultJumpLabel });
+      }
+      return list;
+    };
+    const jumpTargets = getJumpTargets(inst);
+    const jumpHtml = jumpTargets.length
+      ? `<div class="mn-jump-list">${jumpTargets.map(t => `<button type="button" class="mn-jump" data-jump-note="${escapeHtml(t.noteId)}">${escapeHtml(t.label)}</button>`).join('')}</div>`
+      : (inst.jumpTo ? `<div class="mn-jump-list"><a href="#${inst.jumpTo}" class="mn-jump" data-jump="${inst.jumpTo}">跳至目标节 ↗</a></div>` : '');
 
     const showDest = !provText && inst.destination && !/^保留原位/.test(String(inst.destination).trim());
     const provHtml = (provText || jumpHtml)
@@ -4628,8 +4790,8 @@ updateProg();
       ${snipHtml}
       <div class="mn-row"><span class="mn-k">原因：</span>${escapeHtml(inst.reason)}</div>
       <div class="mn-actions">
-        <button type="button" class="mn-act-btn mn-act-approve" title="标记为已认可（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 已认可</button>
-        <button type="button" class="mn-act-btn mn-act-revise" title="标记为待调整并填写修改意见">✎ 待调整</button>
+        <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 接受</button>
+        <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">✎ 需修改</button>
       </div>
       <div class="mn-memo-wrap">
         <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
@@ -4647,14 +4809,13 @@ updateProg();
       }
     });
 
-    const jumpLink = card.querySelector('.mn-jump');
-    if (jumpLink) {
+    card.querySelectorAll('.mn-jump').forEach(jumpLink => {
       jumpLink.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         performJumpWithReturn(inst, jumpLink.dataset.jumpNote || '', jumpLink.dataset.jump || '');
       });
-    }
+    });
 
     const btnApprove = card.querySelector('.mn-act-approve');
     const btnRevise = card.querySelector('.mn-act-revise');
@@ -4713,6 +4874,7 @@ updateProg();
           reason: cn.reason,
           provenance: cn.provenance || '',
           jumpToNote: cn.jumpToNote || '',
+          jumpToNotes: Array.isArray(cn.jumpToNotes) ? cn.jumpToNotes : [],
           jumpTo: cn.jumpTo || '',
           thread: cn.thread || '',
           threadLabel: cn.threadLabel || '',
@@ -4858,6 +5020,7 @@ updateProg();
           reason: rule.reason,
           provenance: rule.provenance || '',
           jumpToNote: rule.jumpToNote || '',
+          jumpToNotes: Array.isArray(rule.jumpToNotes) ? rule.jumpToNotes : [],
           jumpTo: rule.jumpTo || '',
           thread: rule.thread || '',
           threadLabel: rule.threadLabel || '',
@@ -6219,8 +6382,8 @@ updateProg();
     const buildItemBtn = (inst) => {
       const rec = getNoteReview(inst);
       const pillHtml = rec.status === 'approved'
-        ? '<span class="mn-status-pill is-approved">✓ 已认可</span>'
-        : (rec.status === 'revise' ? '<span class="mn-status-pill is-revise">✎ 待调整</span>' : '');
+        ? '<span class="mn-status-pill is-approved">✓ 接受</span>'
+        : (rec.status === 'revise' ? '<span class="mn-status-pill is-revise">✎ 需修改</span>' : '');
       const btn = document.createElement('div');
       btn.className = 'mn-search-item' + (rec.status === 'approved' ? ' is-review-approved' : '');
       btn.setAttribute('role', 'button');
@@ -6237,9 +6400,30 @@ updateProg();
         </div>
         <div class="mn-search-item-title">${escapeHtml(inst.title)}</div>
         <div class="mn-search-reason">${escapeHtml(inst.reason)}</div>
+        ${(() => {
+          const defLbl = inst.kind === 'del' ? '跳去核实 ↗' : (inst.kind === 'ins' ? '查看原处 ↗' : '跳至关联处 ↗');
+          const tList = [];
+          const tSeen = new Set();
+          if (Array.isArray(inst.jumpToNotes)) {
+            inst.jumpToNotes.forEach(entry => {
+              if (typeof entry === 'string' && entry.trim() && !tSeen.has(entry.trim())) {
+                tSeen.add(entry.trim()); tList.push({ noteId: entry.trim(), label: defLbl });
+              } else if (entry && entry.noteId && !tSeen.has(String(entry.noteId).trim())) {
+                const nid = String(entry.noteId).trim();
+                tSeen.add(nid); tList.push({ noteId: nid, label: String(entry.label || defLbl) });
+              }
+            });
+          }
+          if (inst.jumpToNote && !tSeen.has(String(inst.jumpToNote).trim())) {
+            tSeen.add(String(inst.jumpToNote).trim());
+            tList.push({ noteId: String(inst.jumpToNote).trim(), label: defLbl });
+          }
+          if (!tList.length) return '';
+          return `<div class="mn-jump-list">${tList.map(t => `<button type="button" class="mn-jump" data-jump-note="${escapeHtml(t.noteId)}">${escapeHtml(t.label)}</button>`).join('')}</div>`;
+        })()}
         <div class="mn-actions">
-          <button type="button" class="mn-act-btn mn-act-approve" title="标记为已认可（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 已认可</button>
-          <button type="button" class="mn-act-btn mn-act-revise" title="标记为待调整并填写修改意见">✎ 待调整</button>
+          <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 接受</button>
+          <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">✎ 需修改</button>
         </div>
         <div class="mn-memo-wrap">
           <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
@@ -6250,6 +6434,13 @@ updateProg();
       btn.addEventListener('click', (e) => {
         if (e.target.closest('button, a, textarea, .mn-actions, .mn-memo-wrap')) return;
         jumpToNoteInstance(inst);
+      });
+      btn.querySelectorAll('.mn-jump').forEach(jumpLink => {
+        jumpLink.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          performJumpWithReturn(inst, jumpLink.dataset.jumpNote || '', jumpLink.dataset.jump || '');
+        });
       });
       const btnApprove = btn.querySelector('.mn-act-approve');
       const btnRevise = btn.querySelector('.mn-act-revise');
@@ -6621,10 +6812,77 @@ updateProg();
   }
   if (btnNotesSearchClose) btnNotesSearchClose.addEventListener('click', () => setSearchDrawerOpen(false));
   if (searchBackdrop) searchBackdrop.addEventListener('click', () => setSearchDrawerOpen(false));
-  if (searchInput) searchInput.addEventListener('input', renderSearchResults);
+  const mnSearchDropdown = document.getElementById('mn-search-dropdown');
+  const closeMnSearchDropdown = () => {
+    if (mnSearchDropdown) mnSearchDropdown.classList.remove('is-open');
+  };
+  const renderMnSearchDropdown = () => {
+    if (!mnSearchDropdown || !searchInput) return;
+    const rawQ = searchInput.value.trim();
+    const q = rawQ.toLowerCase();
+    if (!q) {
+      mnSearchDropdown.innerHTML = '';
+      mnSearchDropdown.classList.remove('is-open');
+      return;
+    }
+    const matched = noteInstances.filter(inst => {
+      const hay = `${inst.title} ${inst.action} ${inst.reason} ${inst.round} ${inst.secTitle} ${inst.provenance || ''}`.toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (!matched.length) {
+      mnSearchDropdown.innerHTML = `<div class="search-dd-empty">未在旁注中找到 “${escapeHtml(rawQ)}”</div>`;
+      mnSearchDropdown.classList.add('is-open');
+      return;
+    }
+    const hlText = (str) => {
+      const s = String(str || '');
+      const pos = s.toLowerCase().indexOf(q);
+      if (pos < 0) return escapeHtml(s);
+      return escapeHtml(s.slice(0, pos))
+        + `<mark class="search-kw-hl">${escapeHtml(s.slice(pos, pos + q.length))}</mark>`
+        + escapeHtml(s.slice(pos + q.length));
+    };
+    const head = `<div class="search-dd-head"><span>旁注共匹配 ${matched.length} 条（点击跳转并高亮）</span><span>Esc 关闭</span></div>`;
+    const itemsHtml = matched.map(inst => `
+      <button type="button" class="search-dd-item" data-note-id="${escapeHtml(inst.id)}" data-color="${inst.colorIdx}">
+        <div class="search-dd-meta">
+          <span class="search-dd-badge" style="background:var(--mn-c, #2563eb);color:#fff;">${inst.num}</span>
+          <span class="search-dd-sec">${escapeHtml(inst.secTitle)}</span>
+        </div>
+        <div class="search-dd-title">${hlText(inst.title)}</div>
+        <div class="search-dd-snip">${hlText(inst.reason || inst.action)}</div>
+      </button>
+    `).join('');
+    mnSearchDropdown.innerHTML = head + itemsHtml;
+    mnSearchDropdown.classList.add('is-open');
+    mnSearchDropdown.querySelectorAll('.search-dd-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const inst = noteInstances.find(x => x.id === btn.dataset.noteId);
+        if (inst) jumpToNoteInstance(inst);
+        closeMnSearchDropdown();
+      });
+    });
+  };
+  if (searchInput) {
+    searchInput.addEventListener('input', () => {
+      renderSearchResults();
+      renderMnSearchDropdown();
+    });
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim()) renderMnSearchDropdown();
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMnSearchDropdown();
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.tb-mn-search')) closeMnSearchDropdown();
+  });
   if (searchClear) {
     searchClear.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
+      closeMnSearchDropdown();
       renderSearchResults();
       if (searchInput) searchInput.focus();
     });
@@ -6990,33 +7248,142 @@ updateProg();
     const prevBtn = document.getElementById('body-search-prev');
     const nextBtn = document.getElementById('body-search-next');
     const closeBtn = document.getElementById('body-search-close');
+    const dropdown = document.getElementById('body-search-dropdown');
     if (!bar || !input) return;
 
     let hits = [];
     let idx = -1;
+    let lastQuery = '';
+
+    const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const buildSnippetHtml = (text, q) => {
+      const clean = String(text || '').replace(/\s+/g, ' ').trim();
+      const pos = clean.toLowerCase().indexOf(q);
+      if (pos < 0) return escHtml(clean.slice(0, 100));
+      const start = Math.max(0, pos - 28);
+      const end = Math.min(clean.length, pos + q.length + 52);
+      const pre = (start > 0 ? '…' : '') + escHtml(clean.slice(start, pos));
+      const mid = `<mark class="search-kw-hl">${escHtml(clean.slice(pos, pos + q.length))}</mark>`;
+      const post = escHtml(clean.slice(pos + q.length, end)) + (end < clean.length ? '…' : '');
+      return pre + mid + post;
+    };
+
+    const unwrapKeywordMarks = () => {
+      document.querySelectorAll('mark.body-search-kw-active').forEach(mk => {
+        const parent = mk.parentNode;
+        if (parent) {
+          parent.replaceChild(document.createTextNode(mk.textContent || ''), mk);
+          parent.normalize();
+        }
+      });
+    };
+
+    const highlightKeywordInNode = (root, q) => {
+      if (!root || !q) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          const p = node.parentElement;
+          if (!p || p.closest('script, style, mjx-container, .MathJax, .mn-sup-pin, .mn-pin')) return NodeFilter.FILTER_REJECT;
+          return node.nodeValue.toLowerCase().indexOf(q) !== -1 ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+        }
+      });
+      const textNodes = [];
+      let n;
+      while ((n = walker.nextNode())) textNodes.push(n);
+      textNodes.forEach(tn => {
+        const val = tn.nodeValue;
+        const lower = val.toLowerCase();
+        let cur = 0;
+        const frag = document.createDocumentFragment();
+        let pos;
+        while ((pos = lower.indexOf(q, cur)) !== -1) {
+          if (pos > cur) frag.appendChild(document.createTextNode(val.slice(cur, pos)));
+          const mk = document.createElement('mark');
+          mk.className = 'body-search-kw-active';
+          mk.textContent = val.slice(pos, pos + q.length);
+          frag.appendChild(mk);
+          cur = pos + q.length;
+        }
+        if (cur < val.length) frag.appendChild(document.createTextNode(val.slice(cur)));
+        if (tn.parentNode) tn.parentNode.replaceChild(frag, tn);
+      });
+    };
+
+    const closeDropdown = () => {
+      if (dropdown) dropdown.classList.remove('is-open');
+    };
+
+    const renderDropdown = (q) => {
+      if (!dropdown) return;
+      if (!q) {
+        dropdown.innerHTML = '';
+        dropdown.classList.remove('is-open');
+        return;
+      }
+      if (!hits.length) {
+        dropdown.innerHTML = `<div class="search-dd-empty">未在正文中找到 “${escHtml(q)}”</div>`;
+        dropdown.classList.add('is-open');
+        return;
+      }
+      const head = `<div class="search-dd-head"><span>正文共匹配 ${hits.length} 处（点击定位并高亮）</span><span>Esc 关闭</span></div>`;
+      const itemsHtml = hits.map((el, i) => {
+        const sec = el.closest('details.file-card');
+        const secTitle = sec ? (sec.querySelector('.sec-title')?.textContent || sec.id || '正文') : '正文';
+        const activeCls = i === idx ? ' is-active' : '';
+        return `<button type="button" class="search-dd-item${activeCls}" data-hit-idx="${i}">
+          <div class="search-dd-meta"><span class="search-dd-badge">${i + 1}</span><span class="search-dd-sec">${escHtml(secTitle)}</span></div>
+          <div class="search-dd-snip">${buildSnippetHtml(el.textContent || '', q)}</div>
+        </button>`;
+      }).join('');
+      dropdown.innerHTML = head + itemsHtml;
+      dropdown.classList.add('is-open');
+      dropdown.querySelectorAll('.search-dd-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const targetIdx = Number(btn.dataset.hitIdx);
+          focusHit(targetIdx, true);
+          closeDropdown();
+        });
+      });
+    };
 
     const clearHits = () => {
+      unwrapKeywordMarks();
       hits.forEach(el => el.classList.remove('body-search-hit', 'body-search-current'));
       hits = [];
       idx = -1;
+      lastQuery = '';
       if (countEl) countEl.textContent = '0/0';
+      if (dropdown) { dropdown.innerHTML = ''; dropdown.classList.remove('is-open'); }
     };
 
-    const focusHit = (newIdx) => {
+    const focusHit = (newIdx, doScroll = true) => {
       if (!hits.length) return;
+      unwrapKeywordMarks();
       hits.forEach(el => el.classList.remove('body-search-current'));
       idx = ((newIdx % hits.length) + hits.length) % hits.length;
       const target = hits[idx];
       const sec = target.closest('details.file-card');
       if (sec && !sec.open) sec.open = true;
       target.classList.add('body-search-current');
-      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      highlightKeywordInNode(target, lastQuery);
+      if (doScroll) {
+        const firstMark = target.querySelector('mark.body-search-kw-active') || target;
+        firstMark.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       if (countEl) countEl.textContent = `${idx + 1}/${hits.length}`;
+      if (dropdown && dropdown.classList.contains('is-open')) {
+        dropdown.querySelectorAll('.search-dd-item').forEach((item, i) => {
+          item.classList.toggle('is-active', i === idx);
+        });
+      }
     };
 
     const runSearch = () => {
       clearHits();
       const q = input.value.trim().toLowerCase();
+      lastQuery = q;
       bar.classList.toggle('has-query', !!q);
       if (!q) return;
       const scope = document.body.classList.contains('layout-unified')
@@ -7029,11 +7396,8 @@ updateProg();
           hits.push(el);
         }
       });
-      if (hits.length) {
-        focusHit(0);
-      } else if (countEl) {
-        countEl.textContent = '0/0';
-      }
+      if (countEl) countEl.textContent = hits.length ? `0/${hits.length}` : '0/0';
+      renderDropdown(q);
     };
 
     const resetSearch = () => {
@@ -7044,16 +7408,29 @@ updateProg();
     };
 
     if (closeBtn) closeBtn.addEventListener('click', resetSearch);
-    if (nextBtn) nextBtn.addEventListener('click', () => focusHit(idx + 1));
-    if (prevBtn) prevBtn.addEventListener('click', () => focusHit(idx - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => focusHit(idx < 0 ? 0 : idx + 1, true));
+    if (prevBtn) prevBtn.addEventListener('click', () => focusHit(idx < 0 ? hits.length - 1 : idx - 1, true));
     input.addEventListener('input', runSearch);
+    input.addEventListener('focus', () => {
+      if (lastQuery && dropdown && dropdown.innerHTML) dropdown.classList.add('is-open');
+    });
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        focusHit(e.shiftKey ? idx - 1 : idx + 1);
+        if (hits.length) {
+          focusHit(idx < 0 ? 0 : (e.shiftKey ? idx - 1 : idx + 1), true);
+          closeDropdown();
+        }
       } else if (e.key === 'Escape') {
-        resetSearch();
+        if (dropdown && dropdown.classList.contains('is-open')) {
+          closeDropdown();
+        } else {
+          resetSearch();
+        }
       }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#body-search-bar')) closeDropdown();
     });
   })();
 
