@@ -5830,35 +5830,14 @@ updateProg();
 
   function syncFilterToDocument(filtered, isFiltered) {
     const matchedIds = new Set(filtered.map(inst => inst.id));
-    const unifiedColor = activeThreadId && THREAD_COLORS.has(activeThreadId)
-      ? String(THREAD_COLORS.get(activeThreadId))
-      : null;
-
-    const applyColor = (el, isMatched) => {
-      if (!el.dataset.origColor && el.dataset.color !== undefined) {
-        el.dataset.origColor = el.dataset.color;
-      }
-      if (unifiedColor !== null && isMatched) {
-        el.dataset.color = unifiedColor;
-      } else if (el.dataset.origColor !== undefined) {
-        el.dataset.color = el.dataset.origColor;
-      }
-    };
 
     document.querySelectorAll('.mn-card[data-note-id]').forEach(card => {
       const hit = matchedIds.has(card.dataset.noteId);
       card.classList.toggle('mn-filtered-out', isFiltered && !hit);
-      applyColor(card, hit);
     });
     document.querySelectorAll('.mn-inline-mark[data-note-id], .mn-scope ins[data-note-id], .mn-scope del[data-note-id], .mp-math-diff-block[data-note-id]').forEach(el => {
       const hit = matchedIds.has(el.dataset.noteId);
       el.classList.toggle('mn-filtered-out', isFiltered && !hit);
-      applyColor(el, hit);
-    });
-    document.querySelectorAll('.mn-scope[data-note-id]').forEach(sc => {
-      const ids = (sc.dataset.noteIds ? sc.dataset.noteIds.split(',') : [sc.dataset.noteId]).filter(Boolean);
-      const hit = ids.some(id => matchedIds.has(id));
-      applyColor(sc, hit);
     });
     if (btnNotesSearch) {
       btnNotesSearch.textContent = isFiltered
