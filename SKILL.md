@@ -150,3 +150,6 @@ python3 tests/smoke_test.py
 
 ### Multi-Target Relocation Verification (`jumpToNotes`)
 - For any deletion, split, merge, or relocation affecting multiple locations, use `jumpToNotes: [{"noteId": "...", "label": "核实移入：第 X 节 ↗"}, ...]` on the card so every source and destination can be verified one by one (backward-compatible with single `jumpToNote`). `--strict` validates that all targets exist and form bidirectional links.
+
+### Auto-Regenerate After Every Completed Edit
+- During iterative human-AI collaboration, **immediately regenerate the target diff HTML after completing every edit** (passing `--prev-review <current_review.html>` to inherit review state and `--strict` to validate links), rather than waiting for the user to ask. Because the HTML persists the current view tab, filters, layout mode, right-rail scroll position, and pinned note across reloads, the user only needs to refresh their browser tab to inspect the update seamlessly.
