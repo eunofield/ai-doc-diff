@@ -19,8 +19,8 @@
 
 ## 核心特点
 
-- **已认可浅灰印记 + 单文件 HTML 自保存闭环**：每张旁注卡片支持点击「✓ 已认可」或「✎ 待调整」并直接写下修改意见。标记「✓ 已认可」后，正文高亮（覆盖行内标改、左右分栏、上下对照三种视图）与右侧卡片同步退为浅灰底印记，既保留“此处已改过并确认”的记录，又让视线聚焦在剩余未审或待调整的彩色高亮上；点顶栏「💾 保存」即可将全部审阅状态与意见写回同一份 HTML 文件，无需另行导出 Markdown，直接交给 AI 读取或发给合作者查看。
-- **多轮审阅继承与 AI 直接读取**：提供 `--read-review <已保存.html>` 提取 JSON 审阅摘要（明确区分已认可锁定项与待调整意见），并提供 `--prev-review <上一轮.html>` 在下一轮生成新 Diff 时延续上一轮的已认可浅灰印记与批注。
+- **已接受浅灰印记 + 单文件 HTML 自保存闭环**：每张旁注卡片支持点击「✓ 接受」或「✎ 需修改」并直接写下修改意见。标记「✓ 接受」后，正文高亮（覆盖行内标改、左右分栏、上下对照三种视图）与右侧卡片同步退为浅灰底印记，既保留“此处已改过并确认”的记录，又让视线聚焦在剩余未审或需修改的彩色高亮上；点顶栏「💾 保存」即可将全部审阅状态与意见写回同一份 HTML 文件，无需另行导出 Markdown，直接交给 AI 读取或发给合作者查看。
+- **多轮审阅继承与 AI 直接读取**：提供 `--read-review <已保存.html>` 提取 JSON 审阅摘要（明确区分已接受锁定项与需修改意见），并提供 `--prev-review <上一轮.html>` 在下一轮生成新 Diff 时延续上一轮的已接受浅灰印记与批注。
 - **AI 改稿审校 + 工作协作交接双适用**：既可结合 Git 追踪多轮改稿历史，也支持不依赖 Git 直接对比任意两份文件。输出完全自包含的单文件 `.html`，发给合作者、导师、编辑或同事后无需安装任何软件，浏览器双击即可看到正文改动、修改理由与统一评审意见。
 - **连续手稿排版与三视图切换**：支持「行内标改」「左右分栏」「上下对照」三种正文视图，保持连续手稿阅读体验；精确高亮发生增删改的字词句（同节纯移位段落不标亮），删除统一采用红色删除线，修改前与修改后配对使用同色荧光底色。
 - **6 色冷暖交替荧光序列 + 顶栏一体化筛选**：采用高色差冷暖交替 6 色序列（荧光黄 → 荧光青蓝 → 荧光玫粉 → 荧光绿 → 荧光橙 → 荧光紫）；桌面与横屏平板端将旁注搜索、修改阶段/批次筛选与「文章顺序 / 修改脉络 / 修改时间」视角切换整合在单行顶栏，释放右侧旁注栏完整阅读高度。
@@ -31,7 +31,7 @@
 
 本仓库已开启 GitHub Template（可直接点击主页 **Use this template** 复用），并在根目录内置面向 AI Agent 的标准操作协议 [`SKILL.md`](SKILL.md)。无需手动研究 CLI 参数，只需把下面的提示词与仓库链接直接发给你的 AI Agent（Antigravity / Claude Code / Cursor / Codex 等）：
 
-> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word `.docx`/`.doc`、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 `--list-sections` 核对章节 ID，再严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 `--read-review` 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 `--prev-review` 继承审阅状态生成新一轮审校页。
+> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word `.docx`/`.doc`、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 `--list-sections` 核对章节 ID，再严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 `--read-review` 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），修改完成后通过 `--prev-review` 继承审阅状态生成新一轮审校页。
 
 ## 配置后的日常使用指南（按场景发指令）
 
@@ -44,7 +44,7 @@
 3. **两份文件协作交接（不依赖 Git）**
    > 请用 `ai-doc-diff` 对比《原稿.docx》和《新稿.docx》，为主要改动写清修改理由和跨节脉络，输出单个 HTML 文件方便我发给同事/导师审阅。
 4. **读取已保存 HTML 意见、进入下一轮修改**
-   > 我已经在审校页里标记了「✓ 已认可」和「✎ 待调整」意见并保存了 HTML，请用 `--read-review` 读取这份审校页，保留已认可段落不变、只按待调整意见继续修改，并用 `--prev-review` 生成新一轮审校页。
+   > 我已经在审校页里标记了「✓ 接受」和「✎ 需修改」意见并保存了 HTML，请用 `--read-review` 读取这份审校页，保留已接受段落不变、只按需修改意见继续修改，并用 `--prev-review` 生成新一轮审校页。
 
 ## 快速开始
 
@@ -84,7 +84,7 @@ python3 generate_diff.py \
 # 读取用户在审校页点击「💾 保存」后的审阅摘要（供 AI Agent 直接解析）
 python3 generate_diff.py --read-review review.html
 
-# 生成新一轮审校页，并继承上一轮的「✓ 已认可」浅灰印记与批注
+# 生成新一轮审校页，并继承上一轮的「✓ 接受」浅灰印记与批注
 python3 generate_diff.py \
   --old draft_v1.docx \
   --new draft_v3.docx \
@@ -142,7 +142,7 @@ python3 generate_diff.py \
 
 - `SKILL.md`：面向 AI Agent 的一键配置、工作流与 `--notes` / `--rules` / `--read-review` / `--prev-review` 完整协议
 - `generate_diff.py`：核心 CLI 生成脚本（支持多格式对照、Git 区间、`--list-sections`、`--strict` 质检、`--read-review` 与 `--prev-review`）
-- `template.html`：单文件前端模板（连续手稿三视图、6 色原子意图荧光、单行顶栏筛选、已认可浅灰印记、单文件 HTML 自保存与双向跳转引擎）
+- `template.html`：单文件前端模板（连续手稿三视图、6 色原子意图荧光、单行顶栏筛选、已接受浅灰印记、单文件 HTML 自保存与双向跳转引擎）
 - `docs/`：静态项目主页与在线 Demo（Cloudflare Pages 输出目录：`docs`，构建命令留空，自定义域名 `diff.eunofield.com`）
 - `examples/`：完整虚构示例（含 `sample_old.md`、`sample_new.md`、`sample_notes.json`、`sample_rules.json` 及生成的 `demo_review.html`）
 - `tests/`：`smoke_test.py` 与 `test_formats.py` 标准库回归测试集

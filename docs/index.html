@@ -6,7 +6,7 @@
   <title>AI Doc Diff：让 AI 改过的每一处文档都清晰可核</title>
   <meta name="description" content="免费开源、无需懂电脑技术：把修改前后的 Word、纯文本、网页、PDF 等文稿变成一个双击就能打开的审校网页，左看正文改动、右看修改理由，审完直接存回同一份网页。">
   <meta property="og:title" content="AI Doc Diff · Eunofield">
-  <meta property="og:description" content="左文右注、彩色高亮、已认可自动变浅灰、修改意见直接存回同一份网页，发给 AI 继续改或发给同事查看都方便。">
+  <meta property="og:description" content="左文右注、彩色高亮、已接受自动变浅灰、修改意见直接存回同一份网页，发给 AI 继续改或发给同事查看都方便。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://diff.eunofield.com">
   <link rel="canonical" href="https://diff.eunofield.com/">
@@ -55,7 +55,7 @@
           <div class="wb-bar">
             <div class="wb-bar-left">
               <span class="wb-filename" data-i18n="wb_filename">文章审校页.html</span>
-              <span class="wb-hint" data-i18n="wb_hint">试试点击右侧「✓ 已认可」或「✎ 待调整」</span>
+              <span class="wb-hint" data-i18n="wb_hint">试试点击右侧「✓ 接受」或「✎ 需修改」</span>
             </div>
             <div class="wb-bar-right">
               <span class="wb-save-pill" id="wb-save-pill" data-i18n="wb_saved">💾 已保存</span>
@@ -83,8 +83,8 @@
                 </div>
                 <p class="wb-note-reason" data-i18n="mock_reason_1">「底层引擎」带有明显的 AI 套话感，改为直白平实的表述更贴合原文语风。</p>
                 <div class="wb-note-actions">
-                  <button type="button" class="wb-act" data-wb-act="approve" data-wb-target="1" data-i18n="wb_btn_approve">✓ 已认可</button>
-                  <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="1" data-i18n="wb_btn_revise">✎ 待调整</button>
+                  <button type="button" class="wb-act" data-wb-act="approve" data-wb-target="1" data-i18n="wb_btn_approve">✓ 接受</button>
+                  <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="1" data-i18n="wb_btn_revise">✎ 需修改</button>
                 </div>
                 <div class="wb-memo" data-wb-memo="1">
                   <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后交给 AI 读取…">
@@ -98,8 +98,8 @@
                 </div>
                 <p class="wb-note-reason" data-i18n="mock_reason_2">由来：由「一、变迁」移入。该段聚焦注意力分散，与第二节的安静空间论证衔接更紧。</p>
                 <div class="wb-note-actions">
-                  <button type="button" class="wb-act" data-wb-act="approve" data-wb-target="2" data-i18n="wb_btn_approve">✓ 已认可</button>
-                  <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="2" data-i18n="wb_btn_revise">✎ 待调整</button>
+                  <button type="button" class="wb-act" data-wb-act="approve" data-wb-target="2" data-i18n="wb_btn_approve">✓ 接受</button>
+                  <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="2" data-i18n="wb_btn_revise">✎ 需修改</button>
                 </div>
                 <div class="wb-memo" data-wb-memo="2">
                   <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后交给 AI 读取…">
@@ -125,7 +125,7 @@
             <span class="prompt-label" data-i18n="prompt_label">首次配置指令（发给 AI 助手一次即可）</span>
             <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
           </div>
-          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。</pre>
+          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。</pre>
           <p class="prompt-hint" data-i18n="prompt_hint">方框里的英文是写给 AI 助手看的工作说明，你完全不用看懂，原样复制发给它就行。如果电脑打不开 GitHub，也可以先下载压缩包解压，直接把文件夹路径告诉 AI。</p>
         </div>
 
@@ -141,15 +141,15 @@
             </li>
             <li class="loop-item">
               <h4 data-i18n="loop2_title">在网页里逐条点选表态</h4>
-              <p data-i18n="loop2_desc">满意的改动点「✓ 已认可」，正文和卡片会自动变为极浅的灰底，既留着确认过的印记，又让视线留在还没处理的彩色高亮上；不满意的点「✎ 待调整」，直接在卡片里写下想法。</p>
+              <p data-i18n="loop2_desc">满意的改动点「✓ 接受」，正文和卡片会自动变为极浅的灰底，既留着确认过的印记，又让视线留在还没处理的彩色高亮上；不满意的点「✎ 需修改」，直接在卡片里写下想法。</p>
             </li>
             <li class="loop-item">
               <h4 data-i18n="loop3_title">点「💾 保存」存回同一个网页</h4>
               <p data-i18n="loop3_desc">审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，你的全部表态和意见会直接存入这份网页文件。你可以交给 AI，也可以直接发给同事或导师看。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop4_title">交给 AI 续改，已认可的内容不乱动</h4>
-              <p data-i18n="loop4_desc">告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已认可的段落不轻易重改，只按待调整意见继续修改；新一轮网页也会保留上一轮的浅灰印记，你只需看新改动的彩色部分。</p>
+              <h4 data-i18n="loop4_title">交给 AI 续改，已接受的内容不乱动</h4>
+              <p data-i18n="loop4_desc">告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已接受的段落不轻易重改，只按需修改意见继续修改；新一轮网页也会保留上一轮的浅灰印记，你只需看新改动的彩色部分。</p>
             </li>
           </ol>
         </div>
@@ -185,8 +185,8 @@
             <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat2_t">6 色荧光旁注，已认可的自动变浅灰</h3>
-            <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，搜索和筛选都收在顶栏不挡内容；点「✓ 已认可」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮就行。</p>
+            <h3 data-i18n="feat2_t">6 色荧光旁注，已接受的自动变浅灰</h3>
+            <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，搜索和筛选都收在顶栏不挡内容；点「✓ 接受」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮就行。</p>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
@@ -297,10 +297,10 @@ python3 generate_diff.py \
                 <span data-i18n="cmd2_t">读取已保存意见并进入下一轮</span>
                 <button type="button" class="copy-btn" data-copy-target="cmd-review" data-i18n="btn_copy_short">复制</button>
               </div>
-              <pre id="cmd-review"># 1. 提取审阅摘要（已认可锁定项 + 待调整意见）
+              <pre id="cmd-review"># 1. 提取审阅摘要（已接受锁定项 + 需修改意见）
 python3 generate_diff.py --read-review review.html
 
-# 2. 生成新一轮 Diff 并继承已认可浅灰印记
+# 2. 生成新一轮 Diff 并继承已接受浅灰印记
 python3 generate_diff.py \
   --old draft_v1.docx --new draft_v3.docx \
   --notes notes_r2.json --prev-review review.html \

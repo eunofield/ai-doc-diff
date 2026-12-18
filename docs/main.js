@@ -1,7 +1,7 @@
 (function () {
   var STORAGE_KEY = "ai_doc_diff_site_lang";
   var PROMPTS = {
-    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。",
+    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。",
     en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to generate a single-file HTML review panel, and share the path so I can review it. After I mark notes as Approved or Needs Revision and click Save inside the HTML file, run --read-review on that saved HTML to read my feedback (keeping approved passages intact), then pass --prev-review when generating the next round."
   };
 
@@ -10,7 +10,7 @@
       "请帮我润色/修改《文件名》，改完后用 ai-doc-diff 生成带修改理由的审校网页发给我。",
       "请用 ai-doc-diff 把《文件名》最近几轮累计改过的内容整理成一份审校网页，按修改阶段和修改脉络排好。",
       "请用 ai-doc-diff 对比《原稿.docx》和《新稿.docx》，把主要改动和修改理由写清楚，生成一个网页文件方便我发给同事或导师看。",
-      "我已经在审校网页里标好了「✓ 已认可」和「✎ 待调整」意见并点了保存，请读取这份网页里的意见：已认可的段落不要乱动，只按待调整意见继续修改，改完后生成新一轮审校网页。"
+      "我已经在审校网页里标好了「✓ 接受」和「✎ 需修改」意见并点了保存，请读取这份网页里的意见：已接受的段落不要乱动，只按需修改意见继续修改，改完后生成新一轮审校网页。"
     ],
     en: [
       "Please polish/revise <filename>, then use ai-doc-diff to create a review web page with clear margin reasons for each change.",
@@ -33,7 +33,7 @@
       cta_demo: "先看实际效果 ↗",
       cta_howto: "30 秒交给 AI 配好 ↓",
       wb_filename: "文章审校页.html",
-      wb_hint: "试试点击右侧「✓ 已认可」或「✎ 待调整」",
+      wb_hint: "试试点击右侧「✓ 接受」或「✎ 需修改」",
       wb_saved: "💾 已保存",
       wb_dirty: "💾 有未保存改动 ●",
       wb_open_full: "打开完整演示 ↗",
@@ -45,8 +45,8 @@
       mock_reason_1: "「底层引擎」带有明显的 AI 套话感，改为直白平实的表述更贴合原文语风。",
       mock_title_2: "移入第二节统一讨论",
       mock_reason_2: "由来：由「一、变迁」移入。该段聚焦注意力分散，与第二节的安静空间论证衔接更紧。",
-      wb_btn_approve: "✓ 已认可",
-      wb_btn_revise: "✎ 待调整",
+      wb_btn_approve: "✓ 接受",
+      wb_btn_revise: "✎ 需修改",
       wb_memo_ph: "写下修改意见，保存后交给 AI 读取…",
       howto_title: "不用懂任何电脑技术，把下面这段话发给你的 AI 助手就行",
       howto_lead: "只要你用的是能帮你读写电脑文件的 AI 助手，不管是国产还是海外的（例如 WorkBuddy、CodeBuddy、Trae、通义灵码、文心快码、Cursor、Claude Code、Codex、Antigravity 等），复制下面这段话发给它一次，剩下的安装和准备工作它都会自动完成。",
@@ -60,11 +60,11 @@
       loop1_title: "AI 改稿并交给你一个审校网页",
       loop1_desc: "照常让 AI 润色或修改文稿，改完后它会生成一个网页文件。双击用浏览器打开，左边看正文改了哪里，右边看每一处为什么要这样改。",
       loop2_title: "在网页里逐条点选表态",
-      loop2_desc: "满意的改动点「✓ 已认可」，正文和卡片会自动变为极浅的灰底，既留着确认过的印记，又让视线留在还没处理的彩色高亮上；不满意的点「✎ 待调整」，直接在卡片里写下想法。",
+      loop2_desc: "满意的改动点「✓ 接受」，正文和卡片会自动变为极浅的灰底，既留着确认过的印记，又让视线留在还没处理的彩色高亮上；不满意的点「✎ 需修改」，直接在卡片里写下想法。",
       loop3_title: "点「💾 保存」存回同一个网页",
       loop3_desc: "审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，你的全部表态和意见会直接存入这份网页文件。你可以交给 AI，也可以直接发给同事或导师看。",
-      loop4_title: "交给 AI 续改，已认可的内容不乱动",
-      loop4_desc: "告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已认可的段落不轻易重改，只按待调整意见继续修改；新一轮网页也会保留上一轮的浅灰印记，你只需看新改动的彩色部分。",
+      loop4_title: "交给 AI 续改，已接受的内容不乱动",
+      loop4_desc: "告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已接受的段落不轻易重改，只按需修改意见继续修改；新一轮网页也会保留上一轮的浅灰印记，你只需看新改动的彩色部分。",
       usage_title: "平时遇到这 4 种情况，直接这样跟 AI 说",
       use1_tab: "改完稿出审校页",
       use2_tab: "看多轮累计改动",
@@ -74,8 +74,8 @@
       feat_lead: "为长文多轮修改设计，减少界面干扰，把取舍交给作者。",
       feat1_t: "整篇文章连贯阅读，三种查看方式随时切",
       feat1_d: "可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。",
-      feat2_t: "6 色荧光旁注，已认可的自动变浅灰",
-      feat2_d: "6 种清晰的荧光色把正文改动和右侧理由一一对应，搜索和筛选都收在顶栏不挡内容；点「✓ 已认可」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮就行。",
+      feat2_t: "6 色荧光旁注，已接受的自动变浅灰",
+      feat2_d: "6 种清晰的荧光色把正文改动和右侧理由一一对应，搜索和筛选都收在顶栏不挡内容；点「✓ 接受」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮就行。",
       feat3_t: "整段删掉或挪到别处，点一下就能核实",
       feat3_d: "如果 AI 删掉一整段、新写了一段，或把某段挪到了后面的章节，卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。",
       feat4_t: "意见存回同一网页，生成前自动防敷衍",

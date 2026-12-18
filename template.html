@@ -5690,8 +5690,9 @@ updateProg();
       activeTimelineKey,
       timelineSortAsc,
       roundFilter: roundFilter ? roundFilter.value : 'all',
-      layoutUnified: document.body.classList.contains('layout-unified'),
-      cleanRead: document.body.classList.contains('clean-read')
+      layout: document.body.classList.contains('layout-stack')
+        ? 'stack'
+        : (document.body.classList.contains('layout-split') ? 'split' : 'unified')
     };
     const serialized = JSON.stringify(payload);
     try { localStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
@@ -6889,22 +6890,11 @@ updateProg();
     const hasOpt = Array.from(roundFilter.options).some(o => o.value === _savedUiView.roundFilter);
     if (hasOpt) roundFilter.value = _savedUiView.roundFilter;
   }
-  if (typeof _savedUiView.layoutUnified === 'boolean') {
-    const btnUnified = document.getElementById('btn-unified');
-    const btnSplit = document.getElementById('btn-split');
-    if (_savedUiView.layoutUnified && !document.body.classList.contains('layout-unified') && btnUnified) {
-      btnUnified.click();
-    } else if (!_savedUiView.layoutUnified && document.body.classList.contains('layout-unified') && btnSplit) {
-      btnSplit.click();
-    }
+  if (['unified', 'split', 'stack'].includes(_savedUiView.layout) && typeof applyLayout === 'function') {
+    applyLayout(_savedUiView.layout);
   }
-  if (_savedUiView.cleanRead && !document.body.classList.contains('clean-read')) {
-    const btnClean = document.getElementById('btn-clean-read');
-    if (btnClean) btnClean.click();
-  }
-  ['btn-unified', 'btn-split', 'btn-clean-read'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener('click', () => setTimeout(saveUiView, 0));
+  document.querySelectorAll('[data-layout]').forEach(el => {
+    el.addEventListener('click', () => setTimeout(saveUiView, 0));
   });
   renderSearchResults();
   requestAnimationFrame(syncRailPanelGeometry);
