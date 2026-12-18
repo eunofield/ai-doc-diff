@@ -208,10 +208,11 @@ main {
   border: 0;
   background: transparent;
   color: var(--text);
-  padding: 6px 12px;
-  font-size: 13px;
+  padding: 5px 9px;
+  font-size: 12.5px;
   cursor: pointer;
   border-right: 1px solid var(--border);
+  white-space: nowrap;
 }
 .btn:last-child { border-right: 0; }
 .btn.active {
@@ -227,10 +228,11 @@ main {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 6px 12px;
+  padding: 5px 9px;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 12.5px;
   cursor: pointer;
+  white-space: nowrap;
 }
 .btn-standalone.active {
   background: var(--accent);
@@ -238,12 +240,12 @@ main {
   border-color: var(--accent);
 }
 .btn-icon {
-  padding: 6px 10px;
+  padding: 5px 8px;
   line-height: 1.2;
 }
 .tb-group {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   align-items: center;
 }
@@ -2041,13 +2043,28 @@ body.margin-notes-off .mn-search-drawer {
   border-color: var(--accent, #2563eb);
   color: var(--accent, #2563eb);
 }
+.tb-filter-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
 .mn-rail-expandable {
-  flex: 0 0 auto;
-  display: flex;
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 280px;
+  z-index: 1200;
   flex-direction: column;
-  gap: 6px;
-  padding: 0 8px 7px;
-  background: var(--surface-2, var(--card, #f8fafc));
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+body.mn-filters-open .mn-rail-expandable {
+  display: flex;
 }
 .mn-rail-controls-row {
   display: flex;
@@ -2076,7 +2093,7 @@ body.margin-notes-off .mn-search-drawer {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  border-top: 1px solid var(--border);
+  border-top: none;
   padding: 10px 10px 16px;
   max-height: none;
   overflow-y: auto;
@@ -3020,6 +3037,252 @@ body.clean-read.layout-stack .mp-split-new::before {
   visibility: visible;
 }
 
+/* Prominent Primary Segmented Tabs & Inline Note Search in Top Toolbar Right (above Margin Rail) */
+.tb-rail-tabs {
+  flex-shrink: 0;
+}
+body.margin-notes-off .tb-rail-tabs {
+  display: none;
+}
+@media (min-width: 981px) {
+  .toolbar {
+    flex-wrap: nowrap;
+    padding: 8px 18px !important;
+    gap: 8px;
+  }
+  .toolbar .tb-group {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  #btn-sidebar {
+    max-width: 132px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 1360px) and (min-width: 981px) {
+  .toolbar {
+    padding: 8px 12px !important;
+    gap: 6px;
+  }
+  .tb-group {
+    gap: 5px;
+  }
+  .btn, .btn-standalone {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .btn-icon {
+    padding: 4px 7px;
+  }
+  .tb-rail-tabs .mn-view-btn {
+    padding: 4px 7px;
+    font-size: 12px;
+  }
+  .mn-filter-toggle-btn {
+    padding: 3px 6px;
+    font-size: 11.5px;
+  }
+  #btn-sidebar {
+    max-width: 112px;
+  }
+  .body-search-input,
+  .tb-mn-search .mn-search-input {
+    width: 88px;
+  }
+}
+@media (max-width: 1180px) and (min-width: 981px) {
+  .toolbar {
+    padding: 7px 10px !important;
+    gap: 5px;
+  }
+  .tb-group {
+    gap: 4px;
+  }
+  .tb-sep {
+    display: none;
+  }
+  .btn, .btn-standalone {
+    padding: 4px 6px;
+    font-size: 11.5px;
+  }
+  .btn-icon {
+    padding: 4px 6px;
+  }
+  .tb-rail-tabs .mn-view-btn {
+    padding: 3px 6px;
+    font-size: 11.5px;
+  }
+  .mn-filter-toggle-btn {
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+  #btn-sidebar {
+    max-width: 96px;
+  }
+  .body-search-input,
+  .tb-mn-search .mn-search-input {
+    width: 72px;
+  }
+}
+@media (max-width: 980px) {
+  .tb-rail-tabs {
+    display: none;
+  }
+}
+.tb-mn-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  transition: border-color 0.15s;
+}
+.tb-mn-search:focus-within {
+  border-color: var(--accent, #2563eb);
+}
+.tb-mn-search .mn-search-input-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tb-mn-search .mn-search-input {
+  width: 104px;
+  height: 24px;
+  padding: 0 18px 0 4px;
+  font-size: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  transition: width 0.15s ease;
+}
+.tb-mn-search .mn-search-input:focus {
+  width: 152px;
+  outline: none;
+  border: none;
+}
+.tb-mn-search .mn-search-clear {
+  right: 0;
+  padding: 0 3px;
+  font-size: 11px;
+}
+.tb-rail-tabs .mn-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 85%, var(--border));
+}
+.tb-rail-tabs .mn-view-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  text-align: center;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.tb-rail-tabs .mn-view-btn:hover {
+  color: var(--text);
+}
+.tb-rail-tabs .mn-view-btn.active {
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.24);
+}
+.mn-tl-sort-btn {
+  margin-left: auto;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mn-tl-sort-btn:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+
+/* Inline Body-Text Search Input inside Top Toolbar */
+.tb-body-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--surface, #ffffff);
+  transition: border-color 0.15s;
+}
+.tb-body-search:focus-within {
+  border-color: var(--accent, #2563eb);
+}
+.body-search-input {
+  width: 104px;
+  height: 24px;
+  padding: 0 4px;
+  font-size: 12px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+  transition: width 0.15s ease;
+}
+.body-search-input:focus {
+  width: 152px;
+}
+.body-search-nav {
+  display: none;
+  align-items: center;
+  gap: 3px;
+}
+.tb-body-search.has-query .body-search-nav {
+  display: inline-flex;
+}
+.body-search-count {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding: 0 3px;
+}
+.body-search-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 11px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+.body-search-btn:hover {
+  background: var(--surface-2, #f1f5f9);
+  color: var(--accent, #2563eb);
+}
+.body-search-hit {
+  outline: 2px solid rgba(245, 158, 11, 0.55);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.body-search-hit.body-search-current {
+  outline: 2.5px solid #2563eb;
+  background: rgba(37, 99, 235, 0.08) !important;
+}
+
 </style>
 <script>
 window.MathJax = {
@@ -3064,16 +3327,58 @@ window.MathJax = {
           <button class="btn" data-layout="stack" data-tip="上下对照：上方修改前、下方修改后，保留全宽段落阅读">上下对照</button>
         </div>
         <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开全部未改动段落以连贯通读，或切回仅聚焦改动处">展开未改段</button>
-      </div>
-      <div class="tb-group">
+        <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
         <button class="btn-standalone" id="btn-show-source" data-tip="显示或隐藏原始源码逐行对照（默认仅看渲染正文）">&lt;/&gt; 源码</button>
         <div class="btn-group source-only-ctrl" role="group" aria-label="语境模式">
           <button class="btn active" data-mode="compact" data-tip="源码视图仅展示改动附近的上下文行">仅上下文</button>
           <button class="btn" data-mode="full" data-tip="源码视图展示完整的改动段落">整段源码</button>
         </div>
+        <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
+          <input type="text" class="body-search-input" id="body-search-input" placeholder="🔍 搜正文…" autocomplete="off">
+          <span class="body-search-nav">
+            <span class="body-search-count" id="body-search-count">0/0</span>
+            <button type="button" class="body-search-btn" id="body-search-prev" aria-label="上一处">▲</button>
+            <button type="button" class="body-search-btn" id="body-search-next" aria-label="下一处">▼</button>
+            <button type="button" class="body-search-btn" id="body-search-close" aria-label="清空正文搜索">✕</button>
+          </span>
+        </div>
         <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注与筛选面板">💬 旁注</button>
-        <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
         <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
+      </div>
+      <div class="tb-group tb-rail-tabs">
+        <div class="tb-mn-search" role="search" aria-label="旁注搜索" data-tip="在右侧旁注理由、标题与轮次中检索">
+          <div class="mn-search-input-wrap">
+            <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜旁注…" autocomplete="off">
+            <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空旁注搜索">✕</button>
+          </div>
+          <span class="mn-rail-count-pill" id="mn-search-count">0</span>
+          <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
+        </div>
+        <div class="tb-filter-wrap">
+          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" data-tip="按修改阶段与修改批次筛选右侧旁注">修改阶段 ▾</button>
+          <div class="mn-rail-expandable" id="mn-rail-expandable">
+            <label class="mn-field" id="mn-stage-field">
+              <span class="mn-field-label">修改阶段</span>
+              <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
+                <option value="all">全部修改阶段</option>
+              </select>
+            </label>
+            <div class="mn-field" id="mn-time-field">
+              <span class="mn-field-label">修改批次</span>
+              <div class="mn-time-pills" id="mn-time-pills" role="group" aria-label="按修改批次筛选">
+                <button type="button" class="mn-time-pill active" data-window="all">全部</button>
+                <button type="button" class="mn-time-pill" id="mn-pill-worktree" data-window="worktree" data-tip="仅看当前工作区尚未提交的新改动" style="display:none;">仅未提交</button>
+                <button type="button" class="mn-time-pill" id="mn-pill-latest-round" data-window="latest-round" data-tip="仅看最近一轮提交对应的修改" style="display:none;">最近一轮</button>
+                <button type="button" class="mn-time-pill" id="mn-pill-latest-day" data-window="latest-day" data-tip="仅看文档最后修改日期 24 小时内的改动" style="display:none;">最后修改日</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="mn-view-toggle" id="mn-view-toggle" role="group" aria-label="旁注组织方式">
+          <button type="button" class="mn-view-btn active" data-view="list" data-tip="按文章章节先后浏览所有符合条件的完整旁注卡片">文章顺序</button>
+          <button type="button" class="mn-view-btn" data-view="thread" data-tip="按跨节修改主线分组汇总，支持逐条顺读整体重构逻辑">修改脉络</button>
+          <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按修订轮次与时间先后回看每次改动">修改时间</button>
+        </div>
       </div>
     </div>
 
@@ -3158,47 +3463,10 @@ window.MathJax = {
   </main>
 </div>
 
-<section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注筛选与卡片面板">
-  <div class="mn-rail-compact-row">
-    <div class="mn-search-input-wrap">
-      <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜索旁注关键词、章节…" autocomplete="off">
-      <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空搜索">✕</button>
-    </div>
-    <span class="mn-rail-count-pill" id="mn-search-count">0</span>
-    <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
-  </div>
-  <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 0 8px 6px;">
+<section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
+  <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 8px 8px 0;">
     <span id="mn-active-thread-label"></span>
     <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>
-  </div>
-  <div class="mn-rail-expandable" id="mn-rail-expandable">
-    <div class="mn-rail-controls-row">
-      <div class="mn-view-toggle" id="mn-view-toggle" role="group" aria-label="旁注组织方式">
-        <button type="button" class="mn-view-btn active" data-view="list" data-tip="按文章章节先后浏览所有符合条件的完整旁注卡片">文章顺序</button>
-        <button type="button" class="mn-view-btn" data-view="thread" data-tip="按跨节修改主线分组汇总，支持逐条顺读整体重构逻辑">修改脉络</button>
-        <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按提交与修改轮次的时间先后回看每次改动">修改时间</button>
-      </div>
-      <select class="mn-rail-sort-compact" id="mn-sort-select" aria-label="排序方式" data-tip="调整下方旁注卡片的排列顺序">
-        <option value="doc-order">文章序</option>
-        <option value="time-desc">最新在前</option>
-        <option value="time-asc">最早在前</option>
-      </select>
-    </div>
-    <label class="mn-field" id="mn-stage-field">
-      <span class="mn-field-label">修改阶段</span>
-      <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
-        <option value="all">全部修改阶段</option>
-      </select>
-    </label>
-    <div class="mn-field" id="mn-time-field">
-      <span class="mn-field-label">修改批次</span>
-      <div class="mn-time-pills" id="mn-time-pills" role="group" aria-label="按修改批次筛选">
-        <button type="button" class="mn-time-pill active" data-window="all">全部</button>
-        <button type="button" class="mn-time-pill" id="mn-pill-worktree" data-window="worktree" data-tip="仅看当前工作区尚未提交的新改动" style="display:none;">仅未提交</button>
-        <button type="button" class="mn-time-pill" id="mn-pill-latest-round" data-window="latest-round" data-tip="仅看最近一轮提交对应的修改" style="display:none;">最近一轮</button>
-        <button type="button" class="mn-time-pill" id="mn-pill-latest-day" data-window="latest-day" data-tip="仅看文档最后修改日期 24 小时内的改动" style="display:none;">最后修改日</button>
-      </div>
-    </div>
   </div>
   <div class="mn-search-list" id="mn-search-list"></div>
 </section>
@@ -5062,6 +5330,7 @@ updateProg();
   let activeSearchView = 'list';
   let activeThreadChip = 'all';
   let activeTimelineKey = 'all';
+  let timelineSortAsc = false;
   const THREAD_COLORS = new Map(); // threadId -> colorIdx (0..5)
   const THREAD_ORDER = []; // ordered list of multi-note threadIds
   let activeThreadStepIdx = 0;
@@ -5439,6 +5708,9 @@ updateProg();
 
   const searchDrawerEl = document.getElementById('mn-search-drawer');
   const filterToggleBtn = document.getElementById('mn-filter-toggle');
+  if (filterToggleBtn && extraBatchPills === 0 && sortedRounds.length <= 1) {
+    filterToggleBtn.style.display = 'none';
+  }
 
   function syncRailPanelGeometry() {
     const rail = Array.from(document.querySelectorAll('.card-margin-rail')).find(el => el.offsetWidth > 0);
@@ -5453,19 +5725,18 @@ updateProg();
   }
 
   function setSearchDrawerOpen(open) {
-    if (!searchDrawerEl) return;
-    searchDrawerEl.classList.toggle('filters-open', !!open);
+    document.body.classList.toggle('mn-filters-open', !!open);
     if (filterToggleBtn) {
       filterToggleBtn.classList.toggle('open', !!open);
-      filterToggleBtn.textContent = open ? '收起 ▴' : '筛选 ▾';
+      filterToggleBtn.textContent = open ? '修改阶段 ▴' : '修改阶段 ▾';
     }
-    renderSearchResults();
     requestAnimationFrame(syncRailPanelGeometry);
   }
 
   if (filterToggleBtn) {
-    filterToggleBtn.addEventListener('click', () => {
-      const isOpen = searchDrawerEl && searchDrawerEl.classList.contains('filters-open');
+    filterToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = document.body.classList.contains('mn-filters-open');
       setSearchDrawerOpen(!isOpen);
     });
   }
@@ -5480,7 +5751,7 @@ updateProg();
   function renderSearchResults() {
     if (!searchListEl) return;
     const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
-    const sortMode = sortSelect ? sortSelect.value : 'time-desc';
+    const sortMode = activeSearchView === 'timeline' ? (timelineSortAsc ? 'time-asc' : 'time-desc') : 'doc-order';
     const rKey = roundFilter ? roundFilter.value : 'all';
     const matchesTimeWindow = (inst) => {
       if (activeTimeWindow === 'worktree') {
@@ -5775,6 +6046,7 @@ updateProg();
           }
         });
         const roundNodes = Array.from(roundNodesMap.values());
+        if (timelineSortAsc) roundNodes.reverse();
         const validKeys = new Set(['all', ...roundNodes.map(n => n.key)]);
         if (!validKeys.has(activeTimelineKey)) activeTimelineKey = 'all';
 
@@ -5794,6 +6066,16 @@ updateProg();
           };
           addChip('all', '全部', filtered.length);
           roundNodes.forEach(n => addChip(n.key, n.label, n.items.length));
+          const sortToggle = document.createElement('button');
+          sortToggle.type = 'button';
+          sortToggle.className = 'mn-tl-sort-btn';
+          sortToggle.textContent = timelineSortAsc ? '最早在前 ⇅' : '最新在前 ⇅';
+          sortToggle.setAttribute('data-tip', '切换时间轴的正序与倒序');
+          sortToggle.addEventListener('click', () => {
+            timelineSortAsc = !timelineSortAsc;
+            renderSearchResults();
+          });
+          pillsBar.appendChild(sortToggle);
           searchListEl.appendChild(pillsBar);
         }
 
@@ -5854,6 +6136,16 @@ updateProg();
         };
         addChip('all', '全部', filtered.length);
         stages.forEach(st => addChip(st.key, st.label, st.items.length));
+        const sortToggle = document.createElement('button');
+        sortToggle.type = 'button';
+        sortToggle.className = 'mn-tl-sort-btn';
+        sortToggle.textContent = timelineSortAsc ? '最早在前 ⇅' : '最新在前 ⇅';
+        sortToggle.setAttribute('data-tip', '切换时间轴的正序与倒序');
+        sortToggle.addEventListener('click', () => {
+          timelineSortAsc = !timelineSortAsc;
+          renderSearchResults();
+        });
+        pillsBar.appendChild(sortToggle);
         searchListEl.appendChild(pillsBar);
       }
 
@@ -6210,6 +6502,9 @@ updateProg();
       }
       return;
     }
+    if (document.body.classList.contains('mn-filters-open') && !e.target.closest('.tb-filter-wrap')) {
+      setSearchDrawerOpen(false);
+    }
     if (floatPop.classList.contains('is-open') && !e.target.closest('.mn-float-pop')) {
       closeFloatPop();
     }
@@ -6222,7 +6517,7 @@ updateProg();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       closeFloatPop();
-      if (document.body.classList.contains('mn-search-open')) setSearchDrawerOpen(false);
+      if (document.body.classList.contains('mn-filters-open')) setSearchDrawerOpen(false);
       if (pinnedNoteId) {
         pinnedNoteId = null;
         clearHighlight();
@@ -6237,6 +6532,81 @@ updateProg();
     window.MathJax.startup.promise.then(() => setTimeout(() => { syncToolbarOffset(); syncViewportCards(); }, 180));
   }
   window.addEventListener('load', () => setTimeout(() => { syncToolbarOffset(); syncViewportCards(); }, 250));
+
+  // Inline Body-Text Search Controller (left document column)
+  (function initBodySearch() {
+    const bar = document.getElementById('body-search-bar');
+    const input = document.getElementById('body-search-input');
+    const countEl = document.getElementById('body-search-count');
+    const prevBtn = document.getElementById('body-search-prev');
+    const nextBtn = document.getElementById('body-search-next');
+    const closeBtn = document.getElementById('body-search-close');
+    if (!bar || !input) return;
+
+    let hits = [];
+    let idx = -1;
+
+    const clearHits = () => {
+      hits.forEach(el => el.classList.remove('body-search-hit', 'body-search-current'));
+      hits = [];
+      idx = -1;
+      if (countEl) countEl.textContent = '0/0';
+    };
+
+    const focusHit = (newIdx) => {
+      if (!hits.length) return;
+      hits.forEach(el => el.classList.remove('body-search-current'));
+      idx = ((newIdx % hits.length) + hits.length) % hits.length;
+      const target = hits[idx];
+      const sec = target.closest('details.file-card');
+      if (sec && !sec.open) sec.open = true;
+      target.classList.add('body-search-current');
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (countEl) countEl.textContent = `${idx + 1}/${hits.length}`;
+    };
+
+    const runSearch = () => {
+      clearHits();
+      const q = input.value.trim().toLowerCase();
+      bar.classList.toggle('has-query', !!q);
+      if (!q) return;
+      const scope = document.body.classList.contains('layout-unified')
+        ? '.math-preview .mp-unified p, .math-preview .mp-unified li, .math-preview .mp-unified h3, .math-preview .mp-unified h4, .math-preview .mp-unified td, .math-preview .mp-unified blockquote'
+        : '.math-preview .mp-split p, .math-preview .mp-split li, .math-preview .mp-split h3, .math-preview .mp-split h4, .math-preview .mp-split td, .math-preview .mp-split blockquote';
+      const nodes = document.querySelectorAll(`details.file-card .card-diff-col ${scope}`);
+      nodes.forEach(el => {
+        if ((el.textContent || '').toLowerCase().indexOf(q) !== -1) {
+          el.classList.add('body-search-hit');
+          hits.push(el);
+        }
+      });
+      if (hits.length) {
+        focusHit(0);
+      } else if (countEl) {
+        countEl.textContent = '0/0';
+      }
+    };
+
+    const resetSearch = () => {
+      input.value = '';
+      bar.classList.remove('has-query');
+      clearHits();
+      input.blur();
+    };
+
+    if (closeBtn) closeBtn.addEventListener('click', resetSearch);
+    if (nextBtn) nextBtn.addEventListener('click', () => focusHit(idx + 1));
+    if (prevBtn) prevBtn.addEventListener('click', () => focusHit(idx - 1));
+    input.addEventListener('input', runSearch);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        focusHit(e.shiftKey ? idx - 1 : idx + 1);
+      } else if (e.key === 'Escape') {
+        resetSearch();
+      }
+    });
+  })();
 
   // Lightweight 250ms custom tooltip controller for [data-tip]
   (function initCustomTooltips() {
