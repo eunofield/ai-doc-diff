@@ -1276,8 +1276,10 @@ del.is-review-approved {
   background: var(--mn-approved-bg) !important;
   border-color: var(--mn-approved-c) !important;
 }
-.mn-search-item.is-review-approved {
-  opacity: 0.78;
+.mn-search-item.is-review-approved,
+.mn-search-item[data-status="approved"] {
+  background: color-mix(in srgb, var(--surface, #ffffff) 94%, #94a3b8 6%);
+  opacity: 0.82;
 }
 .mn-search-item.is-review-approved:hover {
   opacity: 1;
@@ -1852,7 +1854,7 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   text-align: left;
   width: 100%;
   cursor: pointer;
-  background: var(--surface-2, #f8fafc);
+  background: var(--mn-bg, var(--surface-2, #f8fafc));
   border: 1px solid var(--border, #dbe2ea);
   border-left: 4px solid var(--mn-c, #64748b);
   border-radius: 8px;
