@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Doc Diff：让 AI 改过的每一处文档都清晰可核</title>
-  <meta name="description" content="免费开源、无需懂代码的文档审校工具：把 AI 修改前后的 Word、Markdown、LaTeX、网页、PDF、纯文本变成双击即看的单文件 HTML 审校网页，支持已认可浅灰印记、待调整批注与单文件自保存。">
+  <meta name="description" content="免费开源、无需懂电脑技术：把修改前后的 Word、纯文本、网页、PDF 等文稿变成一个双击就能打开的审校网页，左看正文改动、右看修改理由，审完直接存回同一份网页。">
   <meta property="og:title" content="AI Doc Diff · Eunofield">
-  <meta property="og:description" content="左文右注、彩色荧光高亮、已认可退为浅灰、修改意见直接存回同一份 HTML，供 AI 下一轮读取或发给他人查看。">
+  <meta property="og:description" content="左文右注、彩色高亮、已认可自动变浅灰、修改意见直接存回同一份网页，发给 AI 继续改或发给同事查看都方便。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://diff.eunofield.com">
   <link rel="canonical" href="https://diff.eunofield.com/">
@@ -23,9 +23,9 @@
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#howto" data-i18n="nav_howto">怎么用</a>
         <a href="#features" data-i18n="nav_features">审校体验</a>
-        <a href="#formats" data-i18n="nav_formats">支持格式</a>
-        <a href="#handoff" data-i18n="nav_handoff">协作交接</a>
-        <a href="#developers" data-i18n="nav_developers">命令行</a>
+        <a href="#formats" data-i18n="nav_formats">支持哪些文件</a>
+        <a href="#handoff" data-i18n="nav_handoff">发给别人看</a>
+        <a href="#developers" data-i18n="nav_developers">技术人员参考</a>
       </nav>
       <div class="header-actions">
         <div class="lang-switch" role="group" aria-label="Language">
@@ -43,10 +43,10 @@
         <div class="hero-copy">
           <h1 class="hero-title" data-i18n="hero_title">让 AI 改过的每一处文档，都一眼看清、逐条可核。</h1>
           <p class="hero-subtitle" data-i18n="hero_subtitle">
-            把修改前后的 Word、Markdown、LaTeX、网页或 PDF 变成一份双击即看的单文件 HTML：左边对照正文，右边看清理由，审完直接存回同一份网页。
+            把修改前后的 Word、记事本、网页或 PDF 变成一个双击就能打开的网页：左边看正文改了哪里，右边看为什么要改，审完直接存回这份网页。
           </p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="cta_demo">打开完整交互示例 ↗</a>
+            <a class="btn btn-primary" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="cta_demo">先看实际效果 ↗</a>
             <a class="hero-link" href="#howto" data-i18n="cta_howto">30 秒交给 AI 配好 ↓</a>
           </div>
         </div>
@@ -54,12 +54,12 @@
         <div class="workbench" aria-label="Interactive proofsheet preview">
           <div class="wb-bar">
             <div class="wb-bar-left">
-              <span class="wb-filename" data-i18n="wb_filename">draft_review.html</span>
+              <span class="wb-filename" data-i18n="wb_filename">文章审校页.html</span>
               <span class="wb-hint" data-i18n="wb_hint">试试点击右侧「✓ 已认可」或「✎ 待调整」</span>
             </div>
             <div class="wb-bar-right">
               <span class="wb-save-pill" id="wb-save-pill" data-i18n="wb_saved">💾 已保存</span>
-              <a class="wb-open-link" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="wb_open_full">体验完整演示 ↗</a>
+              <a class="wb-open-link" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="wb_open_full">打开完整演示 ↗</a>
             </div>
           </div>
 
@@ -87,7 +87,7 @@
                   <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="1" data-i18n="wb_btn_revise">✎ 待调整</button>
                 </div>
                 <div class="wb-memo" data-wb-memo="1">
-                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后由 AI 直接读取…">
+                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后交给 AI 读取…">
                 </div>
               </div>
 
@@ -102,7 +102,7 @@
                   <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="2" data-i18n="wb_btn_revise">✎ 待调整</button>
                 </div>
                 <div class="wb-memo" data-wb-memo="2">
-                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后由 AI 直接读取…">
+                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后交给 AI 读取…">
                 </div>
               </div>
             </div>
@@ -114,58 +114,58 @@
     <section id="howto" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="howto_title">不需要懂代码，把下面这段话发给你的 AI 助手就行</h2>
+          <h2 class="section-title" data-i18n="howto_title">不用懂任何电脑技术，把下面这段话发给你的 AI 助手就行</h2>
           <p class="section-lead" data-i18n="howto_lead">
-            只要你使用的是能读写本地文件的 AI 助手（Antigravity、Claude Code、Cursor、Codex 等），把下面这段指令发给它即可自动完成配置。
+            只要你用的是能帮你读写电脑文件的 AI 助手，不管是国产还是海外的（例如 WorkBuddy、CodeBuddy、Trae、通义灵码、文心快码、Cursor、Claude Code、Codex、Antigravity 等），复制下面这段话发给它一次，剩下的安装和准备工作它都会自动完成。
           </p>
         </div>
 
         <div class="prompt-panel">
           <div class="prompt-head">
             <span class="prompt-label" data-i18n="prompt_label">首次配置指令（发给 AI 助手一次即可）</span>
-            <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">复制指令</button>
+            <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
           </div>
-          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。</pre>
-          <p class="prompt-hint" data-i18n="prompt_hint">工具会独立装在专用目录，零第三方依赖，不会弄乱你的文章仓库。无需看懂其中的参数名，原样复制发给 AI 助手即可。</p>
+          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。</pre>
+          <p class="prompt-hint" data-i18n="prompt_hint">方框里的英文是写给 AI 助手看的工作说明，你完全不用看懂，原样复制发给它就行。如果电脑打不开 GitHub，也可以先下载压缩包解压，直接把文件夹路径告诉 AI。</p>
         </div>
 
         <div class="loop-block">
           <div class="loop-head">
             <h3 class="loop-heading" data-i18n="loop_title">配好之后，日常怎样在网页里和 AI 持续配合？</h3>
-            <p class="loop-lead" data-i18n="loop_lead">长文改稿往往不止一轮。整个审阅与反馈过程都在同一份 HTML 里完成，不需要来回复制粘贴，也不用另行导出 Markdown。</p>
+            <p class="loop-lead" data-i18n="loop_lead">长文章往往要改好几轮。整个查看、批注和反馈过程都在同一个网页文件里完成，不用来回复制粘贴，也不用额外导出其他文件。</p>
           </div>
           <ol class="loop-grid">
             <li class="loop-item">
-              <h4 data-i18n="loop1_title">AI 改稿并生成审校页</h4>
-              <p data-i18n="loop1_desc">照常让 AI 润色或修改文稿，改完后它会交给你一份单文件 HTML。双击用浏览器打开，左边看正文标改，右边看每一处的修改理由与跨节脉络。</p>
+              <h4 data-i18n="loop1_title">AI 改稿并交给你一个审校网页</h4>
+              <p data-i18n="loop1_desc">照常让 AI 润色或修改文稿，改完后它会生成一个网页文件。双击用浏览器打开，左边看正文改了哪里，右边看每一处为什么要这样改。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop2_title">在网页里逐条表态</h4>
-              <p data-i18n="loop2_desc">满意的改动点「✓ 已认可」，正文和卡片会自动变为极浅的灰底，既留着确认印记，又让视线集中在还没审完的彩色高亮上；不满意的点「✎ 待调整」，直接在卡片里写意见。</p>
+              <h4 data-i18n="loop2_title">在网页里逐条点选表态</h4>
+              <p data-i18n="loop2_desc">满意的改动点「✓ 已认可」，正文和卡片会自动变为极浅的灰底，既留着确认过的印记，又让视线留在还没处理的彩色高亮上；不满意的点「✎ 待调整」，直接在卡片里写下想法。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop3_title">点「💾 保存」写回同一份 HTML</h4>
-              <p data-i18n="loop3_desc">审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，全部表态与批注会直接存入这份网页本身。你可以把它交给 AI，也可以直接发给合作者或导师查看。</p>
+              <h4 data-i18n="loop3_title">点「💾 保存」存回同一个网页</h4>
+              <p data-i18n="loop3_desc">审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，你的全部表态和意见会直接存入这份网页文件。你可以交给 AI，也可以直接发给同事或导师看。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop4_title">交给 AI 续改，多轮延续不返工</h4>
-              <p data-i18n="loop4_desc">告诉 AI 读取这份已保存的 HTML。AI 会保留你已认可的段落不轻易重改，只按待调整意见继续修改；新一轮审校页也会继承上一轮的浅灰印记，只需复核新改动的彩色部分。</p>
+              <h4 data-i18n="loop4_title">交给 AI 续改，已认可的内容不乱动</h4>
+              <p data-i18n="loop4_desc">告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已认可的段落不轻易重改，只按待调整意见继续修改；新一轮网页也会保留上一轮的浅灰印记，你只需看新改动的彩色部分。</p>
             </li>
           </ol>
         </div>
 
         <div class="scenario-block">
           <div class="scenario-head">
-            <h3 class="scenario-heading" data-i18n="usage_title">配置好以后，按场景直接这样吩咐 AI</h3>
+            <h3 class="scenario-heading" data-i18n="usage_title">平时遇到这 4 种情况，直接这样跟 AI 说</h3>
             <div class="scenario-tabs" role="tablist" aria-label="Usage scenarios">
-              <button type="button" class="scenario-tab is-active" role="tab" aria-selected="true" data-scenario="0" data-i18n="use1_tab">改稿出审校页</button>
-              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="1" data-i18n="use2_tab">多轮累计复盘</button>
-              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="2" data-i18n="use3_tab">两份文件交接</button>
-              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="3" data-i18n="use4_tab">读意见续改</button>
+              <button type="button" class="scenario-tab is-active" role="tab" aria-selected="true" data-scenario="0" data-i18n="use1_tab">改完稿出审校页</button>
+              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="1" data-i18n="use2_tab">看多轮累计改动</button>
+              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="2" data-i18n="use3_tab">对比两份文件</button>
+              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="3" data-i18n="use4_tab">按保存的意见续改</button>
             </div>
           </div>
           <div class="scenario-panel">
-            <pre id="scenario-prompt-text" class="prompt-box">请帮我润色/修改《文件名》，改完后用 ai-doc-diff 生成带修改理由和修改脉络的 HTML 审校页发给我。</pre>
+            <pre id="scenario-prompt-text" class="prompt-box">请帮我润色/修改《文件名》，改完后用 ai-doc-diff 生成带修改理由的审校网页发给我。</pre>
             <button type="button" class="copy-btn" data-copy-target="scenario-prompt-text" data-i18n="btn_copy_short">复制</button>
           </div>
         </div>
@@ -175,26 +175,26 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="feat_title">打开一个网页，像审阅纸质清样一样专注</h2>
+          <h2 class="section-title" data-i18n="feat_title">打开一个网页，像看纸质清样一样清楚</h2>
           <p class="section-lead" data-i18n="feat_lead">为长文多轮修改设计，减少界面干扰，把取舍交给作者。</p>
         </div>
 
         <div class="editorial-grid">
           <article class="editorial-item">
-            <h3 data-i18n="feat1_t">连续手稿与三种对照视图</h3>
-            <p data-i18n="feat1_d">随时在「行内标改」「左右分栏」「上下对照」间切换，不把正文切碎成零散卡片；仅高亮真正改动的字词句，删除统一采用红色删除线，同节纯移位段落不误报。</p>
+            <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种查看方式随时切</h3>
+            <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat2_t">6 色荧光旁注，已认可的自动变浅灰</h3>
-            <p data-i18n="feat2_d">6 种高辨识荧光色把正文改动与右栏理由一一对应，搜索、修改阶段筛选与三视角切换全部收进单行顶栏；标记「✓ 已认可」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮即可。</p>
+            <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，搜索和筛选都收在顶栏不挡内容；点「✓ 已认可」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮就行。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat3_t">整段增删与跨节移位双向跳转</h3>
-            <p data-i18n="feat3_d">凡涉及整段删除、全新撰写或跨节挪动，卡片都会明确标出去向与由来；点击直达目标段落核实，并自动弹出「↩ 返回原处」按钮，长文对照不迷路。</p>
+            <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
+            <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段挪到了后面的章节，卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat4_t">单文件自保存与严格质检</h3>
-            <p data-i18n="feat4_d">点「💾 保存」将全部状态与意见写回同一份 HTML，下一轮通过 --read-review 提取意见、--prev-review 继承已认可印记；生成前默认支持 --strict 质检，查出空泛理由与失效跳转。</p>
+            <h3 data-i18n="feat4_t">意见存回同一网页，生成前自动防敷衍</h3>
+            <p data-i18n="feat4_d">点「💾 保存」把全部表态与批注写回同一个网页文件，下一轮让 AI 直接读取并延续上一轮进度；生成网页前会自动核查，查出空泛敷衍的理由和失效跳转。</p>
           </article>
         </div>
       </div>
@@ -203,36 +203,36 @@
     <section id="formats" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="formats_title">平时写文章用的文件，几乎都能直接对照</h2>
+          <h2 class="section-title" data-i18n="formats_title">平时写文章用的文件，几乎都能直接对比</h2>
           <p class="section-lead" data-i18n="formats_lead">
-            纯 Python 标准库解析，无需安装复杂依赖；也支持把 Word 原稿和 Markdown 改稿放在一起跨格式比较。
+            不用装额外软件，常见的办公文档、网页、电子书、笔记和论文都能直接对照，不同格式之间也能互相比较。
           </p>
         </div>
 
         <dl class="format-list">
           <div class="format-row">
-            <dt><span class="fmt-name" data-i18n="fmt_word_t">Microsoft Word</span><span class="fmt-ext">.docx / .doc</span></dt>
-            <dd data-i18n="fmt_word_d">原生解析标题层级、加粗斜体、列表和表格，自动按修订定稿读取内容（保留插入、排除已删）。</dd>
+            <dt><span class="fmt-name" data-i18n="fmt_word_t">Word 文档</span><span class="fmt-ext">.docx / .doc</span></dt>
+            <dd data-i18n="fmt_word_d">自动保留标题、加粗斜体、列表和表格，支持新版与旧版 Word，有修订痕迹时自动按定稿内容对比。</dd>
           </div>
           <div class="format-row">
             <dt><span class="fmt-name" data-i18n="fmt_md_t">笔记与学术论文</span><span class="fmt-ext">.md / .qmd / .tex</span></dt>
-            <dd data-i18n="fmt_md_d">完整支持 Markdown / Quarto 与 LaTeX，保留公式（MathJax 渲染）、图表、表格与交叉引用。</dd>
+            <dd data-i18n="fmt_md_d">支持常见笔记软件与学术论文排版文件，完整保留数学公式、图表、表格与参考文献。</dd>
           </div>
           <div class="format-row">
             <dt><span class="fmt-name" data-i18n="fmt_odt_t">其他办公与富文本</span><span class="fmt-ext">.odt / .rtf</span></dt>
-            <dd data-i18n="fmt_odt_d">兼容 LibreOffice、WPS 与 Mac 文本编辑导出的文件，自动处理中文编码不乱码。</dd>
+            <dd data-i18n="fmt_odt_d">兼容 WPS、LibreOffice 和 Mac「文本编辑」保存的文档，中文内容正常显示不乱码。</dd>
           </div>
           <div class="format-row">
             <dt><span class="fmt-name" data-i18n="fmt_web_t">网页与电子书</span><span class="fmt-ext">.html / .epub</span></dt>
-            <dd data-i18n="fmt_web_d">自动剥离脚本与样式噪音，按章节顺序提取干净正文进行对照。</dd>
+            <dd data-i18n="fmt_web_d">自动去掉网页里的多余代码和广告干扰，按章节顺序提取干净的正文来对比。</dd>
           </div>
           <div class="format-row">
-            <dt><span class="fmt-name" data-i18n="fmt_tech_t">技术文档与知识库</span><span class="fmt-ext">.rst / .adoc / .org</span></dt>
-            <dd data-i18n="fmt_tech_d">自动识别章节结构并规范化分节，支持与任意其他格式交叉对照。</dd>
+            <dt><span class="fmt-name" data-i18n="fmt_tech_t">知识库与说明文档</span><span class="fmt-ext">.rst / .adoc / .org</span></dt>
+            <dd data-i18n="fmt_tech_d">自动识别章节标题并整理成清晰的对照结构，也支持和其他格式的文件互相比较。</dd>
           </div>
           <div class="format-row">
-            <dt><span class="fmt-name" data-i18n="fmt_txt_t">纯文本、PDF 与跨格式</span><span class="fmt-ext">.txt / .pdf</span></dt>
-            <dd data-i18n="fmt_txt_d">自动识别 UTF-8、UTF-16 与 GB18030，无标题长文自动分段；本机有 pdftotext 时可直接对比 PDF。</dd>
+            <dt><span class="fmt-name" data-i18n="fmt_txt_t">纯文本与 PDF</span><span class="fmt-ext">.txt / .pdf</span></dt>
+            <dd data-i18n="fmt_txt_d">记事本纯文本自动识别中文编码不乱码（很长的文章会自动分段），也支持直接对比 PDF 文字。</dd>
           </div>
         </dl>
       </div>
@@ -242,23 +242,23 @@
       <div class="container">
         <div class="handoff-band">
           <div class="handoff-intro">
-            <h2 class="section-title" data-i18n="handoff_title">不只审校 AI 改稿，也适合发给合作者、导师或编辑</h2>
+            <h2 class="section-title" data-i18n="handoff_title">不只自己审 AI 改稿，也很适合发给同事、导师或编辑</h2>
             <p class="section-lead" data-i18n="handoff_lead">
-              不必配置 Git，也不必另写长篇交接邮件。把两份文稿打包成一份自包含 HTML 发给对方，双击就能看到正文标改、修改理由与你的全部审阅批注。
+              不用配置任何专业工具，也不用另写长篇修改说明邮件。把新旧两份文稿打包成一个网页文件发给对方，双击就能看到正文改动、修改理由和你的全部审阅意见。
             </p>
           </div>
           <ul class="handoff-points">
             <li>
-              <h3 data-i18n="ho1_t">不依赖 Git，拿到两份文件就能比</h3>
-              <p data-i18n="ho1_d">日常写作可结合 Git 追踪多轮历史，临时交接直接放入新旧两份文件即可生成。</p>
+              <h3 data-i18n="ho1_t">拿到两份文件就能直接比</h3>
+              <p data-i18n="ho1_d">不需要懂版本管理，把修改前和修改后的两份文件交给 AI 就能生成审校网页。</p>
             </li>
             <li>
               <h3 data-i18n="ho2_t">发过去就能直接打开</h3>
-              <p data-i18n="ho2_d">对方无需安装任何软件或插件，浏览器双击即可查看，审阅后点「💾 保存」原文件发回即可。</p>
+              <p data-i18n="ho2_d">对方不用安装任何软件或插件，浏览器双击即看；审完点「💾 保存」，把同一个文件发回即可。</p>
             </li>
             <li>
-              <h3 data-i18n="ho3_t">改动、理由与评审意见合在一处</h3>
-              <p data-i18n="ho3_d">哪些已认可、哪些待调整一目了然，既能逐段核对，也能切到「修改脉络」快速把握整体意图。</p>
+              <h3 data-i18n="ho3_t">改动、理由和审阅意见都在一起</h3>
+              <p data-i18n="ho3_d">哪些已经同意、哪些还要再改一目了然，既能逐段核对，也能按修改脉络快速看懂整轮思路。</p>
             </li>
           </ul>
         </div>
@@ -268,9 +268,9 @@
     <section id="developers" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="dev_title">开发者参考：手动命令行用法</h2>
+          <h2 class="section-title" data-i18n="dev_title">技术人员参考：手动命令行用法</h2>
           <p class="section-lead" data-i18n="dev_lead">
-            普通用户把上方配置指令发给 AI 助手即可，无需手动敲命令。需要 Python 3.9+，零第三方依赖。
+            普通用户完全不用看这一节，把上方配置指令发给 AI 助手即可。需要 Python 3.9+，零第三方依赖。
           </p>
         </div>
 

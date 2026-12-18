@@ -123,6 +123,42 @@ def check_cli_smoke():
         print("[OK] --prev-review round-trip inheritance passed.")
 
 
+def check_inline_js_syntax():
+    """Verify all inline <script> blocks in examples/demo_review.html parse cleanly."""
+    import shutil
+    demo_html = ROOT / "examples" / "demo_review.html"
+    if not demo_html.exists():
+        return
+    html = demo_html.read_text(encoding="utf-8")
+    scripts = re.findall(r'<script(?:\s+[^>]*)?>([\s\S]*?)</script>', html)
+    jsc = pathlib.Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+    node = shutil.which("node")
+    if not jsc.exists() and not node:
+        print("[SKIP] Neither jsc nor node found for JS syntax check.")
+        return
+    checked = 0
+    for idx, s in enumerate(scripts):
+        st = s.strip()
+        if not st or st.startswith("{") or st.startswith("["):
+            continue
+        with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
+            if jsc.exists():
+                f.write("function __syntaxCheck() {\n" + st + "\n}\n")
+            else:
+                f.write(st)
+            fname = f.name
+        try:
+            cmd = [str(jsc), fname] if jsc.exists() else [node, "--check", fname]
+            proc = subprocess.run(cmd, capture_output=True, text=True)
+            if proc.returncode != 0:
+                print(f"JS syntax error in inline script #{idx}:\n{proc.stdout}\n{proc.stderr}")
+                sys.exit(1)
+            checked += 1
+        finally:
+            pathlib.Path(fname).unlink(missing_ok=True)
+    print(f"[OK] Inline JS syntax check passed ({checked} scripts).")
+
+
 def check_format_tests():
     test_formats = ROOT / "tests" / "test_formats.py"
     if test_formats.exists():
@@ -133,5 +169,6 @@ def check_format_tests():
 if __name__ == "__main__":
     check_public_hygiene()
     check_cli_smoke()
+    check_inline_js_syntax()
     check_format_tests()
     print("All ai-doc-diff smoke tests passed.")

@@ -7,14 +7,16 @@ description: Generate a standalone HTML diff and margin-note review panel for AI
 
 Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or polish a document in any supported format (**Word `.docx`/`.doc`**, `.odt`, `.rtf`, `.html`/`.htm`/`.xhtml`, `.epub`, `.md`/`.qmd`/`.rmd`/`.mdx`, `.tex`/`.ltx`, `.rst`, `.adoc`, `.org`, `.txt` in UTF-8/UTF-16/GB18030, optional `.pdf`, or **cross-format pairs** like `.docx` vs `.md`) and present changes in an interactive HTML diff + margin-note review panel, or read saved review feedback from an HTML review file for the next round.
 
-## 1. One-Time Local Setup (Tool Isolation)
+## 1. One-Time Local Setup (Agent-Agnostic & Tool Isolation)
 
-1. Clone this repository into a standalone local tool directory (for example `~/.tools/ai-doc-diff` or `~/dev_projects/ai-doc-diff`). **Do not** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
+Works with **any AI assistant that can read/write local files and run Python 3.9+** (including WorkBuddy, CodeBuddy, Trae, Tongyi Lingma, Wenxin Comate, Cursor, Claude Code, Codex, Antigravity, etc.). No platform-specific skill loader is required.
+
+1. Clone this repository into a standalone local tool directory (for example `~/.tools/ai-doc-diff` or `~/dev_projects/ai-doc-diff`). If GitHub is unreachable on the user's network, ask the user to download and unzip the archive locally and point to that folder. **Do not** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
 2. Verify Python 3.9+ works with zero third-party dependencies (no `pip install` needed):
    ```bash
    python3 <tool_dir>/generate_diff.py --help
    ```
-3. Optional: if you want a global CLI or skill discovery, link or keep `<tool_dir>` recorded in your local agent configuration.
+3. Optional: record `<tool_dir>` in your local rules, memory, or custom instructions so future sessions reuse it automatically.
 
 ## 2. Standard Editing & Multi-Round Review Loop
 

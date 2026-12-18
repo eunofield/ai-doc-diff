@@ -4511,14 +4511,15 @@ updateProg();
 
   function buildSelfSavedHtml() {
     const baseHtml = window.__AI_DOC_DIFF_CLEAN_HTML__ || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
-    const safeJson = JSON.stringify(reviewState, null, 2).replace(/<\/script/gi, '<\\/script');
-    const re = /(<script\s+id="review-state"\s+type="application\/json">)([\s\S]*?)(<\/script>)/i;
+    const closeScript = '<' + '/script>';
+    const safeJson = JSON.stringify(reviewState, null, 2).replace(new RegExp('<' + '/script', 'gi'), '<\\/script');
+    const re = new RegExp('(<script\\s+id="review-state"\\s+type="application/json">)([\\s\\S]*?)(<' + '/script>)', 'i');
     if (re.test(baseHtml)) {
       return baseHtml.replace(re, `$1\n${safeJson}\n$3`);
     }
     return baseHtml.replace(
       '</body>',
-      `<script id="review-state" type="application/json">\n${safeJson}\n</script>\n</body>`
+      `<script id="review-state" type="application/json">\n${safeJson}\n${closeScript}\n</body>`
     );
   }
 
