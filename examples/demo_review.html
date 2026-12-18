@@ -1243,7 +1243,8 @@ mjx-container {
 .mn-card[data-status="approved"].is-active {
   opacity: 1;
 }
-.mn-card[data-status="revise"] {
+.mn-card[data-status="revise"],
+.mn-search-item[data-status="revise"] {
   box-shadow: inset 0 0 0 1.5px rgba(217, 119, 6, 0.78);
 }
 
@@ -4446,7 +4447,7 @@ updateProg();
     );
     bodyNodes.forEach(el => el.classList.toggle('is-review-approved', isApproved));
 
-    document.querySelectorAll(`.mn-card[data-note-id="${noteId}"]`).forEach(card => {
+    document.querySelectorAll(`.mn-card[data-note-id="${noteId}"], .mn-search-item[data-note-id="${noteId}"]`).forEach(card => {
       syncCardReviewDOM(card, inst);
     });
 
@@ -5834,8 +5835,7 @@ updateProg();
       g.mems.forEach(inst => {
         const flatIdx = threadRailFlat.length;
         threadRailFlat.push(inst);
-        const colorOverride = (g.tid !== 'standalone') ? g.color : getAtomicIntentColor(inst);
-        const card = createNoteCard(inst, { inThreadRail: true, flatIdx, colorOverride });
+        const card = createNoteCard(inst, { inThreadRail: true, flatIdx });
         if (flatIdx === threadRailActiveIdx) card.classList.add('is-active');
         grp.appendChild(card);
       });
@@ -5888,7 +5888,6 @@ updateProg();
     activeThreadId = '';
     setSearchDrawerOpen(false);
     document.body.classList.add('thread-rail-open');
-    applyThreadRailColors(true);
     syncRailPanelGeometry();
     renderThreadRail();
     syncBrowseOrderButtons();
@@ -5898,7 +5897,6 @@ updateProg();
     threadRailOpen = false;
     threadRailActiveIdx = -1;
     document.body.classList.remove('thread-rail-open');
-    applyThreadRailColors(false);
     syncBrowseOrderButtons();
     scheduleViewportSync();
   }
@@ -6239,9 +6237,10 @@ updateProg();
       const pillHtml = rec.status === 'approved'
         ? '<span class="mn-status-pill is-approved">✓ 已认可</span>'
         : (rec.status === 'revise' ? '<span class="mn-status-pill is-revise">✎ 待调整</span>' : '');
-      const btn = document.createElement('button');
-      btn.type = 'button';
+      const btn = document.createElement('div');
       btn.className = 'mn-search-item' + (rec.status === 'approved' ? ' is-review-approved' : '');
+      btn.setAttribute('role', 'button');
+      btn.tabIndex = 0;
       btn.dataset.noteId = String(inst.id);
       btn.dataset.color = String(inst.colorIdx);
       btn.innerHTML = `
@@ -6254,8 +6253,51 @@ updateProg();
         </div>
         <div class="mn-search-item-title">${escapeHtml(inst.title)}</div>
         <div class="mn-search-reason">${escapeHtml(inst.reason)}</div>
+        <div class="mn-actions">
+          <button type="button" class="mn-act-btn mn-act-approve" title="标记为已认可（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 已认可</button>
+          <button type="button" class="mn-act-btn mn-act-revise" title="标记为待调整并填写修改意见">✎ 待调整</button>
+        </div>
+        <div class="mn-memo-wrap">
+          <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
+        </div>
       `;
-      btn.addEventListener('click', () => jumpToNoteInstance(inst));
+      btn.addEventListener('click', (e) => {
+        if (e.target.closest('button, a, textarea, .mn-actions, .mn-memo-wrap')) return;
+        jumpToNoteInstance(inst);
+      });
+      const btnApprove = btn.querySelector('.mn-act-approve');
+      const btnRevise = btn.querySelector('.mn-act-revise');
+      const memoInput = btn.querySelector('.mn-memo-input');
+      if (btnApprove) {
+        btnApprove.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cur = getNoteReview(inst);
+          setNoteReview(inst, { status: cur.status === 'approved' ? '' : 'approved' });
+        });
+      }
+      if (btnRevise) {
+        btnRevise.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cur = getNoteReview(inst);
+          const nextStatus = cur.status === 'revise' ? '' : 'revise';
+          setNoteReview(inst, { status: nextStatus });
+          if (nextStatus === 'revise' && memoInput) {
+            setTimeout(() => memoInput.focus(), 20);
+          }
+        });
+      }
+      if (memoInput) {
+        memoInput.addEventListener('click', (e) => e.stopPropagation());
+        memoInput.addEventListener('input', () => {
+          const cur = getNoteReview(inst);
+          const val = memoInput.value;
+          setNoteReview(inst, {
+            status: cur.status || (val.trim() ? 'revise' : ''),
+            comment: val,
+          });
+        });
+      }
+      syncCardReviewDOM(btn, inst);
       return btn;
     };
 
