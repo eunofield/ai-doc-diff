@@ -46,7 +46,7 @@ Follow this end-to-end workflow for every document revision task:
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
-   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and two margin modes (`按文章顺序` / `按脉络顺序`), mark cards as `符合意图` / `待调整`, and export Markdown review comments.
+   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), mark cards as `符合意图` / `待调整`, and export Markdown review comments.
 8. **Apply exported feedback (next round)**:
    - When the user pastes exported Markdown review comments back to you, address every `待调整` item and remark, keep `符合意图` parts intact, and regenerate a new HTML review panel.
 
@@ -92,7 +92,7 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 | `provenance` | **Yes for `del`/`ins`/`move`** | `string` | Explicit origin/destination (e.g. `"整段删除（不再保留）"`, `"全新撰写"`, `"已移入「二、……」"`, `"由「一、……」移入"`). |
 | `jumpToNote` | **Yes for `move` pairs** | `string` | Target note `id` for cross-section moves. **Must be bidirectional**: if A has `"jumpToNote": "B"`, then B must have `"jumpToNote": "A"`. |
 | `thread` | Recommended | `string` | Shared thematic thread ID (e.g. `"thread-structure"`) grouping related edits across sections. |
-| `threadLabel` | Recommended | `string` | Human-readable name for the thread shown in `按脉络顺序` mode. |
+| `threadLabel` | Recommended | `string` | Human-readable name for the thread shown in `修改脉络` view. |
 | `threadSummary` | Recommended | `string` | Cross-section synthesis explaining the overall arc of this thread. |
 
 ## 5. `--rules` JSON Schema (Optional Reusable Rules)
