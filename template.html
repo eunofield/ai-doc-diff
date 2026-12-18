@@ -5682,7 +5682,9 @@ updateProg();
     } catch (_) {}
     return {};
   }
+  let _uiViewInitialized = false;
   function saveUiView() {
+    if (!_uiViewInitialized) return;
     const payload = {
       _key: UI_VIEW_STORAGE_KEY,
       activeSearchView,
@@ -5692,7 +5694,9 @@ updateProg();
       roundFilter: roundFilter ? roundFilter.value : 'all',
       layout: document.body.classList.contains('layout-stack')
         ? 'stack'
-        : (document.body.classList.contains('layout-split') ? 'split' : 'unified')
+        : (document.body.classList.contains('layout-split') ? 'split' : 'unified'),
+      railScrollTop: searchListEl ? Math.round(searchListEl.scrollTop || 0) : 0,
+      pinnedNoteId: pinnedNoteId || ''
     };
     const serialized = JSON.stringify(payload);
     try { localStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
@@ -6898,6 +6902,31 @@ updateProg();
   });
   renderSearchResults();
   requestAnimationFrame(syncRailPanelGeometry);
+  const _restoreRailPos = () => {
+    if (searchListEl && typeof _savedUiView.railScrollTop === 'number' && _savedUiView.railScrollTop > 0) {
+      searchListEl.scrollTop = _savedUiView.railScrollTop;
+    }
+  };
+  requestAnimationFrame(() => {
+    _restoreRailPos();
+    if (_savedUiView.pinnedNoteId && noteInstances.some(x => x.id === _savedUiView.pinnedNoteId)) {
+      pinNote(_savedUiView.pinnedNoteId, false, null);
+    }
+    setTimeout(() => {
+      _restoreRailPos();
+      _uiViewInitialized = true;
+    }, 180);
+  });
+  if (searchListEl) {
+    let _railScrollTimer = null;
+    searchListEl.addEventListener('scroll', () => {
+      if (!_uiViewInitialized) return;
+      clearTimeout(_railScrollTimer);
+      _railScrollTimer = setTimeout(saveUiView, 120);
+    }, { passive: true });
+  }
+  window.addEventListener('pagehide', saveUiView);
+  window.addEventListener('beforeunload', saveUiView);
 
   if (stepperSummaryBtn && stepperSummaryPop) {
     stepperSummaryBtn.addEventListener('click', () => {
