@@ -5170,11 +5170,8 @@ updateProg();
 
   // Dynamic SVG Leader Line overlay (connects hovered/pinned text span to right-rail margin card)
   const SVG_NS = 'http://www.w3.org/2000/svg';
-  const leaderSvg = document.createElementNS(SVG_NS, 'svg');
-  leaderSvg.id = 'mn-leader-svg';
-  leaderSvg.setAttribute('class', 'mn-leader-svg');
-  leaderSvg.setAttribute('aria-hidden', 'true');
-  document.body.appendChild(leaderSvg);
+  // Leader lines disabled: 1-to-1 fluorescent color pairing + bidirectional highlight suffice cleanly.
+  const leaderSvg = { innerHTML: '', appendChild: () => {} };
 
   let pinnedNoteId = null;
   let activeLeaderNoteId = null;
@@ -5221,7 +5218,7 @@ updateProg();
   }
 
   function drawLeaderLine(noteId, preferredAnchorEl) {
-    clearLeaderLine();
+    return;
     if (!noteId || !railVisible || window.innerWidth <= 980) return;
     const topBound = (toolbarEl ? toolbarEl.offsetHeight : 60) + 4;
     const card = (typeof threadRailOpen !== 'undefined' && threadRailOpen)
