@@ -1,8 +1,8 @@
 (function () {
   var STORAGE_KEY = "ai_doc_diff_site_lang";
   var PROMPTS = {
-    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。",
-    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to generate a single-file HTML review panel, and share the path so I can review it. After I mark notes as Approved or Needs Revision and click Save inside the HTML file, run --read-review on that saved HTML to read my feedback (keeping approved passages intact), then pass --prev-review when generating the next round."
+    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。",
+    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to auto-regenerate the single-file HTML review panel after every edit (add --reload-tab on macOS to refresh the open browser tab in place), and share the path so I can review it. After I mark notes as Approved or Revise and click Save inside the HTML file, run --read-review on that saved HTML to read my feedback (keeping approved passages intact), then pass --prev-review to automatically regenerate the next round's review page as soon as edits finish."
   };
 
   var SCENARIOS = {
@@ -23,6 +23,7 @@
   var COPY = {
     zh: {
       page_title: "AI Doc Diff：让 AI 改过的每一处文档都清晰可核",
+      nav_demos: "在线演示",
       nav_howto: "怎么用",
       nav_features: "审校体验",
       nav_formats: "支持哪些文件",
@@ -48,6 +49,15 @@
       wb_btn_approve: "✓ 接受",
       wb_btn_revise: "✎ 需修改",
       wb_memo_ph: "写下修改意见，保存后交给 AI 读取…",
+      demos_title: "三类真实文档交互演示，点开直接体验",
+      demos_lead: "每份演示都是完全自包含的单个网页，可直接切换三种视图、搜索筛选、点击「✓ 接受 / ✎ 需修改」并测试双向跳转。",
+      demo1_t: "综合长文改稿",
+      demo1_d: "展示多目标拆分跳转（一段拆入多节逐一核实）、整段删改与上一轮已接受浅灰印记。",
+      demo2_t: "Word 商业方案审校",
+      demo2_d: "展示原生 Word 标题、列表、预算 KPI 表格、修订定稿，以及「✓ 接受」与「✎ 需修改」预置批注态。",
+      demo3_t: "学术论文长文改稿",
+      demo3_d: "展示计量公式、实证回归表格、跨节论证拆分跳转与多轮审稿脉络，支持直接核对数值口径。",
+      demo_open: "打开交互演示 ↗",
       howto_title: "不用懂任何电脑技术，把下面这段话发给你的 AI 助手就行",
       howto_lead: "只要你用的是能帮你读写电脑文件的 AI 助手，不管是国产还是海外的（例如 WorkBuddy、CodeBuddy、Trae、通义灵码、文心快码、Cursor、Claude Code、Codex、Antigravity 等），复制下面这段话发给它一次，剩下的安装和准备工作它都会自动完成。",
       prompt_label: "首次配置指令（发给 AI 助手一次即可）",
@@ -63,8 +73,8 @@
       loop2_desc: "满意的改动点「✓ 接受」，正文和卡片会自动变为极浅的灰底，既留着确认过的印记，又让视线留在还没处理的彩色高亮上；不满意的点「✎ 需修改」，直接在卡片里写下想法。",
       loop3_title: "点「💾 保存」存回同一个网页",
       loop3_desc: "审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，你的全部表态和意见会直接存入这份网页文件。你可以交给 AI，也可以直接发给同事或导师看。",
-      loop4_title: "交给 AI 续改，已接受的内容不乱动",
-      loop4_desc: "告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已接受的段落不轻易重改，只按需修改意见继续修改；新一轮网页也会保留上一轮的浅灰印记，你只需看新改动的彩色部分。",
+      loop4_title: "交给 AI 续改，原地刷新接续审阅",
+      loop4_desc: "告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已接受的段落不轻易重改，改完后自动重生成审校页并保留上一轮浅灰印记；浏览器刷新（或 macOS 下使用 --reload-tab 自动刷新标签页）即可原地保留视图、筛选、滚动位置与当前批注，只需看新改动的彩色部分。",
       usage_title: "平时遇到这 4 种情况，直接这样跟 AI 说",
       use1_tab: "改完稿出审校页",
       use2_tab: "看多轮累计改动",
@@ -78,8 +88,8 @@
       feat2_d: "6 种清晰的荧光色把正文改动和右侧理由一一对应，搜索和筛选都收在顶栏不挡内容；点「✓ 接受」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮就行。",
       feat3_t: "整段删掉或挪到别处，点一下就能核实",
       feat3_d: "如果 AI 删掉一整段、新写了一段，或把某段挪到了后面的章节，卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。",
-      feat4_t: "意见存回同一网页，生成前自动防敷衍",
-      feat4_d: "点「💾 保存」把全部表态与批注写回同一个网页文件，下一轮让 AI 直接读取并延续上一轮进度；生成网页前会自动核查，查出空泛敷衍的理由和失效跳转。",
+      feat4_t: "意见存回同一网页，刷新原地续审",
+      feat4_d: "点「💾 保存」把全部表态与批注写回同一个网页文件，生成前自动核查空泛理由与失效跳转；AI 改完后自动重生成网页，浏览器直接刷新（macOS 支持 --reload-tab 自动原地刷新）即可保留当前视图、筛选、滚动位置与批注。",
       formats_title: "平时写文章用的文件，几乎都能直接对比",
       formats_lead: "不用装额外软件，常见的办公文档、网页、电子书、笔记和论文都能直接对照，不同格式之间也能互相比较。",
       fmt_word_t: "Word 文档",
@@ -109,11 +119,13 @@
       cmd2_t: "读取已保存意见并进入下一轮",
       cmd3_t: "Git 提交区间对照",
       footer_copy: "© 2026 Eunofield · AI Doc Diff (MIT 开源)",
+      footer_demos: "场景演示集",
       footer_demo: "在线交互示例",
       footer_skill: "AI 使用协议 (SKILL.md)"
     },
     en: {
       page_title: "AI Doc Diff: Verify Every AI Edit in One Web Page",
+      nav_demos: "Demos",
       nav_howto: "How to Use",
       nav_features: "Experience",
       nav_formats: "Supported Files",
@@ -139,6 +151,15 @@
       wb_btn_approve: "✓ Approved",
       wb_btn_revise: "✎ Revise",
       wb_memo_ph: "Write feedback for your AI or collaborator…",
+      demos_title: "Three realistic interactive demos—open and try right away",
+      demos_lead: "Each demo is a single self-contained HTML file. Switch between all three diff layouts, filter notes, test Approved / Revise marks, and click bidirectional jump links.",
+      demo1_t: "Long-Form Essay Revision",
+      demo1_d: "Showcases multi-target split jumps (one paragraph split across sections), full-paragraph edits, and a carried-forward light-gray approval mark.",
+      demo2_t: "Word Business Proposal",
+      demo2_d: "Showcases native .docx headings, lists, KPI budget table diffs, resolved Track Changes, and pre-loaded Approved + Revise feedback.",
+      demo3_t: "LaTeX Academic Paper",
+      demo3_d: "Showcases econometric equations, regression tables, cross-section argument splits, and advisor revision notes.",
+      demo_open: "Open Interactive Demo ↗",
       howto_title: "No tech background needed: send this one message to your AI assistant",
       howto_lead: "Works with any AI assistant that can read and write files on your computer (WorkBuddy, CodeBuddy, Trae, Tongyi Lingma, Cursor, Claude Code, Codex, Antigravity, and more). Copy and send the message below once, and your AI handles the setup.",
       prompt_label: "One-time setup message (send to your AI assistant once)",
@@ -154,8 +175,8 @@
       loop2_desc: "Click Approved on edits you like and both the text highlight and card fade to light gray, keeping your focus on remaining colored edits. Click Revise to jot down feedback inline.",
       loop3_title: "Click Save to store everything in the same file",
       loop3_desc: "When you finish a pass (or pause partway), click Save in the top bar. Every decision and note saves straight into that same web page, ready for your AI or a colleague.",
-      loop4_title: "Continue to the next round without redoing work",
-      loop4_desc: "Tell your AI you saved the review page. It reads your notes directly, leaves approved passages alone, and revises only flagged items; the next review page carries forward your light-gray approval marks.",
+      loop4_title: "AI edits and refreshes your place seamlessly",
+      loop4_desc: "Tell your AI you saved the review page. It reads your notes, leaves approved passages alone, and immediately regenerates the review page with your light-gray approval marks intact. Reloading the tab (or auto-reloading with --reload-tab on macOS) preserves your view, filters, scroll position, and active note.",
       usage_title: "What to say to your AI in 4 everyday situations",
       use1_tab: "Review After Edits",
       use2_tab: "Review Multiple Rounds",
@@ -169,8 +190,8 @@
       feat2_d: "Six distinct highlight colors pair body edits with margin reasons while search and filters stay tucked in the top bar. Marking an edit Approved fades both text and card to subtle gray.",
       feat3_t: "Verify deleted or moved paragraphs in one click",
       feat3_d: "Whole-paragraph deletions, additions, and cross-section moves state where they came from or went. Click once to jump and verify, then jump right back.",
-      feat4_t: "Save feedback in the same file, with built-in checks",
-      feat4_d: "Click Save to store all statuses and comments directly in the web page for the next round. Before creating the page, the tool checks for vague excuses or broken jump links.",
+      feat4_t: "Save feedback in the same file, resume in place",
+      feat4_d: "Click Save to store all decisions and comments in the same HTML file while --strict catches vague reasons or broken jumps. When your AI regenerates the file, refreshing the tab (or --reload-tab on macOS) keeps your current view, filters, scroll position, and active note.",
       formats_title: "Compare almost any document you already write in",
       formats_lead: "No extra apps to install. Compare office files, web pages, e-books, notes, and papers directly, even across different formats.",
       fmt_word_t: "Microsoft Word",
@@ -200,6 +221,7 @@
       cmd2_t: "Read Saved Review & Next Round",
       cmd3_t: "Git Commit Range",
       footer_copy: "© 2026 Eunofield · AI Doc Diff (MIT License)",
+      footer_demos: "Demo Gallery",
       footer_demo: "Live Example",
       footer_skill: "AI Protocol (SKILL.md)"
     }

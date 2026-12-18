@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-18T12:00:00.000Z",
+  "notes": {
+    "acad-s2-method": {
+      "status": "approved",
+      "comment": "",
+      "title": "将基准方程升级为个体固定效应与城市—年份交互趋势",
+      "section": "sec-2",
+      "updatedAt": "2026-12-18T12:00:00.000Z"
+    },
+    "acad-s3-data": {
+      "status": "revise",
+      "comment": "表 1 建议补充 Clustering 标准误层级说明（如聚类到社区或个体层面），并在表注中写明剔除的换乘站样本数。",
+      "title": "同步更新严格样本口径下的基准回归系数与拟合优度",
+      "section": "sec-3",
+      "updatedAt": "2026-12-18T12:00:00.000Z"
+    }
+  },
+  "sections": {}
+}

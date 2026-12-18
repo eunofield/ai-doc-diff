@@ -1,0 +1,55 @@
+\documentclass[12pt]{article}
+\usepackage{ctex}
+\usepackage{amsmath,booktabs}
+
+\title{城市轨道交通可达性与通勤时空弹性：基于多源轨迹数据的准自然实验}
+\author{林致远 \and 陈思涵}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文利用 2021 至 2025 年多源匿名信令与公交刷卡抽样数据，采用渐进双重差分模型评估新开通地铁线路对居民通勤时长与出发时刻灵活度的影响。初步测算表明，可达性改善能够释放约 $11.4\%$ 的早高峰出发弹性，并在外围居住片区呈现更显著的减负效应。
+\end{abstract}
+
+\section{引言}\label{sec:intro}
+
+随着城市群空间结构向多中心演进，轨道交通网络扩张如何重塑个体日常通勤决策，已成为城市地理学与交通经济学关注的焦点\cite{cervero2017,ewing2010}。既有文献多依赖年度横截面出行调查，难以捕捉新线路开通前后的动态调适过程。
+
+本研究以新开通站点周边 800 米步行缓冲区划定处理组，并以同城远期规划未建站点的相似社区作为对照组，同时通过开通前 12 个季度的事件研究法检验处理组与对照组在基线期的变化轨迹是否满足平行趋势假设，并进一步置换开通月份构造安慰剂样本。
+
+\section{研究设计与识别策略}\label{sec:design}
+
+如式~\ref{eq:did} 所示，基准设定如下：
+\begin{equation}\label{eq:did}
+Y_{it} = \alpha + \beta \, \text{Treat}_i \times \text{Post}_{it} + \theta X_{it} + \lambda_t + \varepsilon_{it}
+\end{equation}
+其中 $Y_{it}$ 表示样本个体 $i$ 在季度 $t$ 的单程平均通勤分钟数，$\text{Treat}_i$ 为处理组虚拟变量，$\lambda_t$ 为季度固定效应。
+
+此外，早期稿件曾尝试以城市历史有轨电车线网密度作为轨道站点布局的工具变量，但由于样本城市间建制变更频繁且历史档案口径残缺，该工具变量在多座新城样本中无法构造一致测度。
+
+\section{实证结果与稳健性检验}\label{sec:results}
+
+基准回归与控制组口径对比见表~\ref{tab:main}。在控制个体与时间特征后，新线开通显著压缩了高峰时段单程通勤耗时，并降低了早高峰 07:30--08:30 集中出行的拥堵敏感度。
+
+\begin{table}[htbp]
+\centering
+\caption{轨道交通开通对通勤时长与出发弹性影响的基准回归结果}\label{tab:main}
+\begin{tabular}{lcc}
+\toprule
+变量 & (1) 单程耗时（分钟） & (2) 出发时刻标准差（分钟） \\
+\midrule
+$\text{Treat} \times \text{Post}$ & $-4.82^{***}$ & $6.15^{**}$ \\
+ & $(1.14)$ & $(2.41)$ \\
+样本观测值 & $48,200$ & $48,200$ \\
+$R^2$ & $0.412$ & $0.368$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{机制讨论与政策启示}\label{sec:discussion}
+
+总体来看，轨道交通网络加密不仅缩短了物理通行耗时，更通过提高准点预期改变了居民的时间配置策略，建议在大型居住组团周边优先完善末梢微循环接驳与错峰票价激励。
+
+\end{document}

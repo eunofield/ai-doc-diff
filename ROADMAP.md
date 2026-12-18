@@ -11,10 +11,10 @@
 - [ ] **复杂 LaTeX / Markdown 表格与公式块可读性优化**：进一步提升长表格单元格内联改动与行间公式改动的视觉对照清晰度
 - [ ] **`--strict` 机器可修复报错提示**：在质检警告中直接给出建议的 `section` ID 与双向 `jumpToNote` 补齐片段，降低 AI Agent 首次调用试错率
 - [ ] **多轮累计审校与意见回传体验**：优化导出审校意见的上下文锚点，便于 AI 直接定位并自动重跑下一轮 diff
-- [ ] **官网交互 Demo 扩充（`docs/`）**：补充 Word 商业/办公文书审校与学术论文长文改稿两个脱敏交互案例
 
 ## 已完成（Done）
 
+- [x] **官网交互 Demo 扩充与主 Demo 升级**：主 Demo 升级为 `jumpToNotes` 多目标拆分跳转并预置上一轮已接受浅灰记录；新增脱敏 Word 商业方案（`demo-business.html`）与 LaTeX 学术论文（`demo-academic.html`）交互演示；新增 macOS 可选 `--reload-tab` 原地刷新浏览器标签页并同步打磨首页文案
 - [x] 上下对照视觉分层（成对容器 + 修改前/后胶囊）、右栏双区常驻筛选面板（零重叠）、板块胶囊切换、去 Git 术语化「修改时间」视图与轻量自定义悬浮提示
 - [x] `0f53577` 新增 `ROADMAP.md`、自动化回归测试 `tests/smoke_test.py` 与 GitHub Actions CI
 - [x] `d40c17f` 面向非技术用户重写 `docs/` 项目主页文案并折叠 CLI 参考

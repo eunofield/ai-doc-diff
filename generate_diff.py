@@ -2275,6 +2275,107 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
     }
 
 
+def reload_browser_tab(html_path: Path) -> Tuple[int, str]:
+    """macOS: reload already-open browser tabs matching html_path without launching browsers."""
+    if sys.platform != "darwin":
+        return (0, "[reload-tab] 仅支持 macOS 浏览器标签页原地刷新，请手动刷新浏览器查看更新。")
+
+    resolved = html_path.resolve()
+    target_uri = resolved.as_uri()
+    target_raw = "file://" + str(resolved)
+    script = """on stripQueryHash(u)
+  set s to u as text
+  set qPos to offset of "?" in s
+  if qPos > 0 then set s to text 1 thru (qPos - 1) of s
+  set hPos to offset of "#" in s
+  if hPos > 0 then set s to text 1 thru (hPos - 1) of s
+  return s
+end stripQueryHash
+
+on run argv
+  set targetUri to item 1 of argv
+  set targetRaw to item 2 of argv
+  set reloadCount to 0
+  set hitApps to {}
+
+  repeat with appName in {"Google Chrome", "Arc", "Brave Browser"}
+    set bName to appName as text
+    if application bName is running then
+      try
+        using terms from application "Google Chrome"
+          tell application bName
+            repeat with w in windows
+              repeat with t in tabs of w
+                set rawUrl to URL of t
+                set cleanUrl to my stripQueryHash(rawUrl)
+                if cleanUrl is targetUri or cleanUrl is targetRaw then
+                  reload t
+                  set reloadCount to reloadCount + 1
+                  if hitApps does not contain bName then set end of hitApps to bName
+                end if
+              end repeat
+            end repeat
+          end tell
+        end using terms from
+      end try
+    end if
+  end repeat
+
+  if application "Safari" is running then
+    try
+      tell application "Safari"
+        repeat with w in windows
+          repeat with t in tabs of w
+            set rawUrl to URL of t
+            set cleanUrl to my stripQueryHash(rawUrl)
+            if cleanUrl is targetUri or cleanUrl is targetRaw then
+              set URL of t to rawUrl
+              set reloadCount to reloadCount + 1
+              if hitApps does not contain "Safari" then set end of hitApps to "Safari"
+            end if
+          end repeat
+        end repeat
+      end tell
+    end try
+  end if
+
+  set AppleScript's text item delimiters to ", "
+  set appList to hitApps as text
+  set AppleScript's text item delimiters to ""
+  return (reloadCount as text) & "|" & appList
+end run
+"""
+    try:
+        proc = subprocess.run(
+            ["osascript", "-", target_uri, target_raw],
+            input=script,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+    except subprocess.TimeoutExpired:
+        return (0, "[reload-tab] 刷新浏览器超时（可能等待 macOS 自动化权限弹窗），请手动刷新浏览器查看更新。")
+    except OSError as exc:
+        return (0, f"[reload-tab] 无法调用 osascript（{exc}），请手动刷新浏览器查看更新。")
+
+    if proc.returncode != 0:
+        err = (proc.stderr or "").strip()
+        hint = f"（{err}）" if err else ""
+        return (0, f"[reload-tab] 浏览器刷新未执行{hint}（可能尚未授予终端控制浏览器权限），请手动刷新浏览器。")
+
+    out_line = (proc.stdout or "").strip().splitlines()[-1] if (proc.stdout or "").strip() else "0|"
+    parts = out_line.split("|", 1)
+    try:
+        count = int(parts[0].strip())
+    except ValueError:
+        count = 0
+    browsers = parts[1].strip() if len(parts) > 1 else ""
+    if count > 0:
+        who = f"（{browsers}）" if browsers else ""
+        return (count, f"[reload-tab] 已原地刷新 {count} 个浏览器标签页{who}")
+    return (0, f"[reload-tab] 未在已打开的 Chrome / Safari / Arc / Brave 中找到匹配标签页：{target_uri}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="AI Doc Diff — 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板"
@@ -2296,6 +2397,11 @@ def main() -> None:
     parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
     parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复或断链时退出报错）")
     parser.add_argument("--list-sections", action="store_true", help="仅以 JSON 输出对齐后的章节编号与标题（供生成 notes.json 前定位 section），不生成 HTML")
+    parser.add_argument(
+        "--reload-tab",
+        action="store_true",
+        help="可选（macOS）：生成后原地刷新 Chrome / Safari / Arc / Brave 中已打开的同路径标签页（不影响其他标签页，非 macOS 自动跳过）",
+    )
     parser.add_argument("--title", default="", help="页面标题")
     parser.add_argument("--subtitle", default="", help="页面副标题")
     parser.add_argument("--template", type=Path, default=Path(__file__).with_name("template.html"), help="HTML 模板路径")
@@ -2435,6 +2541,9 @@ def main() -> None:
         f"Generated {args.out} ({len(out_html):,} bytes, {len(aligned)} sections, "
         f"{len(notes)} curated notes, {len(threads)} threads, {jumps} jump links)"
     )
+    if args.reload_tab:
+        _, reload_msg = reload_browser_tab(args.out)
+        print(reload_msg)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-18T12:00:00.000Z",
+  "notes": {
+    "biz-s1-style": {
+      "status": "approved",
+      "comment": "",
+      "title": "删去空泛营销套话，聚焦复购留存与投入产出比",
+      "section": "sec-2",
+      "updatedAt": "2026-12-18T12:00:00.000Z"
+    },
+    "biz-s2-data": {
+      "status": "revise",
+      "comment": "12 家标杆店名单和单客补贴 28 元测算口径请补充附注，确认华南大区至少占 4 家。",
+      "title": "收窄试点门店范围、压降预算并收敛核销渠道",
+      "section": "sec-3",
+      "updatedAt": "2026-12-18T12:00:00.000Z"
+    }
+  },
+  "sections": {}
+}

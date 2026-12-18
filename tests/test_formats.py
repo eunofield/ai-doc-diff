@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 from pathlib import Path
 
@@ -287,6 +288,44 @@ class MultiFormatTests(unittest.TestCase):
         html_quote = gd.render_md_block("> 引用 **重点**")
         self.assertIn('<blockquote class="mp-quote">', html_quote)
         self.assertIn("<strong>重点</strong>", html_quote)
+
+    def test_reload_browser_tab_mocked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            html_file = Path(tmp) / "review out.html"
+            html_file.write_text("<html></html>", encoding="utf-8")
+            resolved = html_file.resolve()
+
+            with mock.patch.object(gd.sys, "platform", "linux"), mock.patch.object(gd.subprocess, "run") as m_run:
+                count, msg = gd.reload_browser_tab(html_file)
+                self.assertEqual(count, 0)
+                self.assertIn("仅支持 macOS", msg)
+                m_run.assert_not_called()
+
+            fake_ok = subprocess.CompletedProcess(args=["osascript"], returncode=0, stdout="1|Google Chrome\n", stderr="")
+            with mock.patch.object(gd.sys, "platform", "darwin"), mock.patch.object(gd.subprocess, "run", return_value=fake_ok) as m_run:
+                count, msg = gd.reload_browser_tab(html_file)
+                self.assertEqual(count, 1)
+                self.assertIn("Google Chrome", msg)
+                cmd = m_run.call_args.args[0]
+                self.assertEqual(cmd[0], "osascript")
+                self.assertEqual(cmd[1], "-")
+                self.assertEqual(cmd[2], resolved.as_uri())
+                self.assertEqual(cmd[3], "file://" + str(resolved))
+                script_text = m_run.call_args.kwargs["input"]
+                self.assertNotIn("Microsoft Edge", script_text)
+
+            with mock.patch.object(gd.sys, "platform", "darwin"), mock.patch.object(
+                gd.subprocess, "run", side_effect=subprocess.TimeoutExpired(cmd=["osascript"], timeout=5)
+            ):
+                count, msg = gd.reload_browser_tab(html_file)
+                self.assertEqual(count, 0)
+                self.assertIn("超时", msg)
+
+            fake_err = subprocess.CompletedProcess(args=["osascript"], returncode=1, stdout="", stderr="Not authorized")
+            with mock.patch.object(gd.sys, "platform", "darwin"), mock.patch.object(gd.subprocess, "run", return_value=fake_err):
+                count, msg = gd.reload_browser_tab(html_file)
+                self.assertEqual(count, 0)
+                self.assertIn("Not authorized", msg)
 
 
 if __name__ == "__main__":

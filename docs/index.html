@@ -21,6 +21,7 @@
         <span class="wordmark">AI Doc Diff</span>
       </a>
       <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#demos" data-i18n="nav_demos">在线演示</a>
         <a href="#howto" data-i18n="nav_howto">怎么用</a>
         <a href="#features" data-i18n="nav_features">审校体验</a>
         <a href="#formats" data-i18n="nav_formats">支持哪些文件</a>
@@ -111,6 +112,49 @@
       </div>
     </section>
 
+    <section id="demos" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="demos_title">三类真实文档交互演示，点开直接体验</h2>
+          <p class="section-lead" data-i18n="demos_lead">
+            每份演示都是完全自包含的单个网页，可直接切换三种视图、搜索筛选、点击「✓ 接受 / ✎ 需修改」并测试双向跳转。
+          </p>
+        </div>
+
+        <div class="demo-grid">
+          <a class="demo-card" href="./demo.html" target="_blank" rel="noopener noreferrer">
+            <div class="demo-card-top">
+              <span class="demo-badge">Markdown</span>
+              <span class="demo-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3 data-i18n="demo1_t">综合长文改稿</h3>
+            <p data-i18n="demo1_d">展示多目标拆分跳转（一段拆入多节逐一核实）、整段删改与上一轮已接受浅灰印记。</p>
+            <span class="demo-cta" data-i18n="demo_open">打开交互演示 ↗</span>
+          </a>
+
+          <a class="demo-card" href="./demo-business.html" target="_blank" rel="noopener noreferrer">
+            <div class="demo-card-top">
+              <span class="demo-badge">Word .docx</span>
+              <span class="demo-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3 data-i18n="demo2_t">Word 商业方案审校</h3>
+            <p data-i18n="demo2_d">展示原生 Word 标题、列表、预算 KPI 表格、修订定稿，以及「✓ 接受」与「✎ 需修改」预置批注态。</p>
+            <span class="demo-cta" data-i18n="demo_open">打开交互演示 ↗</span>
+          </a>
+
+          <a class="demo-card" href="./demo-academic.html" target="_blank" rel="noopener noreferrer">
+            <div class="demo-card-top">
+              <span class="demo-badge">LaTeX .tex</span>
+              <span class="demo-arrow" aria-hidden="true">↗</span>
+            </div>
+            <h3 data-i18n="demo3_t">学术论文长文改稿</h3>
+            <p data-i18n="demo3_d">展示计量公式、实证回归表格、跨节论证拆分跳转与多轮审稿脉络，支持直接核对数值口径。</p>
+            <span class="demo-cta" data-i18n="demo_open">打开交互演示 ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section id="howto" class="section section-tinted">
       <div class="container">
         <div class="section-head">
@@ -125,7 +169,7 @@
             <span class="prompt-label" data-i18n="prompt_label">首次配置指令（发给 AI 助手一次即可）</span>
             <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
           </div>
-          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。</pre>
+          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。</pre>
           <p class="prompt-hint" data-i18n="prompt_hint">方框里的英文是写给 AI 助手看的工作说明，你完全不用看懂，原样复制发给它就行。如果电脑打不开 GitHub，也可以先下载压缩包解压，直接把文件夹路径告诉 AI。</p>
         </div>
 
@@ -148,8 +192,8 @@
               <p data-i18n="loop3_desc">审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，你的全部表态和意见会直接存入这份网页文件。你可以交给 AI，也可以直接发给同事或导师看。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop4_title">交给 AI 续改，已接受的内容不乱动</h4>
-              <p data-i18n="loop4_desc">告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已接受的段落不轻易重改，只按需修改意见继续修改；新一轮网页也会保留上一轮的浅灰印记，你只需看新改动的彩色部分。</p>
+              <h4 data-i18n="loop4_title">交给 AI 续改，原地刷新接续审阅</h4>
+              <p data-i18n="loop4_desc">告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已接受的段落不轻易重改，改完后自动重生成审校页并保留上一轮浅灰印记；浏览器刷新（或 macOS 下使用 --reload-tab 自动刷新标签页）即可原地保留视图、筛选、滚动位置与当前批注，只需看新改动的彩色部分。</p>
             </li>
           </ol>
         </div>
@@ -193,8 +237,8 @@
             <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段挪到了后面的章节，卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat4_t">意见存回同一网页，生成前自动防敷衍</h3>
-            <p data-i18n="feat4_d">点「💾 保存」把全部表态与批注写回同一个网页文件，下一轮让 AI 直接读取并延续上一轮进度；生成网页前会自动核查，查出空泛敷衍的理由和失效跳转。</p>
+            <h3 data-i18n="feat4_t">意见存回同一网页，刷新原地续审</h3>
+            <p data-i18n="feat4_d">点「💾 保存」把全部表态与批注写回同一个网页文件，生成前自动核查空泛理由与失效跳转；AI 改完后自动重生成网页，浏览器直接刷新（macOS 支持 --reload-tab 自动原地刷新）即可保留当前视图、筛选、滚动位置与批注。</p>
           </article>
         </div>
       </div>
@@ -300,11 +344,11 @@ python3 generate_diff.py \
               <pre id="cmd-review"># 1. 提取审阅摘要（已接受锁定项 + 需修改意见）
 python3 generate_diff.py --read-review review.html
 
-# 2. 生成新一轮 Diff 并继承已接受浅灰印记
+# 2. 生成新一轮 Diff 并继承已接受浅灰印记（macOS 可加 --reload-tab 自动原地刷新已打开标签页）
 python3 generate_diff.py \
   --old draft_v1.docx --new draft_v3.docx \
   --notes notes_r2.json --prev-review review.html \
-  --strict -o review_r2.html</pre>
+  --strict --reload-tab -o review_r2.html</pre>
             </div>
 
             <div class="code-card">
@@ -331,6 +375,7 @@ python3 generate_diff.py \
     <div class="container footer-inner">
       <span data-i18n="footer_copy">© 2026 Eunofield · AI Doc Diff (MIT 开源)</span>
       <div class="footer-links">
+        <a href="#demos" data-i18n="footer_demos">场景演示集</a>
         <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">在线交互示例</a>
         <a href="https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_skill">AI 使用协议 (SKILL.md)</a>
         <a href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">GitHub</a>

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-18T12:00:00.000Z",
+  "notes": {
+    "demo-s1-style": {
+      "status": "approved",
+      "comment": "",
+      "title": "去工程与几何隐喻，删去自我表态词",
+      "section": "sec-2",
+      "updatedAt": "2026-12-18T12:00:00.000Z"
+    }
+  },
+  "sections": {}
+}

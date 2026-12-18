@@ -44,7 +44,7 @@ Follow this end-to-end workflow for every document revision task:
      --title "<Document Review Title>" \
      -o <review.html>
    ```
-   *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`.)*
+   *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`. On macOS, add optional `--reload-tab` to reload an already-open matching tab in Chrome/Safari/Arc/Brave in place without launching closed browsers.)*
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
@@ -57,7 +57,7 @@ Follow this end-to-end workflow for every document revision task:
    - Inspect the returned JSON summary:
      - **`approved` items**: Treat these passages as **confirmed/locked** — do not casually rewrite or alter them in the next round unless explicitly instructed.
      - **`revise` items**: Address every `✎ 需修改` item and its `comment`.
-   - When generating the next round's HTML review panel, pass `--prev-review <review.html>` so previously `approved` items inherit their subtle light-gray mark automatically:
+   - When generating the next round's HTML review panel, pass `--prev-review <review.html>` so previously `approved` items inherit their subtle light-gray mark automatically (on macOS, optionally pass `--reload-tab` to refresh the open browser tab in place):
      ```bash
      python3 <tool_dir>/generate_diff.py \
        --old <baseline_file> \
@@ -65,6 +65,7 @@ Follow this end-to-end workflow for every document revision task:
        --notes <notes_r2.json> \
        --prev-review <review.html> \
        --strict \
+       --reload-tab \
        -o <review_r2.html>
      ```
 
@@ -153,3 +154,4 @@ python3 tests/smoke_test.py
 
 ### Auto-Regenerate After Every Completed Edit
 - During iterative human-AI collaboration, **immediately regenerate the target diff HTML after completing every edit** (passing `--prev-review <current_review.html>` to inherit review state and `--strict` to validate links), rather than waiting for the user to ask. Because the HTML persists the current view tab, filters, layout mode, right-rail scroll position, and pinned note across reloads, the user only needs to refresh their browser tab to inspect the update seamlessly.
+- **Optional macOS in-place tab reload (`--reload-tab`)**: Pass `--reload-tab` when regenerating an already-open review HTML on macOS to reload matching `file://` tabs inside already-running `Google Chrome`, `Safari`, `Arc`, or `Brave Browser` via AppleScript (never launches unopened browsers, never touches other tabs, and falls back gracefully with a hint on non-macOS systems or when Automation permission is absent).

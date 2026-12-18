@@ -124,38 +124,54 @@ def check_cli_smoke():
 
 
 def check_inline_js_syntax():
-    """Verify all inline <script> blocks in examples/demo_review.html parse cleanly."""
+    """Verify inline <script> blocks in demo HTML files and docs/main.js parse cleanly."""
     import shutil
-    demo_html = ROOT / "examples" / "demo_review.html"
-    if not demo_html.exists():
-        return
-    html = demo_html.read_text(encoding="utf-8")
-    scripts = re.findall(r'<script(?:\s+[^>]*)?>([\s\S]*?)</script>', html)
     jsc = pathlib.Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
     node = shutil.which("node")
     if not jsc.exists() and not node:
         print("[SKIP] Neither jsc nor node found for JS syntax check.")
         return
-    checked = 0
-    for idx, s in enumerate(scripts):
-        st = s.strip()
-        if not st or st.startswith("{") or st.startswith("["):
-            continue
+
+    def _check_js(code_str, label):
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8") as f:
             if jsc.exists():
-                f.write("function __syntaxCheck() {\n" + st + "\n}\n")
+                f.write("function __syntaxCheck() {\n" + code_str + "\n}\n")
             else:
-                f.write(st)
+                f.write(code_str)
             fname = f.name
         try:
             cmd = [str(jsc), fname] if jsc.exists() else [node, "--check", fname]
             proc = subprocess.run(cmd, capture_output=True, text=True)
             if proc.returncode != 0:
-                print(f"JS syntax error in inline script #{idx}:\n{proc.stdout}\n{proc.stderr}")
+                print(f"JS syntax error in {label}:\n{proc.stdout}\n{proc.stderr}")
                 sys.exit(1)
-            checked += 1
         finally:
             pathlib.Path(fname).unlink(missing_ok=True)
+
+    checked = 0
+    demo_paths = [
+        ROOT / "examples" / "demo_review.html",
+        ROOT / "docs" / "demo.html",
+        ROOT / "docs" / "demo-business.html",
+        ROOT / "docs" / "demo-academic.html",
+    ]
+    for demo_html in demo_paths:
+        if not demo_html.exists():
+            continue
+        html = demo_html.read_text(encoding="utf-8")
+        scripts = re.findall(r'<script(?:\s+[^>]*)?>([\s\S]*?)</script>', html)
+        for idx, s in enumerate(scripts):
+            st = s.strip()
+            if not st or st.startswith("{") or st.startswith("["):
+                continue
+            _check_js(st, f"{demo_html.relative_to(ROOT)} script #{idx}")
+            checked += 1
+
+    main_js = ROOT / "docs" / "main.js"
+    if main_js.exists():
+        _check_js(main_js.read_text(encoding="utf-8"), "docs/main.js")
+        checked += 1
+
     print(f"[OK] Inline JS syntax check passed ({checked} scripts).")
 
 

@@ -3,7 +3,10 @@
 一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。全面支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）与纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
 
 - **项目主页**：[diff.eunofield.com](https://diff.eunofield.com)
-- **在线交互 Demo**：[diff.eunofield.com/demo.html](https://diff.eunofield.com/demo.html)
+- **在线交互 Demo**：
+  - 综合长文改稿（Markdown，含 `jumpToNotes` 多目标拆分与已接受浅灰继承态）：[diff.eunofield.com/demo.html](https://diff.eunofield.com/demo.html)
+  - Word 商业方案审校（`.docx` 原生表格/列表/修订定稿 + 预置「✓ 接受 / ✎ 需修改」意见）：[diff.eunofield.com/demo-business.html](https://diff.eunofield.com/demo-business.html)
+  - 学术论文长文改稿（LaTeX 公式/回归表格/跨节论证拆分）：[diff.eunofield.com/demo-academic.html](https://diff.eunofield.com/demo-academic.html)
 
 ## 支持的文档与文本格式
 
@@ -20,7 +23,7 @@
 ## 核心特点
 
 - **已接受浅灰印记 + 单文件 HTML 自保存闭环**：每张旁注卡片支持点击「✓ 接受」或「✎ 需修改」并直接写下修改意见。标记「✓ 接受」后，正文高亮（覆盖行内标改、左右分栏、上下对照三种视图）与右侧卡片同步退为浅灰底印记，既保留“此处已改过并确认”的记录，又让视线聚焦在剩余未审或需修改的彩色高亮上；点顶栏「💾 保存」即可将全部审阅状态与意见写回同一份 HTML 文件，无需另行导出 Markdown，直接交给 AI 读取或发给合作者查看。
-- **多轮审阅继承与 AI 直接读取**：提供 `--read-review <已保存.html>` 提取 JSON 审阅摘要（明确区分已接受锁定项与需修改意见），并提供 `--prev-review <上一轮.html>` 在下一轮生成新 Diff 时延续上一轮的已接受浅灰印记与批注。
+- **多轮审阅继承与 AI 直接读取**：提供 `--read-review <已保存.html>` 提取 JSON 审阅摘要（明确区分已接受锁定项与需修改意见），并提供 `--prev-review <上一轮.html>` 在下一轮生成新 Diff 时延续上一轮的已接受浅灰印记与批注；配合页面刷新持久化（macOS 可加 `--reload-tab` 自动原地刷新已打开的 Chrome / Safari / Arc / Brave 同路径标签页），AI 改完重生成后无需重新定位。
 - **AI 改稿审校 + 工作协作交接双适用**：既可结合 Git 追踪多轮改稿历史，也支持不依赖 Git 直接对比任意两份文件。输出完全自包含的单文件 `.html`，发给合作者、导师、编辑或同事后无需安装任何软件，浏览器双击即可看到正文改动、修改理由与统一评审意见。
 - **连续手稿排版与三视图切换**：支持「行内标改」「左右分栏」「上下对照」三种正文视图，保持连续手稿阅读体验；精确高亮发生增删改的字词句（同节纯移位段落不标亮），删除统一采用红色删除线，修改前与修改后配对使用同色荧光底色。
 - **6 色冷暖交替荧光序列 + 顶栏一体化筛选**：采用高色差冷暖交替 6 色序列（荧光黄 → 荧光青蓝 → 荧光玫粉 → 荧光绿 → 荧光橙 → 荧光紫）；桌面与横屏平板端将旁注搜索、修改阶段/批次筛选与「文章顺序 / 修改脉络 / 修改时间」视角切换整合在单行顶栏，释放右侧旁注栏完整阅读高度。
@@ -31,7 +34,7 @@
 
 本仓库已开启 GitHub Template（可直接点击主页 **Use this template** 复用），并在根目录内置面向 AI Agent 的标准操作协议 [`SKILL.md`](SKILL.md)。无需手动研究 CLI 参数，只需把下面的提示词与仓库链接直接发给你的 AI Agent（Antigravity / Claude Code / Cursor / Codex 等）：
 
-> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word `.docx`/`.doc`、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 `--list-sections` 核对章节 ID，再严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 `--read-review` 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），修改完成后通过 `--prev-review` 继承审阅状态生成新一轮审校页。
+> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word `.docx`/`.doc`、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 `--list-sections` 核对章节 ID，再严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 `--reload-tab` 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 `--read-review` 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 `--prev-review` 继承审阅状态自动重生成新一轮审校页。
 
 ## 配置后的日常使用指南（按场景发指令）
 
@@ -84,13 +87,14 @@ python3 generate_diff.py \
 # 读取用户在审校页点击「💾 保存」后的审阅摘要（供 AI Agent 直接解析）
 python3 generate_diff.py --read-review review.html
 
-# 生成新一轮审校页，并继承上一轮的「✓ 接受」浅灰印记与批注
+# 生成新一轮审校页，继承上一轮的「✓ 接受」浅灰印记与批注（macOS 可加 --reload-tab 自动原地刷新已打开标签页）
 python3 generate_diff.py \
   --old draft_v1.docx \
   --new draft_v3.docx \
   --notes my_notes_r2.json \
   --prev-review review.html \
   --strict \
+  --reload-tab \
   -o review_r2.html
 ```
 
@@ -141,9 +145,9 @@ python3 generate_diff.py \
 ## 目录结构
 
 - `SKILL.md`：面向 AI Agent 的一键配置、工作流与 `--notes` / `--rules` / `--read-review` / `--prev-review` 完整协议
-- `generate_diff.py`：核心 CLI 生成脚本（支持多格式对照、Git 区间、`--list-sections`、`--strict` 质检、`--read-review` 与 `--prev-review`）
+- `generate_diff.py`：核心 CLI 生成脚本（支持多格式对照、Git 区间、`--list-sections`、`--strict` 质检、`--read-review`、`--prev-review` 与 macOS 可选 `--reload-tab`）
 - `template.html`：单文件前端模板（连续手稿三视图、6 色原子意图荧光、单行顶栏筛选、已接受浅灰印记、单文件 HTML 自保存与双向跳转引擎）
-- `docs/`：静态项目主页与在线 Demo（Cloudflare Pages 输出目录：`docs`，构建命令留空，自定义域名 `diff.eunofield.com`）
-- `examples/`：完整虚构示例（含 `sample_old.md`、`sample_new.md`、`sample_notes.json`、`sample_rules.json` 及生成的 `demo_review.html`）
+- `docs/`：静态项目主页与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）
+- `examples/`：完整脱敏示例（含主示例 `sample_*.md`/`.json`/`demo_review.html`，以及 `business/` Word 方案与 `academic/` LaTeX 论文示例源码）
 - `tests/`：`smoke_test.py` 与 `test_formats.py` 标准库回归测试集
 - `LICENSE`：MIT 开源协议
