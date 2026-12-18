@@ -1953,26 +1953,32 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   padding: 0 2px;
 }
 
-/* Unified Docked Right-Rail Sticky Filter Bar (replaces overlapping drawer) */
+/* Unified Two-Zone Right-Rail Flex Panel (Top: Filter Header, Bottom: Independent Scrollable Margin Notes) */
 .mn-search-backdrop {
   display: none !important;
+}
+@media (min-width: 981px) {
+  body.margin-notes-on .card-margin-rail {
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
 }
 .mn-search-drawer {
   position: fixed !important;
   top: var(--mn-sticky-top, 64px) !important;
-  bottom: auto !important;
+  bottom: 14px !important;
   right: auto !important;
   left: var(--mn-rail-left, calc(100vw - 360px)) !important;
   width: var(--mn-rail-w, 340px) !important;
   max-width: var(--mn-rail-w, 340px) !important;
-  max-height: calc(100vh - var(--mn-sticky-top, 64px) - 16px) !important;
+  max-height: none !important;
   transform: none !important;
   opacity: 1 !important;
   pointer-events: auto !important;
   border: 1px solid var(--border) !important;
   border-radius: 10px !important;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
-  background: var(--card, #ffffff) !important;
+  background: var(--surface, var(--card, #ffffff)) !important;
   z-index: 940 !important;
   display: flex !important;
   flex-direction: column !important;
@@ -1987,10 +1993,12 @@ body.margin-notes-off .mn-search-drawer {
   }
 }
 .mn-rail-compact-row {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 8px;
+  padding: 7px 8px;
+  background: var(--surface-2, var(--card, #f8fafc));
 }
 .mn-rail-compact-row .mn-search-input-wrap {
   flex: 1 1 auto;
@@ -2019,7 +2027,7 @@ body.margin-notes-off .mn-search-drawer {
 .mn-filter-toggle-btn {
   flex: 0 0 auto;
   border: 1px solid var(--border);
-  background: transparent;
+  background: var(--surface, transparent);
   color: var(--text);
   border-radius: 6px;
   padding: 3px 8px;
@@ -2034,27 +2042,102 @@ body.margin-notes-off .mn-search-drawer {
   color: var(--accent, #2563eb);
 }
 .mn-rail-expandable {
-  display: none;
-  flex-direction: column;
-  gap: 8px;
-  padding: 0 8px 8px;
-  border-top: 1px dashed var(--border);
-  padding-top: 8px;
-}
-.mn-search-drawer.filters-open .mn-rail-expandable {
-  display: flex;
-}
-.mn-search-drawer .mn-search-list {
-  display: none;
-  border-top: 1px solid var(--border);
-  padding: 8px;
-  max-height: 44vh;
-  overflow-y: auto;
-}
-.mn-search-drawer.show-index-list .mn-search-list {
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  padding: 0 8px 7px;
+  background: var(--surface-2, var(--card, #f8fafc));
+}
+.mn-rail-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mn-rail-controls-row .mn-view-toggle {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.mn-rail-sort-compact {
+  flex: 0 0 auto;
+  height: 25px;
+  padding: 0 6px;
+  font-size: 11px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface, #ffffff);
+  color: var(--text);
+  cursor: pointer;
+}
+.mn-search-drawer .mn-search-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  border-top: 1px solid var(--border);
+  padding: 10px 10px 16px;
+  max-height: none;
+  overflow-y: auto;
+  background: var(--surface, var(--card, #ffffff));
+}
+.mn-rail-sec-head {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  padding: 4px 4px 3px;
+  margin-top: 4px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--border) 75%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.mn-rail-sec-head:first-child {
+  margin-top: 0;
+}
+.mn-sub-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0 0 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--border) 75%, transparent);
+}
+.mn-sub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-2, var(--card, #f8fafc));
+  color: var(--text);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.mn-sub-pill:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+.mn-sub-pill.active {
+  background: var(--accent, #2563eb);
+  border-color: var(--accent, #2563eb);
+  color: #ffffff;
+  font-weight: 600;
+}
+.mn-sub-pill.active .mn-thread-dot {
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+.mn-sub-pill-cnt {
+  font-size: 10.5px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Thread-grouped view inside search drawer */
@@ -2859,45 +2942,82 @@ body.clean-read.layout-split:not(.layout-stack) .mp-split-empty {
 body.clean-read.layout-split .mp-split-cell p:last-child {
   margin-bottom: 0;
 }
-/* 上下（上下连续排版，细竖线区分旧/新，无卡片边框） */
+/* 上下（上下对照：成对容器 + 旧弱新强底色与色条 + 修改前/后胶囊标签） */
 body.clean-read.layout-stack .mp-split-row {
-  gap: 6px;
-  margin: 0 0 18px;
+  gap: 0;
+  margin: 0 0 20px;
+  border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
+  border-radius: 8px;
+  overflow: hidden;
 }
 body.clean-read.layout-stack .mp-split-cell {
   border: none;
   border-radius: 0;
-  background: transparent;
-  padding: 2px 0 2px 12px;
+  padding: 10px 14px 10px 15px;
   font-size: 15.5px;
   line-height: 1.88;
 }
 body.clean-read.layout-stack .mp-split-old {
-  border-left: 2px solid color-mix(in srgb, var(--border) 85%, transparent);
-  background: transparent;
+  border-left: 3px solid color-mix(in srgb, #ef4444 65%, var(--border));
+  border-bottom: 1px dashed color-mix(in srgb, var(--border) 78%, transparent);
+  background: color-mix(in srgb, var(--del-bg) 26%, var(--surface));
 }
 body.clean-read.layout-stack .mp-split-new {
-  border-left: 2px solid var(--mn-c, var(--accent));
-  background: transparent;
+  border-left: 3px solid var(--mn-c, #10b981);
+  background: var(--surface);
 }
 body.clean-read.layout-stack .mp-split-old::before,
 body.clean-read.layout-stack .mp-split-new::before {
   display: block;
-  font-size: 10.5px;
+  width: fit-content;
+  font-size: 11px;
   font-weight: 600;
-  line-height: 1.25;
-  margin-bottom: 2px;
-  letter-spacing: 0.04em;
+  line-height: 1.3;
+  padding: 1px 7px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+  letter-spacing: 0.03em;
 }
 body.clean-read.layout-stack .mp-split-old::before {
-  content: "旧";
-  color: var(--muted);
-  opacity: 0.72;
+  content: "修改前";
+  background: var(--del-bg);
+  color: var(--del-fg);
 }
 body.clean-read.layout-stack .mp-split-new::before {
-  content: "新";
-  color: var(--mn-c, var(--accent));
-  opacity: 0.85;
+  content: "修改后";
+  background: var(--ins-bg);
+  color: var(--ins-fg);
+}
+
+/* Lightweight 250ms custom tooltip for core toolbar & rail controls */
+.ui-tip-pop {
+  position: fixed;
+  z-index: 2000;
+  pointer-events: none;
+  max-width: 248px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: #f8fafc;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.22);
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  visibility: hidden;
+}
+[data-theme="dark"] .ui-tip-pop {
+  color: #0f172a;
+  background: rgba(241, 245, 249, 0.96);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+.ui-tip-pop.show {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
 }
 
 </style>
@@ -2934,29 +3054,24 @@ window.MathJax = {
   <main>
     <div class="toolbar">
       <div class="tb-group">
-        <button class="btn-standalone" id="btn-sidebar" title="打开章节目录与审阅进度">☰ 目录</button>
-        <button class="btn-standalone btn-resume-hidden" id="btn-resume" title="跳转到上次阅读位置">↺ 续读</button>
+        <button class="btn-standalone" id="btn-sidebar" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
         <div class="btn-group" role="group" aria-label="对照布局">
-          <button class="btn active" data-layout="unified" title="合并行内：删除与新增合并在同一段落中显示">行内标改</button>
-          <button class="btn" data-layout="split" title="左右分栏：左栏显示修改前完整段落、右栏显示修改后完整段落">左右分栏</button>
-          <button class="btn" data-layout="stack" title="上下对照：上方显示修改前完整段落、下方显示修改后完整段落，保留全宽阅读">上下对照</button>
+          <button class="btn active" data-layout="unified" data-tip="行内标改：删除与新增合并在同一段内，用红删绿增直接呈现">行内标改</button>
+          <button class="btn" data-layout="split" data-tip="左右分栏：左栏修改前、右栏修改后，适合逐句并排核对">左右分栏</button>
+          <button class="btn" data-layout="stack" data-tip="上下对照：上方修改前、下方修改后，保留全宽段落阅读">上下对照</button>
         </div>
-        <div class="btn-group" role="group" aria-label="浏览顺序">
-          <button class="btn active" id="btn-order-doc" title="按文章章节先后通读全文">按文章顺序</button>
-          <button class="btn" id="btn-order-thread" title="按跨节修改脉络逐条顺读">按脉络浏览</button>
-        </div>
-        <button class="btn-standalone" id="btn-expand-unchanged" title="展开全部未改动段落以连贯通读全文，或切回仅看改动段落">展开未改段</button>
-        <button class="btn-standalone" id="btn-show-source" title="显示或隐藏原始 LaTeX 源码对照（默认仅显示渲染正文）">&lt;/&gt; LaTeX源码</button>
-        <div class="btn-group source-only-ctrl" role="group" aria-label="语境模式">
-          <button class="btn active" data-mode="compact" title="LaTeX 源码仅显示改动上下文">仅上下文</button>
-          <button class="btn" data-mode="full" title="LaTeX 源码显示完整段落">整段源码</button>
-        </div>
+        <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开全部未改动段落以连贯通读，或切回仅聚焦改动处">展开未改段</button>
       </div>
       <div class="tb-group">
-        <button class="btn-standalone active" id="btn-margin-notes" title="显示或隐藏右侧平行旁注栏与筛选条">💬 旁注</button>
-        <button class="btn-standalone" id="btn-toggle-sections" title="一键收起或展开全部章节">收起各节</button>
-        <button class="btn-standalone btn-icon" id="btn-theme" title="切换深色/浅色主题" aria-label="切换深色/浅色主题">🌙</button>
+        <button class="btn-standalone" id="btn-show-source" data-tip="显示或隐藏原始源码逐行对照（默认仅看渲染正文）">&lt;/&gt; 源码</button>
+        <div class="btn-group source-only-ctrl" role="group" aria-label="语境模式">
+          <button class="btn active" data-mode="compact" data-tip="源码视图仅展示改动附近的上下文行">仅上下文</button>
+          <button class="btn" data-mode="full" data-tip="源码视图展示完整的改动段落">整段源码</button>
+        </div>
+        <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注与筛选面板">💬 旁注</button>
+        <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
+        <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
       </div>
     </div>
 
@@ -2964,52 +3079,46 @@ window.MathJax = {
   </main>
 </div>
 
-<section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注栏顶部悬浮筛选">
+<section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注筛选与卡片面板">
   <div class="mn-rail-compact-row">
     <div class="mn-search-input-wrap">
       <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜索旁注关键词、章节…" autocomplete="off">
-      <button type="button" class="mn-search-clear" id="mn-search-clear" title="清空搜索">✕</button>
+      <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空搜索">✕</button>
     </div>
-    <span class="mn-rail-count-pill" id="mn-search-count" title="当前显示的旁注数">0</span>
-    <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" title="展开或收起筛选与脉络面板">筛选 ▾</button>
+    <span class="mn-rail-count-pill" id="mn-search-count">0</span>
+    <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
   </div>
   <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 0 8px 6px;">
     <span id="mn-active-thread-label"></span>
     <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>
   </div>
   <div class="mn-rail-expandable" id="mn-rail-expandable">
-    <div class="mn-baseline-bar" id="mn-baseline-bar"></div>
-    <div class="mn-search-row">
-      <label class="mn-field">
-        <span class="mn-field-label">修改阶段</span>
-        <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
-          <option value="all">全部修改阶段</option>
-        </select>
-      </label>
-      <label class="mn-field">
-        <span class="mn-field-label">排序方式</span>
-        <select class="mn-search-select" id="mn-sort-select" aria-label="排序方式">
-          <option value="doc-order">按文章顺序</option>
-          <option value="time-desc">最新修改在前</option>
-          <option value="time-asc">最早修改在前</option>
-        </select>
-      </label>
-    </div>
-    <div class="mn-field">
-      <span class="mn-field-label">修改时间</span>
-      <div class="mn-time-pills" id="mn-time-pills" role="group" aria-label="按修改时间筛选">
-        <button type="button" class="mn-time-pill active" data-window="all">全部时间</button>
-        <button type="button" class="mn-time-pill" data-window="24h">24h 内</button>
-        <button type="button" class="mn-time-pill" data-window="7d">7 天内</button>
+    <div class="mn-rail-controls-row">
+      <div class="mn-view-toggle" id="mn-view-toggle" role="group" aria-label="旁注组织方式">
+        <button type="button" class="mn-view-btn active" data-view="list" data-tip="按文章章节先后浏览所有符合条件的完整旁注卡片">文章顺序</button>
+        <button type="button" class="mn-view-btn" data-view="thread" data-tip="按跨节修改主线分组汇总，支持逐条顺读整体重构逻辑">修改脉络</button>
+        <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按提交与修改轮次的时间先后回看每次改动">修改时间</button>
       </div>
+      <select class="mn-rail-sort-compact" id="mn-sort-select" aria-label="排序方式" data-tip="调整下方旁注卡片的排列顺序">
+        <option value="doc-order">文章序</option>
+        <option value="time-desc">最新在前</option>
+        <option value="time-asc">最早在前</option>
+      </select>
     </div>
-    <div class="mn-search-stats">
-      <div class="mn-view-toggle" id="mn-view-toggle" role="group" aria-label="旁注栏视图">
-        <button type="button" class="mn-view-btn active" data-view="list" title="直接筛选下方右侧旁注卡片，不重复列清单">正文旁注</button>
-        <button type="button" class="mn-view-btn" data-view="thread" title="按修改脉络分组索引">脉络索引</button>
-        <button type="button" class="mn-view-btn" data-view="timeline" title="按修改阶段时间线索引">时间线</button>
+    <label class="mn-field" id="mn-stage-field">
+      <span class="mn-field-label">修改阶段</span>
+      <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
+        <option value="all">全部修改阶段</option>
+      </select>
+    </label>
+    <div class="mn-field" id="mn-time-field">
+      <span class="mn-field-label">修改批次</span>
+      <div class="mn-time-pills" id="mn-time-pills" role="group" aria-label="按修改批次筛选">
+        <button type="button" class="mn-time-pill active" data-window="all">全部</button>
+        <button type="button" class="mn-time-pill" id="mn-pill-worktree" data-window="worktree" data-tip="仅看当前工作区尚未提交的新改动" style="display:none;">仅未提交</button>
+        <button type="button" class="mn-time-pill" id="mn-pill-latest-round" data-window="latest-round" data-tip="仅看最近一轮提交对应的修改" style="display:none;">最近一轮</button>
+        <button type="button" class="mn-time-pill" id="mn-pill-latest-day" data-window="latest-day" data-tip="仅看文档最后修改日期 24 小时内的改动" style="display:none;">最后修改日</button>
       </div>
-      <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置筛选</button>
     </div>
   </div>
   <div class="mn-search-list" id="mn-search-list"></div>
@@ -3020,10 +3129,10 @@ window.MathJax = {
 <div class="mn-thread-stepper" id="mn-thread-stepper" role="region" aria-label="脉络顺序浏览导航">
   <span class="mn-stepper-info" id="mn-stepper-info" title="点击打开全部脉络列表"></span>
   <span class="mn-stepper-count" id="mn-stepper-count"></span>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" title="查看或收起本条脉络的整合总述">脉络总述</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" title="查看或收起本条修改脉络的整合总述">修改脉络总述</button>
   <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" title="上一处（快捷键 [）">← 上一处</button>
   <button type="button" class="mn-stepper-btn" id="mn-stepper-next" title="下一处（快捷键 ]）">下一处 →</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" title="切换到下一条脉络" style="display:none;">下一脉络 ⏭</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" title="切换到下一条修改脉络" style="display:none;">下一修改脉络 ⏭</button>
   <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" title="退出脉络顺序浏览">退出 ✕</button>
 </div>
 
@@ -3768,7 +3877,7 @@ updateProg();
         pinNote(nid, false, el);
         const card = (typeof threadRailOpen !== 'undefined' && threadRailOpen)
           ? document.querySelector(`#mn-thread-rail .mn-card[data-note-id="${nid}"]`)
-          : document.querySelector(`.card-margin-rail .mn-card[data-note-id="${nid}"]`);
+          : (document.querySelector(`#mn-search-list .mn-card[data-note-id="${nid}"]`) || document.querySelector(`.card-margin-rail .mn-card[data-note-id="${nid}"]`));
         if (card) {
           card.classList.remove('is-hidden-outview');
           card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3872,7 +3981,7 @@ updateProg();
           ruleId: rule.ruleId,
           changeKind,
           round: displayRound,
-          blockRound: effCommit === 'WORKTREE' ? '最新草稿（未提交）' : (effCommit ? `已提交版本 ${effCommit}` : (run.blockRound || displayRound)),
+          blockRound: effCommit === 'WORKTREE' ? '当前草稿（尚未提交）' : (run.blockRound || displayRound || (effCommit ? `历史存档 #${effCommit.slice(0, 7)}` : '本轮修订')),
           commit: effCommit,
           commitMsg: run.commitMsg || '',
           ts: effTs,
@@ -4204,7 +4313,7 @@ updateProg();
             const railShown = railVisible && window.innerWidth > 980;
             if (railShown) {
               pinNote(inst.id, false, sup);
-              const card = document.querySelector(`.mn-card[data-note-id="${inst.id}"]`);
+              const card = document.querySelector(`#mn-search-list .mn-card[data-note-id="${inst.id}"]`) || document.querySelector(`.mn-card[data-note-id="${inst.id}"]`);
               if (card) {
                 card.classList.remove('is-hidden-outview');
                 card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -4472,7 +4581,7 @@ updateProg();
     const topBound = (toolbarEl ? toolbarEl.offsetHeight : 60) + 4;
     const card = (typeof threadRailOpen !== 'undefined' && threadRailOpen)
       ? document.querySelector(`#mn-thread-rail .mn-card[data-note-id="${noteId}"]`)
-      : document.querySelector(`.card-margin-rail .mn-card[data-note-id="${noteId}"]`);
+      : (document.querySelector(`#mn-search-list .mn-card[data-note-id="${noteId}"]`) || document.querySelector(`.card-margin-rail .mn-card[data-note-id="${noteId}"]`));
     if (!card || card.classList.contains('is-hidden-outview')) return;
     const cardRect = card.getBoundingClientRect();
     if (!isRectVisibleInViewport(cardRect, topBound)) return;
@@ -4700,14 +4809,11 @@ updateProg();
           });
         }
       } else {
-        const card = document.querySelector(`.card-margin-rail .mn-card[data-note-id="${inst.id}"]`);
+        const card = document.querySelector(`#mn-search-list .mn-card[data-note-id="${inst.id}"]`)
+          || document.querySelector(`.card-margin-rail .mn-card[data-note-id="${inst.id}"]`);
         if (card) {
           card.classList.remove('is-hidden-outview');
-          const dock = card.closest('.mn-sticky-dock');
-          if (dock) {
-            const cTop = card.offsetTop - 44;
-            dock.scrollTo({ top: Math.max(0, cTop), behavior: 'smooth' });
-          }
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       }
       setTimeout(scheduleViewportSync, 320);
@@ -4725,8 +4831,11 @@ updateProg();
   const searchClear = document.getElementById('mn-search-clear');
   const sortSelect = document.getElementById('mn-sort-select');
   const roundFilter = document.getElementById('mn-round-filter');
+  const timeFieldEl = document.getElementById('mn-time-field');
   const timePillsWrap = document.getElementById('mn-time-pills');
   const pillWorktree = document.getElementById('mn-pill-worktree');
+  const pillLatestRound = document.getElementById('mn-pill-latest-round');
+  const pillLatestDay = document.getElementById('mn-pill-latest-day');
   const searchCountEl = document.getElementById('mn-search-count');
   const searchResetBtn = document.getElementById('mn-search-reset');
   const searchListEl = document.getElementById('mn-search-list');
@@ -4738,6 +4847,8 @@ updateProg();
   let activeTimeWindow = 'all';
   let activeThreadId = '';
   let activeSearchView = 'list';
+  let activeThreadChip = 'all';
+  let activeTimelineKey = 'all';
   const THREAD_COLORS = new Map(); // threadId -> colorIdx (0..5)
   const THREAD_ORDER = []; // ordered list of multi-note threadIds
   let activeThreadStepIdx = 0;
@@ -4996,8 +5107,9 @@ updateProg();
     }
   }
   const maxDocEpoch = ALL_INSTANCES.reduce((m, x) => Math.max(m, x.epoch || 0), 0);
+  const minDocEpoch = ALL_INSTANCES.reduce((m, x) => (x.epoch ? Math.min(m, x.epoch) : m), Infinity);
   const hasWorktree = ALL_INSTANCES.some(x => x.commit === 'WORKTREE');
-  if (pillWorktree && hasWorktree) pillWorktree.style.display = '';
+  const hasCommitted = ALL_INSTANCES.some(x => x.commit !== 'WORKTREE');
 
   // Show current baseline pair in search drawer
   const baselineBar = document.getElementById('mn-baseline-bar');
@@ -5011,41 +5123,66 @@ updateProg();
     }
   }
 
-  // Populate commit/stage filter dropdown
-  if (roundFilter) {
-    const roundMap = new Map();
-    ALL_INSTANCES.forEach(inst => {
-      const key = inst.commit || inst.blockRound || inst.round || 'default';
-      const isWorktree = key === 'WORKTREE';
-      const isCommitHash = /^[0-9a-f]{7,40}$/i.test(key);
-      const stageLabel = isWorktree
-        ? '最新草稿（未提交）'
-        : (isCommitHash ? `已提交版本 ${key.slice(0, 7)}` : (inst.blockRound || inst.round || key));
-      const cur = roundMap.get(key);
-      if (!cur) {
-        roundMap.set(key, {
-          key,
-          label: stageLabel,
-          shortTs: inst.shortTs || '',
-          epoch: inst.epoch || 0,
-          count: 1
-        });
-      } else {
-        cur.count += 1;
-        if ((inst.epoch || 0) > cur.epoch) {
-          cur.epoch = inst.epoch || 0;
-          cur.shortTs = inst.shortTs || cur.shortTs;
-        }
+  // Group instances by commit/stage (also drives adaptive batch pills)
+  const roundMap = new Map();
+  ALL_INSTANCES.forEach(inst => {
+    const key = inst.commit || inst.blockRound || inst.round || 'default';
+    const isWorktree = key === 'WORKTREE';
+    const isCommitHash = /^[0-9a-f]{7,40}$/i.test(key);
+    const stageLabel = isWorktree
+      ? '当前草稿（尚未提交）'
+      : (isCommitHash ? `${inst.shortTs ? inst.shortTs + ' ' : ''}${inst.round || '历史存档'} (#${key.slice(0, 7)})` : (inst.blockRound || inst.round || key));
+    const cur = roundMap.get(key);
+    if (!cur) {
+      roundMap.set(key, {
+        key,
+        label: stageLabel,
+        shortTs: inst.shortTs || '',
+        epoch: inst.epoch || 0,
+        count: 1
+      });
+    } else {
+      cur.count += 1;
+      if ((inst.epoch || 0) > cur.epoch) {
+        cur.epoch = inst.epoch || 0;
+        cur.shortTs = inst.shortTs || cur.shortTs;
       }
-    });
-    Array.from(roundMap.values())
-      .sort((a, b) => b.epoch - a.epoch)
+    }
+  });
+  const sortedRounds = Array.from(roundMap.values()).sort((a, b) => b.epoch - a.epoch);
+  const latestStageKey = sortedRounds.length ? sortedRounds[0].key : '';
+
+  // Adaptive batch pills anchored to document timeline (auto-hide when only 1 batch exists)
+  let extraBatchPills = 0;
+  if (pillWorktree && hasWorktree && hasCommitted) {
+    pillWorktree.style.display = '';
+    extraBatchPills += 1;
+  }
+  if (pillLatestRound && sortedRounds.length >= 2 && !(hasWorktree && hasCommitted && latestStageKey === 'WORKTREE')) {
+    pillLatestRound.style.display = '';
+    extraBatchPills += 1;
+  }
+  if (pillLatestDay && maxDocEpoch > 0 && minDocEpoch < Infinity && (maxDocEpoch - minDocEpoch) > 86400) {
+    pillLatestDay.style.display = '';
+    extraBatchPills += 1;
+  }
+  if (timeFieldEl && extraBatchPills === 0) {
+    timeFieldEl.style.display = 'none';
+  }
+
+  // Populate commit/stage filter dropdown (auto-hide when only 1 stage exists)
+  const stageFieldEl = document.getElementById('mn-stage-field');
+  if (roundFilter) {
+    sortedRounds
       .forEach(g => {
         const opt = document.createElement('option');
         opt.value = g.key;
         opt.textContent = `${g.label}（${g.count}处${g.shortTs ? ' · ' + g.shortTs : ''}）`;
         roundFilter.appendChild(opt);
       });
+    if (stageFieldEl && sortedRounds.length <= 1) {
+      stageFieldEl.style.display = 'none';
+    }
   }
 
   function syncFilterToDocument(filtered, isFiltered) {
@@ -5132,7 +5269,19 @@ updateProg();
     const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
     const sortMode = sortSelect ? sortSelect.value : 'time-desc';
     const rKey = roundFilter ? roundFilter.value : 'all';
-    const refNow = Math.max(Math.floor(Date.now() / 1000), maxDocEpoch);
+    const matchesTimeWindow = (inst) => {
+      if (activeTimeWindow === 'worktree') {
+        return inst.commit === 'WORKTREE';
+      }
+      if (activeTimeWindow === 'latest-round') {
+        const k = inst.commit || inst.blockRound || inst.round || 'default';
+        return !!latestStageKey && k === latestStageKey;
+      }
+      if (activeTimeWindow === 'latest-day') {
+        return !!inst.epoch && (maxDocEpoch - inst.epoch) <= 86400;
+      }
+      return true;
+    };
 
     if (searchClear) searchClear.classList.toggle('visible', !!q);
 
@@ -5142,13 +5291,7 @@ updateProg();
         const k = inst.commit || inst.blockRound || inst.round || 'default';
         if (k !== rKey) return false;
       }
-      if (activeTimeWindow === 'worktree') {
-        if (inst.commit !== 'WORKTREE') return false;
-      } else if (activeTimeWindow === '24h') {
-        if (!inst.epoch || (refNow - inst.epoch) > 86400) return false;
-      } else if (activeTimeWindow === '7d') {
-        if (!inst.epoch || (refNow - inst.epoch) > 7 * 86400) return false;
-      }
+      if (!matchesTimeWindow(inst)) return false;
       if (q) {
         const terms = q.split(/\s+/).filter(Boolean);
         if (!terms.every(t => inst.searchText.indexOf(t) !== -1)) return false;
@@ -5190,23 +5333,43 @@ updateProg();
       searchCountEl.classList.toggle('is-filtered', isFiltered);
     }
     if (searchResetBtn) searchResetBtn.style.display = isFiltered ? '' : 'none';
-    syncFilterToDocument(filtered, isFiltered);
 
     const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
     if (searchDrawerEl) {
-      searchDrawerEl.classList.toggle('show-index-list', showIndexList && searchDrawerEl.classList.contains('filters-open'));
+      searchDrawerEl.classList.toggle('show-index-list', showIndexList);
     }
     searchListEl.innerHTML = '';
-    if (!showIndexList) {
+    if (!filtered.length) {
+      searchListEl.innerHTML = '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
+      syncFilterToDocument(filtered, isFiltered);
       updateThreadStepperUI();
       requestAnimationFrame(syncRailPanelGeometry);
       return;
     }
-    if (!filtered.length) {
-      searchListEl.innerHTML = '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
+    if (!showIndexList) {
+      const secCounts = new Map();
+      filtered.forEach(inst => secCounts.set(inst.section, (secCounts.get(inst.section) || 0) + 1));
+      const multiSec = secCounts.size > 1;
+      let lastSec = null;
+      filtered.forEach(inst => {
+        if (sortMode === 'doc-order' && multiSec && inst.section !== lastSec) {
+          lastSec = inst.section;
+          const sh = document.createElement('div');
+          sh.className = 'mn-rail-sec-head';
+          sh.dataset.secId = inst.section;
+          sh.innerHTML = `<span>${escapeHtml(inst.secTitle)}</span><span>${secCounts.get(inst.section)} 处</span>`;
+          searchListEl.appendChild(sh);
+        }
+        const card = createNoteCard(inst);
+        if (pinnedNoteId && pinnedNoteId === inst.id) card.classList.add('is-active');
+        searchListEl.appendChild(card);
+      });
+      syncFilterToDocument(filtered, isFiltered);
+      updateThreadStepperUI();
       requestAnimationFrame(syncRailPanelGeometry);
       return;
     }
+    syncFilterToDocument(filtered, isFiltered);
 
     const buildItemBtn = (inst) => {
       const btn = document.createElement('button');
@@ -5236,13 +5399,7 @@ updateProg();
           const k = inst.commit || inst.blockRound || inst.round || 'default';
           if (k !== rKey) return false;
         }
-        if (activeTimeWindow === 'worktree') {
-          if (inst.commit !== 'WORKTREE') return false;
-        } else if (activeTimeWindow === '24h') {
-          if (!inst.epoch || (refNow - inst.epoch) > 86400) return false;
-        } else if (activeTimeWindow === '7d') {
-          if (!inst.epoch || (refNow - inst.epoch) > 7 * 86400) return false;
-        }
+        if (!matchesTimeWindow(inst)) return false;
         if (q) {
           const terms = q.split(/\s+/).filter(Boolean);
           if (!terms.every(t => inst.searchText.indexOf(t) !== -1)) return false;
@@ -5268,9 +5425,44 @@ updateProg();
             standalone.push(inst);
           }
         });
+      if (activeThreadId && groupMap.has(activeThreadId)) {
+        activeThreadChip = activeThreadId;
+      } else if (activeThreadChip !== 'all' && activeThreadChip !== '__standalone__' && !groupMap.has(activeThreadChip)) {
+        activeThreadChip = 'all';
+      } else if (activeThreadChip === '__standalone__' && !standalone.length) {
+        activeThreadChip = 'all';
+      }
+
+      const totalThreadBuckets = groupMap.size + (standalone.length ? 1 : 0);
+      if (totalThreadBuckets > 1) {
+        const pillsBar = document.createElement('div');
+        pillsBar.className = 'mn-sub-pills';
+        const addChip = (key, label, cnt, color) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mn-sub-pill' + (activeThreadChip === key ? ' active' : '');
+          const dotHtml = color !== null && color !== undefined ? `<span class="mn-thread-dot" data-color="${color}"></span>` : '';
+          b.innerHTML = `${dotHtml}<span>${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
+          b.addEventListener('click', () => {
+            activeThreadChip = key;
+            if (key === 'all' || key === '__standalone__') {
+              enterThreadAt('', 0, false);
+            } else {
+              enterThreadAt(key, 0, true);
+            }
+          });
+          pillsBar.appendChild(b);
+        };
+        addChip('all', '全部', threadSource.length, null);
+        groupMap.forEach(g => addChip(g.tid, g.label, g.items.length, g.color));
+        if (standalone.length) addChip('__standalone__', '独立局部校准', standalone.length, null);
+        searchListEl.appendChild(pillsBar);
+      }
+
       const wrap = document.createElement('div');
       wrap.className = 'mn-tg-wrap';
       groupMap.forEach(g => {
+        if (activeThreadChip !== 'all' && activeThreadChip !== g.tid) return;
         const isCur = activeThreadId === g.tid;
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group' + (isCur ? ' is-active-thread' : '');
@@ -5285,9 +5477,10 @@ updateProg();
         onlyBtn.textContent = isCur ? '✓ 正在浏览' : '开始顺读';
         onlyBtn.addEventListener('click', () => {
           if (activeThreadId === g.tid) {
+            activeThreadChip = 'all';
             enterThreadAt('', 0, false);
           } else {
-            setSearchDrawerOpen(false);
+            activeThreadChip = g.tid;
             enterThreadAt(g.tid, 0, true);
           }
         });
@@ -5305,14 +5498,14 @@ updateProg();
           btn.addEventListener('click', () => {
             const members = getThreadMembers(g.tid);
             const realIdx = members.findIndex(m => m.id === inst.id);
-            setSearchDrawerOpen(false);
+            activeThreadChip = g.tid;
             enterThreadAt(g.tid, realIdx >= 0 ? realIdx : idxInThread, false);
           });
           grpEl.appendChild(btn);
         });
         wrap.appendChild(grpEl);
       });
-      if (standalone.length) {
+      if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group';
         const head = document.createElement('div');
@@ -5327,43 +5520,149 @@ updateProg();
     }
 
     if (activeSearchView === 'timeline') {
+      // Group by commit/stage first to detect single-commit vs multi-commit workflow
       const stageMap = new Map();
       filtered.forEach(inst => {
         const key = inst.commit || inst.blockRound || 'default';
         const isWt = key === 'WORKTREE';
         const isHash = /^[0-9a-f]{7,40}$/i.test(key);
-        const label = isWt ? '最新草稿（未提交）' : (isHash ? `已提交版本 ${key.slice(0, 7)}` : (inst.blockRound || key));
         let st = stageMap.get(key);
         if (!st) {
-          st = { key, label, epoch: inst.epoch || 0, shortTs: inst.shortTs || '', items: [] };
+          st = { key, isWt, hash: isHash ? key.slice(0, 7) : '', epoch: inst.epoch || 0, shortTs: inst.shortTs || '', rounds: new Set(), items: [] };
           stageMap.set(key, st);
         }
         st.items.push(inst);
+        if (inst.round) st.rounds.add(inst.round);
         if ((inst.epoch || 0) > st.epoch) {
           st.epoch = inst.epoch || 0;
           st.shortTs = inst.shortTs || st.shortTs;
         }
       });
-      const stages = Array.from(stageMap.values()).sort((a, b) =>
-        sortMode === 'time-asc' ? (a.epoch - b.epoch) : (b.epoch - a.epoch)
-      );
+      const stages = Array.from(stageMap.values()).sort((a, b) => {
+        if (a.isWt !== b.isWt) return a.isWt ? -1 : 1;
+        return sortMode === 'time-asc' ? (a.epoch - b.epoch) : (b.epoch - a.epoch);
+      });
+
+      // Single committed snapshot -> drop outer Git-hash shell and promote revision rounds directly as primary timeline nodes
+      const singleCommitMode = stages.length === 1 && !stages[0].isWt;
+
+      if (singleCommitMode) {
+        const roundNodesMap = new Map();
+        stages[0].items.forEach(inst => {
+          const rk = inst.round || '本轮修订';
+          let node = roundNodesMap.get(rk);
+          if (!node) {
+            node = { key: rk, label: rk, epoch: inst.epoch || 0, shortTs: inst.shortTs || '', items: [] };
+            roundNodesMap.set(rk, node);
+          }
+          node.items.push(inst);
+          if ((inst.epoch || 0) > node.epoch) {
+            node.epoch = inst.epoch || 0;
+            node.shortTs = inst.shortTs || node.shortTs;
+          }
+        });
+        const roundNodes = Array.from(roundNodesMap.values());
+        const validKeys = new Set(['all', ...roundNodes.map(n => n.key)]);
+        if (!validKeys.has(activeTimelineKey)) activeTimelineKey = 'all';
+
+        if (roundNodes.length >= 2) {
+          const pillsBar = document.createElement('div');
+          pillsBar.className = 'mn-sub-pills';
+          const addChip = (key, label, cnt) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mn-sub-pill' + (activeTimelineKey === key ? ' active' : '');
+            b.innerHTML = `<span>${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
+            b.addEventListener('click', () => {
+              activeTimelineKey = key;
+              renderSearchResults();
+            });
+            pillsBar.appendChild(b);
+          };
+          addChip('all', '全部', filtered.length);
+          roundNodes.forEach(n => addChip(n.key, n.label, n.items.length));
+          searchListEl.appendChild(pillsBar);
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'mn-tl-wrap';
+        roundNodes.forEach(n => {
+          if (activeTimelineKey !== 'all' && activeTimelineKey !== n.key) return;
+          const stageEl = document.createElement('div');
+          stageEl.className = 'mn-tl-stage';
+          const dot = document.createElement('span');
+          dot.className = 'mn-tl-dot';
+          stageEl.appendChild(dot);
+
+          const headBtn = document.createElement('button');
+          headBtn.type = 'button';
+          headBtn.className = 'mn-tl-stage-head';
+          headBtn.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${n.items.length} 处${n.shortTs ? ' · ' + escapeHtml(n.shortTs) : ''}</span>`;
+          headBtn.addEventListener('click', () => {
+            if (roundNodes.length >= 2) {
+              activeTimelineKey = activeTimelineKey === n.key ? 'all' : n.key;
+              renderSearchResults();
+            }
+          });
+          stageEl.appendChild(headBtn);
+          n.items.forEach(inst => stageEl.appendChild(buildItemBtn(inst)));
+          wrap.appendChild(stageEl);
+        });
+        searchListEl.appendChild(wrap);
+        return;
+      }
+
+      // Multi-stage or active worktree mode: author-friendly labels (Git hash relegated to subtle meta)
+      stages.forEach(st => {
+        if (st.isWt) {
+          st.label = '当前草稿（尚未提交）';
+        } else {
+          const rList = Array.from(st.rounds);
+          const mainRound = rList.length === 1 ? rList[0] : (rList.length > 1 ? `${rList[0]} 等${rList.length}轮` : '历史修订');
+          st.label = st.shortTs ? `${st.shortTs} · ${mainRound}` : mainRound;
+        }
+      });
+      const validKeys = new Set(['all', ...stages.map(st => st.key)]);
+      if (!validKeys.has(activeTimelineKey)) activeTimelineKey = 'all';
+
+      if (stages.length >= 2) {
+        const pillsBar = document.createElement('div');
+        pillsBar.className = 'mn-sub-pills';
+        const addChip = (key, label, cnt) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mn-sub-pill' + (activeTimelineKey === key ? ' active' : '');
+          b.innerHTML = `<span>${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
+          b.addEventListener('click', () => {
+            activeTimelineKey = key;
+            renderSearchResults();
+          });
+          pillsBar.appendChild(b);
+        };
+        addChip('all', '全部', filtered.length);
+        stages.forEach(st => addChip(st.key, st.label, st.items.length));
+        searchListEl.appendChild(pillsBar);
+      }
+
       const wrap = document.createElement('div');
       wrap.className = 'mn-tl-wrap';
       stages.forEach(st => {
+        if (activeTimelineKey !== 'all' && activeTimelineKey !== st.key) return;
         const stageEl = document.createElement('div');
         stageEl.className = 'mn-tl-stage';
         const dot = document.createElement('span');
         dot.className = 'mn-tl-dot';
         stageEl.appendChild(dot);
 
+        const metaParts = [`${st.items.length} 处`];
+        if (st.hash) metaParts.push(`#${st.hash}`);
         const headBtn = document.createElement('button');
         headBtn.type = 'button';
         headBtn.className = 'mn-tl-stage-head';
-        headBtn.title = '点击仅筛选此修改阶段';
-        headBtn.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(st.label)}</span><span class="mn-tl-stage-meta">${st.items.length} 处${st.shortTs ? ' · ' + escapeHtml(st.shortTs) : ''}</span>`;
+        headBtn.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(st.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
         headBtn.addEventListener('click', () => {
-          if (roundFilter) {
-            roundFilter.value = roundFilter.value === st.key ? 'all' : st.key;
+          if (stages.length >= 2) {
+            activeTimelineKey = activeTimelineKey === st.key ? 'all' : st.key;
             renderSearchResults();
           }
         });
@@ -5371,17 +5670,19 @@ updateProg();
 
         const roundGroups = new Map();
         st.items.forEach(inst => {
-          const rk = inst.round || '其他修订';
+          const rk = inst.round || '本轮修订';
           if (!roundGroups.has(rk)) roundGroups.set(rk, []);
           roundGroups.get(rk).push(inst);
         });
         roundGroups.forEach((items, rName) => {
           const grp = document.createElement('div');
           grp.className = 'mn-tl-group';
-          const lbl = document.createElement('div');
-          lbl.className = 'mn-tl-group-label';
-          lbl.textContent = `${rName}（${items.length}）`;
-          grp.appendChild(lbl);
+          if (roundGroups.size > 1) {
+            const lbl = document.createElement('div');
+            lbl.className = 'mn-tl-group-label';
+            lbl.textContent = `${rName}（${items.length}）`;
+            grp.appendChild(lbl);
+          }
           items.forEach(inst => grp.appendChild(buildItemBtn(inst)));
           stageEl.appendChild(grp);
         });
@@ -5723,6 +6024,62 @@ updateProg();
     window.MathJax.startup.promise.then(() => setTimeout(() => { syncToolbarOffset(); syncViewportCards(); }, 180));
   }
   window.addEventListener('load', () => setTimeout(() => { syncToolbarOffset(); syncViewportCards(); }, 250));
+
+  // Lightweight 250ms custom tooltip controller for [data-tip]
+  (function initCustomTooltips() {
+    const tip = document.createElement('div');
+    tip.id = 'ui-tip-pop';
+    tip.className = 'ui-tip-pop';
+    tip.setAttribute('role', 'tooltip');
+    document.body.appendChild(tip);
+    let timer = null;
+    let currentTarget = null;
+
+    const hideTip = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      currentTarget = null;
+      tip.classList.remove('show');
+    };
+
+    const showTipFor = (el) => {
+      const text = el.getAttribute('data-tip');
+      if (!text) return;
+      tip.textContent = text;
+      tip.style.left = '0px';
+      tip.style.top = '0px';
+      tip.classList.add('show');
+      const r = el.getBoundingClientRect();
+      const tw = tip.offsetWidth;
+      const th = tip.offsetHeight;
+      let left = r.left + (r.width - tw) / 2;
+      left = Math.max(10, Math.min(window.innerWidth - tw - 10, left));
+      let top = r.bottom + 8;
+      if (top + th > window.innerHeight - 10) {
+        top = Math.max(10, r.top - th - 8);
+      }
+      tip.style.left = Math.round(left) + 'px';
+      tip.style.top = Math.round(top) + 'px';
+    };
+
+    document.addEventListener('mouseover', (e) => {
+      const el = e.target.closest ? e.target.closest('[data-tip]') : null;
+      if (el === currentTarget) return;
+      hideTip();
+      if (!el) return;
+      currentTarget = el;
+      timer = setTimeout(() => {
+        if (currentTarget === el && document.body.contains(el)) showTipFor(el);
+      }, 250);
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (!currentTarget) return;
+      const related = e.relatedTarget;
+      if (!related || !currentTarget.contains(related)) hideTip();
+    });
+    document.addEventListener('pointerdown', hideTip, true);
+    window.addEventListener('scroll', hideTip, true);
+    window.addEventListener('blur', hideTip);
+  })();
 })();
 
 </script>

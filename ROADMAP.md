@@ -4,7 +4,7 @@
 
 ## 正在进行（In Progress）
 
-- [ ] 完善双机直连 GitHub 协作与自动化回归质检（`tests/smoke_test.py` + GitHub Actions CI）
+- [ ] 持续迭代审校阅读体验与多场景交接工作流
 
 ## 实战需求池（Backlog）
 
@@ -15,6 +15,8 @@
 
 ## 已完成（Done）
 
+- [x] 上下对照视觉分层（成对容器 + 修改前/后胶囊）、右栏双区常驻筛选面板（零重叠）、板块胶囊切换、去 Git 术语化「修改时间」视图与轻量自定义悬浮提示
+- [x] `0f53577` 新增 `ROADMAP.md`、自动化回归测试 `tests/smoke_test.py` 与 GitHub Actions CI
 - [x] `d40c17f` 面向非技术用户重写 `docs/` 项目主页文案并折叠 CLI 参考
 - [x] `a91c23d` 上线 Cloudflare Pages 项目主页与交互式演示
 - [x] `8e18445` 通用文档格式支持（Word `.docx/.doc`、ODT、RTF、HTML、EPUB、RST/AsciiDoc/Org、多编码 TXT）与 `--list-sections`
