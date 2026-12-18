@@ -119,6 +119,46 @@
             <p class="step-desc" data-i18n="step3_desc">逐条查看每处改动和理由，点选「符合意图」或「待调整」并写下想法，一键导出意见发回 AI 即可继续改。</p>
           </div>
         </div>
+
+        <div class="section-head" style="margin-top: 48px;">
+          <p class="section-eyebrow" data-i18n="usage_eyebrow">配置后的日常使用指南</p>
+          <h3 class="section-title" style="font-size: 1.45rem;" data-i18n="usage_title">装好以后，不同场景怎么给 AI 发指令？</h3>
+          <p class="section-lead" data-i18n="usage_lead">配置一次就够了。以后遇到下面 4 种常见情况，直接复制对应一句话、换上你的文件名发给 AI 助手即可。</p>
+        </div>
+
+        <div class="cards-grid-2">
+          <div class="prompt-card" style="margin: 0;">
+            <div class="prompt-head">
+              <span class="prompt-label" data-i18n="use1_t">场景 1 · AI 改稿后出审校页</span>
+              <button type="button" class="copy-btn" data-copy-target="use-prompt-1" data-i18n="btn_copy_short">复制</button>
+            </div>
+            <pre id="use-prompt-1" class="prompt-box" data-i18n="use1_p">请帮我润色/修改《文件名》，改完后用 ai-doc-diff 生成带修改理由和修改脉络的 HTML 审校页发给我。</pre>
+          </div>
+
+          <div class="prompt-card" style="margin: 0;">
+            <div class="prompt-head">
+              <span class="prompt-label" data-i18n="use2_t">场景 2 · 多轮修改累计复盘（结合 Git）</span>
+              <button type="button" class="copy-btn" data-copy-target="use-prompt-2" data-i18n="btn_copy_short">复制</button>
+            </div>
+            <pre id="use-prompt-2" class="prompt-box" data-i18n="use2_p">请用 ai-doc-diff 把《文件名》从上次定稿节点到当前最新草稿的累计改动生成一份审校页，按修订轮次与修改脉络整理好。</pre>
+          </div>
+
+          <div class="prompt-card" style="margin: 0;">
+            <div class="prompt-head">
+              <span class="prompt-label" data-i18n="use3_t">场景 3 · 两份文件协作交接（不依赖 Git）</span>
+              <button type="button" class="copy-btn" data-copy-target="use-prompt-3" data-i18n="btn_copy_short">复制</button>
+            </div>
+            <pre id="use-prompt-3" class="prompt-box" data-i18n="use3_p">请用 ai-doc-diff 对比《原稿.docx》和《新稿.docx》，为主要改动写清修改理由和跨节脉络，输出单个 HTML 文件方便我发给同事/导师审阅。</pre>
+          </div>
+
+          <div class="prompt-card" style="margin: 0;">
+            <div class="prompt-head">
+              <span class="prompt-label" data-i18n="use4_t">场景 4 · 回传审校意见进入下一轮</span>
+              <button type="button" class="copy-btn" data-copy-target="use-prompt-4" data-i18n="btn_copy_short">复制</button>
+            </div>
+            <pre id="use-prompt-4" class="prompt-box" data-i18n="use4_p">这是我在审校页导出的意见（附内容），请只针对标记为「待调整」的条目继续修改，改完后重新生成新一轮审校页供我复核。</pre>
+          </div>
+        </div>
       </div>
     </section>
 
