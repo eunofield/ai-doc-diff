@@ -1,216 +1,205 @@
 (function () {
   var STORAGE_KEY = "ai_doc_diff_site_lang";
   var PROMPTS = {
-    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；收到我导出的 Markdown 审校意见后再按意见做下一轮修改与对照。",
-    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to generate a single-file HTML review panel, and share the path so I can review and export Markdown comments for the next round."
+    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。",
+    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to generate a single-file HTML review panel, and share the path so I can review it. After I mark notes as Approved or Needs Revision and click Save inside the HTML file, run --read-review on that saved HTML to read my feedback (keeping approved passages intact), then pass --prev-review when generating the next round."
+  };
+
+  var SCENARIOS = {
+    zh: [
+      "请帮我润色/修改《文件名》，改完后用 ai-doc-diff 生成带修改理由和修改脉络的 HTML 审校页发给我。",
+      "请用 ai-doc-diff 把《文件名》从上次定稿节点到当前最新草稿的累计改动生成一份审校页，按修订轮次与修改脉络整理好。",
+      "请用 ai-doc-diff 对比《原稿.docx》和《新稿.docx》，为主要改动写清修改理由和跨节脉络，输出单个 HTML 文件方便我发给同事/导师审阅。",
+      "我已经在审校页里标记了「✓ 已认可」和「✎ 待调整」意见并保存了 HTML，请用 --read-review 读取这份审校页，保留已认可段落不变、只按待调整意见继续修改，并用 --prev-review 生成新一轮审校页。"
+    ],
+    en: [
+      "Please polish/revise <filename>, then use ai-doc-diff to generate a single-file HTML review page with clear margin reasons and revision threads.",
+      "Use ai-doc-diff to generate a cumulative review page for <filename> from our last committed milestone to the current draft, organized by revision rounds and threads.",
+      "Use ai-doc-diff to compare <old.docx> and <new.docx>, explain the key changes and cross-section themes in margin notes, and export a single HTML file I can share with colleagues or my advisor.",
+      "I have marked Approved / Needs Revision notes and saved the HTML review file. Please run --read-review on it, keep approved passages untouched, revise only the items needing adjustment, and pass --prev-review for the next round."
+    ]
   };
 
   var COPY = {
     zh: {
-      page_title: "AI Doc Diff — 让 AI 改过的每一处文档都清晰可核",
+      page_title: "AI Doc Diff：让 AI 改过的每一处文档都清晰可核",
       nav_howto: "怎么用",
-      nav_formats: "支持哪些文件",
       nav_features: "审校体验",
+      nav_formats: "支持格式",
       nav_handoff: "协作交接",
-      nav_developers: "开发者参考",
-      hero_kicker: "免费开源 · 无需懂代码 · 本地浏览器直接打开",
+      nav_developers: "命令行",
       hero_title: "让 AI 改过的每一处文档，都一眼看清、逐条可核。",
-      hero_subtitle: "把任意两份「修改前」和「修改后」的文稿变成一个双击就能打开的审校网页：左边看正文改动痕迹，右边看每一条修改理由与脉络。不仅适合审校 AI 改稿，也适合团队协作与版本交接，支持 Word、纯文本、网页、PDF 等常见文件，不用安装复杂软件。",
-      cta_demo: "先看实际效果 ↗",
-      cta_howto: "30 秒开始使用",
-      preview_label: "审校网页示例 · 点击体验完整交互效果",
-      mock_tag_1: "语风精修",
+      hero_subtitle: "把修改前后的 Word、Markdown、LaTeX、网页或 PDF 变成一份双击即看的单文件 HTML：左边对照正文，右边看清理由，审完直接存回同一份网页。",
+      cta_demo: "打开完整交互示例 ↗",
+      cta_howto: "30 秒交给 AI 配好 ↓",
+      wb_filename: "draft_review.html",
+      wb_hint: "试试点击右侧「✓ 已认可」或「✎ 待调整」",
+      wb_saved: "💾 已保存",
+      wb_dirty: "💾 有未保存改动 ●",
+      wb_open_full: "体验完整演示 ↗",
+      wb_sec_heading: "一、城市公共图书馆与数字阅读",
+      wb_p1_del: "在信息洪流的持续冲击下，城市公共图书馆作为知识存储与文化传承的底层引擎",
+      wb_p1_ins: "随着数字媒介的普及，城市公共图书馆在知识积累与公共文化服务中的定位正在发生变化。",
+      wb_p2_ins: "然而，算法推送与碎片化界面也使深度阅读变得愈发困难，这恰恰凸显了安静公共空间的价值。",
       mock_title_1: "去掉生硬的比喻说法",
-      mock_prov_1: "位置：保留原位",
-      mock_tag_2: "结构顺排",
+      mock_reason_1: "「底层引擎」带有明显的 AI 套话感，改为直白平实的表述更贴合原文语风。",
       mock_title_2: "移入第二节统一讨论",
-      mock_prov_2: "由来：由「一、变迁」移入 · 点击直达核实 ↗",
-      preview_footer_l: "三种对照视图 · 彩色高亮 · 逐条勾选意见",
-      preview_footer_r: "点此试用 ↗",
-      howto_eyebrow: "零基础使用指南",
-      howto_title: "不需要懂代码：把下面这段话发给你的 AI 助手就行",
-      howto_lead: "只要你平时使用的是能够读写电脑文件的 AI 助手（例如 Antigravity、Claude Code、Cursor、Codex 等），你完全不需要自己下载程序或敲任何命令。复制下面方框里的话发给它，剩下的安装、核对和生成审校网页，它都会自动替你做好。",
-      prompt_label: "复制下面这段话，直接粘贴发给你的 AI 助手",
-      prompt_hint: "提示：你完全不需要看懂上面方框里的英文名词，那是写给 AI 助手看的工作说明书，原样复制发给它即可。",
-      btn_copy: "一键复制这段话",
+      mock_reason_2: "由来：由「一、变迁」移入。该段聚焦注意力分散，与第二节的安静空间论证衔接更紧。",
+      wb_btn_approve: "✓ 已认可",
+      wb_btn_revise: "✎ 待调整",
+      wb_memo_ph: "写下修改意见，保存后由 AI 直接读取…",
+      howto_title: "不需要懂代码，把下面这段话发给你的 AI 助手就行",
+      howto_lead: "只要你使用的是能读写本地文件的 AI 助手（Antigravity、Claude Code、Cursor、Codex 等），把下面这段指令发给它即可自动完成配置。",
+      prompt_label: "首次配置指令（发给 AI 助手一次即可）",
+      prompt_hint: "无需看懂其中的参数名，原样复制发给 AI 助手即可。",
+      btn_copy: "复制指令",
       btn_copy_short: "复制",
       copied: "已复制 ✓",
-      step1_num: "第 1 步",
       step1_title: "发一句话，让 AI 自动装好",
-      step1_desc: "把上面的话发给 AI 助手，它会自动在电脑里准备好审校工具，不会弄乱你的任何文章和文件夹。",
-      step2_num: "第 2 步",
-      step2_title: "照常让 AI 改稿，自动出审校网页",
-      step2_desc: "以后每次你让 AI 润色或修改文档，它改完后会交给你一个网页文件，双击就能在浏览器里打开看。",
-      step3_num: "第 3 步",
-      step3_title: "在网页里打勾写意见，发回 AI",
-      step3_desc: "逐条查看每处改动和理由，点选「符合意图」或「待调整」并写下想法，一键导出意见发回 AI 即可继续改。",
-      usage_eyebrow: "配置后的日常使用指南",
-      usage_title: "装好以后，不同场景怎么给 AI 发指令？",
-      usage_lead: "配置一次就够了。以后遇到下面 4 种常见情况，直接复制对应一句话、换上你的文件名发给 AI 助手即可。",
-      use1_t: "场景 1 · AI 改稿后出审校页",
-      use1_p: "请帮我润色/修改《文件名》，改完后用 ai-doc-diff 生成带修改理由和修改脉络的 HTML 审校页发给我。",
-      use2_t: "场景 2 · 多轮修改累计复盘（结合 Git）",
-      use2_p: "请用 ai-doc-diff 把《文件名》从上次定稿节点到当前最新草稿的累计改动生成一份审校页，按修订轮次与修改脉络整理好。",
-      use3_t: "场景 3 · 两份文件协作交接（不依赖 Git）",
-      use3_p: "请用 ai-doc-diff 对比《原稿.docx》和《新稿.docx》，为主要改动写清修改理由和跨节脉络，输出单个 HTML 文件方便我发给同事/导师审阅。",
-      use4_t: "场景 4 · 回传审校意见进入下一轮",
-      use4_p: "这是我在审校页导出的意见（附内容），请只针对标记为「待调整」的条目继续修改，改完后重新生成新一轮审校页供我复核。",
-      formats_eyebrow: "全格式兼容",
+      step1_desc: "工具独立放在专用目录，零第三方依赖，不会弄乱你的文章仓库。",
+      step2_title: "审阅时点「✓ 已认可」退为浅灰",
+      step2_desc: "确认无误的改动会变成极浅的灰底印记，视线自然集中在还没通过的彩色高亮上；需要调整的条目直接写下批注。",
+      step3_title: "点「💾 保存」，直接交给 AI 或发给他人",
+      step3_desc: "无需另行导出 Markdown。审阅状态与意见会直接写回这份 HTML，下一轮让 AI 直接读取，且不轻易改动已认可段落。",
+      usage_title: "配置好以后，按场景直接这样吩咐 AI",
+      use1_tab: "改稿出审校页",
+      use2_tab: "多轮累计复盘",
+      use3_tab: "两份文件交接",
+      use4_tab: "读意见续改",
+      feat_title: "打开一个网页，像审阅纸质清样一样专注",
+      feat_lead: "为长文多轮修改设计，减少界面干扰，把取舍交给作者。",
+      feat1_t: "连续手稿与三种对照视图",
+      feat1_d: "随时在「行内标改」「左右分栏」「上下对照」间切换，不把正文切碎成零散卡片；仅高亮真正改动的字词句，删除统一采用红色删除线，同节纯移位段落不误报。",
+      feat2_t: "6 色荧光旁注，已认可的自动变浅灰",
+      feat2_d: "6 种高辨识荧光色把正文改动与右栏理由一一对应，搜索、修改阶段筛选与三视角切换全部收进单行顶栏；标记「✓ 已认可」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮即可。",
+      feat3_t: "整段增删与跨节移位双向跳转",
+      feat3_d: "凡涉及整段删除、全新撰写或跨节挪动，卡片都会明确标出去向与由来；点击直达目标段落核实，并自动弹出「↩ 返回原处」按钮，长文对照不迷路。",
+      feat4_t: "单文件自保存与严格质检",
+      feat4_d: "点「💾 保存」将全部状态与意见写回同一份 HTML，下一轮通过 --read-review 提取意见、--prev-review 继承已认可印记；生成前默认支持 --strict 质检，查出空泛理由与失效跳转。",
       formats_title: "平时写文章用的文件，几乎都能直接对照",
-      formats_lead: "不管你的文稿是 Word、纯文本、网页、电子书，还是学术论文和笔记软件导出的文件，都能直接拿来对比；甚至把 Word 原稿和 Markdown 改稿放在一起跨格式对照也没问题。",
-      fmt_word_t: "Microsoft Word 文档",
-      fmt_word_d: "最常用的办公文档格式，自动保留标题层级、加粗斜体、列表和表格，兼容新版 .docx 与旧版 .doc，并自动按修订定稿读取内容。",
-      fmt_odt_t: "其他办公与富文本",
-      fmt_odt_d: "支持 WPS、LibreOffice、Mac「文本编辑」等软件保存的文档，中文内容自动正确识别不乱码。",
-      fmt_web_t: "网页与电子书",
-      fmt_web_d: "直接对比保存下来的网页文章或电子书，自动去掉多余网页代码，只保留干净的正文章节。",
+      formats_lead: "纯 Python 标准库解析，无需安装复杂依赖；也支持把 Word 原稿和 Markdown 改稿放在一起跨格式比较。",
+      fmt_word_t: "Microsoft Word",
+      fmt_word_d: "原生解析标题层级、加粗斜体、列表和表格，自动按修订定稿读取内容（保留插入、排除已删）。",
       fmt_md_t: "笔记与学术论文",
-      fmt_md_d: "全面支持 Markdown 笔记与学术写作常用的 LaTeX，完整保留公式、图表、表格与参考文献。",
-      fmt_tech_t: "专业写作与知识库",
-      fmt_tech_d: "兼容常见的专业技术文档与知识库格式，自动识别章节标题并整理成清晰的对照结构。",
+      fmt_md_d: "完整支持 Markdown / Quarto 与 LaTeX，保留公式（MathJax 渲染）、图表、表格与交叉引用。",
+      fmt_odt_t: "其他办公与富文本",
+      fmt_odt_d: "兼容 LibreOffice、WPS 与 Mac 文本编辑导出的文件，自动处理中文编码不乱码。",
+      fmt_web_t: "网页与电子书",
+      fmt_web_d: "自动剥离脚本与样式噪音，按章节顺序提取干净正文进行对照。",
+      fmt_tech_t: "技术文档与知识库",
+      fmt_tech_d: "自动识别章节结构并规范化分节，支持与任意其他格式交叉对照。",
       fmt_txt_t: "纯文本、PDF 与跨格式",
-      fmt_txt_d: "记事本纯文本自动识别中文编码（很长的文章还会自动分段），支持 PDF 文字对照，也支持不同格式之间互相比较。",
-      feat_eyebrow: "网页审校体验",
-      feat_title: "打开一个网页，像审阅纸质清样一样轻松",
-      feat1_b: "三种查看方式",
-      feat1_t: "保持文章连贯，不把内容切碎",
-      feat1_d: "可随时切换「在原文里直接标改」「左右并排对照」「上下逐段对照」，只高亮真正改动的字词句，读起来像看完整文章一样流畅。",
-      feat2_b: "彩色荧光 + 右侧旁批",
-      feat2_t: "每一处修改，都对应一条清楚的理由",
-      feat2_d: "6 种柔和荧光色把正文改动和右侧说明卡片一一对应；右栏常驻筛选不遮挡卡片，支持在「文章顺序」「修改脉络」「修改时间」三种视角间一键切换。",
-      feat3_b: "跨段挪动一键跳转",
-      feat3_t: "删了哪段、挪到哪去，点一下就能核实",
-      feat3_d: "AI 删掉一整段、新写了一段，或把某段挪到了后面的章节，卡片上都会写明去向和由来；点一下即可直达对应位置核实，看完还能一键返回原处。",
-      feat4_b: "自动防敷衍检查",
-      feat4_t: "把关 AI 的每一条说明，不漏项不敷衍",
-      feat4_d: "生成网页前会自动检查：有没有写空泛敷衍的理由、有没有漏掉大段增删的说明、跳转链接能不能点通，全部通过才会交给你审阅。",
-      handoff_eyebrow: "工作协作与交接审阅",
-      handoff_title: "不只审校 AI 改稿，更是顺手的文档协作交接工具",
-      handoff_lead: "无论是同事间的方案交接、导师与学生的论文批改，还是作者与编辑的定稿复核，都能把两份文稿的差异与修改理由打包成一个清爽网页直接发给对方。",
-      ho1_b: "任意两份文件都能比",
-      ho1_t: "不依赖 Git，拿到新旧稿就能直接对照",
-      ho1_d: "日常写作可结合 Git 追踪多轮历史，临时协作时也无需配置仓库——直接放入 Word、Markdown、LaTeX、PDF、网页或纯文本的新旧两份文件即可生成。",
-      ho2_b: "单文件零门槛交接",
-      ho2_t: "发给对方一个网页，双击就能打开审阅",
-      ho2_d: "生成结果是完全自包含的单个 .html 文件；发给合作者、导师、编辑或同事后，对方无需安装 Git、Word 插件或专业排版软件，浏览器双击即看。",
-      ho3_b: "改动与理由合二为一",
-      ho3_t: "省去长篇交接说明，接手方一眼看懂",
-      ho3_d: "把正文标改、右栏修改理由与跨节「修改脉络」整合在同一页面，接手人既能按文章顺序逐段核对，也能切到修改脉络快速把握整轮改动的核心意图。",
-      dev_eyebrow: "可选 · 开发者参考",
-      dev_title: "普通用户无需查看：手动命令行用法",
-      dev_lead: "如果你已经按上方「零基础使用指南」把那段话发给了 AI 助手，下面这部分可以完全忽略。以下内容仅提供给习惯自己在终端里运行脚本的技术人员参考。",
-      dev_toggle: "展开查看命令行示例（仅技术人员需要）",
-      cmd1_t: "Word (.docx / .doc)",
-      cmd2_t: "Markdown / 跨格式",
+      fmt_txt_d: "自动识别 UTF-8、UTF-16 与 GB18030，无标题长文自动分段；本机有 pdftotext 时可直接对比 PDF。",
+      handoff_title: "不只审校 AI 改稿，也适合发给合作者、导师或编辑",
+      handoff_lead: "不必配置 Git，也不必另写长篇交接邮件。把两份文稿打包成一份自包含 HTML 发给对方，双击就能看到正文标改、修改理由与你的全部审阅批注。",
+      ho1_t: "不依赖 Git，拿到两份文件就能比",
+      ho1_d: "日常写作可结合 Git 追踪多轮历史，临时交接直接放入新旧两份文件即可生成。",
+      ho2_t: "发过去就能直接打开",
+      ho2_d: "对方无需安装任何软件或插件，浏览器双击即可查看，审阅后点「💾 保存」原文件发回即可。",
+      ho3_t: "改动、理由与评审意见合在一处",
+      ho3_d: "哪些已认可、哪些待调整一目了然，既能逐段核对，也能切到「修改脉络」快速把握整体意图。",
+      dev_title: "开发者参考：手动命令行用法",
+      dev_lead: "普通用户把上方配置指令发给 AI 助手即可，无需手动敲命令。需要 Python 3.9+，零第三方依赖。",
+      dev_toggle: "展开查看命令行示例（含读取审阅意见与延续上一轮状态）",
+      cmd1_t: "Word / 本地文件对照",
+      cmd2_t: "读取已保存意见并进入下一轮",
       cmd3_t: "Git 提交区间对照",
       footer_copy: "© 2026 Eunofield · AI Doc Diff (MIT 开源)",
-      footer_demo: "查看效果示例",
+      footer_demo: "在线交互示例",
       footer_skill: "AI 使用协议 (SKILL.md)"
     },
     en: {
-      page_title: "AI Doc Diff — See Every AI Edit Clearly, Without Coding",
+      page_title: "AI Doc Diff: Verify Every AI Edit in One Standalone HTML",
       nav_howto: "How to Use",
-      nav_formats: "Supported Files",
-      nav_features: "Review Experience",
-      nav_handoff: "Team Handoff",
-      nav_developers: "For Developers",
-      hero_kicker: "Free & Open Source · No Coding Needed · Opens in Any Browser",
+      nav_features: "Experience",
+      nav_formats: "Formats",
+      nav_handoff: "Handoff",
+      nav_developers: "CLI",
       hero_title: "See every AI edit clearly, verified line by line.",
-      hero_subtitle: "Turns any two before-and-after drafts into a single web page you can double-click to open: highlighted edits on the left, clear revision reasons on the right. Built for both AI-assisted drafting and team review handoffs—works with Word, plain text, web pages, PDF, and more.",
-      cta_demo: "See Live Example ↗",
-      cta_howto: "Start in 30 Seconds",
-      preview_label: "Sample Review Page · Click to try the interactive example",
-      mock_tag_1: "Style Polish",
-      mock_title_1: "Remove stiff AI phrasing",
-      mock_prov_1: "Location: Kept in place",
-      mock_tag_2: "Structure",
+      hero_subtitle: "Turn any before-and-after Word, Markdown, LaTeX, web page, or PDF into one double-click HTML proofsheet: inline diffs on the left, margin reasons on the right, saved right back into the same file.",
+      cta_demo: "Open Interactive Demo ↗",
+      cta_howto: "Set up with AI in 30 seconds ↓",
+      wb_filename: "draft_review.html",
+      wb_hint: "Try clicking Approved or Revise on the right",
+      wb_saved: "💾 Saved",
+      wb_dirty: "💾 Unsaved edits ●",
+      wb_open_full: "Full Demo ↗",
+      wb_sec_heading: "1. Public Libraries & Digital Reading",
+      wb_p1_del: "Under the relentless tide of information, public libraries serve as the foundational engine of knowledge",
+      wb_p1_ins: "As digital media spreads, the role of public libraries in knowledge preservation and civic culture is shifting.",
+      wb_p2_ins: "Yet algorithmic feeds and fragmented screens make deep reading harder, highlighting the value of quiet public space.",
+      mock_title_1: "Replace stiff AI metaphor",
+      mock_reason_1: "Swapped the generic 'foundational engine' phrasing for direct prose that matches the manuscript's tone.",
       mock_title_2: "Moved into Section 2",
-      mock_prov_2: "Origin: From Section 1 · Click to jump & verify ↗",
-      preview_footer_l: "3 View Modes · Color Highlights · Click-to-Approve",
-      preview_footer_r: "Try It Now ↗",
-      howto_eyebrow: "No-Code Guide",
-      howto_title: "No coding required: just send this message to your AI assistant",
-      howto_lead: "If you use an AI assistant that can work with files on your computer (such as Antigravity, Claude Code, Cursor, or Codex), you never need to download anything or type a command. Just copy the message below and paste it to your AI—it handles the setup and generates your review page automatically.",
-      prompt_label: "Copy this message and paste it to your AI assistant",
-      prompt_hint: "Tip: You don't need to understand the technical terms inside the box—those are instructions written for your AI assistant. Just copy and send it as-is.",
-      btn_copy: "Copy Message",
+      mock_reason_2: "Origin: Moved from Section 1. Focuses on attention fragmentation, fitting the quiet-space argument in Section 2.",
+      wb_btn_approve: "✓ Approved",
+      wb_btn_revise: "✎ Revise",
+      wb_memo_ph: "Add feedback for your AI or collaborator…",
+      howto_title: "No coding required: send this one prompt to your AI assistant",
+      howto_lead: "If your AI assistant can read and write local files (Antigravity, Claude Code, Cursor, Codex, etc.), paste the prompt below once to set everything up automatically.",
+      prompt_label: "One-time setup prompt for your AI assistant",
+      prompt_hint: "No need to parse the technical flags inside; copy and send as-is.",
+      btn_copy: "Copy Prompt",
       btn_copy_short: "Copy",
       copied: "Copied ✓",
-      step1_num: "Step 1",
-      step1_title: "Send one message; AI sets it up",
-      step1_desc: "Paste the message above to your AI assistant. It sets up the tool neatly on its own without touching or cluttering your document folders.",
-      step2_num: "Step 2",
-      step2_title: "Edit as usual, get a review page",
-      step2_desc: "Whenever your AI revises a draft, it hands you a single web page file—just double-click to open it in your browser.",
-      step3_num: "Step 3",
-      step3_title: "Check off notes & send feedback back",
-      step3_desc: "Mark each edit as Approved or Needs Revision, jot down quick comments, and export them in one click for the next round.",
-      usage_eyebrow: "Everyday Usage Guide",
-      usage_title: "Once set up, what should you say to your AI in each scenario?",
-      usage_lead: "Setup is a one-time step. Afterwards, just copy the matching prompt below, swap in your filename, and send it to your AI assistant.",
-      use1_t: "Scenario 1 · Review After AI Edits",
-      use1_p: "Please polish/revise <filename>, then use ai-doc-diff to generate a single-file HTML review page with clear margin reasons and revision threads.",
-      use2_t: "Scenario 2 · Multi-Round Cumulative Diff (with Git)",
-      use2_p: "Use ai-doc-diff to generate a cumulative review page for <filename> from our last committed milestone to the current draft, organized by revision rounds and threads.",
-      use3_t: "Scenario 3 · Team Handoff Between Any Two Files (No Git)",
-      use3_p: "Use ai-doc-diff to compare <old.docx> and <new.docx>, explain the key changes and cross-section themes in margin notes, and export a single HTML file I can share with colleagues or my advisor.",
-      use4_t: "Scenario 4 · Send Review Feedback Back for Next Round",
-      use4_p: "Here are my exported review notes (pasted/attached). Please revise only the items marked 'Needs Revision', then generate an updated ai-doc-diff review page for me to verify.",
-      formats_eyebrow: "Works With Your Files",
+      step1_title: "Send one prompt; AI installs cleanly",
+      step1_desc: "Clones into an isolated local tool folder with zero third-party dependencies and keeps your manuscript repo clean.",
+      step2_title: "Click Approved to fade finished edits to light gray",
+      step2_desc: "Confirmed edits soften into a subtle gray tint across all views so your eyes stay on remaining colored highlights; flag items needing revision with inline notes.",
+      step3_title: "Click Save and hand the same HTML back",
+      step3_desc: "No separate Markdown export. All statuses and comments save directly inside the HTML for your AI to read next round or for colleagues to open.",
+      usage_title: "Everyday prompts once set up",
+      use1_tab: "Review AI Edits",
+      use2_tab: "Cumulative Git Diff",
+      use3_tab: "Two-File Handoff",
+      use4_tab: "Apply Saved Feedback",
+      feat_title: "Open one page and review like a clean paper proof",
+      feat_lead: "Built for multi-round long-form revision, keeping full control in the author's hands.",
+      feat1_t: "Continuous manuscript across three views",
+      feat1_d: "Switch freely between Inline, Side-by-Side, and Top-Bottom views without breaking paragraphs into disconnected cards. Only real word-level edits are highlighted, with red strikethrough for deletions.",
+      feat2_t: "Six-color margin notes; approved edits fade to gray",
+      feat2_d: "Six distinct highlight colors pair body edits with right-rail reasons while search, stage filters, and view switches live cleanly in one top bar. Marking an edit Approved fades both body and card to subtle gray.",
+      feat3_t: "Two-way jump verification for moves & large edits",
+      feat3_d: "Whole-paragraph deletions, new additions, and cross-section moves state their exact origin or destination. Click to jump directly to the target paragraph and return with one click.",
+      feat4_t: "Single-file self-save & strict note auditing",
+      feat4_d: "Click Save to embed all review state right into the HTML file. Use --read-review for AI parsing, --prev-review to carry light-gray approvals into the next round, and --strict to catch vague notes or broken links.",
       formats_title: "Compare almost any document you already write in",
-      formats_lead: "Whether your draft is a Word file, plain text, a saved web page, an e-book, or an academic paper, you can compare it directly—even across different formats like Word vs. Markdown.",
+      formats_lead: "Pure Python standard library with zero external packages, including cross-format comparisons like Word vs. Markdown.",
       fmt_word_t: "Microsoft Word",
-      fmt_word_d: "Supports both modern .docx and older .doc files, preserving headings, bold/italic text, lists, tables, and final Track Changes text.",
-      fmt_odt_t: "Other Office & Rich Text",
-      fmt_odt_d: "Reads documents saved from LibreOffice, WPS, or Apple TextEdit cleanly with proper Chinese and Unicode support.",
-      fmt_web_t: "Web Pages & E-books",
-      fmt_web_d: "Compare saved web articles (.html) or e-books (.epub) with clutter stripped away so only clean chapters remain.",
+      fmt_word_d: "Native parsing for headings, bold/italic, lists, tables, and final Track Changes text.",
       fmt_md_t: "Notes & Academic Papers",
-      fmt_md_d: "Full support for Markdown notes and LaTeX papers, keeping equations, figures, tables, and citations intact.",
-      fmt_tech_t: "Knowledge-Base & Docs",
-      fmt_tech_d: "Understands reStructuredText, AsciiDoc, and Org-mode files and organizes them neatly by section.",
+      fmt_md_d: "Full Markdown / Quarto and LaTeX support with MathJax equations, figures, tables, and cross-references.",
+      fmt_odt_t: "Office & Rich Text",
+      fmt_odt_d: "Reads LibreOffice, WPS, and Apple TextEdit documents cleanly with full Unicode and Chinese support.",
+      fmt_web_t: "Web Pages & E-books",
+      fmt_web_d: "Strips scripts and layout noise, keeping clean chapter structure in spine order.",
+      fmt_tech_t: "Technical Docs & Wikis",
+      fmt_tech_d: "Normalizes reStructuredText, AsciiDoc, and Org headings into aligned sections.",
       fmt_txt_t: "Plain Text, PDF & Cross-Format",
-      fmt_txt_d: "Handles plain text in common encodings (auto-splitting very long unheaded drafts), supports PDF text comparison, and compares across different formats.",
-      feat_eyebrow: "Review Experience",
-      feat_title: "Open one page and review edits like a clean paper proof",
-      feat1_b: "Three View Modes",
-      feat1_t: "Read your whole draft continuously",
-      feat1_d: "Switch between Inline, Side-by-Side, and Top-Bottom views without breaking paragraphs apart—only the actual changed words are highlighted.",
-      feat2_b: "Color Highlights & Margin Notes",
-      feat2_t: "Every change paired with a clear reason",
-      feat2_d: "Six soft highlight colors connect each edit directly to its note card on the right. The non-overlapping right rail lets you filter live and switch between Document Order, Revision Threads, and Revision Timeline.",
-      feat3_b: "One-Click Move Verification",
-      feat3_t: "Track deleted or relocated paragraphs easily",
-      feat3_d: "When the AI deletes, adds, or moves a paragraph to another section, the card explains where it went—click to jump right there and return with one click.",
-      feat4_b: "Automatic Quality Check",
-      feat4_t: "No vague excuses or missing explanations",
-      feat4_d: "Before handing you the review page, the tool checks that every major edit has a real reason and every jump link works.",
-      handoff_eyebrow: "Collaboration & Review Handoff",
-      handoff_title: "More than AI review—a clean handoff artifact for any team",
-      handoff_lead: "Whether handing off a proposal to a colleague, sharing thesis revisions with an advisor, or sending final edits to an editor, package both the diff and the rationale into one standalone page.",
-      ho1_b: "Compare Any Two Files",
-      ho1_t: "No Git required—just drop in old and new drafts",
-      ho1_d: "Pairs seamlessly with Git for multi-round history, yet works standalone with any two Word, Markdown, LaTeX, PDF, HTML, or plain-text files.",
-      ho2_b: "Zero-Setup Single HTML",
-      ho2_t: "Send one file; your reviewer just double-clicks",
-      ho2_d: "Outputs a completely self-contained .html file. Collaborators, advisors, or editors need no Git, Word plugins, or special software—any browser opens it instantly.",
-      ho3_b: "Edits + Rationale Together",
-      ho3_t: "Skip the long handoff email",
-      ho3_d: "Combines inline diffs, margin rationales, and cross-section revision threads in one place—reviewers can check paragraph by paragraph or grasp the big picture at a glance.",
-      dev_eyebrow: "Optional · For Developers",
-      dev_title: "Not needed for everyday users: manual command-line usage",
-      dev_lead: "If you already copied the message above to your AI assistant, you can safely skip this section. The examples below are only for developers who prefer running scripts manually in a terminal.",
-      dev_toggle: "Show command-line examples (developers only)",
-      cmd1_t: "Word (.docx / .doc)",
-      cmd2_t: "Markdown / Cross-Format",
+      fmt_txt_d: "Auto-detects UTF-8, UTF-16, and GB18030 (auto-chunking long unheaded drafts); compares PDF when pdftotext is available.",
+      handoff_title: "Not just for AI drafts: a clean handoff file for any team",
+      handoff_lead: "No Git setup and no long handoff email. Package old and new drafts plus every rationale and review comment into one self-contained HTML file.",
+      ho1_t: "No Git required for quick comparisons",
+      ho1_d: "Works with Git commit ranges for multi-round history, or standalone with any two files.",
+      ho2_t: "Zero-setup double-click review",
+      ho2_d: "Reviewers need no plugins or software. Open in any browser, mark feedback, click Save, and send the same file back.",
+      ho3_t: "Edits, reasons, and decisions in one place",
+      ho3_d: "Approved and pending items are visible at a glance, whether reading in document order or by revision thread.",
+      dev_title: "For developers: manual command-line usage",
+      dev_lead: "Skip this section if you sent the setup prompt to your AI assistant. Requires Python 3.9+ with zero third-party packages.",
+      dev_toggle: "Show CLI examples (including --read-review & --prev-review)",
+      cmd1_t: "Word / Local Files",
+      cmd2_t: "Read Saved Review & Next Round",
       cmd3_t: "Git Commit Range",
       footer_copy: "© 2026 Eunofield · AI Doc Diff (MIT License)",
-      footer_demo: "Live Example",
+      footer_demo: "Interactive Demo",
       footer_skill: "AI Protocol (SKILL.md)"
     }
   };
 
   var currentLang = "zh";
+  var currentScenario = 0;
+  var wbDirty = false;
 
   function applyLang(lang) {
     if (!COPY[lang]) lang = "zh";
@@ -227,8 +216,24 @@
       }
     }
 
+    var phNodes = document.querySelectorAll("[data-i18n-placeholder]");
+    for (var p = 0; p < phNodes.length; p++) {
+      var pKey = phNodes[p].getAttribute("data-i18n-placeholder");
+      if (pKey && dict[pKey] !== undefined) {
+        phNodes[p].setAttribute("placeholder", dict[pKey]);
+      }
+    }
+
     var promptEl = document.getElementById("agent-prompt-text");
     if (promptEl) promptEl.textContent = PROMPTS[lang];
+
+    var scEl = document.getElementById("scenario-prompt-text");
+    if (scEl) scEl.textContent = SCENARIOS[lang][currentScenario] || SCENARIOS[lang][0];
+
+    var savePill = document.getElementById("wb-save-pill");
+    if (savePill) {
+      savePill.textContent = wbDirty ? dict.wb_dirty : dict.wb_saved;
+    }
 
     var btns = document.querySelectorAll(".lang-option");
     for (var j = 0; j < btns.length; j++) {
@@ -240,6 +245,79 @@
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch (_) {}
+  }
+
+  function initHeaderScroll() {
+    var header = document.getElementById("site-header");
+    if (!header) return;
+    function sync() {
+      header.classList.toggle("is-scrolled", window.scrollY > 12);
+    }
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+  }
+
+  function initWorkbenchPreview() {
+    var state = { "1": "", "2": "" };
+    var savePill = document.getElementById("wb-save-pill");
+
+    function markDirty() {
+      wbDirty = true;
+      if (savePill) {
+        savePill.classList.add("is-dirty");
+        savePill.textContent = COPY[currentLang].wb_dirty;
+      }
+    }
+
+    function renderTarget(id) {
+      var st = state[id] || "";
+      var scope = document.querySelector('[data-wb-scope="' + id + '"]');
+      var note = document.querySelector('[data-wb-note="' + id + '"]');
+      var memo = document.querySelector('[data-wb-memo="' + id + '"]');
+      if (scope) scope.classList.toggle("is-approved", st === "approved");
+      if (note) {
+        note.classList.toggle("is-approved", st === "approved");
+        note.classList.toggle("is-revise", st === "revise");
+        var okBtn = note.querySelector('[data-wb-act="approve"]');
+        var revBtn = note.querySelector('[data-wb-act="revise"]');
+        if (okBtn) okBtn.classList.toggle("is-approved-on", st === "approved");
+        if (revBtn) revBtn.classList.toggle("is-revise-on", st === "revise");
+      }
+      if (memo) memo.classList.toggle("is-open", st === "revise");
+    }
+
+    var actBtns = document.querySelectorAll("[data-wb-act]");
+    for (var i = 0; i < actBtns.length; i++) {
+      actBtns[i].addEventListener("click", function () {
+        var id = this.getAttribute("data-wb-target");
+        var act = this.getAttribute("data-wb-act");
+        var next = act === "approve" ? "approved" : "revise";
+        state[id] = state[id] === next ? "" : next;
+        renderTarget(id);
+        markDirty();
+        if (state[id] === "revise") {
+          var input = document.querySelector('[data-wb-memo="' + id + '"] input');
+          if (input) input.focus();
+        }
+      });
+    }
+  }
+
+  function initScenarioTabs() {
+    var tabs = document.querySelectorAll(".scenario-tab");
+    var out = document.getElementById("scenario-prompt-text");
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener("click", function () {
+        var idx = parseInt(this.getAttribute("data-scenario"), 10) || 0;
+        currentScenario = idx;
+        for (var j = 0; j < tabs.length; j++) {
+          var active = j === idx;
+          tabs[j].classList.toggle("is-active", active);
+          tabs[j].setAttribute("aria-selected", active ? "true" : "false");
+        }
+        if (out) out.textContent = SCENARIOS[currentLang][idx] || SCENARIOS[currentLang][0];
+      });
+    }
   }
 
   function initLang() {
@@ -303,6 +381,9 @@
     }
   }
 
+  initHeaderScroll();
+  initWorkbenchPreview();
+  initScenarioTabs();
   initLang();
   initCopyButtons();
 })();

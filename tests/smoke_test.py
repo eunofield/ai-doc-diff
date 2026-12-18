@@ -72,7 +72,55 @@ def check_cli_smoke():
         ])
         size = out_html.stat().st_size
         assert size > 50_000, f"Unexpectedly small output HTML: {size} bytes"
+        html_text = out_html.read_text(encoding="utf-8")
+        assert '<script id="review-state" type="application/json">' in html_text, "Missing #review-state script"
+        assert "{{REVIEW_STATE_JSON}}" not in html_text, "Unreplaced {{REVIEW_STATE_JSON}}"
         print(f"[OK] --strict end-to-end generation passed ({size:,} bytes).")
+
+        import json
+        saved_state = {
+            "version": 1,
+            "updatedAt": "2026-12-18T00:00:00.000Z",
+            "notes": {
+                "n1": {"status": "approved", "comment": "", "title": "术语统一", "section": "sec-1"},
+                "n2": {"status": "revise", "comment": "这一句例子再具体一点", "title": "论证展开", "section": "sec-2"},
+            },
+            "sections": {"sec-1": True},
+        }
+        saved_html = pathlib.Path(tmpdir) / "saved_review.html"
+        saved_html.write_text(
+            re.sub(
+                r'(<script\s+id="review-state"\s+type="application/json">)([\s\S]*?)(</script>)',
+                lambda m: m.group(1) + "\n" + json.dumps(saved_state, ensure_ascii=False, indent=2) + "\n" + m.group(3),
+                html_text,
+                count=1,
+            ),
+            encoding="utf-8",
+        )
+        read_proc = run([sys.executable, gen, "--read-review", str(saved_html)])
+        summary = json.loads(read_proc.stdout)
+        assert summary["counts"]["approved"] == 1, f"Expected 1 approved, got {summary}"
+        assert summary["counts"]["revise"] == 1, f"Expected 1 revise, got {summary}"
+        assert summary["counts"]["checked_sections"] == 1, f"Expected 1 checked section, got {summary}"
+        assert summary["revise"][0]["comment"] == "这一句例子再具体一点"
+        print("[OK] --read-review extraction passed.")
+
+        next_html = pathlib.Path(tmpdir) / "next_round.html"
+        run([
+            sys.executable, gen,
+            "--old", old_md,
+            "--new", new_md,
+            "--notes", notes,
+            "--rules", rules,
+            "--prev-review", str(saved_html),
+            "--strict",
+            "--title", "Next Round Diff",
+            "-o", str(next_html),
+        ])
+        next_read = run([sys.executable, gen, "--read-review", str(next_html)])
+        next_summary = json.loads(next_read.stdout)
+        assert next_summary["counts"] == summary["counts"], f"Round-trip mismatch: {next_summary}"
+        print("[OK] --prev-review round-trip inheritance passed.")
 
 
 def check_format_tests():

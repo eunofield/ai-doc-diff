@@ -1,11 +1,11 @@
 ---
 name: ai-doc-diff
-description: Generate a standalone HTML diff and margin-note review panel for AI-assisted editing across Word (.docx/.doc), ODT, RTF, HTML, EPUB, Markdown/Quarto, LaTeX, RST/AsciiDoc/Org, and plain text (UTF-8/UTF-16/GB18030), with strict note/rule auditing and a Markdown feedback loop.
+description: Generate a standalone HTML diff and margin-note review panel for AI-assisted editing across Word (.docx/.doc), ODT, RTF, HTML, EPUB, Markdown/Quarto, LaTeX, RST/AsciiDoc/Org, and plain text (UTF-8/UTF-16/GB18030), with strict note/rule auditing, single-file HTML self-saving review state, and multi-round inheritance (--read-review / --prev-review).
 ---
 
 # AI Doc Diff — Agent Operation Protocol
 
-Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or polish a document in any supported format (**Word `.docx`/`.doc`**, `.odt`, `.rtf`, `.html`/`.htm`/`.xhtml`, `.epub`, `.md`/`.qmd`/`.rmd`/`.mdx`, `.tex`/`.ltx`, `.rst`, `.adoc`, `.org`, `.txt` in UTF-8/UTF-16/GB18030, optional `.pdf`, or **cross-format pairs** like `.docx` vs `.md`) and present changes in an interactive HTML diff + margin-note review panel, or apply exported Markdown review feedback back to a draft.
+Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or polish a document in any supported format (**Word `.docx`/`.doc`**, `.odt`, `.rtf`, `.html`/`.htm`/`.xhtml`, `.epub`, `.md`/`.qmd`/`.rmd`/`.mdx`, `.tex`/`.ltx`, `.rst`, `.adoc`, `.org`, `.txt` in UTF-8/UTF-16/GB18030, optional `.pdf`, or **cross-format pairs** like `.docx` vs `.md`) and present changes in an interactive HTML diff + margin-note review panel, or read saved review feedback from an HTML review file for the next round.
 
 ## 1. One-Time Local Setup (Tool Isolation)
 
@@ -16,7 +16,7 @@ Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or 
    ```
 3. Optional: if you want a global CLI or skill discovery, link or keep `<tool_dir>` recorded in your local agent configuration.
 
-## 2. Standard Editing & Review Loop
+## 2. Standard Editing & Multi-Round Review Loop
 
 Follow this end-to-end workflow for every document revision task:
 
@@ -46,9 +46,25 @@ Follow this end-to-end workflow for every document revision task:
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
-   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), mark cards as `符合意图` / `待调整`, and export Markdown review comments.
-8. **Apply exported feedback (next round)**:
-   - When the user pastes exported Markdown review comments back to you, address every `待调整` item and remark, keep `符合意图` parts intact, and regenerate a new HTML review panel.
+   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), mark each card as `✓ 已认可` (turns body & card highlights into a subtle light-gray tint) or `✎ 待调整` (with inline revision comments), and click `💾 保存` to write the review state directly back into the same `.html` file.
+8. **Read saved HTML feedback & run the next round (Zero Markdown Export)**:
+   - When the user says they have finished reviewing and saved `<review.html>`, run:
+     ```bash
+     python3 <tool_dir>/generate_diff.py --read-review <review.html>
+     ```
+   - Inspect the returned JSON summary:
+     - **`approved` items**: Treat these passages as **confirmed/locked** — do not casually rewrite or alter them in the next round unless explicitly instructed.
+     - **`revise` items**: Address every `✎ 待调整` item and its `comment`.
+   - When generating the next round's HTML review panel, pass `--prev-review <review.html>` so previously `approved` items inherit their subtle light-gray mark automatically:
+     ```bash
+     python3 <tool_dir>/generate_diff.py \
+       --old <baseline_file> \
+       --new <updated_file> \
+       --notes <notes_r2.json> \
+       --prev-review <review.html> \
+       --strict \
+       -o <review_r2.html>
+     ```
 
 ## 3. Supported Formats & How `section` IDs Are Assigned
 
@@ -79,7 +95,7 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 
 | Field | Required | Type | Description |
 | :--- | :--- | :--- | :--- |
-| `id` | Yes | `string` | Unique identifier across all notes (e.g. `"s2-style-1"`). Do not start curated IDs with `"rule-"` unless intended as a rule. |
+| `id` | Yes | `string` | Unique identifier across all notes (e.g. `"s2-style-1"`). Do not start curated IDs with `"rule-"` unless intended as a rule. Keep IDs stable across rounds so `--prev-review` inherits `approved` status cleanly. |
 | `section` | Yes | `string` | Exact target `sec_id` (e.g. `"sec-2"`). Must exist in the aligned sections. |
 | `round` | Yes | `string` | Short category badge (e.g. `"语风精修"`, `"结构顺排"`, `"论证补强"`). |
 | `kind` | Yes | `string` | One of `"style"`, `"mod"`, `"del"`, `"ins"`, `"move"`. |
@@ -126,12 +142,5 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 
 Verify the repository works end-to-end on your machine:
 ```bash
-python3 generate_diff.py \
-  --old examples/sample_old.md \
-  --new examples/sample_new.md \
-  --notes examples/sample_notes.json \
-  --rules examples/sample_rules.json \
-  --strict \
-  --title "示例审校｜城市公共图书馆与数字阅读" \
-  -o /tmp/ai_doc_diff_test.html
+python3 tests/smoke_test.py
 ```

@@ -963,6 +963,7 @@ html {
   --mn-c3: #10b940; --mn-bg3: rgba(74, 245, 110, 0.32); --mn-bg3-hi: rgba(74, 245, 110, 0.52);
   --mn-c4: #f96800; --mn-bg4: rgba(255, 162, 38, 0.32); --mn-bg4-hi: rgba(255, 162, 38, 0.52);
   --mn-c5: #9333ea; --mn-bg5: rgba(196, 128, 255, 0.30); --mn-bg5-hi: rgba(196, 128, 255, 0.48);
+  --mn-approved-c: #94a3b8; --mn-approved-bg: rgba(148, 163, 184, 0.14); --mn-approved-bg-hi: rgba(148, 163, 184, 0.25); --mn-approved-del: #94a3b8;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -973,6 +974,7 @@ html {
     --mn-c3: #4af56e; --mn-bg3: rgba(74, 245, 110, 0.24);  --mn-bg3-hi: rgba(74, 245, 110, 0.40);
     --mn-c4: #ffa226; --mn-bg4: rgba(255, 162, 38, 0.26);  --mn-bg4-hi: rgba(255, 162, 38, 0.42);
     --mn-c5: #c480ff; --mn-bg5: rgba(196, 128, 255, 0.26); --mn-bg5-hi: rgba(196, 128, 255, 0.42);
+    --mn-approved-c: #64748b; --mn-approved-bg: rgba(148, 163, 184, 0.13); --mn-approved-bg-hi: rgba(148, 163, 184, 0.24); --mn-approved-del: #64748b;
   }
 }
 [data-theme="dark"] {
@@ -983,6 +985,7 @@ html {
   --mn-c3: #4af56e; --mn-bg3: rgba(74, 245, 110, 0.24);  --mn-bg3-hi: rgba(74, 245, 110, 0.40);
   --mn-c4: #ffa226; --mn-bg4: rgba(255, 162, 38, 0.26);  --mn-bg4-hi: rgba(255, 162, 38, 0.42);
   --mn-c5: #c480ff; --mn-bg5: rgba(196, 128, 255, 0.26); --mn-bg5-hi: rgba(196, 128, 255, 0.42);
+  --mn-approved-c: #64748b; --mn-approved-bg: rgba(148, 163, 184, 0.13); --mn-approved-bg-hi: rgba(148, 163, 184, 0.24); --mn-approved-del: #64748b;
 }
 
 /* Always-floating fixed top toolbar */
@@ -1227,11 +1230,56 @@ mjx-container {
 .mn-card.is-active {
   outline: 2px solid var(--mn-c, #2563eb);
 }
-.mn-card[data-status="ok"] {
-  box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+.mn-card[data-status="ok"],
+.mn-card[data-status="approved"] {
+  --mn-c: var(--mn-approved-c);
+  --mn-bg: var(--mn-approved-bg);
+  --mn-bg-hi: var(--mn-approved-bg-hi);
+  background: color-mix(in srgb, var(--surface, #ffffff) 94%, #94a3b8 6%);
+  opacity: 0.84;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+.mn-card[data-status="approved"]:hover,
+.mn-card[data-status="approved"].is-active {
+  opacity: 1;
 }
 .mn-card[data-status="revise"] {
-  box-shadow: inset 0 0 0 1.5px rgba(217, 119, 6, 0.75);
+  box-shadow: inset 0 0 0 1.5px rgba(217, 119, 6, 0.78);
+}
+
+/* Per-note approved light-gray body & pin wash across all 3 views */
+.mn-scope.is-review-approved,
+.mn-inline-mark.is-review-approved,
+ins.is-review-approved,
+del.is-review-approved,
+.mn-pin.is-review-approved,
+.mn-sup-pin.is-review-approved,
+.mn-search-item.is-review-approved {
+  --mn-c: var(--mn-approved-c) !important;
+  --mn-bg: var(--mn-approved-bg) !important;
+  --mn-bg-hi: var(--mn-approved-bg-hi) !important;
+  --mn-del-line: var(--mn-approved-del) !important;
+}
+.mn-scope.is-review-approved ins,
+ins.is-review-approved {
+  background: var(--mn-approved-bg) !important;
+}
+.mn-scope.is-review-approved del,
+del.is-review-approved {
+  background: var(--mn-approved-bg) !important;
+  text-decoration-color: var(--mn-approved-del) !important;
+  color: var(--muted, #64748b);
+}
+.mp-math-ins.is-review-approved,
+.mp-math-del.is-review-approved {
+  background: var(--mn-approved-bg) !important;
+  border-color: var(--mn-approved-c) !important;
+}
+.mn-search-item.is-review-approved {
+  opacity: 0.78;
+}
+.mn-search-item.is-review-approved:hover {
+  opacity: 1;
 }
 
 .mn-head {
@@ -1350,11 +1398,64 @@ mjx-container {
   border-color: #94a3b8;
   color: var(--text, #0f172a);
 }
-.mn-act-btn.is-ok-on {
-  background: #10b981;
-  border-color: #10b981;
+.mn-act-btn.is-ok-on,
+.mn-act-btn.is-approved-on {
+  background: #64748b;
+  border-color: #64748b;
   color: #ffffff;
   font-weight: 600;
+}
+.mn-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.mn-status-pill.is-approved {
+  background: rgba(148, 163, 184, 0.22);
+  color: var(--muted, #475569);
+}
+.mn-status-pill.is-revise {
+  background: rgba(217, 119, 6, 0.16);
+  color: #b45309;
+}
+[data-theme="dark"] .mn-status-pill.is-revise {
+  color: #fbbf24;
+}
+#btn-save-review.has-unsaved {
+  border-color: #d97706;
+  color: #b45309;
+  font-weight: 600;
+}
+[data-theme="dark"] #btn-save-review.has-unsaved {
+  border-color: #f59e0b;
+  color: #fbbf24;
+}
+.mn-save-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 22px;
+  z-index: 1200;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 12.5px;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.mn-save-toast.is-show {
+  opacity: 1;
+  transform: translateY(0);
 }
 .mn-act-btn.is-revise-on {
   background: #d97706;
@@ -3320,7 +3421,7 @@ window.MathJax = {
         <button class="btn-standalone" id="btn-sidebar" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
         <div class="btn-group" role="group" aria-label="对照布局">
-          <button class="btn active" data-layout="unified" data-tip="行内标改：删除与新增合并在同一段内，用红删绿增直接呈现">行内标改</button>
+          <button class="btn active" data-layout="unified" data-tip="行内标改：删除与新增合并在同一段内，用红删线和彩色荧光底色呈现">行内标改</button>
           <button class="btn" data-layout="split" data-tip="左右分栏：左栏修改前、右栏修改后，适合逐句并排核对">左右分栏</button>
           <button class="btn" data-layout="stack" data-tip="上下对照：上方修改前、下方修改后，保留全宽段落阅读">上下对照</button>
         </div>
@@ -3340,7 +3441,8 @@ window.MathJax = {
             <button type="button" class="body-search-btn" id="body-search-close" aria-label="清空正文搜索">✕</button>
           </span>
         </div>
-        <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注与筛选面板">💬 旁注</button>
+        <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
+        <button class="btn-standalone" id="btn-save-review" data-tip="将当前审阅状态（已认可/待调整与修改意见）保存进这份 HTML 文件，便于发给他人或交给 AI 直接读取">💾 保存</button>
         <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
       </div>
       <div class="tb-group tb-rail-tabs">
@@ -3394,6 +3496,7 @@ window.MathJax = {
 
 <div class="mn-stepper-summary-pop" id="mn-stepper-summary-pop" role="region" aria-label="当前脉络整合总述"></div>
 <div class="mn-jump-return" id="mn-jump-return" role="status" aria-live="polite"></div>
+<div class="mn-save-toast" id="mn-save-toast" role="status" aria-live="polite"></div>
 <div class="mn-thread-stepper" id="mn-thread-stepper" role="region" aria-label="脉络顺序浏览导航">
   <span class="mn-stepper-info" id="mn-stepper-info" title="点击打开全部脉络列表"></span>
   <span class="mn-stepper-count" id="mn-stepper-count"></span>
@@ -3414,7 +3517,12 @@ window.MathJax = {
 {{REUSABLE_RULES_JSON}}
 </script>
 
+<script id="review-state" type="application/json">
+{{REVIEW_STATE_JSON}}
+</script>
+
 <script>
+window.__AI_DOC_DIFF_CLEAN_HTML__ = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const LAYOUT_PREF_KEY = 'ai_doc_diff_layout_v1';
 const layoutBtns = document.querySelectorAll('[data-layout]');
 let splitMathTypeset = false;
@@ -3578,12 +3686,16 @@ cbs.forEach(cb => {
     saved[cb.dataset.id] = cb.checked;
     localStorage.setItem(KEY, JSON.stringify(saved));
     updateProg();
+    window.dispatchEvent(new CustomEvent('ai-doc-diff:section-change', {
+      detail: { id: cb.dataset.id, checked: cb.checked }
+    }));
     if (cb.checked) {
       const card = cb.closest('details.file-card');
       if (card) card.open = false;
     }
   });
 });
+window.__AI_DOC_DIFF_UPDATE_PROG__ = updateProg;
 updateProg();
 </script>
 
@@ -4021,6 +4133,226 @@ updateProg();
     return `<span class="mn-ts${isWt ? ' mn-ts-worktree' : ''}" title="${escapeHtml(tip)}">🕒 ${escapeHtml(inst.shortTs || inst.ts)}</span>`;
   }
 
+  // === Per-Note Review State & Single-File HTML Self-Save ===
+  const REVIEW_STORAGE_KEY = (typeof KEY === 'string' && KEY ? KEY : 'ai_doc_diff') + '_review_state_v1';
+  let reviewFileHandle = null;
+  let hasUnsavedReview = false;
+  let saveToastTimer = null;
+
+  function loadInitialReviewState() {
+    let embedded = { version: 1, updatedAt: '', notes: {}, sections: {} };
+    try {
+      const el = document.getElementById('review-state');
+      if (el && el.textContent.trim()) {
+        const parsed = JSON.parse(el.textContent);
+        if (parsed && typeof parsed === 'object') {
+          embedded = {
+            version: parsed.version || 1,
+            updatedAt: String(parsed.updatedAt || ''),
+            notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
+            sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
+          };
+        }
+      }
+    } catch (_) {}
+
+    let local = null;
+    try {
+      const raw = localStorage.getItem(REVIEW_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          local = {
+            version: parsed.version || 1,
+            updatedAt: String(parsed.updatedAt || ''),
+            notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
+            sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
+          };
+        }
+      }
+    } catch (_) {}
+
+    if (local && local.updatedAt && (!embedded.updatedAt || local.updatedAt > embedded.updatedAt)) {
+      return local;
+    }
+    return embedded;
+  }
+
+  const reviewState = loadInitialReviewState();
+
+  function persistReviewToLocal() {
+    reviewState.updatedAt = new Date().toISOString();
+    try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewState)); } catch (_) {}
+  }
+
+  function updateSaveBtnUI() {
+    const btn = document.getElementById('btn-save-review');
+    if (!btn) return;
+    btn.classList.toggle('has-unsaved', hasUnsavedReview);
+    btn.textContent = hasUnsavedReview ? '💾 保存 ●' : '💾 保存';
+  }
+
+  function showSaveToast(msg) {
+    const toast = document.getElementById('mn-save-toast');
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('is-show');
+    if (saveToastTimer) clearTimeout(saveToastTimer);
+    saveToastTimer = setTimeout(() => toast.classList.remove('is-show'), 2800);
+  }
+
+  function getReviewKey(inst) {
+    return (inst.ruleId && !String(inst.ruleId).startsWith('rule-')) ? String(inst.ruleId) : String(inst.id);
+  }
+
+  function getNoteReview(inst) {
+    const rec = reviewState.notes[getReviewKey(inst)];
+    if (!rec || typeof rec !== 'object') return { status: '', comment: '' };
+    return { status: String(rec.status || ''), comment: String(rec.comment || '') };
+  }
+
+  function applyReviewVisualsFor(inst) {
+    const rec = getNoteReview(inst);
+    const isApproved = rec.status === 'approved';
+    const noteId = String(inst.id);
+    const bodyNodes = document.querySelectorAll(
+      `.mn-scope[data-note-id="${noteId}"], ` +
+      `.mn-inline-mark[data-note-id="${noteId}"], ` +
+      `ins[data-note-id="${noteId}"], ` +
+      `del[data-note-id="${noteId}"], ` +
+      `.mp-math-ins[data-note-id="${noteId}"], ` +
+      `.mp-math-del[data-note-id="${noteId}"], ` +
+      `.mn-pin[data-note-id="${noteId}"], ` +
+      `.mn-sup-pin[data-note-id="${noteId}"], ` +
+      `.mn-search-item[data-note-id="${noteId}"]`
+    );
+    bodyNodes.forEach(el => el.classList.toggle('is-review-approved', isApproved));
+
+    document.querySelectorAll(`.mn-card[data-note-id="${noteId}"]`).forEach(card => {
+      syncCardReviewDOM(card, inst);
+    });
+
+    document.querySelectorAll(`.mn-search-item[data-note-id="${noteId}"]`).forEach(item => {
+      const top = item.querySelector('.mn-search-item-top');
+      if (!top) return;
+      let pill = top.querySelector('.mn-status-pill');
+      if (!rec.status) {
+        if (pill) pill.remove();
+        return;
+      }
+      if (!pill) {
+        pill = document.createElement('span');
+        pill.className = 'mn-status-pill';
+        top.appendChild(pill);
+      }
+      pill.className = 'mn-status-pill ' + (rec.status === 'approved' ? 'is-approved' : 'is-revise');
+      pill.textContent = rec.status === 'approved' ? '✓ 已认可' : '✎ 待调整';
+    });
+  }
+
+  function syncCardReviewDOM(card, inst) {
+    const rec = getNoteReview(inst);
+    if (rec.status) {
+      card.dataset.status = rec.status;
+    } else {
+      card.removeAttribute('data-status');
+    }
+    const btnOk = card.querySelector('.mn-act-approve');
+    const btnRev = card.querySelector('.mn-act-revise');
+    const memoWrap = card.querySelector('.mn-memo-wrap');
+    const memoInput = card.querySelector('.mn-memo-input');
+    if (btnOk) btnOk.classList.toggle('is-approved-on', rec.status === 'approved');
+    if (btnRev) btnRev.classList.toggle('is-revise-on', rec.status === 'revise');
+    if (memoWrap) memoWrap.classList.toggle('is-open', rec.status === 'revise' || !!rec.comment);
+    if (memoInput && memoInput.value !== rec.comment) {
+      memoInput.value = rec.comment;
+    }
+  }
+
+  function setNoteReview(inst, patch) {
+    const key = getReviewKey(inst);
+    const cur = getNoteReview(inst);
+    const nextStatus = patch.status !== undefined ? patch.status : cur.status;
+    const nextComment = patch.comment !== undefined ? patch.comment : cur.comment;
+    if (!nextStatus && !nextComment.trim()) {
+      delete reviewState.notes[key];
+    } else {
+      reviewState.notes[key] = {
+        status: nextStatus,
+        comment: nextComment,
+        title: inst.title || '',
+        section: inst.section || '',
+        updatedAt: new Date().toISOString(),
+      };
+    }
+    persistReviewToLocal();
+    hasUnsavedReview = true;
+    updateSaveBtnUI();
+    applyReviewVisualsFor(inst);
+  }
+
+  function buildSelfSavedHtml() {
+    const baseHtml = window.__AI_DOC_DIFF_CLEAN_HTML__ || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+    const safeJson = JSON.stringify(reviewState, null, 2).replace(/<\/script/gi, '<\\/script');
+    const re = /(<script\s+id="review-state"\s+type="application\/json">)([\s\S]*?)(<\/script>)/i;
+    if (re.test(baseHtml)) {
+      return baseHtml.replace(re, `$1\n${safeJson}\n$3`);
+    }
+    return baseHtml.replace(
+      '</body>',
+      `<script id="review-state" type="application/json">\n${safeJson}\n</script>\n</body>`
+    );
+  }
+
+  async function saveReviewHtml() {
+    const htmlStr = buildSelfSavedHtml();
+    const defaultName = (location.pathname.split('/').pop() || 'diff_review.html').replace(/[^\w.\-\u4e00-\u9fff]+/g, '_') || 'diff_review.html';
+    const fileName = defaultName.endsWith('.html') ? defaultName : (defaultName + '.html');
+
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        if (!reviewFileHandle) {
+          reviewFileHandle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{ description: 'HTML 审阅文档', accept: { 'text/html': ['.html'] } }],
+          });
+        }
+        const writable = await reviewFileHandle.createWritable();
+        await writable.write(htmlStr);
+        await writable.close();
+        hasUnsavedReview = false;
+        updateSaveBtnUI();
+        showSaveToast('审阅状态已保存到当前 HTML 文件');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        reviewFileHandle = null;
+      }
+    }
+
+    const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    hasUnsavedReview = false;
+    updateSaveBtnUI();
+    showSaveToast('已下载含审阅状态的 HTML 文件');
+  }
+
+  window.addEventListener('ai-doc-diff:section-change', (e) => {
+    const detail = e && e.detail;
+    if (!detail || !detail.id) return;
+    reviewState.sections[detail.id] = !!detail.checked;
+    persistReviewToLocal();
+    hasUnsavedReview = true;
+    updateSaveBtnUI();
+  });
+
   function createNoteCard(inst, opts) {
     const inThreadRail = !!(opts && opts.inThreadRail);
     const card = document.createElement('div');
@@ -4067,12 +4399,19 @@ updateProg();
       ${provHtml}
       ${snipHtml}
       <div class="mn-row"><span class="mn-k">原因：</span>${escapeHtml(inst.reason)}</div>
+      <div class="mn-actions">
+        <button type="button" class="mn-act-btn mn-act-approve" title="标记为已认可（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 已认可</button>
+        <button type="button" class="mn-act-btn mn-act-revise" title="标记为待调整并填写修改意见">✎ 待调整</button>
+      </div>
+      <div class="mn-memo-wrap">
+        <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
+      </div>
     `;
 
     card.addEventListener('mouseenter', () => highlightPair(inst.id, false, null));
     card.addEventListener('mouseleave', () => restorePinnedOrClear());
     card.addEventListener('click', (e) => {
-      if (e.target.closest('button, a')) return;
+      if (e.target.closest('button, a, textarea, .mn-actions, .mn-memo-wrap')) return;
       if (inThreadRail && opts && opts.flatIdx !== undefined) {
         selectThreadRailIndex(opts.flatIdx, true);
       } else {
@@ -4088,6 +4427,40 @@ updateProg();
         performJumpWithReturn(inst, jumpLink.dataset.jumpNote || '', jumpLink.dataset.jump || '');
       });
     }
+
+    const btnApprove = card.querySelector('.mn-act-approve');
+    const btnRevise = card.querySelector('.mn-act-revise');
+    const memoInput = card.querySelector('.mn-memo-input');
+    if (btnApprove) {
+      btnApprove.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = getNoteReview(inst);
+        setNoteReview(inst, { status: cur.status === 'approved' ? '' : 'approved' });
+      });
+    }
+    if (btnRevise) {
+      btnRevise.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = getNoteReview(inst);
+        const nextStatus = cur.status === 'revise' ? '' : 'revise';
+        setNoteReview(inst, { status: nextStatus });
+        if (nextStatus === 'revise' && memoInput) {
+          setTimeout(() => memoInput.focus(), 20);
+        }
+      });
+    }
+    if (memoInput) {
+      memoInput.addEventListener('click', (e) => e.stopPropagation());
+      memoInput.addEventListener('input', () => {
+        const cur = getNoteReview(inst);
+        const val = memoInput.value;
+        setNoteReview(inst, {
+          status: cur.status || (val.trim() ? 'revise' : ''),
+          comment: val,
+        });
+      });
+    }
+    syncCardReviewDOM(card, inst);
 
     return card;
   }
@@ -5643,9 +6016,14 @@ updateProg();
     syncFilterToDocument(filtered, isFiltered);
 
     const buildItemBtn = (inst) => {
+      const rec = getNoteReview(inst);
+      const pillHtml = rec.status === 'approved'
+        ? '<span class="mn-status-pill is-approved">✓ 已认可</span>'
+        : (rec.status === 'revise' ? '<span class="mn-status-pill is-revise">✎ 待调整</span>' : '');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'mn-search-item';
+      btn.className = 'mn-search-item' + (rec.status === 'approved' ? ' is-review-approved' : '');
+      btn.dataset.noteId = String(inst.id);
       btn.dataset.color = String(inst.colorIdx);
       btn.innerHTML = `
         <div class="mn-search-item-top">
@@ -5653,6 +6031,7 @@ updateProg();
           <span class="mn-search-sec" title="${escapeHtml(inst.secTitle)}">${escapeHtml(inst.secTitle)}</span>
           <span class="mn-round">${escapeHtml(inst.round)}</span>
           ${renderTimestampBadge(inst)}
+          ${pillHtml}
         </div>
         <div class="mn-search-item-title">${escapeHtml(inst.title)}</div>
         <div class="mn-search-reason">${escapeHtml(inst.reason)}</div>
@@ -6311,6 +6690,25 @@ updateProg();
       }
     }
   });
+
+  // Apply initial review state across all notes and section checkboxes
+  if (reviewState && reviewState.sections) {
+    document.querySelectorAll('.viewed-cb').forEach(cb => {
+      const sid = cb.dataset.id;
+      if (sid && Object.prototype.hasOwnProperty.call(reviewState.sections, sid)) {
+        cb.checked = !!reviewState.sections[sid];
+      }
+    });
+    if (typeof window.__AI_DOC_DIFF_UPDATE_PROG__ === 'function') {
+      window.__AI_DOC_DIFF_UPDATE_PROG__();
+    }
+  }
+  ALL_INSTANCES.forEach(applyReviewVisualsFor);
+  updateSaveBtnUI();
+  const saveReviewBtn = document.getElementById('btn-save-review');
+  if (saveReviewBtn) {
+    saveReviewBtn.addEventListener('click', () => { saveReviewHtml(); });
+  }
 
   applyRailVisibility();
   setTimeout(syncViewportCards, 120);

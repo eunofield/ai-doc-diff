@@ -2191,6 +2191,77 @@ def audit_notes_and_rules(
     return warnings
 
 
+DEFAULT_REVIEW_STATE: Dict[str, object] = {
+    "version": 1,
+    "updatedAt": "",
+    "notes": {},
+    "sections": {},
+}
+
+
+def extract_review_state(path: Path) -> Dict[str, object]:
+    """从已保存的 HTML 审阅文件（#review-state）或 JSON 文件中读取审阅状态。"""
+    raw = path.read_text(encoding="utf-8")
+    if path.suffix.lower() == ".json":
+        data = json.loads(raw)
+    else:
+        m = re.search(
+            r'<script\s+id="review-state"\s+type="application/json">([\s\S]*?)</script>',
+            raw,
+            flags=re.IGNORECASE,
+        )
+        if not m:
+            return dict(DEFAULT_REVIEW_STATE)
+        payload = m.group(1).strip()
+        if not payload or payload == "{{REVIEW_STATE_JSON}}":
+            return dict(DEFAULT_REVIEW_STATE)
+        data = json.loads(payload)
+    if not isinstance(data, dict):
+        return dict(DEFAULT_REVIEW_STATE)
+    return {
+        "version": int(data.get("version", 1) or 1),
+        "updatedAt": str(data.get("updatedAt", "") or ""),
+        "notes": data.get("notes") if isinstance(data.get("notes"), dict) else {},
+        "sections": data.get("sections") if isinstance(data.get("sections"), dict) else {},
+    }
+
+
+def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
+    """整理供 AI Agent 直接读取的审阅摘要（已认可锁定项 + 待调整意见 + 已审阅章节）。"""
+    notes = state.get("notes") if isinstance(state.get("notes"), dict) else {}
+    sections = state.get("sections") if isinstance(state.get("sections"), dict) else {}
+    approved = []
+    revise = []
+    for key, rec in notes.items():
+        if not isinstance(rec, dict):
+            continue
+        status = str(rec.get("status", "") or "")
+        item = {
+            "id": key,
+            "title": str(rec.get("title", "") or ""),
+            "section": str(rec.get("section", "") or ""),
+            "comment": str(rec.get("comment", "") or ""),
+            "updatedAt": str(rec.get("updatedAt", "") or ""),
+        }
+        if status == "approved":
+            approved.append(item)
+        elif status == "revise" or item["comment"].strip():
+            revise.append(item)
+    checked_sections = sorted(k for k, v in sections.items() if v)
+    return {
+        "version": state.get("version", 1),
+        "updatedAt": state.get("updatedAt", ""),
+        "counts": {
+            "approved": len(approved),
+            "revise": len(revise),
+            "checked_sections": len(checked_sections),
+        },
+        "approved": approved,
+        "revise": revise,
+        "checked_sections": checked_sections,
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="AI Doc Diff — 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板"
@@ -2208,6 +2279,8 @@ def main() -> None:
     )
     parser.add_argument("--notes", type=Path, help="可选：自定义修改旁批 JSON 文件")
     parser.add_argument("--rules", type=Path, help="可选：全局可复用批注规则 JSON 文件")
+    parser.add_argument("--prev-review", type=Path, help="可选：继承上一轮已保存 HTML（或 JSON）中的审阅状态（已认可/待调整与批注）")
+    parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
     parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复或断链时退出报错）")
     parser.add_argument("--list-sections", action="store_true", help="仅以 JSON 输出对齐后的章节编号与标题（供生成 notes.json 前定位 section），不生成 HTML")
     parser.add_argument("--title", default="", help="页面标题")
@@ -2216,8 +2289,15 @@ def main() -> None:
     parser.add_argument("-o", "--out", type=Path, help="输出 HTML 文件路径（未使用 --list-sections 时必填）")
     args = parser.parse_args()
 
+    if args.read_review:
+        if not args.read_review.exists():
+            sys.exit(f"Error: 找不到审阅文件 {args.read_review}")
+        state = extract_review_state(args.read_review)
+        print(json.dumps(format_review_summary(state), ensure_ascii=False, indent=2))
+        return
+
     if not args.list_sections and not args.out:
-        parser.error("未使用 --list-sections 时必须提供 -o / --out 输出文件路径")
+        parser.error("未使用 --list-sections 或 --read-review 时必须提供 -o / --out 输出文件路径")
 
     new_ref_for_blame: Optional[str] = None
     if args.old and args.new:
@@ -2273,6 +2353,7 @@ def main() -> None:
     subtitle = args.subtitle or default_sub
     notes = json.loads(args.notes.read_text(encoding="utf-8")) if args.notes else []
     rules = json.loads(args.rules.read_text(encoding="utf-8")) if args.rules else []
+    review_state = extract_review_state(args.prev_review) if args.prev_review else dict(DEFAULT_REVIEW_STATE)
 
     ref_map: Dict[str, str] = {}
     if fmt == "tex":
@@ -2327,6 +2408,7 @@ def main() -> None:
         .replace("{{MAIN_CONTENT}}", cards_html)
         .replace("{{MARGIN_NOTES_JSON}}", json.dumps(notes, ensure_ascii=False, indent=2))
         .replace("{{REUSABLE_RULES_JSON}}", json.dumps(rules, ensure_ascii=False, indent=2))
+        .replace("{{REVIEW_STATE_JSON}}", json.dumps(review_state, ensure_ascii=False, indent=2).replace("</script", "<\\/script"))
     )
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
