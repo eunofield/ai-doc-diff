@@ -5659,31 +5659,47 @@ updateProg();
   let activeThreadId = '';
   const UI_VIEW_STORAGE_KEY = 'ai-doc-diff:view:' + (location.pathname || document.title || 'default');
   function loadSavedUiView() {
+    const tryParse = (raw) => {
+      if (!raw) return null;
+      try {
+        const p = JSON.parse(raw);
+        return (p && typeof p === 'object') ? p : null;
+      } catch (_) { return null; }
+    };
     try {
-      const raw = localStorage.getItem(UI_VIEW_STORAGE_KEY);
-      if (!raw) return {};
-      const parsed = JSON.parse(raw);
-      return (parsed && typeof parsed === 'object') ? parsed : {};
-    } catch (_) {
-      return {};
-    }
+      const fromLs = tryParse(localStorage.getItem(UI_VIEW_STORAGE_KEY));
+      if (fromLs) return fromLs;
+    } catch (_) {}
+    try {
+      const fromSs = tryParse(sessionStorage.getItem(UI_VIEW_STORAGE_KEY));
+      if (fromSs) return fromSs;
+    } catch (_) {}
+    try {
+      if (typeof window.name === 'string' && window.name.startsWith('AI_DOC_DIFF_VIEW:')) {
+        const fromWn = tryParse(window.name.slice('AI_DOC_DIFF_VIEW:'.length));
+        if (fromWn && fromWn._key === UI_VIEW_STORAGE_KEY) return fromWn;
+      }
+    } catch (_) {}
+    return {};
   }
   function saveUiView() {
-    try {
-      const payload = {
-        activeSearchView,
-        activeThreadChip,
-        activeTimelineKey,
-        timelineSortAsc,
-        roundFilter: roundFilter ? roundFilter.value : 'all',
-        layoutUnified: document.body.classList.contains('layout-unified'),
-        cleanRead: document.body.classList.contains('clean-read')
-      };
-      localStorage.setItem(UI_VIEW_STORAGE_KEY, JSON.stringify(payload));
-    } catch (_) {}
+    const payload = {
+      _key: UI_VIEW_STORAGE_KEY,
+      activeSearchView,
+      activeThreadChip,
+      activeTimelineKey,
+      timelineSortAsc,
+      roundFilter: roundFilter ? roundFilter.value : 'all',
+      layoutUnified: document.body.classList.contains('layout-unified'),
+      cleanRead: document.body.classList.contains('clean-read')
+    };
+    const serialized = JSON.stringify(payload);
+    try { localStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
+    try { sessionStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
+    try { window.name = 'AI_DOC_DIFF_VIEW:' + serialized; } catch (_) {}
   }
   const _savedUiView = loadSavedUiView();
-  let activeSearchView = ['list', 'threads', 'timeline'].includes(_savedUiView.activeSearchView)
+  let activeSearchView = ['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView)
     ? _savedUiView.activeSearchView
     : 'list';
   let activeThreadChip = typeof _savedUiView.activeThreadChip === 'string' && _savedUiView.activeThreadChip
