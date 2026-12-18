@@ -536,12 +536,92 @@ a {
   margin: 0;
 }
 
-/* How-to asymmetric editorial split */
-.howto-split {
+/* Multi-round interactive workflow loop */
+.loop-block {
+  margin-top: 2.75rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.loop-head {
+  margin-bottom: 1.5rem;
+  max-width: 65ch;
+}
+
+.loop-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 0 0 0.45rem;
+}
+
+.loop-lead {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+
+.loop-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(1.75rem, 4vw, 3rem);
-  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  counter-reset: loopstep;
+}
+
+.loop-item {
+  counter-increment: loopstep;
+  position: relative;
+  padding: 1.45rem 0 1.45rem 2.35rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.loop-item:nth-child(odd) {
+  padding-right: 2rem;
+  border-right: 1px solid var(--border);
+}
+
+.loop-item:nth-child(even) {
+  padding-left: 4.35rem;
+}
+
+.loop-item::before {
+  content: counter(loopstep);
+  position: absolute;
+  left: 0;
+  top: 1.5rem;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.loop-item:nth-child(even)::before {
+  left: 2rem;
+}
+
+.loop-item h4 {
+  margin: 0 0 0.4rem;
+  font-size: var(--text-body);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.loop-item p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  line-height: 1.68;
 }
 
 .prompt-panel {
@@ -932,11 +1012,24 @@ a {
 
 @media (max-width: 900px) {
   .wb-body,
-  .howto-split,
+  .loop-grid,
   .handoff-band,
   .editorial-grid,
   .code-grid {
     grid-template-columns: 1fr;
+  }
+
+  .loop-item:nth-child(odd) {
+    padding-right: 0;
+    border-right: 0;
+  }
+
+  .loop-item:nth-child(even) {
+    padding-left: 2.35rem;
+  }
+
+  .loop-item:nth-child(even)::before {
+    left: 0;
   }
 
   .wb-doc {

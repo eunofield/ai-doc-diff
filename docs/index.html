@@ -120,28 +120,36 @@
           </p>
         </div>
 
-        <div class="howto-split">
-          <div class="prompt-panel">
-            <div class="prompt-head">
-              <span class="prompt-label" data-i18n="prompt_label">首次配置指令（发给 AI 助手一次即可）</span>
-              <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">复制指令</button>
-            </div>
-            <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。</pre>
-            <p class="prompt-hint" data-i18n="prompt_hint">无需看懂其中的参数名，原样复制发给 AI 助手即可。</p>
+        <div class="prompt-panel">
+          <div class="prompt-head">
+            <span class="prompt-label" data-i18n="prompt_label">首次配置指令（发给 AI 助手一次即可）</span>
+            <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">复制指令</button>
           </div>
+          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后输出单文件 HTML 审校面板，并引导我打开审阅；当我在网页中标记「✓ 已认可」/「✎ 待调整」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已认可段落），修改完成后通过 --prev-review 继承审阅状态生成新一轮审校页。</pre>
+          <p class="prompt-hint" data-i18n="prompt_hint">工具会独立装在专用目录，零第三方依赖，不会弄乱你的文章仓库。无需看懂其中的参数名，原样复制发给 AI 助手即可。</p>
+        </div>
 
-          <ol class="steps-list">
-            <li>
-              <h3 data-i18n="step1_title">发一句话，让 AI 自动装好</h3>
-              <p data-i18n="step1_desc">工具独立放在专用目录，零第三方依赖，不会弄乱你的文章仓库。</p>
+        <div class="loop-block">
+          <div class="loop-head">
+            <h3 class="loop-heading" data-i18n="loop_title">配好之后，日常怎样在网页里和 AI 持续配合？</h3>
+            <p class="loop-lead" data-i18n="loop_lead">长文改稿往往不止一轮。整个审阅与反馈过程都在同一份 HTML 里完成，不需要来回复制粘贴，也不用另行导出 Markdown。</p>
+          </div>
+          <ol class="loop-grid">
+            <li class="loop-item">
+              <h4 data-i18n="loop1_title">AI 改稿并生成审校页</h4>
+              <p data-i18n="loop1_desc">照常让 AI 润色或修改文稿，改完后它会交给你一份单文件 HTML。双击用浏览器打开，左边看正文标改，右边看每一处的修改理由与跨节脉络。</p>
             </li>
-            <li>
-              <h3 data-i18n="step2_title">审阅时点「✓ 已认可」退为浅灰</h3>
-              <p data-i18n="step2_desc">确认无误的改动会变成极浅的灰底印记，视线自然集中在还没通过的彩色高亮上；需要调整的条目直接写下批注。</p>
+            <li class="loop-item">
+              <h4 data-i18n="loop2_title">在网页里逐条表态</h4>
+              <p data-i18n="loop2_desc">满意的改动点「✓ 已认可」，正文和卡片会自动变为极浅的灰底，既留着确认印记，又让视线集中在还没审完的彩色高亮上；不满意的点「✎ 待调整」，直接在卡片里写意见。</p>
             </li>
-            <li>
-              <h3 data-i18n="step3_title">点「💾 保存」，直接交给 AI 或发给他人</h3>
-              <p data-i18n="step3_desc">无需另行导出 Markdown。审阅状态与意见会直接写回这份 HTML，下一轮让 AI 直接读取，且不轻易改动已认可段落。</p>
+            <li class="loop-item">
+              <h4 data-i18n="loop3_title">点「💾 保存」写回同一份 HTML</h4>
+              <p data-i18n="loop3_desc">审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，全部表态与批注会直接存入这份网页本身。你可以把它交给 AI，也可以直接发给合作者或导师查看。</p>
+            </li>
+            <li class="loop-item">
+              <h4 data-i18n="loop4_title">交给 AI 续改，多轮延续不返工</h4>
+              <p data-i18n="loop4_desc">告诉 AI 读取这份已保存的 HTML。AI 会保留你已认可的段落不轻易重改，只按待调整意见继续修改；新一轮审校页也会继承上一轮的浅灰印记，只需复核新改动的彩色部分。</p>
             </li>
           </ol>
         </div>
