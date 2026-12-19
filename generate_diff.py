@@ -2720,6 +2720,26 @@ def extract_review_state(path: Path) -> Dict[str, object]:
     }
 
 
+def extract_storage_key(path: Optional[Path]) -> Optional[str]:
+    """从已有 HTML 审阅文件中提取原有 localStorage KEY，避免重生成改标题后丢失浏览器本地审阅状态。"""
+    if path is None or not path.exists() or path.suffix.lower() == ".json":
+        return None
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m = re.search(r'const\s+KEY\s*=\s*("[^"]+");', raw)
+    if not m:
+        return None
+    try:
+        val = json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return None
+    if isinstance(val, str) and val and val != "{{STORAGE_KEY_JSON}}":
+        return val
+    return None
+
+
 def extract_embedded_json_list(path: Optional[Path], script_id: str, placeholder: str) -> List[Dict[str, object]]:
     """从已有 HTML 审阅文件中提取内嵌的 JSON 列表（如 #margin-notes-data / #reusable-rules-data）。"""
     if not path or not path.exists() or path.suffix.lower() not in {".html", ".htm"}:
@@ -3230,8 +3250,9 @@ def main() -> None:
             )
     cards_html = "\n".join(card_chunks)
 
+    prev_storage_key = None if args.clear_notes else extract_storage_key(prev_html_source)
     key_hash = hashlib.sha1(f"{title}|{file_label}".encode("utf-8")).hexdigest()[:10]
-    storage_key = f"ai_doc_diff_{key_hash}"
+    storage_key = prev_storage_key or f"ai_doc_diff_{key_hash}"
 
     nav_items = "\n".join(
         f'      <li><a href="#{esc(sid)}"><span class="nav-title">{esc(stitle)}</span>'

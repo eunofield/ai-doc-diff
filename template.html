@@ -4876,54 +4876,105 @@ updateProg();
 
   // === Per-Note Review State & Single-File HTML Self-Save ===
   const REVIEW_STORAGE_KEY = (typeof KEY === 'string' && KEY ? KEY : 'ai_doc_diff') + '_review_state_v1';
+  const PATH_REVIEW_STORAGE_KEY = 'ai_doc_diff_path:' + (location.pathname || document.title || 'default') + '_review_state_v1';
   let reviewFileHandle = null;
   let hasUnsavedReview = false;
   let saveToastTimer = null;
+
+  function parseReviewPayload(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          version: parsed.version || 1,
+          updatedAt: String(parsed.updatedAt || ''),
+          notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
+          sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
+        };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function pickNewerReviewState(candidates) {
+    let best = { version: 1, updatedAt: '', notes: {}, sections: {} };
+    candidates.forEach(cand => {
+      if (!cand) return;
+      const candCount = Object.keys(cand.notes || {}).length;
+      const bestCount = Object.keys(best.notes || {}).length;
+      if (cand.updatedAt && (!best.updatedAt || cand.updatedAt > best.updatedAt)) {
+        best = cand;
+      } else if (cand.updatedAt === best.updatedAt && candCount > bestCount) {
+        best = cand;
+      } else if (!best.updatedAt && !cand.updatedAt && candCount > bestCount) {
+        best = cand;
+      }
+    });
+    return best;
+  }
 
   function loadInitialReviewState() {
     let embedded = { version: 1, updatedAt: '', notes: {}, sections: {} };
     try {
       const el = document.getElementById('review-state');
       if (el && el.textContent.trim()) {
-        const parsed = JSON.parse(el.textContent);
-        if (parsed && typeof parsed === 'object') {
-          embedded = {
-            version: parsed.version || 1,
-            updatedAt: String(parsed.updatedAt || ''),
-            notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
-            sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
-          };
-        }
+        const parsed = parseReviewPayload(el.textContent);
+        if (parsed) embedded = parsed;
       }
     } catch (_) {}
 
     let local = null;
+    let pathLocal = null;
+    try { local = parseReviewPayload(localStorage.getItem(REVIEW_STORAGE_KEY)); } catch (_) {}
+    try { pathLocal = parseReviewPayload(localStorage.getItem(PATH_REVIEW_STORAGE_KEY)); } catch (_) {}
+
+    const chosen = pickNewerReviewState([embedded, local, pathLocal]);
+    if (Object.keys(chosen.notes || {}).length > 0 || !Array.isArray(CURATED) || CURATED.length === 0) {
+      return chosen;
+    }
+
+    // Auto-recover prior review state if title/file_label changed storage_key on regeneration
     try {
-      const raw = localStorage.getItem(REVIEW_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          local = {
-            version: parsed.version || 1,
-            updatedAt: String(parsed.updatedAt || ''),
-            notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
-            sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
-          };
+      const curatedIds = new Set(CURATED.map(n => String(n.id || '')).filter(Boolean));
+      let recovered = null;
+      let recoveredMatches = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === REVIEW_STORAGE_KEY || !/^ai_doc_diff_[0-9a-f]{10}_review_state_v1$/.test(k)) continue;
+        const cand = parseReviewPayload(localStorage.getItem(k));
+        if (!cand || !cand.notes) continue;
+        const matches = Object.keys(cand.notes).filter(id => curatedIds.has(id)).length;
+        if (matches <= 0) continue;
+        if (!recovered ||
+            (cand.updatedAt && (!recovered.updatedAt || cand.updatedAt > recovered.updatedAt)) ||
+            (cand.updatedAt === recovered.updatedAt && matches > recoveredMatches)) {
+          recovered = cand;
+          recoveredMatches = matches;
         }
+      }
+      if (recovered) {
+        try {
+          const serialized = JSON.stringify(recovered);
+          localStorage.setItem(REVIEW_STORAGE_KEY, serialized);
+          localStorage.setItem(PATH_REVIEW_STORAGE_KEY, serialized);
+        } catch (_) {}
+        return recovered;
       }
     } catch (_) {}
 
-    if (local && local.updatedAt && (!embedded.updatedAt || local.updatedAt > embedded.updatedAt)) {
-      return local;
-    }
-    return embedded;
+    return chosen;
   }
 
   const reviewState = loadInitialReviewState();
 
   function persistReviewToLocal() {
     reviewState.updatedAt = new Date().toISOString();
-    try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewState)); } catch (_) {}
+    try {
+      const serialized = JSON.stringify(reviewState);
+      localStorage.setItem(REVIEW_STORAGE_KEY, serialized);
+      localStorage.setItem(PATH_REVIEW_STORAGE_KEY, serialized);
+    } catch (_) {}
   }
 
   let autoSaveTimer = null;
@@ -5130,7 +5181,8 @@ updateProg();
       const ids = String(btn.dataset.noteIds || '').split(',').filter(Boolean);
       const allSel = ids.length > 0 && ids.every(id => selectedNoteIds.has(id));
       btn.classList.toggle('is-all-selected', allSel);
-      btn.textContent = allSel ? '取消本脉络' : '全选本脉络';
+      const isStandalone = btn.dataset.threadId === '__standalone__';
+      btn.textContent = allSel ? (isStandalone ? '取消本组' : '取消本脉络') : (isStandalone ? '全选本组' : '全选本脉络');
     });
     const cnt = selectedNoteIds.size;
     if (batchCountEl) batchCountEl.textContent = `已选 ${cnt} 张`;
@@ -7481,7 +7533,35 @@ updateProg();
         const head = document.createElement('div');
         head.className = 'mn-tg-head';
         head.innerHTML = `<span class="mn-tg-title">独立局部校准<span class="mn-tg-meta">（${standalone.length}处）</span></span>`;
+        const actionsWrap = document.createElement('span');
+        actionsWrap.className = 'mn-tg-actions';
+        const selectGrpBtn = document.createElement('button');
+        selectGrpBtn.type = 'button';
+        selectGrpBtn.className = 'mn-tg-select-btn';
+        selectGrpBtn.dataset.threadId = '__standalone__';
+        const standaloneIds = standalone.map(x => String(x.id));
+        selectGrpBtn.dataset.noteIds = standaloneIds.join(',');
+        const allStandaloneSel = standaloneIds.length > 0 && standaloneIds.every(id => selectedNoteIds.has(id));
+        if (allStandaloneSel) selectGrpBtn.classList.add('is-all-selected');
+        selectGrpBtn.textContent = allStandaloneSel ? '取消本组' : '全选本组';
+        selectGrpBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const allSelectedNow = standaloneIds.every(id => selectedNoteIds.has(id));
+          standaloneIds.forEach(id => {
+            if (allSelectedNow) selectedNoteIds.delete(id);
+            else selectedNoteIds.add(id);
+          });
+          syncBatchUI();
+        });
+        actionsWrap.appendChild(selectGrpBtn);
+        head.appendChild(actionsWrap);
         grpEl.appendChild(head);
+        grpEl.appendChild(buildModuleActionBar(standalone, {
+          scopeType: 'standalone',
+          scopeLabel: '独立局部校准',
+          acceptLabel: '✓ 接受本组',
+          reviseLabel: '✎ 修改本组',
+        }));
         standalone.forEach(inst => grpEl.appendChild(buildItemBtn(inst)));
         wrap.appendChild(grpEl);
       }

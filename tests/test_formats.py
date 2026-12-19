@@ -700,6 +700,39 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn("paper.tex", html_out)
             self.assertIn("book.qmd", html_out)
 
+    def test_storage_key_preserved_and_standalone_action_bar(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            old_md = Path(tmp) / "old.md"
+            new_md = Path(tmp) / "new.md"
+            old_md.write_text("# 引言\n\n第一句。\n", encoding="utf-8")
+            new_md.write_text("# 引言\n\n第一句已改写。\n", encoding="utf-8")
+            out_html = Path(tmp) / "review.html"
+
+            self._run_cli(
+                "--old", str(old_md),
+                "--new", str(new_md),
+                "--title", "初版标题",
+                "--no-update-check",
+                "-o", str(out_html),
+            )
+            first_key = gd.extract_storage_key(out_html)
+            self.assertIsNotNone(first_key)
+
+            self._run_cli(
+                "--old", str(old_md),
+                "--new", str(new_md),
+                "--title", "更新后标题",
+                "--prev-review", str(out_html),
+                "--no-update-check",
+                "-o", str(out_html),
+            )
+            second_key = gd.extract_storage_key(out_html)
+            self.assertEqual(first_key, second_key)
+
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("buildModuleActionBar(standalone,", html_out)
+            self.assertIn("PATH_REVIEW_STORAGE_KEY", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()
