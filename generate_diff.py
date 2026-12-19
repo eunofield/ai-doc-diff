@@ -2323,12 +2323,16 @@ def audit_notes_and_rules(
     rules: List[Dict[str, object]],
     valid_section_ids: set[str],
 ) -> List[str]:
-    """Validate margin notes and reusable rules against review-quality standards."""
+    """Validate margin notes and reusable rules against review-quality & schema standards."""
     warnings: List[str] = []
     note_by_id: Dict[str, Dict[str, object]] = {}
     seen_reasons: Dict[str, str] = {}
+    valid_kinds = {"style", "mod", "del", "ins", "move", "method", "data"}
 
     for idx, note in enumerate(notes):
+        if not isinstance(note, dict):
+            warnings.append(f"旁注 #{idx + 1} 必须是 JSON 对象")
+            continue
         nid = str(note.get("id", "")).strip() or f"note#{idx + 1}"
         if nid in note_by_id:
             warnings.append(f"重复旁注 ID: {nid}")
@@ -2338,6 +2342,29 @@ def audit_notes_and_rules(
         if sec and valid_section_ids and sec not in valid_section_ids:
             warnings.append(f"旁注 {nid} 指向未知章节 section='{sec}'")
 
+        # Schema completeness checks (prevent silent blank cards)
+        if "type" in note and not str(note.get("kind", "")).strip():
+            warnings.append(f"旁注 {nid} 使用了无效字段 'type'，请改用 'kind'（如 style/mod/del/ins/move）")
+        if "match" in note and not note.get("anchors") and not note.get("diffAnchors"):
+            warnings.append(f"旁注 {nid} 使用了无效字段 'match'，请改用字符串数组 'anchors'（或 'diffAnchors'）")
+
+        for req_key, req_label in (("title", "标题"), ("round", "类别标签"), ("kind", "修改类型"), ("action", "改动说明")):
+            if not str(note.get(req_key, "")).strip():
+                warnings.append(f"旁注 {nid} 缺少必填字段 {req_key}（{req_label}），会导致卡片内容空白")
+
+        kind = str(note.get("kind", "")).strip().lower()
+        if kind and kind not in valid_kinds:
+            warnings.append(f"旁注 {nid} 的 kind='{kind}' 不在支持列表 {sorted(valid_kinds)} 内")
+
+        anchors = note.get("anchors")
+        diff_anchors = note.get("diffAnchors")
+        has_anchor = (
+            (isinstance(anchors, list) and any(isinstance(a, str) and a.strip() for a in anchors))
+            or (isinstance(diff_anchors, list) and any(isinstance(a, str) and a.strip() for a in diff_anchors))
+        )
+        if not has_anchor:
+            warnings.append(f"旁注 {nid} 缺少非空字符串数组 anchors（或 diffAnchors），前端无法绑定到正文段落")
+
         reason = str(note.get("reason", "")).strip()
         if not reason:
             warnings.append(f"旁注 {nid} 缺少修改理由 (reason)")
@@ -2346,8 +2373,10 @@ def audit_notes_and_rules(
         else:
             seen_reasons[reason] = nid
 
-        kind = str(note.get("kind", "")).strip().lower()
-        prov = str(note.get("provenance", "")).strip()
+        raw_prov = note.get("provenance")
+        if raw_prov is not None and not isinstance(raw_prov, str):
+            warnings.append(f"旁注 {nid} 的 provenance 必须为字符串，不能传对象或数组")
+        prov = raw_prov.strip() if isinstance(raw_prov, str) else ""
         if kind in {"del", "ins", "move"} and not prov:
             warnings.append(
                 f"旁注 {nid} (kind='{kind}') 未填写 provenance（建议明确标注整段删除、全新撰写或移入/移出来源）"
@@ -2378,10 +2407,36 @@ def audit_notes_and_rules(
                         f"旁注 {nid} -> {target} 仅为单向跳转（建议在 {target} 中补充 jumpToNotes/jumpToNote 指向 '{nid}' 形成双向核验）"
                     )
 
-    for rule in rules:
+    for ridx, rule in enumerate(rules):
+        if not isinstance(rule, dict):
+            warnings.append(f"规则 #{ridx + 1} 必须是 JSON 对象")
+            continue
         rid = str(rule.get("ruleId", "")).strip()
-        if rid == "rule-general-edit":
+        if not rid:
+            hint = "（检测到旧键 'id'，请改用 'ruleId'）" if "id" in rule else ""
+            warnings.append(f"规则 #{ridx + 1} 缺少必填字段 ruleId{hint}")
+        elif rid == "rule-general-edit":
             warnings.append("检测到兜底规则 rule-general-edit，请替换为具名规则或具体旁注")
+        elif not rid.startswith("rule-"):
+            warnings.append(f"规则 '{rid}' 的 ruleId 建议以 'rule-' 开头")
+
+        rlabel = rid or f"rule#{ridx + 1}"
+        if "label" in rule and not str(rule.get("title", "")).strip():
+            warnings.append(f"规则 {rlabel} 使用了无效字段 'label'，请改用 'title'")
+        if "description" in rule and not str(rule.get("reason", "")).strip():
+            warnings.append(f"规则 {rlabel} 使用了无效字段 'description'，请改用 'action' 与 'reason'")
+        for req_key, req_label in (("title", "标题"), ("action", "改动说明"), ("reason", "修改理由")):
+            if not str(rule.get(req_key, "")).strip():
+                warnings.append(f"规则 {rlabel} 缺少必填字段 {req_key}（{req_label}）")
+
+        has_pat = any(
+            isinstance(rule.get(pk), list) and any(isinstance(p, str) and p.strip() for p in rule.get(pk))  # type: ignore[union-attr]
+            for pk in ("strictDiffPatterns", "delPatterns", "insPatterns", "patterns")
+        )
+        if not has_pat:
+            warnings.append(
+                f"规则 {rlabel} 缺少匹配模式（需至少提供 patterns / delPatterns / insPatterns / strictDiffPatterns 之一）"
+            )
 
     return warnings
 
@@ -2465,7 +2520,47 @@ def reload_browser_tab(html_path: Path) -> Tuple[int, str]:
     resolved = html_path.resolve()
     target_uri = resolved.as_uri()
     target_raw = "file://" + str(resolved)
-    script = """on stripQueryHash(u)
+
+    # Only emit AppleScript blocks for Chromium browsers actually installed on this Mac,
+    # avoiding compile-time -2741 errors when Google Chrome (or another browser) is absent.
+    chromium_apps = [
+        ("Google Chrome", "Google Chrome.app"),
+        ("Arc", "Arc.app"),
+        ("Brave Browser", "Brave Browser.app"),
+    ]
+    def _app_installed(bundle: str) -> bool:
+        for base in (Path("/Applications"), Path.home() / "Applications"):
+            try:
+                if (base / bundle).exists():
+                    return True
+            except OSError:
+                continue
+        return False
+
+    installed_chromium = [name for name, bundle in chromium_apps if _app_installed(bundle)]
+
+    chromium_blocks: List[str] = []
+    for app_name in installed_chromium:
+        chromium_blocks.append(f"""  if application "{app_name}" is running then
+    try
+      tell application "{app_name}"
+        repeat with w in windows
+          repeat with t in tabs of w
+            set rawUrl to URL of t
+            set cleanUrl to my stripQueryHash(rawUrl)
+            if cleanUrl is targetUri or cleanUrl is targetRaw then
+              reload t
+              set reloadCount to reloadCount + 1
+              if hitApps does not contain "{app_name}" then set end of hitApps to "{app_name}"
+            end if
+          end repeat
+        end repeat
+      end tell
+    end try
+  end if""")
+
+    chromium_section = "\n\n".join(chromium_blocks)
+    script = f"""on stripQueryHash(u)
   set s to u as text
   set qPos to offset of "?" in s
   if qPos > 0 then set s to text 1 thru (qPos - 1) of s
@@ -2478,30 +2573,9 @@ on run argv
   set targetUri to item 1 of argv
   set targetRaw to item 2 of argv
   set reloadCount to 0
-  set hitApps to {}
+  set hitApps to {{}}
 
-  repeat with appName in {"Google Chrome", "Arc", "Brave Browser"}
-    set bName to appName as text
-    if application bName is running then
-      try
-        using terms from application "Google Chrome"
-          tell application bName
-            repeat with w in windows
-              repeat with t in tabs of w
-                set rawUrl to URL of t
-                set cleanUrl to my stripQueryHash(rawUrl)
-                if cleanUrl is targetUri or cleanUrl is targetRaw then
-                  reload t
-                  set reloadCount to reloadCount + 1
-                  if hitApps does not contain bName then set end of hitApps to bName
-                end if
-              end repeat
-            end repeat
-          end tell
-        end using terms from
-      end try
-    end if
-  end repeat
+{chromium_section}
 
   if application "Safari" is running then
     try

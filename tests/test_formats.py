@@ -327,6 +327,60 @@ class MultiFormatTests(unittest.TestCase):
                 self.assertEqual(count, 0)
                 self.assertIn("Not authorized", msg)
 
+    def test_strict_audit_schema_validation(self) -> None:
+        bad_notes = [
+            {
+                "id": "bad-1",
+                "section": "sec-1",
+                "type": "mod",
+                "match": "原文",
+                "provenance": {"kind": "new"},
+                "reason": "仅填写了 reason 但缺少必填字段。",
+            }
+        ]
+        bad_rules = [
+            {
+                "id": "rule-legacy",
+                "label": "旧规则",
+                "description": "缺少 ruleId / action / patterns",
+            }
+        ]
+        warns = gd.audit_notes_and_rules(bad_notes, bad_rules, {"sec-1"})
+        joined = "\n".join(warns)
+        self.assertIn("'type'", joined)
+        self.assertIn("'match'", joined)
+        self.assertIn("缺少必填字段 title", joined)
+        self.assertIn("缺少必填字段 action", joined)
+        self.assertIn("provenance 必须为字符串", joined)
+        self.assertIn("缺少必填字段 ruleId", joined)
+        self.assertIn("缺少匹配模式", joined)
+
+        good_notes = [
+            {
+                "id": "ok-1",
+                "section": "sec-1",
+                "round": "语风精修",
+                "kind": "style",
+                "title": "精简句式",
+                "anchors": ["核心结论"],
+                "action": "删去冗余副词",
+                "destination": "保留原位",
+                "reason": "让核心判断更直接清晰。",
+            }
+        ]
+        good_rules = [
+            {
+                "ruleId": "rule-term-sync",
+                "round": "术语升级",
+                "title": "统一术语",
+                "action": "替换旧术语",
+                "destination": "保留原位",
+                "reason": "保持全篇口径一致。",
+                "patterns": ["新术语"],
+            }
+        ]
+        self.assertEqual(gd.audit_notes_and_rules(good_notes, good_rules, {"sec-1"}), [])
+
 
 if __name__ == "__main__":
     unittest.main()

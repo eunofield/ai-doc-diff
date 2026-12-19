@@ -133,13 +133,14 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 
 ## 6. `--strict` Audit Rules (Do Not Violate)
 
-`--strict` fails if `audit_notes_and_rules()` detects any of these 6 issues:
+`--strict` fails if `audit_notes_and_rules()` detects any of these issues:
 1. Duplicate `id` in `notes.json`.
 2. `section` points to a non-existent `sec_id`.
-3. Missing `reason` or two notes have identical `reason` text.
-4. `kind` is `"del"`, `"ins"`, or `"move"` without a non-empty `provenance`.
-5. `jumpToNote` points to a missing note `id`, or is one-way (missing the reciprocal `jumpToNote` on the target note).
-6. Any rule in `rules.json` uses the fallback ID `"rule-general-edit"`.
+3. Missing required note fields (`title`, `round`, `kind`, `action`, or both `anchors` and `diffAnchors`), invalid `kind`, or common legacy/wrong keys (`type` instead of `kind`, `match` instead of `anchors`, non-string `provenance`).
+4. Missing `reason` or two notes have identical `reason` text.
+5. `kind` is `"del"`, `"ins"`, or `"move"` without a non-empty string `provenance`.
+6. `jumpToNote` / `jumpToNotes` points to a missing note `id`, or is one-way (missing the reciprocal link on the target note).
+7. Any rule in `rules.json` uses `"rule-general-edit"`, omits `ruleId`/`title`/`action`/`reason`/matching patterns, or uses wrong keys (`id`, `label`, `description`).
 
 ## 7. Quick Self-Test
 
