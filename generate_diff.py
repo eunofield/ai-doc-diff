@@ -2492,6 +2492,8 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
             "section": str(rec.get("section", "") or ""),
             "comment": str(rec.get("comment", "") or ""),
             "batchGroup": str(rec.get("batchGroup", "") or ""),
+            "scopeType": str(rec.get("scopeType", "") or ""),
+            "scopeLabel": str(rec.get("scopeLabel", "") or ""),
             "updatedAt": str(rec.get("updatedAt", "") or ""),
         }
         if status == "approved":
@@ -2511,11 +2513,14 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
         grouped_revise.setdefault(gkey, []).append(item)
     batch_revise_groups = []
     for gkey, members in grouped_revise.items():
-        if len(members) < 2:
-            continue
         first = members[0]
+        is_module_scope = bool(first.get("scopeType", "").strip())
+        if len(members) < 2 and not is_module_scope:
+            continue
         batch_revise_groups.append({
             "batchGroup": first.get("batchGroup", "") if gkey.startswith("group:") else "",
+            "scopeType": first.get("scopeType", ""),
+            "scopeLabel": first.get("scopeLabel", ""),
             "comment": first.get("comment", ""),
             "note_ids": [m["id"] for m in members],
             "count": len(members),

@@ -387,8 +387,8 @@ class MultiFormatTests(unittest.TestCase):
             "version": 1,
             "updatedAt": "2026-12-19T00:00:00Z",
             "notes": {
-                "n1": {"status": "revise", "comment": "统一改成更平实的表述", "batchGroup": "batch-100", "title": "处1", "section": "sec-1"},
-                "n2": {"status": "revise", "comment": "统一改成更平实的表述", "batchGroup": "batch-100", "title": "处2", "section": "sec-2"},
+                "n1": {"status": "revise", "comment": "统一改成更平实的表述", "batchGroup": "batch-100", "scopeType": "thread", "scopeLabel": "术语升级主线", "title": "处1", "section": "sec-1"},
+                "n2": {"status": "revise", "comment": "统一改成更平实的表述", "batchGroup": "batch-100", "scopeType": "thread", "scopeLabel": "术语升级主线", "title": "处2", "section": "sec-2"},
                 "n3": {"status": "revise", "comment": "补一处例证", "title": "处3", "section": "sec-3"},
                 "n4": {"status": "revise", "comment": "补一处例证", "title": "处4", "section": "sec-4"},
                 "n5": {"status": "revise", "comment": "单独修改意见", "title": "处5", "section": "sec-5"},
@@ -403,6 +403,8 @@ class MultiFormatTests(unittest.TestCase):
         self.assertEqual(len(groups), 2)
         by_comment = {g["comment"]: g for g in groups}
         self.assertEqual(by_comment["统一改成更平实的表述"]["batchGroup"], "batch-100")
+        self.assertEqual(by_comment["统一改成更平实的表述"]["scopeType"], "thread")
+        self.assertEqual(by_comment["统一改成更平实的表述"]["scopeLabel"], "术语升级主线")
         self.assertEqual(sorted(by_comment["统一改成更平实的表述"]["note_ids"]), ["n1", "n2"])
         self.assertEqual(by_comment["统一改成更平实的表述"]["count"], 2)
         self.assertEqual(by_comment["补一处例证"]["batchGroup"], "")
