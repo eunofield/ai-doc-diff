@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import base64
 import hashlib
+import io
 import html
 import io
 import json
@@ -1662,6 +1664,205 @@ def render_tex_inline(text: str, ref_map: Dict[str, str]) -> str:
     return _restore_tex_math(text, math_slots).strip()
 
 
+# ---------------------------------------------------------------------------
+# Visual Figure & Image Rendering (LaTeX TikZ/pgfplots + PNG/JPG/SVG/PDF)
+# ---------------------------------------------------------------------------
+
+_FIG_RENDER_CTX: Dict[str, object] = {
+    "enabled": True,
+    "preamble": "",
+    "base_dir": None,
+    "xelatex_bin": None,
+    "cache": {},
+}
+
+_FIG_DISK_CACHE_DIR = Path(tempfile.gettempdir()) / "ai_doc_diff_fig_cache"
+
+
+def _find_xelatex_bin() -> Optional[str]:
+    found = shutil.which("xelatex")
+    if found:
+        return found
+    for cand in ("/Library/TeX/texbin/xelatex", "/usr/local/texlive/bin/xelatex", "/opt/homebrew/bin/xelatex"):
+        if Path(cand).is_file():
+            return cand
+    return None
+
+
+def _extract_tex_preamble(tex_text: str) -> str:
+    m = re.search(r"\\begin\{document\}", tex_text)
+    if not m:
+        return ""
+    pre = tex_text[: m.start()]
+    # Strip title/author/date declarations that are unnecessary for standalone figure compilation
+    pre = re.sub(r"\\(?:title|author|date)\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}", "", pre)
+    return pre.strip()
+
+
+def _init_fig_render_ctx(enabled: bool, fmt: str, tex_text: str, base_dir: Optional[Path]) -> None:
+    _FIG_RENDER_CTX["enabled"] = bool(enabled)
+    _FIG_RENDER_CTX["preamble"] = _extract_tex_preamble(tex_text) if (enabled and fmt == "tex") else ""
+    _FIG_RENDER_CTX["base_dir"] = base_dir
+    _FIG_RENDER_CTX["xelatex_bin"] = _find_xelatex_bin() if (enabled and fmt == "tex") else None
+    _FIG_RENDER_CTX["cache"] = {}
+
+
+def _crop_pil_white_margins(pil_img, pad: int = 16):
+    from PIL import Image, ImageChops
+    rgb = pil_img.convert("RGB")
+    bg = Image.new("RGB", rgb.size, (255, 255, 255))
+    diff = ImageChops.difference(rgb, bg)
+    bbox = diff.getbbox()
+    if not bbox:
+        return rgb
+    left = max(0, bbox[0] - pad)
+    top = max(0, bbox[1] - pad)
+    right = min(rgb.width, bbox[2] + pad)
+    bottom = min(rgb.height, bbox[3] + pad)
+    return rgb.crop((left, top, right, bottom))
+
+
+def _pdf_first_page_to_png_bytes(pdf_path: Path, scale: float = 2.0) -> Optional[bytes]:
+    try:
+        import pypdfium2
+        doc = pypdfium2.PdfDocument(str(pdf_path))
+        if len(doc) == 0:
+            return None
+        pil_img = doc[0].render(scale=scale).to_pil()
+        cropped = _crop_pil_white_margins(pil_img, pad=16)
+        buf = io.BytesIO()
+        cropped.save(buf, format="PNG", optimize=True)
+        return buf.getvalue()
+    except Exception:
+        return None
+
+
+def _strip_tex_caption_and_label(env_body: str) -> str:
+    r"""Remove outer \begin{figure/table}...\end{...}, \caption{...}, \label{...} for standalone rendering."""
+    s = re.sub(r"^\s*\\begin\{(?:figure|table)\*?\}(?:\[[^\]]*\])?", "", env_body.strip())
+    s = re.sub(r"\\end\{(?:figure|table)\*?\}\s*$", "", s)
+    s = _replace_cmd_balanced(s, ("caption", "captionof"), lambda _c, _o, _inner: "")
+    s = re.sub(r"\\label\{[^}]+\}", "", s)
+    return s.strip()
+
+
+def _compile_tex_graphic_to_data_uri(env_body: str) -> Optional[str]:
+    if not _FIG_RENDER_CTX.get("enabled"):
+        return None
+    xelatex_bin = _FIG_RENDER_CTX.get("xelatex_bin")
+    preamble = str(_FIG_RENDER_CTX.get("preamble") or "")
+    if not xelatex_bin or not preamble:
+        return None
+    graphic_code = _strip_tex_caption_and_label(env_body)
+    if not graphic_code:
+        return None
+
+    key = hashlib.sha256((preamble + "\n---\n" + graphic_code).encode("utf-8")).hexdigest()[:24]
+    mem_cache: Dict[str, Optional[str]] = _FIG_RENDER_CTX["cache"]  # type: ignore[assignment]
+    if key in mem_cache:
+        return mem_cache[key]
+
+    try:
+        _FIG_DISK_CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        pass
+    disk_png = _FIG_DISK_CACHE_DIR / f"tex_{key}.png"
+    if disk_png.is_file() and disk_png.stat().st_size > 100:
+        b64 = base64.b64encode(disk_png.read_bytes()).decode("ascii")
+        uri = f"data:image/png;base64,{b64}"
+        mem_cache[key] = uri
+        return uri
+
+    tex_doc = (
+        preamble
+        + "\n\\pagestyle{empty}\n"
+        + "\\begin{document}\n"
+        + "\\thispagestyle{empty}\n"
+        + "\\noindent\\begin{minipage}{\\textwidth}\n"
+        + graphic_code
+        + "\n\\end{minipage}\n"
+        + "\\end{document}\n"
+    )
+    try:
+        with tempfile.TemporaryDirectory(prefix="aidocdiff_fig_") as td:
+            td_path = Path(td)
+            tex_file = td_path / "fig.tex"
+            tex_file.write_text(tex_doc, encoding="utf-8")
+            run_env = os.environ.copy()
+            tex_bin_dir = str(Path(str(xelatex_bin)).parent)
+            run_env["PATH"] = tex_bin_dir + os.pathsep + run_env.get("PATH", "")
+            proc = subprocess.run(
+                [str(xelatex_bin), "-interaction=nonstopmode", "-halt-on-error", "fig.tex"],
+                cwd=td_path,
+                env=run_env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                timeout=30,
+            )
+            pdf_file = td_path / "fig.pdf"
+            if proc.returncode != 0 or not pdf_file.is_file():
+                mem_cache[key] = None
+                return None
+            png_bytes = _pdf_first_page_to_png_bytes(pdf_file, scale=2.0)
+            if not png_bytes:
+                mem_cache[key] = None
+                return None
+            try:
+                disk_png.write_bytes(png_bytes)
+            except Exception:
+                pass
+            uri = "data:image/png;base64," + base64.b64encode(png_bytes).decode("ascii")
+            mem_cache[key] = uri
+            return uri
+    except Exception:
+        mem_cache[key] = None
+        return None
+
+
+def _embed_image_file_to_data_uri(raw_path: str) -> Optional[str]:
+    if not _FIG_RENDER_CTX.get("enabled"):
+        return None
+    cleaned = raw_path.strip().strip('"').strip("'")
+    if not cleaned or cleaned.startswith(("http://", "https://", "data:")):
+        return None
+    base_dir = _FIG_RENDER_CTX.get("base_dir")
+    candidates: List[Path] = []
+    p = Path(cleaned)
+    if p.is_absolute():
+        candidates.append(p)
+    elif isinstance(base_dir, Path):
+        candidates.append(base_dir / p)
+    expanded: List[Path] = []
+    for c in candidates:
+        expanded.append(c)
+        if not c.suffix:
+            for ext in (".png", ".svg", ".jpg", ".jpeg", ".webp", ".pdf"):
+                expanded.append(c.with_suffix(ext))
+    target = next((c for c in expanded if c.is_file()), None)
+    if not target:
+        return None
+    ext = target.suffix.lower()
+    mime_map = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".gif": "image/gif",
+        ".svg": "image/svg+xml",
+    }
+    try:
+        if ext in mime_map:
+            b64 = base64.b64encode(target.read_bytes()).decode("ascii")
+            return f"data:{mime_map[ext]};base64,{b64}"
+        if ext == ".pdf":
+            png_bytes = _pdf_first_page_to_png_bytes(target, scale=2.0)
+            if png_bytes:
+                return "data:image/png;base64," + base64.b64encode(png_bytes).decode("ascii")
+    except Exception:
+        return None
+    return None
+
+
 def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
     """Convert a LaTeX table/tabular environment into a clean HTML table."""
     cap_html = ""
@@ -1675,6 +1876,12 @@ def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
 
     m_tab = re.search(r"\\begin\{tabular\*?\}(?:\{[^}]*\})?\{", table_body)
     if not m_tab:
+        if re.search(r"\\begin\{(?:tikzpicture|pgfpicture|circuitikz)\}", table_body):
+            data_uri = _compile_tex_graphic_to_data_uri(table_body)
+            if data_uri:
+                cap_clean = re.sub(r"^<caption>|</caption>$", "", cap_html)
+                figcap = f'<figcaption>{cap_clean}</figcaption>' if cap_clean else ''
+                return f'<figure class="mp-fig-visual"><img src="{data_uri}" alt="矢量表格插图">{figcap}</figure>'
         return f'<div class="mp-fig-note">📊 {cap_html or "表格环境"}</div>'
     _, colspec_end = _extract_braced(table_body, m_tab.end() - 1)
     m_end = re.search(r"\\end\{tabular\*?\}", table_body[colspec_end:])
@@ -1708,6 +1915,18 @@ def _render_tex_figure(fig_body: str, ref_map: Dict[str, str]) -> str:
     m_lbl = re.search(r"\\label\{([^}]+)\}", fig_body)
     fig_num = ref_map.get(m_lbl.group(1).strip(), "") if m_lbl else ""
     label = f"图 {fig_num}" if fig_num else "插图"
+
+    data_uri: Optional[str] = None
+    m_inc = re.search(r"\\includegraphics(?:\[[^\]]*\])?\{([^}]+)\}", fig_body)
+    if m_inc:
+        data_uri = _embed_image_file_to_data_uri(m_inc.group(1))
+    elif re.search(r"\\begin\{(?:tikzpicture|pgfpicture|circuitikz)\}", fig_body):
+        data_uri = _compile_tex_graphic_to_data_uri(fig_body)
+
+    if data_uri:
+        figcap = f'<figcaption><strong>{label}：</strong>{cap_txt}</figcaption>' if cap_txt else f'<figcaption><strong>{label}</strong></figcaption>'
+        return f'<figure class="mp-fig-visual"><img src="{data_uri}" alt="{esc(label)}">{figcap}</figure>'
+
     if cap_txt:
         return f'<div class="mp-fig-note"><strong>{label}：</strong>{cap_txt}<span class="mp-fig-hint">（矢量插图见正式编译 PDF）</span></div>'
     return f'<div class="mp-fig-note"><strong>{label}</strong><span class="mp-fig-hint">（矢量插图见正式编译 PDF）</span></div>'
@@ -1808,6 +2027,16 @@ def render_md_block(block: str) -> str:
     raw = block.strip()
     if not raw:
         return ""
+
+    # Standalone image: ![alt](path "optional title")
+    m_img = re.match(r'^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$', raw)
+    if m_img and "\n" not in raw:
+        alt_txt = m_img.group(1).strip()
+        img_path = m_img.group(2).strip()
+        data_uri = _embed_image_file_to_data_uri(img_path)
+        if data_uri:
+            figcap = f'<figcaption>{esc(alt_txt)}</figcaption>' if alt_txt else ''
+            return f'<figure class="mp-fig-visual"><img src="{data_uri}" alt="{esc(alt_txt or img_path)}">{figcap}</figure>'
 
     # Sub-headings (### / ####)
     m_h = re.match(r"^(#{3,6})\s+(.+)$", raw)
@@ -2147,11 +2376,13 @@ def render_targeted_preview(
 
     def _emit_deleted(oi: int, mattrs: str) -> None:
         rendered = old_rendered_cache[oi]
-        del_html = _wrap_tokens_safely(tokenize_rendered(rendered), "del", keep_tags=True)
-        del_split = _wrap_tokens_safely(tokenize_rendered(rendered), "del", cls="sp-del", keep_tags=True)
+        is_fig = 'class="mp-fig-visual"' in rendered
+        del_html = rendered if is_fig else _wrap_tokens_safely(tokenize_rendered(rendered), "del", keep_tags=True)
+        del_split = rendered if is_fig else _wrap_tokens_safely(tokenize_rendered(rendered), "del", cls="sp-del", keep_tags=True)
+        lbl = "删除插图" if is_fig else "删除段落"
         unified_parts.append(
             f'<div class="mp-block mp-block-del"{mattrs}>'
-            '<div class="mp-block-head"><span class="mp-chip mp-chip-del">删除段落</span></div>'
+            f'<div class="mp-block-head"><span class="mp-chip mp-chip-del">{lbl}</span></div>'
             f"{del_html}</div>"
         )
         split_parts.append(
@@ -2165,12 +2396,14 @@ def render_targeted_preview(
 
     def _emit_inserted(nj: int) -> None:
         rendered = new_rendered_cache[nj]
-        ins_html = _wrap_tokens_safely(tokenize_rendered(rendered), "ins", keep_tags=True)
-        ins_split = _wrap_tokens_safely(tokenize_rendered(rendered), "ins", cls="sp-ins", keep_tags=True)
+        is_fig = 'class="mp-fig-visual"' in rendered
+        ins_html = rendered if is_fig else _wrap_tokens_safely(tokenize_rendered(rendered), "ins", keep_tags=True)
+        ins_split = rendered if is_fig else _wrap_tokens_safely(tokenize_rendered(rendered), "ins", cls="sp-ins", keep_tags=True)
+        lbl = "新增插图" if is_fig else "新增段落"
         mattrs = meta_attrs_for(new_blocks[nj])
         unified_parts.append(
             f'<div class="mp-block mp-block-ins"{mattrs}>'
-            '<div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增段落</span></div>'
+            f'<div class="mp-block-head"><span class="mp-chip mp-chip-ins">{lbl}</span></div>'
             f"{ins_html}</div>"
         )
         split_parts.append(
@@ -2196,12 +2429,23 @@ def render_targeted_preview(
                 '</div>'
             )
             return
-        diff_html = diff_rendered_html_unified(old_r, new_r)
-        unified_parts.append(
-            f'<div class="mp-block mp-block-mod"{mattrs}>'
-            f"{diff_html}</div>"
-        )
-        old_s, new_s = diff_rendered_html_split(old_r, new_r)
+        if 'class="mp-fig-visual"' in old_r or 'class="mp-fig-visual"' in new_r:
+            unified_parts.append(
+                f'<div class="mp-block mp-block-mod"{mattrs}>'
+                '<div class="mp-block-head"><span class="mp-chip">插图改动对照</span></div>'
+                '<div class="mp-fig-diff-grid">'
+                f'<div class="mp-fig-diff-col"><div class="mp-fig-diff-badge is-old">修改前</div>{old_r}</div>'
+                f'<div class="mp-fig-diff-col"><div class="mp-fig-diff-badge is-new">修改后</div>{new_r}</div>'
+                '</div></div>'
+            )
+            old_s, new_s = old_r, new_r
+        else:
+            diff_html = diff_rendered_html_unified(old_r, new_r)
+            unified_parts.append(
+                f'<div class="mp-block mp-block-mod"{mattrs}>'
+                f"{diff_html}</div>"
+            )
+            old_s, new_s = diff_rendered_html_split(old_r, new_r)
         split_parts.append(
             f'<div class="mp-split-row mp-split-row-mod"{mattrs}>'
             '<div class="mp-split-cell mp-split-old">'
@@ -2681,6 +2925,11 @@ def main() -> None:
         action="store_true",
         help="关闭本次运行的 CLI 与生成 HTML 中的静默更新检查（也可设置环境变量 AI_DOC_DIFF_NO_UPDATE_CHECK=1）",
     )
+    parser.add_argument(
+        "--no-render-figures",
+        action="store_true",
+        help="关闭插图与矢量图（LaTeX TikZ / 本地图片 / PDF 插图）自动渲染内嵌，仅显示文字占位",
+    )
     parser.add_argument("--old", type=Path, help="修改前文件路径（支持 .docx / .doc / .odt / .rtf / .html / .epub / .md / .qmd / .tex / .rst / .adoc / .org / .txt / .pdf）")
     parser.add_argument("--new", type=Path, help="修改后文件路径")
     parser.add_argument("--repo", type=Path, help="Git 仓库路径（与 --git-range 和 --file 搭配使用）")
@@ -2823,6 +3072,13 @@ def main() -> None:
         print(f"[audit warning] {w}", file=sys.stderr)
     if args.strict and audit_warnings:
         sys.exit(f"Error: --strict 质检未通过（共 {len(audit_warnings)} 项警告）")
+
+    fig_base_dir: Optional[Path] = None
+    if args.new:
+        fig_base_dir = args.new.resolve().parent
+    elif args.repo and args.git_file:
+        fig_base_dir = (args.repo.resolve() / args.git_file).parent
+    _init_fig_render_ctx(not args.no_render_figures, fmt, new_text or old_text, fig_base_dir)
 
     cards_html = "\n".join(
         build_card(sid, stitle, file_label, ob, nb, fmt, ref_map=ref_map, blame_ctx=blame_ctx)

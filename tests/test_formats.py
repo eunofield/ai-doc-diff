@@ -411,5 +411,22 @@ class MultiFormatTests(unittest.TestCase):
         self.assertEqual(sorted(by_comment["补一处例证"]["note_ids"]), ["n3", "n4"])
 
 
+    def test_visual_image_embedding_and_fallback(self):
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            svg_path = tmp / "diagram.svg"
+            svg_path.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>', encoding="utf-8")
+            gd._init_fig_render_ctx(True, "md", "", tmp)
+            html_on = gd.render_md_block("![示意图](diagram.svg)")
+            self.assertIn('class="mp-fig-visual"', html_on)
+            self.assertIn("data:image/svg+xml;base64,", html_on)
+            self.assertIn("示意图", html_on)
+
+            # Disabled mode falls back gracefully without crashing
+            gd._init_fig_render_ctx(False, "md", "", tmp)
+            html_off = gd.render_md_block("![示意图](diagram.svg)")
+            self.assertNotIn("data:image/svg+xml;base64,", html_off)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -3778,6 +3778,60 @@ mark.body-search-kw-active {
     resize: vertical;
     font-family: inherit;
   }
+  /* Rendered visual figures & side-by-side figure diff */
+  .mp-fig-visual {
+    margin: 10px 0;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  .mp-fig-visual img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    border-radius: 4px;
+  }
+  .mp-fig-visual figcaption {
+    margin-top: 8px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #334155;
+    text-align: left;
+  }
+  .mp-fig-diff-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 6px;
+  }
+  @media (max-width: 900px) {
+    .mp-fig-diff-grid { grid-template-columns: 1fr; }
+  }
+  .mp-fig-diff-col {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mp-fig-diff-badge {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 4px;
+  }
+  .mp-fig-diff-badge.is-old {
+    background: rgba(220, 38, 38, 0.10);
+    color: #b91c1c;
+  }
+  .mp-fig-diff-badge.is-new {
+    background: rgba(22, 163, 74, 0.12);
+    color: #15803d;
+  }
   /* Module-level (thread / timeline round) quick review bar */
   .mn-mod-bar {
     display: flex;
