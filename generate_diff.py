@@ -2965,7 +2965,7 @@ def main() -> None:
     parser.add_argument("--new", type=Path, help="修改后文件路径")
     parser.add_argument("--repo", type=Path, help="Git 仓库路径（与 --git-range 和 --file 搭配使用）")
     parser.add_argument("--git-range", help="Git 对比区间，如 HEAD~1..HEAD 或 old_sha..new_sha")
-    parser.add_argument("--file", dest="git_file", help="Git 仓库内相对文件路径")
+    parser.add_argument("--file", action="append", dest="git_files", help="Git 仓库内相对文件路径（可重复传入多个 --file 合并至同一审阅面板）")
     parser.add_argument(
         "--format",
         choices=["auto", "md", "tex", "txt", "docx", "doc", "odt", "rtf", "html", "epub", "rst", "adoc", "org", "pdf"],
@@ -3024,6 +3024,7 @@ def main() -> None:
         parser.error("未使用 --list-sections 或 --read-review 时必须提供 -o / --out 输出文件路径")
 
     new_ref_for_blame: Optional[str] = None
+    file_entries: List[Dict[str, object]] = []
     if args.old and args.new:
         old_raw = args.old.read_bytes()
         new_raw = args.new.read_bytes()
@@ -3039,36 +3040,100 @@ def main() -> None:
         else:
             fmt = "md"
         is_binary = new_det in BINARY_FORMATS or old_det in BINARY_FORMATS
-    elif args.repo and args.git_range and args.git_file:
+        old_secs = split_sections(old_text, fmt)
+        new_secs = split_sections(new_text, fmt)
+        aligned_file = align_sections(old_secs, new_secs)
+        file_entries.append({
+            "file_label": file_label,
+            "git_file": None,
+            "new_path": args.new,
+            "fmt": fmt,
+            "is_binary": is_binary,
+            "old_text": old_text,
+            "new_text": new_text,
+            "aligned": aligned_file,
+            "fig_base_dir": args.new.resolve().parent,
+        })
+    elif args.repo and args.git_range and args.git_files:
         if ".." not in args.git_range:
             sys.exit("Error: --git-range 必须采用 old_ref..new_ref 格式")
         old_ref, new_ref = args.git_range.split("..", 1)
         new_ref_for_blame = new_ref
-        old_raw = load_git_bytes(args.repo, old_ref, args.git_file)
-        new_raw = load_git_bytes(args.repo, new_ref, args.git_file)
-        old_text, _, _ = load_document(old_raw, args.git_file, args.format)
-        new_text, fmt, det = load_document(new_raw, args.git_file, args.format)
-        file_label = args.git_file
-        default_title = f"Git 审校 Diff｜{Path(args.git_file).name}（{old_ref} → {new_ref}）"
-        default_sub = f"{args.git_file} · {old_ref} → {new_ref}"
-        is_binary = det in BINARY_FORMATS
+        git_files = list(dict.fromkeys(args.git_files))
+        multi_file = len(git_files) > 1
+        for f_idx, rel_file in enumerate(git_files):
+            old_exists = True
+            new_exists = True
+            try:
+                old_raw = load_git_bytes(args.repo, old_ref, rel_file)
+            except subprocess.CalledProcessError:
+                old_raw = b""
+                old_exists = False
+            try:
+                new_raw = load_git_bytes(args.repo, new_ref, rel_file)
+            except subprocess.CalledProcessError:
+                new_raw = b""
+                new_exists = False
+            if not old_exists and not new_exists:
+                sys.exit(f"Error: 文件 {rel_file} 在 {old_ref} 和 {new_ref} 中均不存在")
+            old_text, old_rfmt, old_det = (
+                load_document(old_raw, rel_file, args.format) if old_exists else ("", "txt", "txt")
+            )
+            new_text, new_rfmt, new_det = (
+                load_document(new_raw, rel_file, args.format) if new_exists else ("", old_rfmt, old_det)
+            )
+            f_fmt = new_rfmt if new_exists else old_rfmt
+            f_is_binary = (new_det in BINARY_FORMATS if new_exists else False) or (
+                old_det in BINARY_FORMATS if old_exists else False
+            )
+            old_secs = split_sections(old_text, f_fmt) if old_text.strip() else []
+            new_secs = split_sections(new_text, f_fmt) if new_text.strip() else []
+            aligned_file = align_sections(old_secs, new_secs)
+            if multi_file and f_idx > 0:
+                short_name = Path(rel_file).name
+                aligned_file = [
+                    (f"f{f_idx + 1}-{sid}", f"[{short_name}] {stitle}", ob, nb)
+                    for sid, stitle, ob, nb in aligned_file
+                ]
+            file_entries.append({
+                "file_label": rel_file,
+                "git_file": rel_file,
+                "new_path": None,
+                "fmt": f_fmt,
+                "is_binary": f_is_binary,
+                "old_text": old_text,
+                "new_text": new_text,
+                "aligned": aligned_file,
+                "fig_base_dir": (args.repo.resolve() / rel_file).parent,
+            })
+        if multi_file:
+            file_label = " + ".join(git_files)
+            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name} 等 {len(git_files)} 个文件（{old_ref} → {new_ref}）"
+            default_sub = f"{' + '.join(Path(f).name for f in git_files)} · {old_ref} → {new_ref}"
+        else:
+            file_label = git_files[0]
+            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name}（{old_ref} → {new_ref}）"
+            default_sub = f"{git_files[0]} · {old_ref} → {new_ref}"
     else:
         sys.exit("Error: 请提供 (--old 与 --new) 或 (--repo、--git-range 与 --file)")
 
-    old_secs = split_sections(old_text, fmt)
-    new_secs = split_sections(new_text, fmt)
-    aligned = align_sections(old_secs, new_secs)
+    all_aligned: List[Tuple[str, str, str, str, str]] = []
+    for entry in file_entries:
+        f_lbl = str(entry["file_label"])
+        for sid, stitle, ob, nb in entry["aligned"]:  # type: ignore[union-attr]
+            all_aligned.append((sid, stitle, ob, nb, f_lbl))
 
     if args.list_sections:
         sec_list = [
             {
                 "section": sid,
                 "title": stitle,
+                "file": f_lbl,
                 "changed": ob != nb,
                 "old_lines": len(ob.splitlines()),
                 "new_lines": len(nb.splitlines()),
             }
-            for sid, stitle, ob, nb in aligned
+            for sid, stitle, ob, nb, f_lbl in all_aligned
         ]
         print(json.dumps(sec_list, ensure_ascii=False, indent=2))
         return
@@ -3123,25 +3188,7 @@ def main() -> None:
 
     review_state = extract_review_state(args.prev_review) if args.prev_review else dict(DEFAULT_REVIEW_STATE)
 
-    ref_map: Dict[str, str] = {}
-    if fmt == "tex":
-        ref_map.update(build_tex_ref_map(old_text))
-        ref_map.update(build_tex_ref_map(new_text))
-
-    blame_lines, fallback_meta = build_git_blame_map(
-        args.new if (args.old and args.new) else None,
-        args.repo,
-        args.git_file,
-        new_ref_for_blame,
-        is_binary=is_binary,
-    )
-    blame_ctx: Dict[str, object] = {
-        "new_text": new_text,
-        "blame_lines": blame_lines,
-        "fallback": fallback_meta,
-    }
-
-    valid_section_ids = {sid for sid, _, _, _ in aligned}
+    valid_section_ids = {sid for sid, _, _, _, _ in all_aligned}
 
     audit_warnings = audit_notes_and_rules(notes, rules, valid_section_ids)
     for w in audit_warnings:
@@ -3149,17 +3196,39 @@ def main() -> None:
     if args.strict and audit_warnings:
         sys.exit(f"Error: --strict 质检未通过（共 {len(audit_warnings)} 项警告）")
 
-    fig_base_dir: Optional[Path] = None
-    if args.new:
-        fig_base_dir = args.new.resolve().parent
-    elif args.repo and args.git_file:
-        fig_base_dir = (args.repo.resolve() / args.git_file).parent
-    _init_fig_render_ctx(not args.no_render_figures, fmt, new_text or old_text, fig_base_dir)
-
-    cards_html = "\n".join(
-        build_card(sid, stitle, file_label, ob, nb, fmt, ref_map=ref_map, blame_ctx=blame_ctx)
-        for sid, stitle, ob, nb in aligned
-    )
+    card_chunks: List[str] = []
+    for entry in file_entries:
+        f_lbl = str(entry["file_label"])
+        f_fmt = str(entry["fmt"])
+        f_old = str(entry["old_text"])
+        f_new = str(entry["new_text"])
+        f_ref_map: Dict[str, str] = {}
+        if f_fmt == "tex":
+            f_ref_map.update(build_tex_ref_map(f_old))
+            f_ref_map.update(build_tex_ref_map(f_new))
+        f_blame_lines, f_fallback = build_git_blame_map(
+            entry["new_path"],  # type: ignore[arg-type]
+            args.repo,
+            entry["git_file"],  # type: ignore[arg-type]
+            new_ref_for_blame,
+            is_binary=bool(entry["is_binary"]),
+        )
+        f_blame_ctx: Dict[str, object] = {
+            "new_text": f_new,
+            "blame_lines": f_blame_lines,
+            "fallback": f_fallback,
+        }
+        _init_fig_render_ctx(
+            not args.no_render_figures,
+            f_fmt,
+            f_new or f_old,
+            entry["fig_base_dir"],  # type: ignore[arg-type]
+        )
+        for sid, stitle, ob, nb in entry["aligned"]:  # type: ignore[union-attr]
+            card_chunks.append(
+                build_card(sid, stitle, f_lbl, ob, nb, f_fmt, ref_map=f_ref_map, blame_ctx=f_blame_ctx)
+            )
+    cards_html = "\n".join(card_chunks)
 
     key_hash = hashlib.sha1(f"{title}|{file_label}".encode("utf-8")).hexdigest()[:10]
     storage_key = f"ai_doc_diff_{key_hash}"
@@ -3167,9 +3236,9 @@ def main() -> None:
     nav_items = "\n".join(
         f'      <li><a href="#{esc(sid)}"><span class="nav-title">{esc(stitle)}</span>'
         f'<span class="badge">{"改" if ob != nb else "同"}</span></a></li>'
-        for sid, stitle, ob, nb in aligned
+        for sid, stitle, ob, nb, _ in all_aligned
     )
-    changed_count = sum(1 for _, _, ob, nb in aligned if ob != nb)
+    changed_count = sum(1 for _, _, ob, nb, _ in all_aligned if ob != nb)
 
     update_disabled = _is_update_check_disabled(args.no_update_check)
     update_config = {
@@ -3186,7 +3255,7 @@ def main() -> None:
         "isGitMode": bool(args.repo and args.git_range),
         "gitRange": args.git_range or "",
         "changedCount": changed_count,
-        "totalCount": len(aligned),
+        "totalCount": len(all_aligned),
     }
 
     tpl = args.template.read_text(encoding="utf-8")
@@ -3195,7 +3264,7 @@ def main() -> None:
         .replace("{{SUBTITLE}}", esc(subtitle))
         .replace("{{FILE_LABEL}}", esc(file_label))
         .replace("{{CHANGED_COUNT}}", str(changed_count))
-        .replace("{{TOTAL_COUNT}}", str(len(aligned)))
+        .replace("{{TOTAL_COUNT}}", str(len(all_aligned)))
         .replace("{{APP_VERSION}}", esc(__version__))
         .replace("{{UPDATE_CONFIG_JSON}}", json.dumps(update_config, ensure_ascii=False).replace("</script", "<\\/script"))
         .replace("{{DOC_CONTEXT_JSON}}", json.dumps(doc_context, ensure_ascii=False).replace("</script", "<\\/script"))
@@ -3215,7 +3284,7 @@ def main() -> None:
         for n in notes
     )
     print(
-        f"Generated {args.out} ({len(out_html):,} bytes, {len(aligned)} sections, "
+        f"Generated {args.out} ({len(out_html):,} bytes, {len(all_aligned)} sections, "
         f"{len(notes)} curated notes, {len(threads)} threads, {jumps} jump links)"
     )
     if args.reload_tab:

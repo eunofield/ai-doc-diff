@@ -604,6 +604,102 @@ class MultiFormatTests(unittest.TestCase):
             )
             self.assertIn("0 curated notes, 0 threads", res_clear.stdout)
 
+    def test_multi_file_git_diff_mixed_formats(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "-C", str(repo), "init"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.com"], check=True)
+
+            tex_file = repo / "paper.tex"
+            qmd_file = repo / "book.qmd"
+            tex_file.write_text(
+                "\\begin{document}\n\\section{Intro}\nOld paper text.\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            qmd_file.write_text("# Chapter One\n\nOld book text.\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "paper.tex", "book.qmd"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"], check=True, capture_output=True)
+
+            tex_file.write_text(
+                "\\begin{document}\n\\section{Intro}\nNew paper text.\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            qmd_file.write_text("# Chapter One\n\nNew book text with coin example.\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "paper.tex", "book.qmd"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "edit both"], check=True, capture_output=True)
+
+            sec_res = self._run_cli(
+                "--repo", str(repo),
+                "--git-range", "HEAD~1..HEAD",
+                "--file", "paper.tex",
+                "--file", "book.qmd",
+                "--list-sections",
+            )
+            secs = json.loads(sec_res.stdout)
+            self.assertEqual([s["section"] for s in secs], ["sec-1", "f2-sec-1"])
+            self.assertEqual(secs[0]["file"], "paper.tex")
+            self.assertEqual(secs[1]["file"], "book.qmd")
+            self.assertIn("[book.qmd]", secs[1]["title"])
+
+            notes_file = Path(tmp) / "multi.notes.json"
+            notes_file.write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "p-1",
+                            "section": "sec-1",
+                            "round": "边界澄清",
+                            "kind": "mod",
+                            "title": "论文同步",
+                            "anchors": ["New paper text"],
+                            "action": "更新论文段落",
+                            "destination": "保留原位",
+                            "reason": "与专著联动更新论文表述。",
+                            "jumpToNotes": [{"noteId": "b-1", "label": "查看专著展开 ↗"}],
+                            "thread": "t-sync",
+                            "threadLabel": "跨文档联动",
+                            "threadSummary": "论文与专著在同一面板联动审阅。",
+                        },
+                        {
+                            "id": "b-1",
+                            "section": "f2-sec-1",
+                            "round": "边界澄清",
+                            "kind": "mod",
+                            "title": "专著展开",
+                            "anchors": ["coin example"],
+                            "action": "在专著补充硬币案例",
+                            "destination": "保留原位",
+                            "reason": "在专著中展开更详细的例证说明。",
+                            "jumpToNotes": [{"noteId": "p-1", "label": "回到论文精简版 ↗"}],
+                            "thread": "t-sync",
+                            "threadLabel": "跨文档联动",
+                            "threadSummary": "论文与专著在同一面板联动审阅。",
+                        },
+                    ],
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            out_html = Path(tmp) / "multi.html"
+            res = self._run_cli(
+                "--repo", str(repo),
+                "--git-range", "HEAD~1..HEAD",
+                "--file", "paper.tex",
+                "--file", "book.qmd",
+                "--notes", str(notes_file),
+                "--strict",
+                "--no-update-check",
+                "-o", str(out_html),
+            )
+            self.assertIn("2 sections, 2 curated notes, 1 threads, 2 jump links", res.stdout)
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn('id="sec-1"', html_out)
+            self.assertIn('id="f2-sec-1"', html_out)
+            self.assertIn("paper.tex", html_out)
+            self.assertIn("book.qmd", html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

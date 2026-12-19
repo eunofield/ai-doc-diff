@@ -44,7 +44,7 @@ Follow this end-to-end workflow for every document revision task:
      --title "<Document Review Title>" \
      -o <review.html>
    ```
-   *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`. On macOS, add optional `--reload-tab` to reload an already-open matching tab in Chrome/Safari/Arc/Brave in place without launching closed browsers.)*
+   *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`; repeat `--file` to merge multiple files—even mixed formats like `.tex` + `.qmd`—into one unified review HTML, where the first file keeps its `sec-*` IDs and additional files receive `f2-sec-*`, `f3-sec-*` prefixes. On macOS, add optional `--reload-tab` to reload an already-open matching tab in Chrome/Safari/Arc/Brave in place without launching closed browsers.)*
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
