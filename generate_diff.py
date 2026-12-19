@@ -2491,12 +2491,35 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
             "title": str(rec.get("title", "") or ""),
             "section": str(rec.get("section", "") or ""),
             "comment": str(rec.get("comment", "") or ""),
+            "batchGroup": str(rec.get("batchGroup", "") or ""),
             "updatedAt": str(rec.get("updatedAt", "") or ""),
         }
         if status == "approved":
             approved.append(item)
         elif status == "revise" or item["comment"].strip():
             revise.append(item)
+    grouped_revise: Dict[str, List[Dict[str, str]]] = {}
+    for item in revise:
+        bg = item.get("batchGroup", "").strip()
+        comment_clean = item.get("comment", "").strip()
+        if bg:
+            gkey = f"group:{bg}"
+        elif comment_clean:
+            gkey = f"comment:{comment_clean}"
+        else:
+            continue
+        grouped_revise.setdefault(gkey, []).append(item)
+    batch_revise_groups = []
+    for gkey, members in grouped_revise.items():
+        if len(members) < 2:
+            continue
+        first = members[0]
+        batch_revise_groups.append({
+            "batchGroup": first.get("batchGroup", "") if gkey.startswith("group:") else "",
+            "comment": first.get("comment", ""),
+            "note_ids": [m["id"] for m in members],
+            "count": len(members),
+        })
     checked_sections = sorted(k for k, v in sections.items() if v)
     return {
         "version": state.get("version", 1),
@@ -2508,6 +2531,7 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
         },
         "approved": approved,
         "revise": revise,
+        "batch_revise_groups": batch_revise_groups,
         "checked_sections": checked_sections,
     }
 

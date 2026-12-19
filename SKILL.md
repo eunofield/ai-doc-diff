@@ -48,7 +48,7 @@ Follow this end-to-end workflow for every document revision task:
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
-   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), and mark each card as `✓ 接受` (turns body & card highlights into a subtle light-gray tint) or `✎ 需修改` (with inline revision comments). Every click and comment is saved locally immediately; after binding the HTML file once via `绑定自动写回` in Chrome/Edge/Arc/Brave, subsequent edits auto-write back silently to the same `.html` file (Safari/Firefox use `导出审阅文件`).
+   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), and mark each card as `✓ 接受` (turns body & card highlights into a subtle light-gray tint) or `✎ 需修改` (with inline revision comments). Users can also toggle `☑ 多选` in the toolbar (supporting `Shift+click` range selection and `全选本脉络` in `修改脉络` view) to `✓ 批量接受` or `✎ 批量需修改` with a shared comment across related cards. Every click and comment is saved locally immediately; after binding the HTML file once via `绑定自动写回` in Chrome/Edge/Arc/Brave, subsequent edits auto-write back silently to the same `.html` file (Safari/Firefox use `导出审阅文件`).
 8. **Read saved HTML feedback & run the next round (Zero Markdown Export)**:
    - When the user says they have finished reviewing and synced `<review.html>`, run:
      ```bash
@@ -57,6 +57,7 @@ Follow this end-to-end workflow for every document revision task:
    - Inspect the returned JSON summary:
      - **`approved` items**: Treat these passages as **confirmed/locked** — do not casually rewrite or alter them in the next round unless explicitly instructed.
      - **`revise` items**: Address every `✎ 需修改` item and its `comment`.
+     - **`batch_revise_groups`**: When the user applied a shared revision comment across multiple related cards, treat each group as a single coordinated edit batch across all listed `note_ids`.
    - When generating the next round's HTML review panel, pass `--prev-review <review.html>` so previously `approved` items inherit their subtle light-gray mark automatically (on macOS, optionally pass `--reload-tab` to refresh the open browser tab in place):
      ```bash
      python3 <tool_dir>/generate_diff.py \

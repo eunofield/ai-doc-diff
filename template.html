@@ -3634,7 +3634,151 @@ mark.body-search-kw-active {
     border-color: var(--accent, #2563eb);
     color: #ffffff;
   }
-  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-ver-status { display: none !important; } }
+  /* Multi-select batch review UI */
+  .mn-batch-toggle-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
+    color: var(--muted);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-left: 4px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .mn-batch-toggle-btn:hover {
+    border-color: var(--accent, #2563eb);
+    color: var(--text);
+  }
+  .mn-batch-toggle-btn.active {
+    background: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .mn-batch-cb {
+    display: none;
+    width: 15px;
+    height: 15px;
+    accent-color: var(--accent, #2563eb);
+    cursor: pointer;
+    flex: 0 0 auto;
+    margin: 2px 4px 0 0;
+  }
+  body.mn-batch-mode .mn-batch-cb {
+    display: inline-block;
+  }
+  .mn-card.is-batch-selected,
+  .mn-search-item.is-batch-selected {
+    outline: 2px solid var(--accent, #2563eb);
+    outline-offset: -1px;
+    background: rgba(37, 99, 235, 0.06);
+  }
+  .mn-tg-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex: 0 0 auto;
+  }
+  .mn-tg-select-btn {
+    display: none;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  body.mn-batch-mode .mn-tg-select-btn {
+    display: inline-flex;
+    align-items: center;
+  }
+  .mn-tg-select-btn:hover {
+    border-color: var(--accent, #2563eb);
+    color: var(--accent, #2563eb);
+  }
+  .mn-tg-select-btn.is-all-selected {
+    background: rgba(37, 99, 235, 0.12);
+    border-color: var(--accent, #2563eb);
+    color: var(--accent, #2563eb);
+    font-weight: 600;
+  }
+  #mn-batch-bar {
+    display: none;
+    flex: 0 0 auto;
+    border-top: 1px solid var(--border);
+    background: var(--panel, #ffffff);
+    padding: 8px 10px;
+    box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.08);
+    z-index: 20;
+  }
+  #mn-batch-bar.is-open {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .mn-batch-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mn-batch-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent, #2563eb);
+    margin-right: auto;
+  }
+  .mn-batch-btn {
+    border: 1px solid var(--border);
+    background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
+    color: var(--text);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .mn-batch-btn:hover {
+    border-color: var(--accent, #2563eb);
+  }
+  .mn-batch-btn-approve {
+    background: rgba(22, 163, 74, 0.10);
+    border-color: rgba(22, 163, 74, 0.35);
+    color: #15803d;
+    font-weight: 600;
+  }
+  .mn-batch-btn-revise {
+    background: rgba(217, 119, 6, 0.10);
+    border-color: rgba(217, 119, 6, 0.35);
+    color: #b45309;
+    font-weight: 600;
+  }
+  .mn-batch-comment-wrap {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mn-batch-comment-wrap.is-open {
+    display: flex;
+  }
+  .mn-batch-comment-ta {
+    width: 100%;
+    min-height: 60px;
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 1.5;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg, #ffffff);
+    color: var(--text);
+    resize: vertical;
+    font-family: inherit;
+  }
+  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-ver-status, .mn-batch-toggle-btn, .mn-batch-cb, .mn-tg-select-btn, #mn-batch-bar { display: none !important; } }
 </style>
 <script>
 window.MathJax = {
@@ -3732,6 +3876,7 @@ window.MathJax = {
           <button type="button" class="mn-view-btn" data-view="thread" data-tip="按跨节修改主线分组汇总，支持逐条顺读整体重构逻辑">修改脉络</button>
           <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按修订轮次与时间先后回看每次改动">修改时间</button>
         </div>
+        <button type="button" class="mn-batch-toggle-btn" id="mn-batch-toggle" data-tip="开启多选模式，批量接受或为同一批关联旁注统一填写修改意见">☑ 多选</button>
       </div>
     </div>
 
@@ -3745,6 +3890,21 @@ window.MathJax = {
     <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>
   </div>
   <div class="mn-search-list" id="mn-search-list"></div>
+  <div class="mn-batch-bar" id="mn-batch-bar" role="region" aria-label="批量审阅操作栏">
+    <div class="mn-batch-bar-row">
+      <span class="mn-batch-count" id="mn-batch-count">已选 0 张</span>
+      <button type="button" class="mn-batch-btn mn-batch-btn-approve" id="mn-batch-approve">✓ 批量接受</button>
+      <button type="button" class="mn-batch-btn mn-batch-btn-revise" id="mn-batch-revise">✎ 批量需修改</button>
+      <button type="button" class="mn-batch-btn" id="mn-batch-clear-status" title="清除所选旁注的审阅状态与意见">清除状态</button>
+      <button type="button" class="mn-batch-btn" id="mn-batch-cancel">取消</button>
+    </div>
+    <div class="mn-batch-comment-wrap" id="mn-batch-comment-wrap">
+      <textarea class="mn-batch-comment-ta" id="mn-batch-comment-input" placeholder="输入适用于本批所选旁注的共同修改意见（将同步写入每张卡片并标记同一批次）…"></textarea>
+      <div class="mn-batch-bar-row" style="justify-content: flex-end;">
+        <button type="button" class="mn-batch-btn mn-batch-btn-revise" id="mn-batch-apply-revise">应用到全部已选卡片</button>
+      </div>
+    </div>
+  </div>
 </section>
 
 <div class="mn-stepper-summary-pop" id="mn-stepper-summary-pop" role="region" aria-label="当前脉络整合总述"></div>
@@ -4484,8 +4644,12 @@ updateProg();
 
   function getNoteReview(inst) {
     const rec = reviewState.notes[getReviewKey(inst)];
-    if (!rec || typeof rec !== 'object') return { status: '', comment: '' };
-    return { status: String(rec.status || ''), comment: String(rec.comment || '') };
+    if (!rec || typeof rec !== 'object') return { status: '', comment: '', batchGroup: '' };
+    return {
+      status: String(rec.status || ''),
+      comment: String(rec.comment || ''),
+      batchGroup: String(rec.batchGroup || ''),
+    };
   }
 
   function applyReviewVisualsFor(inst) {
@@ -4551,22 +4715,183 @@ updateProg();
     const cur = getNoteReview(inst);
     const nextStatus = patch.status !== undefined ? patch.status : cur.status;
     const nextComment = patch.comment !== undefined ? patch.comment : cur.comment;
+    const nextBatchGroup = patch.batchGroup !== undefined
+      ? String(patch.batchGroup || '')
+      : (nextStatus === 'revise' ? cur.batchGroup : '');
     if (!nextStatus && !nextComment.trim()) {
       delete reviewState.notes[key];
     } else {
-      reviewState.notes[key] = {
+      const nextRec = {
         status: nextStatus,
         comment: nextComment,
         title: inst.title || '',
         section: inst.section || '',
         updatedAt: new Date().toISOString(),
       };
+      if (nextBatchGroup) nextRec.batchGroup = nextBatchGroup;
+      reviewState.notes[key] = nextRec;
     }
     persistReviewToLocal();
     hasUnsavedReview = true;
     updateSaveBtnUI();
     applyReviewVisualsFor(inst);
     scheduleAutoSaveReview();
+  }
+
+  // Multi-select batch review state & helpers
+  let batchMode = false;
+  const selectedNoteIds = new Set();
+  let lastBatchAnchorId = '';
+  let batchReviseOpen = false;
+  const batchToggleBtn = document.getElementById('mn-batch-toggle');
+  const batchBarEl = document.getElementById('mn-batch-bar');
+  const batchCountEl = document.getElementById('mn-batch-count');
+  const batchApproveBtn = document.getElementById('mn-batch-approve');
+  const batchReviseBtn = document.getElementById('mn-batch-revise');
+  const batchClearBtn = document.getElementById('mn-batch-clear-status');
+  const batchCancelBtn = document.getElementById('mn-batch-cancel');
+  const batchCommentWrap = document.getElementById('mn-batch-comment-wrap');
+  const batchCommentInput = document.getElementById('mn-batch-comment-input');
+  const batchApplyReviseBtn = document.getElementById('mn-batch-apply-revise');
+
+  function getVisibleRailNoteIds() {
+    const listEl = document.getElementById('mn-search-list');
+    if (!listEl) return [];
+    const seen = new Set();
+    const ids = [];
+    listEl.querySelectorAll('.mn-card[data-note-id], .mn-search-item[data-note-id]').forEach(el => {
+      const nid = String(el.dataset.noteId || '');
+      if (nid && !seen.has(nid)) {
+        seen.add(nid);
+        ids.push(nid);
+      }
+    });
+    return ids;
+  }
+
+  function syncBatchUI() {
+    document.body.classList.toggle('mn-batch-mode', batchMode);
+    if (batchToggleBtn) {
+      batchToggleBtn.classList.toggle('active', batchMode);
+      batchToggleBtn.setAttribute('aria-pressed', batchMode ? 'true' : 'false');
+    }
+    document.querySelectorAll('.mn-card[data-note-id], .mn-search-item[data-note-id]').forEach(el => {
+      const nid = String(el.dataset.noteId || '');
+      const sel = selectedNoteIds.has(nid);
+      el.classList.toggle('is-batch-selected', sel);
+      const cb = el.querySelector('.mn-batch-cb');
+      if (cb) cb.checked = sel;
+    });
+    document.querySelectorAll('.mn-tg-select-btn[data-thread-id]').forEach(btn => {
+      const ids = String(btn.dataset.noteIds || '').split(',').filter(Boolean);
+      const allSel = ids.length > 0 && ids.every(id => selectedNoteIds.has(id));
+      btn.classList.toggle('is-all-selected', allSel);
+      btn.textContent = allSel ? '取消本脉络' : '全选本脉络';
+    });
+    const cnt = selectedNoteIds.size;
+    if (batchCountEl) batchCountEl.textContent = `已选 ${cnt} 张`;
+    if (batchBarEl) batchBarEl.classList.toggle('is-open', cnt > 0);
+    if (cnt === 0) batchReviseOpen = false;
+    if (batchCommentWrap) batchCommentWrap.classList.toggle('is-open', batchReviseOpen && cnt > 0);
+  }
+
+  function toggleSelectNote(noteId, isShift) {
+    const nid = String(noteId || '');
+    if (!nid) return;
+    if (!batchMode) batchMode = true;
+    const willSelect = !selectedNoteIds.has(nid);
+    if (isShift && lastBatchAnchorId && lastBatchAnchorId !== nid) {
+      const visible = getVisibleRailNoteIds();
+      const a = visible.indexOf(lastBatchAnchorId);
+      const b = visible.indexOf(nid);
+      if (a >= 0 && b >= 0) {
+        const lo = Math.min(a, b);
+        const hi = Math.max(a, b);
+        for (let i = lo; i <= hi; i++) {
+          if (willSelect) selectedNoteIds.add(visible[i]);
+          else selectedNoteIds.delete(visible[i]);
+        }
+        lastBatchAnchorId = nid;
+        syncBatchUI();
+        return;
+      }
+    }
+    if (willSelect) selectedNoteIds.add(nid);
+    else selectedNoteIds.delete(nid);
+    lastBatchAnchorId = nid;
+    syncBatchUI();
+  }
+
+  function applyBatchReview(mode) {
+    const ids = Array.from(selectedNoteIds);
+    if (!ids.length) return;
+    const byId = new Map();
+    ALL_INSTANCES.forEach(inst => byId.set(String(inst.id), inst));
+    const batchGroupId = mode === 'revise' ? ('batch-' + Date.now()) : '';
+    const sharedComment = (mode === 'revise' && batchCommentInput) ? batchCommentInput.value : '';
+    let applied = 0;
+    ids.forEach(nid => {
+      const inst = byId.get(nid);
+      if (!inst) return;
+      if (mode === 'approve') {
+        setNoteReview(inst, { status: 'approved', batchGroup: '' });
+      } else if (mode === 'revise') {
+        setNoteReview(inst, { status: 'revise', comment: sharedComment, batchGroup: batchGroupId });
+      } else if (mode === 'clear') {
+        setNoteReview(inst, { status: '', comment: '', batchGroup: '' });
+      }
+      applied++;
+    });
+    selectedNoteIds.clear();
+    lastBatchAnchorId = '';
+    batchReviseOpen = false;
+    if (batchCommentInput) batchCommentInput.value = '';
+    syncBatchUI();
+    if (typeof showSaveToast === 'function' && applied > 0) {
+      const msg = mode === 'approve'
+        ? `已批量接受 ${applied} 张旁注`
+        : (mode === 'revise' ? `已批量标记 ${applied} 张旁注为需修改` : `已清除 ${applied} 张旁注的审阅状态`);
+      showSaveToast(msg);
+    }
+  }
+
+  if (batchToggleBtn) {
+    batchToggleBtn.addEventListener('click', () => {
+      batchMode = !batchMode;
+      if (!batchMode) {
+        selectedNoteIds.clear();
+        lastBatchAnchorId = '';
+        batchReviseOpen = false;
+      }
+      syncBatchUI();
+    });
+  }
+  if (batchApproveBtn) {
+    batchApproveBtn.addEventListener('click', () => applyBatchReview('approve'));
+  }
+  if (batchReviseBtn) {
+    batchReviseBtn.addEventListener('click', () => {
+      batchReviseOpen = !batchReviseOpen;
+      syncBatchUI();
+      if (batchReviseOpen && batchCommentInput) {
+        setTimeout(() => batchCommentInput.focus(), 20);
+      }
+    });
+  }
+  if (batchApplyReviseBtn) {
+    batchApplyReviseBtn.addEventListener('click', () => applyBatchReview('revise'));
+  }
+  if (batchClearBtn) {
+    batchClearBtn.addEventListener('click', () => applyBatchReview('clear'));
+  }
+  if (batchCancelBtn) {
+    batchCancelBtn.addEventListener('click', () => {
+      selectedNoteIds.clear();
+      lastBatchAnchorId = '';
+      batchReviseOpen = false;
+      batchMode = false;
+      syncBatchUI();
+    });
   }
 
   function buildSelfSavedHtml() {
@@ -4714,6 +5039,7 @@ updateProg();
     const snipHtml = String(inst.ruleId || '').startsWith('rule-') ? renderSnippetHtml(inst) : '';
     card.innerHTML = `
       <div class="mn-head">
+        <input type="checkbox" class="mn-batch-cb" data-note-id="${escapeHtml(inst.id)}" aria-label="选择此旁注">
         <span class="mn-num">${inst.num}</span>
         <div class="mn-title-wrap">
           <div class="mn-meta-row">
@@ -4739,8 +5065,21 @@ updateProg();
 
     card.addEventListener('mouseenter', () => highlightPair(inst.id, false, null));
     card.addEventListener('mouseleave', () => restorePinnedOrClear());
+    const cardCb = card.querySelector('.mn-batch-cb');
+    if (cardCb) {
+      cardCb.checked = selectedNoteIds.has(String(inst.id));
+      cardCb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSelectNote(inst.id, e.shiftKey);
+      });
+    }
+    if (selectedNoteIds.has(String(inst.id))) card.classList.add('is-batch-selected');
     card.addEventListener('click', (e) => {
-      if (e.target.closest('button, a, textarea, .mn-actions, .mn-memo-wrap')) return;
+      if (e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap')) return;
+      if (batchMode) {
+        toggleSelectNote(inst.id, e.shiftKey);
+        return;
+      }
       if (inThreadRail && opts && opts.flatIdx !== undefined) {
         selectThreadRailIndex(opts.flatIdx, true);
       } else {
@@ -6265,6 +6604,10 @@ updateProg();
   });
 
   function renderSearchResults() {
+    _renderSearchResultsCore();
+    syncBatchUI();
+  }
+  function _renderSearchResultsCore() {
     saveUiView();
     if (!searchListEl) return;
     const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
@@ -6385,6 +6728,7 @@ updateProg();
       btn.dataset.color = String(inst.colorIdx);
       btn.innerHTML = `
         <div class="mn-search-item-top">
+          <input type="checkbox" class="mn-batch-cb" data-note-id="${escapeHtml(inst.id)}" aria-label="选择此旁注">
           <span class="mn-num">${inst.num}</span>
           <span class="mn-search-sec" title="${escapeHtml(inst.secTitle)}">${escapeHtml(inst.secTitle)}</span>
           <span class="mn-round">${escapeHtml(inst.round)}</span>
@@ -6424,8 +6768,21 @@ updateProg();
       `;
       btn.addEventListener('mouseenter', () => highlightPair(inst.id, false, null));
       btn.addEventListener('mouseleave', () => restorePinnedOrClear());
+      const itemCb = btn.querySelector('.mn-batch-cb');
+      if (itemCb) {
+        itemCb.checked = selectedNoteIds.has(String(inst.id));
+        itemCb.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleSelectNote(inst.id, e.shiftKey);
+        });
+      }
+      if (selectedNoteIds.has(String(inst.id))) btn.classList.add('is-batch-selected');
       btn.addEventListener('click', (e) => {
-        if (e.target.closest('button, a, textarea, .mn-actions, .mn-memo-wrap')) return;
+        if (e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap')) return;
+        if (batchMode) {
+          toggleSelectNote(inst.id, e.shiftKey);
+          return;
+        }
         jumpToNoteInstance(inst);
       });
       btn.querySelectorAll('.mn-jump').forEach(jumpLink => {
@@ -6565,7 +6922,29 @@ updateProg();
             enterThreadAt(g.tid, 0, true);
           }
         });
-        head.appendChild(onlyBtn);
+        const actionsWrap = document.createElement('span');
+        actionsWrap.className = 'mn-tg-actions';
+        const selectGrpBtn = document.createElement('button');
+        selectGrpBtn.type = 'button';
+        selectGrpBtn.className = 'mn-tg-select-btn';
+        selectGrpBtn.dataset.threadId = g.tid;
+        const grpNoteIds = g.items.map(x => String(x.id));
+        selectGrpBtn.dataset.noteIds = grpNoteIds.join(',');
+        const allGrpSel = grpNoteIds.length > 0 && grpNoteIds.every(id => selectedNoteIds.has(id));
+        if (allGrpSel) selectGrpBtn.classList.add('is-all-selected');
+        selectGrpBtn.textContent = allGrpSel ? '取消本脉络' : '全选本脉络';
+        selectGrpBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const allSelectedNow = grpNoteIds.every(id => selectedNoteIds.has(id));
+          grpNoteIds.forEach(id => {
+            if (allSelectedNow) selectedNoteIds.delete(id);
+            else selectedNoteIds.add(id);
+          });
+          syncBatchUI();
+        });
+        actionsWrap.appendChild(selectGrpBtn);
+        actionsWrap.appendChild(onlyBtn);
+        head.appendChild(actionsWrap);
         grpEl.appendChild(head);
         if (g.summary) {
           const sumEl = document.createElement('div');
@@ -6576,7 +6955,8 @@ updateProg();
         }
         g.items.forEach((inst, idxInThread) => {
           const btn = buildItemBtn(inst);
-          btn.addEventListener('click', () => {
+          btn.addEventListener('click', (e) => {
+            if (batchMode || e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap')) return;
             const members = getThreadMembers(g.tid);
             const realIdx = members.findIndex(m => m.id === inst.id);
             activeThreadChip = g.tid;

@@ -382,5 +382,32 @@ class MultiFormatTests(unittest.TestCase):
         self.assertEqual(gd.audit_notes_and_rules(good_notes, good_rules, {"sec-1"}), [])
 
 
+    def test_read_review_batch_groups(self):
+        state = {
+            "version": 1,
+            "updatedAt": "2026-12-19T00:00:00Z",
+            "notes": {
+                "n1": {"status": "revise", "comment": "统一改成更平实的表述", "batchGroup": "batch-100", "title": "处1", "section": "sec-1"},
+                "n2": {"status": "revise", "comment": "统一改成更平实的表述", "batchGroup": "batch-100", "title": "处2", "section": "sec-2"},
+                "n3": {"status": "revise", "comment": "补一处例证", "title": "处3", "section": "sec-3"},
+                "n4": {"status": "revise", "comment": "补一处例证", "title": "处4", "section": "sec-4"},
+                "n5": {"status": "revise", "comment": "单独修改意见", "title": "处5", "section": "sec-5"},
+                "n6": {"status": "approved", "comment": "", "title": "处6", "section": "sec-6"},
+            },
+            "sections": {"sec-1": True},
+        }
+        summary = gd.format_review_summary(state)
+        self.assertEqual(summary["counts"]["approved"], 1)
+        self.assertEqual(summary["counts"]["revise"], 5)
+        groups = summary.get("batch_revise_groups", [])
+        self.assertEqual(len(groups), 2)
+        by_comment = {g["comment"]: g for g in groups}
+        self.assertEqual(by_comment["统一改成更平实的表述"]["batchGroup"], "batch-100")
+        self.assertEqual(sorted(by_comment["统一改成更平实的表述"]["note_ids"]), ["n1", "n2"])
+        self.assertEqual(by_comment["统一改成更平实的表述"]["count"], 2)
+        self.assertEqual(by_comment["补一处例证"]["batchGroup"], "")
+        self.assertEqual(sorted(by_comment["补一处例证"]["note_ids"]), ["n3", "n4"])
+
+
 if __name__ == "__main__":
     unittest.main()
