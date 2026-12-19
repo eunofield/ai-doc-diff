@@ -48,9 +48,9 @@ Follow this end-to-end workflow for every document revision task:
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
-   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), mark each card as `✓ 接受` (turns body & card highlights into a subtle light-gray tint) or `✎ 需修改` (with inline revision comments), and click `💾 保存` to write the review state directly back into the same `.html` file.
+   - Tell the user the exact path to `<review.html>` so they can open it in any browser, inspect the three views (`行内标改` / `左右分栏` / `上下对照`) and three right-rail views (`文章顺序` / `修改脉络` / `修改时间`), and mark each card as `✓ 接受` (turns body & card highlights into a subtle light-gray tint) or `✎ 需修改` (with inline revision comments). Every click and comment is saved locally immediately; after binding the HTML file once via `绑定自动写回` in Chrome/Edge/Arc/Brave, subsequent edits auto-write back silently to the same `.html` file (Safari/Firefox use `导出审阅文件`).
 8. **Read saved HTML feedback & run the next round (Zero Markdown Export)**:
-   - When the user says they have finished reviewing and saved `<review.html>`, run:
+   - When the user says they have finished reviewing and synced `<review.html>`, run:
      ```bash
      python3 <tool_dir>/generate_diff.py --read-review <review.html>
      ```
@@ -155,3 +155,14 @@ python3 tests/smoke_test.py
 ### Auto-Regenerate After Every Completed Edit
 - During iterative human-AI collaboration, **immediately regenerate the target diff HTML after completing every edit** (passing `--prev-review <current_review.html>` to inherit review state and `--strict` to validate links), rather than waiting for the user to ask. Because the HTML persists the current view tab, filters, layout mode, right-rail scroll position, and pinned note across reloads, the user only needs to refresh their browser tab to inspect the update seamlessly.
 - **Optional macOS in-place tab reload (`--reload-tab`)**: Pass `--reload-tab` when regenerating an already-open review HTML on macOS to reload matching `file://` tabs inside already-running `Google Chrome`, `Safari`, `Arc`, or `Brave Browser` via AppleScript (never launches unopened browsers, never touches other tabs, and falls back gracefully with a hint on non-macOS systems or when Automation permission is absent).
+
+### Version Check & Safe Upgrading
+- Check the installed version or compare against the latest release:
+  ```bash
+  python3 <tool_dir>/generate_diff.py --version
+  python3 <tool_dir>/generate_diff.py --check-update
+  ```
+- When the user asks you to update `ai-doc-diff` (for example, by pasting the one-click upgrade prompt from the HTML update reminder):
+  1. Run `python3 <tool_dir>/generate_diff.py --upgrade` (or `git -C <tool_dir> pull --ff-only`) strictly inside the standalone tool directory—never modify the user's manuscript repository.
+  2. Re-read `<tool_dir>/SKILL.md` and `<tool_dir>/CHANGELOG.md` so any new CLI flags, schema fields, or workflow changes take effect immediately in subsequent runs.
+- Pass `--no-update-check` (or set `AI_DOC_DIFF_NO_UPDATE_CHECK=1`) if the user prefers completely offline runs without background version checks.

@@ -52,14 +52,42 @@ def main() -> None:
         manifest["summary"] = args.summary.strip()
     manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+    # 4. docs/index.html & README.md (optional version markers)
+    synced_extra = []
+    index_file = ROOT / "docs" / "index.html"
+    if index_file.exists():
+        idx_text = index_file.read_text(encoding="utf-8")
+        new_idx, n_idx = re.subn(
+            r'(<[^>]+data-app-version[^>]*>)v?[0-9]+\.[0-9]+\.[0-9]+(</[^>]+>)',
+            rf"\g<1>v{ver}\g<2>",
+            idx_text,
+        )
+        if n_idx:
+            index_file.write_text(new_idx, encoding="utf-8")
+            synced_extra.append("docs/index.html")
+
+    readme_file = ROOT / "README.md"
+    if readme_file.exists():
+        rd_text = readme_file.read_text(encoding="utf-8")
+        new_rd, n_rd = re.subn(
+            r'(\*\*当前版本\*\*：`v)[0-9]+\.[0-9]+\.[0-9]+(`)',
+            rf"\g<1>{ver}\g<2>",
+            rd_text,
+        )
+        if n_rd:
+            readme_file.write_text(new_rd, encoding="utf-8")
+            synced_extra.append("README.md")
+
     print(f"Updated version to v{ver} ({args.date}):")
     print("  - VERSION")
     print("  - generate_diff.py (FALLBACK_VERSION)")
     print("  - docs/version.json")
+    for extra in synced_extra:
+        print(f"  - {extra}")
     print("\n下一步建议：")
     print(f"  1. 在 CHANGELOG.md 顶部补充 [{ver}] - {args.date} 的更新说明")
     print("  2. 运行 python3 tests/smoke_test.py 校验同步与回归")
-    print(f"  3. 提交并打标签：git add -A && git commit -m 'release: v{ver}' && git tag v{ver} && git push && git push --tags")
+    print(f"  3. 提交并打标签：git add -A && git commit -m 'release: v{ver}' && git tag -a v{ver} -m 'Release v{ver}' && git push origin main && git push origin v{ver}")
 
 
 if __name__ == "__main__":

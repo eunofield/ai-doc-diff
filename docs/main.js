@@ -1,8 +1,8 @@
 (function () {
   var STORAGE_KEY = "ai_doc_diff_site_lang";
   var PROMPTS = {
-    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。",
-    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to auto-regenerate the single-file HTML review panel after every edit (add --reload-tab on macOS to refresh the open browser tab in place), and share the path so I can review it. After I mark notes as Approved or Revise and click Save inside the HTML file, run --read-review on that saved HTML to read my feedback (keeping approved passages intact), then pass --prev-review to automatically regenerate the next round's review page as soon as edits finish."
+    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并同步写回同一份 HTML 后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。后续如收到新版本提醒，请按 SKILL.md 的更新流程升级工具并重读最新说明。",
+    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to auto-regenerate the single-file HTML review panel after every edit (add --reload-tab on macOS to refresh the open browser tab in place), and share the path so I can review it. After I mark notes as Approved or Revise and sync them back to the HTML file, run --read-review on that HTML to read my feedback (keeping approved passages intact), then pass --prev-review to automatically regenerate the next round's review page as soon as edits finish. Whenever an update notice appears, follow SKILL.md to upgrade the tool and re-read the latest instructions."
   };
 
   var SCENARIOS = {
@@ -10,33 +10,33 @@
       "请帮我润色/修改《文件名》，改完后用 ai-doc-diff 生成带修改理由的审校网页发给我。",
       "请用 ai-doc-diff 把《文件名》最近几轮累计改过的内容整理成一份审校网页，按修改阶段和修改脉络排好。",
       "请用 ai-doc-diff 对比《原稿.docx》和《新稿.docx》，把主要改动和修改理由写清楚，生成一个网页文件方便我发给同事或导师看。",
-      "我已经在审校网页里标好了「✓ 接受」和「✎ 需修改」意见并点了保存，请读取这份网页里的意见：已接受的段落不要乱动，只按需修改意见继续修改，改完后生成新一轮审校网页。"
+      "我已经在审校网页里标好了「✓ 接受」和「✎ 需修改」意见并写回了网页，请读取这份网页里的意见：已接受的段落不要乱动，只按需修改意见继续修改，改完后生成新一轮审校网页。"
     ],
     en: [
       "Please polish/revise <filename>, then use ai-doc-diff to create a review web page with clear margin reasons for each change.",
       "Use ai-doc-diff to combine all changes made to <filename> over recent rounds into one review web page organized by revision stage and theme.",
       "Use ai-doc-diff to compare <old.docx> and <new.docx>, explain the main changes in margin notes, and create a single web page I can share with a colleague or advisor.",
-      "I marked Approved and Revise notes and clicked Save in the review web page. Please read my saved feedback, leave approved passages alone, revise only the flagged items, and generate the next round's review page."
+      "I marked Approved and Revise notes and synced them to the review web page. Please read my saved feedback, leave approved passages alone, revise only the flagged items, and generate the next round's review page."
     ]
   };
 
   var COPY = {
     zh: {
-      page_title: "AI Doc Diff：让 AI 改过的每一处文档都清晰可核",
+      page_title: "AI Doc Diff：让 AI 改过的每一处文字都清晰可核",
       nav_demos: "在线演示",
       nav_howto: "怎么用",
       nav_features: "审校体验",
       nav_formats: "支持哪些文件",
       nav_handoff: "发给别人看",
       nav_developers: "技术人员参考",
-      hero_title: "让 AI 改过的每一处文档，都一眼看清、逐条可核。",
-      hero_subtitle: "把修改前后的 Word、记事本、网页或 PDF 变成一个双击就能打开的网页：左边看正文改了哪里，右边看为什么要改，审完直接存回这份网页。",
+      hero_title: "让 AI 改过的每一处文字，都一眼看清、逐条可核。",
+      hero_subtitle: "把修改前后的 Word、记事本、网页或 PDF 变成一个双击就能打开的网页：左边看正文改了哪里，右边看为什么要改，意见自动写回这份网页。",
       cta_demo: "先看实际效果 ↗",
       cta_howto: "30 秒交给 AI 配好 ↓",
       wb_filename: "文章审校页.html",
       wb_hint: "试试点击右侧「✓ 接受」或「✎ 需修改」",
-      wb_saved: "💾 已保存",
-      wb_dirty: "💾 有未保存改动 ●",
+      wb_saved: "✓ 已自动同步",
+      wb_dirty: "✓ 已自动同步（刚更新）",
       wb_open_full: "打开完整演示 ↗",
       wb_sec_heading: "一、城市公共图书馆与数字阅读",
       wb_p1_del: "在信息洪流的持续冲击下，城市公共图书馆作为知识存储与文化传承的底层引擎",
@@ -71,10 +71,10 @@
       loop1_desc: "照常让 AI 润色或修改文稿，改完后它会生成一个网页文件。双击用浏览器打开，左边看正文改了哪里，右边看每一处为什么要这样改。",
       loop2_title: "在网页里逐条点选表态",
       loop2_desc: "满意的改动点「✓ 接受」，正文和卡片会自动变为极浅的灰底，既留着确认过的印记，又让视线留在还没处理的彩色高亮上；不满意的点「✎ 需修改」，直接在卡片里写下想法。",
-      loop3_title: "点「💾 保存」存回同一个网页",
-      loop3_desc: "审完一轮（或先审完一部分）后，点顶栏的「💾 保存」，你的全部表态和意见会直接存入这份网页文件。你可以交给 AI，也可以直接发给同事或导师看。",
+      loop3_title: "即时暂存，绑定文件后自动写回",
+      loop3_desc: "每次点击和输入都会立刻暂存；首次点顶栏「绑定自动写回」选定当前网页后，后续改动会自动静默写回同一份文件（Safari/Firefox 可点「导出审阅文件」），直接交给 AI 或发给同事查看。",
       loop4_title: "交给 AI 续改，原地刷新接续审阅",
-      loop4_desc: "告诉 AI 你已经保存了审校页。AI 会直接读取里面的意见，保留你已接受的段落不轻易重改，改完后自动重生成审校页并保留上一轮浅灰印记；浏览器刷新（或 macOS 下使用 --reload-tab 自动刷新标签页）即可原地保留视图、筛选、滚动位置与当前批注，只需看新改动的彩色部分。",
+      loop4_desc: "告诉 AI 你已经标完意见。AI 会直接读取这份网页里的意见，保留你已接受的段落不轻易重改，改完后自动重生成审校页并保留上一轮浅灰印记；浏览器刷新（或 macOS 下使用 --reload-tab 自动刷新标签页）即可原地保留视图、筛选、滚动位置与当前批注，只需看新改动的彩色部分。",
       usage_title: "平时遇到这 4 种情况，直接这样跟 AI 说",
       use1_tab: "改完稿出审校页",
       use2_tab: "看多轮累计改动",
@@ -88,8 +88,8 @@
       feat2_d: "6 种清晰的荧光色把正文改动和右侧理由一一对应，搜索和筛选都收在顶栏不挡内容；点「✓ 接受」后正文与卡片同步变为浅灰，多轮修改时只盯剩余彩色高亮就行。",
       feat3_t: "整段删掉或挪到别处，点一下就能核实",
       feat3_d: "如果 AI 删掉一整段、新写了一段，或把某段挪到了后面的章节，卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。",
-      feat4_t: "意见存回同一网页，刷新原地续审",
-      feat4_d: "点「💾 保存」把全部表态与批注写回同一个网页文件，生成前自动核查空泛理由与失效跳转；AI 改完后自动重生成网页，浏览器直接刷新（macOS 支持 --reload-tab 自动原地刷新）即可保留当前视图、筛选、滚动位置与批注。",
+      feat4_t: "意见自动写回同一网页，刷新原地续审",
+      feat4_d: "每次点选即时暂存，首次绑定后自动静默写回同一份网页，生成前自动核查空泛理由与失效跳转；AI 改完后自动重生成网页，浏览器直接刷新（macOS 支持 --reload-tab 自动原地刷新）即可保留当前视图、筛选、滚动位置与批注。",
       formats_title: "平时写文章用的文件，几乎都能直接对比",
       formats_lead: "不用装额外软件，常见的办公文档、网页、电子书、笔记和论文都能直接对照，不同格式之间也能互相比较。",
       fmt_word_t: "Word 文档",
@@ -109,7 +109,7 @@
       ho1_t: "拿到两份文件就能直接比",
       ho1_d: "不需要懂版本管理，把修改前和修改后的两份文件交给 AI 就能生成审校网页。",
       ho2_t: "发过去就能直接打开",
-      ho2_d: "对方不用安装任何软件或插件，浏览器双击即看；审完点「💾 保存」，把同一个文件发回即可。",
+      ho2_d: "对方不用安装任何软件或插件，浏览器双击即看；审完同步写回同一份网页发回即可。",
       ho3_t: "改动、理由和审阅意见都在一起",
       ho3_d: "哪些已经同意、哪些还要再改一目了然，既能逐段核对，也能按修改脉络快速看懂整轮思路。",
       dev_title: "技术人员参考：手动命令行用法",
@@ -121,7 +121,8 @@
       footer_copy: "© 2026 Eunofield · AI Doc Diff (MIT 开源)",
       footer_demos: "场景演示集",
       footer_demo: "在线交互示例",
-      footer_skill: "AI 使用协议 (SKILL.md)"
+      footer_skill: "AI 使用协议 (SKILL.md)",
+      footer_version: "版本清单"
     },
     en: {
       page_title: "AI Doc Diff: Verify Every AI Edit in One Web Page",
@@ -137,8 +138,8 @@
       cta_howto: "Set up with AI in 30 seconds ↓",
       wb_filename: "draft_review.html",
       wb_hint: "Try clicking Approved or Revise on the right",
-      wb_saved: "💾 Saved",
-      wb_dirty: "💾 Unsaved edits ●",
+      wb_saved: "✓ Auto-synced",
+      wb_dirty: "✓ Auto-synced (updated)",
       wb_open_full: "Open Full Demo ↗",
       wb_sec_heading: "1. Public Libraries & Digital Reading",
       wb_p1_del: "Under the relentless tide of information, public libraries serve as the foundational engine of knowledge",
@@ -173,10 +174,10 @@
       loop1_desc: "Ask your AI to edit your document as usual. It creates a single web page file: double-click to see highlighted changes on the left and clear reasons on the right.",
       loop2_title: "Mark each change right inside the page",
       loop2_desc: "Click Approved on edits you like and both the text highlight and card fade to light gray, keeping your focus on remaining colored edits. Click Revise to jot down feedback inline.",
-      loop3_title: "Click Save to store everything in the same file",
-      loop3_desc: "When you finish a pass (or pause partway), click Save in the top bar. Every decision and note saves straight into that same web page, ready for your AI or a colleague.",
+      loop3_title: "Auto-saves locally; auto-writes back once bound",
+      loop3_desc: "Every click and comment saves instantly to local storage. Bind the HTML file once in Chrome/Edge/Arc and subsequent edits auto-write back silently to the same file (Safari/Firefox export a single file).",
       loop4_title: "AI edits and refreshes your place seamlessly",
-      loop4_desc: "Tell your AI you saved the review page. It reads your notes, leaves approved passages alone, and immediately regenerates the review page with your light-gray approval marks intact. Reloading the tab (or auto-reloading with --reload-tab on macOS) preserves your view, filters, scroll position, and active note.",
+      loop4_desc: "Tell your AI you finished reviewing. It reads your notes straight from the HTML file, leaves approved passages alone, and immediately regenerates the review page with your light-gray approval marks intact. Reloading the tab (or auto-reloading with --reload-tab on macOS) preserves your view, filters, scroll position, and active note.",
       usage_title: "What to say to your AI in 4 everyday situations",
       use1_tab: "Review After Edits",
       use2_tab: "Review Multiple Rounds",
@@ -190,8 +191,8 @@
       feat2_d: "Six distinct highlight colors pair body edits with margin reasons while search and filters stay tucked in the top bar. Marking an edit Approved fades both text and card to subtle gray.",
       feat3_t: "Verify deleted or moved paragraphs in one click",
       feat3_d: "Whole-paragraph deletions, additions, and cross-section moves state where they came from or went. Click once to jump and verify, then jump right back.",
-      feat4_t: "Save feedback in the same file, resume in place",
-      feat4_d: "Click Save to store all decisions and comments in the same HTML file while --strict catches vague reasons or broken jumps. When your AI regenerates the file, refreshing the tab (or --reload-tab on macOS) keeps your current view, filters, scroll position, and active note.",
+      feat4_t: "Auto-writes back to the same file, resume in place",
+      feat4_d: "Every decision saves locally and auto-writes back silently once bound, while --strict catches vague reasons or broken jumps. When your AI regenerates the file, refreshing the tab (or --reload-tab on macOS) keeps your current view, filters, scroll position, and active note.",
       formats_title: "Compare almost any document you already write in",
       formats_lead: "No extra apps to install. Compare office files, web pages, e-books, notes, and papers directly, even across different formats.",
       fmt_word_t: "Microsoft Word",
@@ -211,7 +212,7 @@
       ho1_t: "Compare any two files directly",
       ho1_d: "No version-control setup needed—just hand the old and new files to your AI to build the review page.",
       ho2_t: "Double-click to open anywhere",
-      ho2_d: "Your reviewer needs no plugins or apps. Open in any browser, add comments, click Save, and send the same file back.",
+      ho2_d: "Your reviewer needs no plugins or apps. Open in any browser, add comments, sync back to the file, and send it back.",
       ho3_t: "Edits, reasons, and decisions in one place",
       ho3_d: "Approved and pending items are clear at a glance, whether reading section by section or by revision theme.",
       dev_title: "For developers: manual command-line usage",
@@ -223,7 +224,8 @@
       footer_copy: "© 2026 Eunofield · AI Doc Diff (MIT License)",
       footer_demos: "Demo Gallery",
       footer_demo: "Live Example",
-      footer_skill: "AI Protocol (SKILL.md)"
+      footer_skill: "AI Protocol (SKILL.md)",
+      footer_version: "Version Manifest"
     }
   };
 

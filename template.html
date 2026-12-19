@@ -3528,23 +3528,29 @@ mark.body-search-kw-active {
 }
 
   .ai-ver-check-btn {
-    margin-left: 6px;
-    padding: 1px 7px;
-    border-radius: 999px;
-    border: 1px solid var(--border, #d0d7de);
-    background: var(--bg, #f6f8fa);
+    margin-left: 8px;
+    padding: 0 4px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
     color: var(--muted, #57606a);
     font-size: 11px;
     line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 2px;
     cursor: pointer;
     vertical-align: middle;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .ai-ver-check-btn:hover { color: var(--text, #1f2328); border-color: var(--accent, #2563eb); }
+  .ai-ver-check-btn:hover { color: var(--accent, #2563eb); }
   .ai-ver-check-btn.has-update {
+    padding: 1px 7px;
+    border: 1px solid #fb923c;
+    border-radius: 999px;
     background: #fff7ed;
-    border-color: #fb923c;
     color: #c2410c;
     font-weight: 600;
+    text-decoration: none;
   }
   .ai-ver-status {
     margin-left: 6px;
@@ -3566,6 +3572,10 @@ mark.body-search-kw-active {
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
     font-size: 12.5px;
     line-height: 1.5;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-ver-check-btn, .ai-update-banner { transition: none; }
   }
   .ai-update-banner-head {
     display: flex;
@@ -3684,7 +3694,7 @@ window.MathJax = {
           <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
         <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
-        <button class="btn-standalone" id="btn-save-review" data-tip="将当前审阅状态（接受/需修改与修改意见）保存进这份 HTML 文件，便于发给他人或交给 AI 直接读取">💾 保存</button>
+        <button class="btn-standalone" id="btn-save-review" data-tip="每次点选与批注都会即时暂存；首次绑定当前 HTML 文件后，后续改动将自动静默写回硬盘，供 AI 直接读取或发给他人查看">绑定自动写回</button>
         <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
       </div>
       <div class="tb-group tb-rail-tabs">
@@ -4429,12 +4439,35 @@ updateProg();
     try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewState)); } catch (_) {}
   }
 
+  let autoSaveTimer = null;
+  let isAutoSaving = false;
+  const supportsDirectWriteBack = typeof window.showSaveFilePicker === 'function';
+
   function updateSaveBtnUI() {
     const btn = document.getElementById('btn-save-review');
     if (!btn) return;
-    btn.classList.toggle('has-unsaved', hasUnsavedReview);
-    btn.textContent = hasUnsavedReview ? '💾 保存 ●' : '💾 保存';
+    btn.classList.toggle('has-unsaved', hasUnsavedReview && !reviewFileHandle);
+    if (reviewFileHandle) {
+      btn.textContent = isAutoSaving ? '同步中…' : (hasUnsavedReview ? '等待写回…' : '✓ 已自动同步');
+      return;
+    }
+    if (supportsDirectWriteBack) {
+      btn.textContent = hasUnsavedReview ? '绑定自动写回 ●' : '绑定自动写回';
+    } else {
+      btn.textContent = hasUnsavedReview ? '导出审阅文件 ●' : '导出审阅文件';
+    }
   }
+
+  function scheduleAutoSaveReview() {
+    if (!reviewFileHandle) return;
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+      autoSaveTimer = null;
+      saveReviewHtml({ silent: true });
+    }, 600);
+  }
+
+  updateSaveBtnUI();
 
   function showSaveToast(msg) {
     const toast = document.getElementById('mn-save-toast');
@@ -4533,6 +4566,7 @@ updateProg();
     hasUnsavedReview = true;
     updateSaveBtnUI();
     applyReviewVisualsFor(inst);
+    scheduleAutoSaveReview();
   }
 
   function buildSelfSavedHtml() {
@@ -4549,32 +4583,49 @@ updateProg();
     );
   }
 
-  async function saveReviewHtml() {
+  async function saveReviewHtml(opts) {
+    const silent = !!(opts && opts.silent);
     const htmlStr = buildSelfSavedHtml();
     const defaultName = (location.pathname.split('/').pop() || 'diff_review.html').replace(/[^\w.\-\u4e00-\u9fff]+/g, '_') || 'diff_review.html';
     const fileName = defaultName.endsWith('.html') ? defaultName : (defaultName + '.html');
 
-    if (typeof window.showSaveFilePicker === 'function') {
+    if (supportsDirectWriteBack) {
       try {
+        const firstBind = !reviewFileHandle;
         if (!reviewFileHandle) {
+          if (silent) return;
           reviewFileHandle = await window.showSaveFilePicker({
             suggestedName: fileName,
             types: [{ description: 'HTML 审阅文档', accept: { 'text/html': ['.html'] } }],
           });
         }
+        isAutoSaving = true;
+        updateSaveBtnUI();
         const writable = await reviewFileHandle.createWritable();
         await writable.write(htmlStr);
         await writable.close();
+        isAutoSaving = false;
         hasUnsavedReview = false;
         updateSaveBtnUI();
-        showSaveToast('审阅状态已保存到当前 HTML 文件');
+        if (firstBind) {
+          showSaveToast('已绑定当前 HTML 文件，后续修改将自动静默写回');
+        } else if (!silent) {
+          showSaveToast('审阅状态已同步到当前 HTML 文件');
+        }
         return;
       } catch (err) {
-        if (err && err.name === 'AbortError') return;
+        isAutoSaving = false;
+        if (err && err.name === 'AbortError') {
+          updateSaveBtnUI();
+          return;
+        }
         reviewFileHandle = null;
+        updateSaveBtnUI();
+        if (silent) return;
       }
     }
 
+    if (silent) return;
     const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -4586,7 +4637,7 @@ updateProg();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     hasUnsavedReview = false;
     updateSaveBtnUI();
-    showSaveToast('已下载含审阅状态的 HTML 文件');
+    showSaveToast('已导出含审阅状态的 HTML 文件');
   }
 
   window.addEventListener('ai-doc-diff:section-change', (e) => {
@@ -4596,6 +4647,14 @@ updateProg();
     persistReviewToLocal();
     hasUnsavedReview = true;
     updateSaveBtnUI();
+    scheduleAutoSaveReview();
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (hasUnsavedReview) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   function createNoteCard(inst, opts) {
@@ -7585,7 +7644,7 @@ updateProg();
 
     const hint = document.createElement('p');
     hint.className = 'ai-update-banner-hint';
-    hint.textContent = '点击下方按钮复制更新指令，直接发给你的 AI 助手即可完成更新并同步新版规范：';
+    hint.textContent = '复制下面指令发给你的 AI 助手，即可更新工具并同步新版说明：';
     box.appendChild(hint);
 
     const actions = document.createElement('div');

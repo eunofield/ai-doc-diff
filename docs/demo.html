@@ -3527,6 +3527,114 @@ mark.body-search-kw-active {
   font-weight: 600;
 }
 
+  .ai-ver-check-btn {
+    margin-left: 8px;
+    padding: 0 4px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted, #57606a);
+    font-size: 11px;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    vertical-align: middle;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ai-ver-check-btn:hover { color: var(--accent, #2563eb); }
+  .ai-ver-check-btn.has-update {
+    padding: 1px 7px;
+    border: 1px solid #fb923c;
+    border-radius: 999px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ai-ver-status {
+    margin-left: 6px;
+    font-size: 11px;
+    color: var(--muted, #57606a);
+  }
+  .ai-update-banner {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 1180;
+    max-width: 370px;
+    background: var(--card, #ffffff);
+    color: var(--text, #1f2328);
+    border: 1px solid var(--border, #d0d7de);
+    border-left: 3px solid var(--accent, #2563eb);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    font-size: 12.5px;
+    line-height: 1.5;
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ai-ver-check-btn, .ai-update-banner { transition: none; }
+  }
+  .ai-update-banner-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .ai-update-banner-vers {
+    font-size: 11.5px;
+    color: var(--muted, #57606a);
+    margin: 0 0 6px 0;
+  }
+  .ai-update-banner-close {
+    border: none;
+    background: transparent;
+    color: var(--muted, #656d76);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .ai-update-banner-close:hover { color: var(--text, #1f2328); }
+  .ai-update-banner-summary {
+    margin: 0 0 8px 0;
+    color: var(--text, #24292f);
+    font-size: 12px;
+  }
+  .ai-update-banner-hint {
+    margin: 0 0 8px 0;
+    color: var(--muted, #57606a);
+    font-size: 11.5px;
+  }
+  .ai-update-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ai-update-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border, #d0d7de);
+    background: var(--bg, #f6f8fa);
+    color: var(--text, #1f2328);
+    font-size: 11.5px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ai-update-btn:hover { filter: brightness(0.96); }
+  .ai-update-btn-primary {
+    background: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
+    color: #ffffff;
+  }
+  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-ver-status { display: none !important; } }
 </style>
 <script>
 window.MathJax = {
@@ -3552,7 +3660,7 @@ window.MathJax = {
       <h1 class="brand" style="margin:0;">AI Doc Diff — Interactive Review Demo</h1>
       <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
     </div>
-    <p class="meta">对比范围：<code>本地文件对照 · sample_old.md → sample_new.md</code><br>目标文件：<code>sample_new.md</code><br>变动章节：<code>3</code> 个（未改动段落已自动折叠）</p>
+    <p class="meta">对比范围：<code>本地文件对照 · sample_old.md → sample_new.md</code><br>目标文件：<code>sample_new.md</code><br>变动章节：<code>3</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v1.0.0</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><span class="ai-ver-status" id="ai-ver-status"></span></p>
     <div class="progress-box">审阅进度：<strong id="prog">0 / 4</strong> 节已勾选</div>
     <ul class="nav-list">
       <li><a href="#sec-1"><span class="nav-title">城市公共图书馆与数字阅读</span><span class="badge">同</span></a></li>
@@ -3589,7 +3697,7 @@ window.MathJax = {
           <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
         <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
-        <button class="btn-standalone" id="btn-save-review" data-tip="将当前审阅状态（接受/需修改与修改意见）保存进这份 HTML 文件，便于发给他人或交给 AI 直接读取">💾 保存</button>
+        <button class="btn-standalone" id="btn-save-review" data-tip="每次点选与批注都会即时暂存；首次绑定当前 HTML 文件后，后续改动将自动静默写回硬盘，供 AI 直接读取或发给他人查看">绑定自动写回</button>
         <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
       </div>
       <div class="tb-group tb-rail-tabs">
@@ -3727,7 +3835,7 @@ window.MathJax = {
             <div class="diff-body tex2jax_ignore mode-compact"><ins>延长的夜间开放时段与免预约的自习座席，正让这种非商业公共空间逐步沉淀为邻里间日常互信的微节点。<br><br>从城市治理的角度看，这种低门槛的公共阅读空间实质上构成了社区信任的基础设施：人们在同一屋檐下默契遵守安静与共享规则，本身就在日复一日地维系着公共生活的秩序感。</ins></div>
             <div class="diff-body tex2jax_ignore mode-full"><ins>延长的夜间开放时段与免预约的自习座席，正让这种非商业公共空间逐步沉淀为邻里间日常互信的微节点。<br><br>从城市治理的角度看，这种低门槛的公共阅读空间实质上构成了社区信任的基础设施：人们在同一屋檐下默契遵守安静与共享规则，本身就在日复一日地维系着公共生活的秩序感。</ins></div>
             <div class="diff-body tex2jax_ignore mode-split"><div class="split-source-grid"><div class="sp-grid-head"><div>修改前（原稿源码）</div><div>修改后（新稿源码）</div></div><div class="sp-row sp-row-ins"><div class="sp-cell sp-cell-empty">— 原稿无此段 —</div><div class="sp-cell sp-cell-new"><ins class="sp-ins">延长的夜间开放时段与免预约的自习座席，正让这种非商业公共空间逐步沉淀为邻里间日常互信的微节点。</ins></div></div><div class="sp-row sp-row-ins"><div class="sp-cell sp-cell-empty">— 原稿无此段 —</div><div class="sp-cell sp-cell-new"><ins class="sp-ins">从城市治理的角度看，这种低门槛的公共阅读空间实质上构成了社区信任的基础设施：人们在同一屋檐下默契遵守安静与共享规则，本身就在日复一日地维系着公共生活的秩序感。</ins></div></div></div></div>
-            <div class="math-preview"><div class="mp-topbar"><span class="mp-tag">渲染正文对照（仅高亮改动词句）</span><span class="mp-legend"><span class="mp-chip mp-chip-ins">新增</span><span class="mp-chip mp-chip-del">删除</span></span></div><div class="mp-unified"><div class="mp-block mp-block-ins" data-ts="2026-12-18 23:29" data-short-ts="12-18 23:29" data-epoch="1797607747" data-round="工作区未提交" data-commit="WORKTREE" data-commit-msg="本地未提交修订（最新工作区）"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增段落</span></div><p><ins>延长的夜间开放时段与免预约的自习座席，正让这种非商业公共空间逐步沉淀为邻里间日常互信的微节点。</ins></p></div><div class="mp-block mp-block-ins" data-ts="2026-12-17 19:26" data-short-ts="12-17 19:26" data-epoch="1797506786" data-round="提交 7bfccf0" data-commit="7bfccf0" data-commit-msg="feat: initial release of ai-doc-diff"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增段落</span></div><p><ins>从城市治理的角度看，这种低门槛的公共阅读空间实质上构成了社区信任的基础设施：人们在同一屋檐下默契遵守安静与共享规则，本身就在日复一日地维系着公共生活的秩序感。</ins></p></div></div><div class="mp-split"><div class="mp-split-head"><div>修改前（完整原段）</div><div>修改后（完整新段）</div></div><div class="mp-split-row mp-split-row-ins" data-ts="2026-12-18 23:29" data-short-ts="12-18 23:29" data-epoch="1797607747" data-round="工作区未提交" data-commit="WORKTREE" data-commit-msg="本地未提交修订（最新工作区）"><div class="mp-split-cell mp-split-empty">— 原稿无此段 —</div><div class="mp-split-cell mp-split-new"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增</span></div><p><ins class="sp-ins">延长的夜间开放时段与免预约的自习座席，正让这种非商业公共空间逐步沉淀为邻里间日常互信的微节点。</ins></p></div></div><div class="mp-split-row mp-split-row-ins" data-ts="2026-12-17 19:26" data-short-ts="12-17 19:26" data-epoch="1797506786" data-round="提交 7bfccf0" data-commit="7bfccf0" data-commit-msg="feat: initial release of ai-doc-diff"><div class="mp-split-cell mp-split-empty">— 原稿无此段 —</div><div class="mp-split-cell mp-split-new"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增</span></div><p><ins class="sp-ins">从城市治理的角度看，这种低门槛的公共阅读空间实质上构成了社区信任的基础设施：人们在同一屋檐下默契遵守安静与共享规则，本身就在日复一日地维系着公共生活的秩序感。</ins></p></div></div></div></div>
+            <div class="math-preview"><div class="mp-topbar"><span class="mp-tag">渲染正文对照（仅高亮改动词句）</span><span class="mp-legend"><span class="mp-chip mp-chip-ins">新增</span><span class="mp-chip mp-chip-del">删除</span></span></div><div class="mp-unified"><div class="mp-block mp-block-ins" data-ts="2026-12-18 23:34" data-short-ts="12-18 23:34" data-epoch="1797608048" data-round="提交 ec713bf" data-commit="ec713bf" data-commit-msg="feat: add macOS --reload-tab, expand interactive demos (Word/LaTeX), and polish homepage"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增段落</span></div><p><ins>延长的夜间开放时段与免预约的自习座席，正让这种非商业公共空间逐步沉淀为邻里间日常互信的微节点。</ins></p></div><div class="mp-block mp-block-ins" data-ts="2026-12-17 19:26" data-short-ts="12-17 19:26" data-epoch="1797506786" data-round="提交 7bfccf0" data-commit="7bfccf0" data-commit-msg="feat: initial release of ai-doc-diff"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增段落</span></div><p><ins>从城市治理的角度看，这种低门槛的公共阅读空间实质上构成了社区信任的基础设施：人们在同一屋檐下默契遵守安静与共享规则，本身就在日复一日地维系着公共生活的秩序感。</ins></p></div></div><div class="mp-split"><div class="mp-split-head"><div>修改前（完整原段）</div><div>修改后（完整新段）</div></div><div class="mp-split-row mp-split-row-ins" data-ts="2026-12-18 23:34" data-short-ts="12-18 23:34" data-epoch="1797608048" data-round="提交 ec713bf" data-commit="ec713bf" data-commit-msg="feat: add macOS --reload-tab, expand interactive demos (Word/LaTeX), and polish homepage"><div class="mp-split-cell mp-split-empty">— 原稿无此段 —</div><div class="mp-split-cell mp-split-new"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增</span></div><p><ins class="sp-ins">延长的夜间开放时段与免预约的自习座席，正让这种非商业公共空间逐步沉淀为邻里间日常互信的微节点。</ins></p></div></div><div class="mp-split-row mp-split-row-ins" data-ts="2026-12-17 19:26" data-short-ts="12-17 19:26" data-epoch="1797506786" data-round="提交 7bfccf0" data-commit="7bfccf0" data-commit-msg="feat: initial release of ai-doc-diff"><div class="mp-split-cell mp-split-empty">— 原稿无此段 —</div><div class="mp-split-cell mp-split-new"><div class="mp-block-head"><span class="mp-chip mp-chip-ins">新增</span></div><p><ins class="sp-ins">从城市治理的角度看，这种低门槛的公共阅读空间实质上构成了社区信任的基础设施：人们在同一屋檐下默契遵守安静与共享规则，本身就在日复一日地维系着公共生活的秩序感。</ins></p></div></div></div></div>
           </div>
         </div>
         <div class="card-margin-rail" data-section="sec-4" aria-label="右侧修改旁批"></div>
@@ -4621,12 +4729,35 @@ updateProg();
     try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewState)); } catch (_) {}
   }
 
+  let autoSaveTimer = null;
+  let isAutoSaving = false;
+  const supportsDirectWriteBack = typeof window.showSaveFilePicker === 'function';
+
   function updateSaveBtnUI() {
     const btn = document.getElementById('btn-save-review');
     if (!btn) return;
-    btn.classList.toggle('has-unsaved', hasUnsavedReview);
-    btn.textContent = hasUnsavedReview ? '💾 保存 ●' : '💾 保存';
+    btn.classList.toggle('has-unsaved', hasUnsavedReview && !reviewFileHandle);
+    if (reviewFileHandle) {
+      btn.textContent = isAutoSaving ? '同步中…' : (hasUnsavedReview ? '等待写回…' : '✓ 已自动同步');
+      return;
+    }
+    if (supportsDirectWriteBack) {
+      btn.textContent = hasUnsavedReview ? '绑定自动写回 ●' : '绑定自动写回';
+    } else {
+      btn.textContent = hasUnsavedReview ? '导出审阅文件 ●' : '导出审阅文件';
+    }
   }
+
+  function scheduleAutoSaveReview() {
+    if (!reviewFileHandle) return;
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+      autoSaveTimer = null;
+      saveReviewHtml({ silent: true });
+    }, 600);
+  }
+
+  updateSaveBtnUI();
 
   function showSaveToast(msg) {
     const toast = document.getElementById('mn-save-toast');
@@ -4725,6 +4856,7 @@ updateProg();
     hasUnsavedReview = true;
     updateSaveBtnUI();
     applyReviewVisualsFor(inst);
+    scheduleAutoSaveReview();
   }
 
   function buildSelfSavedHtml() {
@@ -4741,32 +4873,49 @@ updateProg();
     );
   }
 
-  async function saveReviewHtml() {
+  async function saveReviewHtml(opts) {
+    const silent = !!(opts && opts.silent);
     const htmlStr = buildSelfSavedHtml();
     const defaultName = (location.pathname.split('/').pop() || 'diff_review.html').replace(/[^\w.\-\u4e00-\u9fff]+/g, '_') || 'diff_review.html';
     const fileName = defaultName.endsWith('.html') ? defaultName : (defaultName + '.html');
 
-    if (typeof window.showSaveFilePicker === 'function') {
+    if (supportsDirectWriteBack) {
       try {
+        const firstBind = !reviewFileHandle;
         if (!reviewFileHandle) {
+          if (silent) return;
           reviewFileHandle = await window.showSaveFilePicker({
             suggestedName: fileName,
             types: [{ description: 'HTML 审阅文档', accept: { 'text/html': ['.html'] } }],
           });
         }
+        isAutoSaving = true;
+        updateSaveBtnUI();
         const writable = await reviewFileHandle.createWritable();
         await writable.write(htmlStr);
         await writable.close();
+        isAutoSaving = false;
         hasUnsavedReview = false;
         updateSaveBtnUI();
-        showSaveToast('审阅状态已保存到当前 HTML 文件');
+        if (firstBind) {
+          showSaveToast('已绑定当前 HTML 文件，后续修改将自动静默写回');
+        } else if (!silent) {
+          showSaveToast('审阅状态已同步到当前 HTML 文件');
+        }
         return;
       } catch (err) {
-        if (err && err.name === 'AbortError') return;
+        isAutoSaving = false;
+        if (err && err.name === 'AbortError') {
+          updateSaveBtnUI();
+          return;
+        }
         reviewFileHandle = null;
+        updateSaveBtnUI();
+        if (silent) return;
       }
     }
 
+    if (silent) return;
     const blob = new Blob([htmlStr], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -4778,7 +4927,7 @@ updateProg();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     hasUnsavedReview = false;
     updateSaveBtnUI();
-    showSaveToast('已下载含审阅状态的 HTML 文件');
+    showSaveToast('已导出含审阅状态的 HTML 文件');
   }
 
   window.addEventListener('ai-doc-diff:section-change', (e) => {
@@ -4788,6 +4937,14 @@ updateProg();
     persistReviewToLocal();
     hasUnsavedReview = true;
     updateSaveBtnUI();
+    scheduleAutoSaveReview();
+  });
+
+  window.addEventListener('beforeunload', (e) => {
+    if (hasUnsavedReview) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
   });
 
   function createNoteCard(inst, opts) {
@@ -7657,6 +7814,230 @@ updateProg();
   })();
 })();
 
+</script>
+<script>
+(function () {
+  const cfg = {"currentVersion": "1.0.0", "enabled": false, "manifestUrl": "https://diff.eunofield.com/version.json", "ttlMs": 86400000};
+  if (!cfg || !cfg.manifestUrl || !cfg.currentVersion) return;
+
+  const DISABLE_KEY = 'ai_doc_diff_update_disabled';
+  const SKIP_KEY = 'ai_doc_diff_update_skip';
+  const CACHE_KEY = 'ai_doc_diff_update_cache';
+  const ttlMs = Number(cfg.ttlMs) || 86400000;
+  const checkBtn = document.getElementById('ai-ver-check-btn');
+  const statusEl = document.getElementById('ai-ver-status');
+  let latestInfo = null;
+
+  function safeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+  }
+  function safeSet(key, val) {
+    try { window.localStorage.setItem(key, val); } catch (_) {}
+  }
+  function parseVer(v) {
+    const m = String(v || '').trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/i);
+    if (!m) return [0, 0, 0];
+    return [parseInt(m[1] || '0', 10), parseInt(m[2] || '0', 10), parseInt(m[3] || '0', 10)];
+  }
+  function isNewer(latest, current) {
+    const a = parseVer(latest);
+    const b = parseVer(current);
+    for (let i = 0; i < 3; i++) {
+      if (a[i] !== b[i]) return a[i] > b[i];
+    }
+    return false;
+  }
+  function buildAiPrompt(latest, releaseUrl) {
+    const repoUrl = releaseUrl || 'https://github.com/eunofield/ai-doc-diff';
+    return (
+      '请帮我将本机的 ai-doc-diff 工具更新到最新版本 v' + latest +
+      '：进入 ai-doc-diff 独立工具目录执行 `git pull --ff-only`（不要改动我的文章仓库），' +
+      '然后重新阅读最新的 SKILL.md 和 CHANGELOG.md（' + repoUrl + '），后续请按新版本规范执行。'
+    );
+  }
+  function copyText(text, onDone) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }).catch(function () {
+        fallbackCopy(text, onDone);
+      });
+      return;
+    }
+    fallbackCopy(text, onDone);
+  }
+  function fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      onDone(Boolean(ok));
+    } catch (_) {
+      onDone(false);
+    }
+  }
+
+  function renderBanner(info, manual) {
+    const latest = String(info.version || '').trim().replace(/^v/i, '');
+    if (!latest) return;
+    latestInfo = info;
+
+    if (!isNewer(latest, cfg.currentVersion)) {
+      if (manual && statusEl) statusEl.textContent = '已是最新 ✓';
+      return;
+    }
+
+    if (checkBtn) {
+      checkBtn.textContent = '有新版本 v' + latest;
+      checkBtn.classList.add('has-update');
+    }
+    if (statusEl) statusEl.textContent = '';
+
+    if (!manual && safeGet(SKIP_KEY) === latest) return;
+    const existing = document.getElementById('ai-update-banner');
+    if (existing) existing.remove();
+
+    const box = document.createElement('div');
+    box.id = 'ai-update-banner';
+    box.className = 'ai-update-banner';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+
+    const head = document.createElement('div');
+    head.className = 'ai-update-banner-head';
+    const title = document.createElement('span');
+    title.textContent = '发现 ai-doc-diff 新版本';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'ai-update-banner-close';
+    closeBtn.setAttribute('aria-label', '暂时关闭');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', function () { box.remove(); });
+    head.appendChild(title);
+    head.appendChild(closeBtn);
+    box.appendChild(head);
+
+    const vers = document.createElement('p');
+    vers.className = 'ai-update-banner-vers';
+    vers.textContent = '当前 v' + cfg.currentVersion + ' → 最新 v' + latest;
+    box.appendChild(vers);
+
+    if (info.summary) {
+      const summary = document.createElement('p');
+      summary.className = 'ai-update-banner-summary';
+      summary.textContent = info.summary;
+      box.appendChild(summary);
+    }
+
+    const hint = document.createElement('p');
+    hint.className = 'ai-update-banner-hint';
+    hint.textContent = '复制下面指令发给你的 AI 助手，即可更新工具并同步新版说明：';
+    box.appendChild(hint);
+
+    const actions = document.createElement('div');
+    actions.className = 'ai-update-banner-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'ai-update-btn ai-update-btn-primary';
+    copyBtn.textContent = '复制给 AI 助手更新';
+    copyBtn.addEventListener('click', function () {
+      const promptText = buildAiPrompt(latest, info.releaseUrl);
+      copyText(promptText, function (ok) {
+        copyBtn.textContent = ok ? '已复制 ✓ 发给 AI 助手即可' : '复制失败，请手动查看详情';
+        setTimeout(function () { copyBtn.textContent = '复制给 AI 助手更新'; }, 3000);
+      });
+    });
+    actions.appendChild(copyBtn);
+
+    if (info.releaseUrl && /^https:\/\//i.test(info.releaseUrl)) {
+      const link = document.createElement('a');
+      link.className = 'ai-update-btn';
+      link.href = info.releaseUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '查看详情';
+      actions.appendChild(link);
+    }
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'ai-update-btn';
+    skipBtn.textContent = '忽略此版本';
+    skipBtn.addEventListener('click', function () {
+      safeSet(SKIP_KEY, latest);
+      box.remove();
+    });
+    actions.appendChild(skipBtn);
+
+    const disableBtn = document.createElement('button');
+    disableBtn.type = 'button';
+    disableBtn.className = 'ai-update-btn';
+    disableBtn.textContent = '不再提醒';
+    disableBtn.addEventListener('click', function () {
+      safeSet(DISABLE_KEY, '1');
+      box.remove();
+    });
+    actions.appendChild(disableBtn);
+
+    box.appendChild(actions);
+    document.body.appendChild(box);
+  }
+
+  function runCheck(manual) {
+    if (typeof window.fetch !== 'function') {
+      if (manual && statusEl) statusEl.textContent = '当前浏览器不支持检查';
+      return;
+    }
+    if (manual && statusEl) statusEl.textContent = '检查中…';
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, manual ? 4000 : 2500) : null;
+
+    fetch(cfg.manifestUrl, { method: 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (timer) clearTimeout(timer);
+        if (!data || !data.version) {
+          if (manual && statusEl) statusEl.textContent = '未获取到版本信息';
+          return;
+        }
+        safeSet(CACHE_KEY, JSON.stringify({ checkedAt: Date.now(), data: data }));
+        renderBanner(data, manual);
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        if (manual && statusEl) statusEl.textContent = '离线或网络超时';
+      });
+  }
+
+  if (checkBtn) {
+    checkBtn.addEventListener('click', function () {
+      if (latestInfo && isNewer(latestInfo.version, cfg.currentVersion)) {
+        renderBanner(latestInfo, true);
+      } else {
+        runCheck(true);
+      }
+    });
+  }
+
+  if (!cfg.enabled || safeGet(DISABLE_KEY) === '1') return;
+
+  try {
+    const rawCache = safeGet(CACHE_KEY);
+    if (rawCache) {
+      const cached = JSON.parse(rawCache);
+      if (cached && cached.checkedAt && (Date.now() - cached.checkedAt) < ttlMs && cached.data) {
+        renderBanner(cached.data, false);
+        return;
+      }
+    }
+  } catch (_) {}
+
+  runCheck(false);
+})();
 </script>
 </body>
 </html>

@@ -1,7 +1,8 @@
 # AI Doc Diff：面向 AI 协作长文审校的单文件 HTML Diff 面板
 
-一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。全面支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）与纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
+一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）与纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
 
+- **当前版本**：`v1.0.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
 - **项目主页**：[diff.eunofield.com](https://diff.eunofield.com)
 - **在线交互 Demo**：
   - 综合长文改稿（Markdown，含 `jumpToNotes` 多目标拆分与已接受浅灰继承态）：[diff.eunofield.com/demo.html](https://diff.eunofield.com/demo.html)
@@ -22,19 +23,19 @@
 
 ## 核心特点
 
-- **已接受浅灰印记 + 单文件 HTML 自保存闭环**：每张旁注卡片支持点击「✓ 接受」或「✎ 需修改」并直接写下修改意见。标记「✓ 接受」后，正文高亮（覆盖行内标改、左右分栏、上下对照三种视图）与右侧卡片同步退为浅灰底印记，既保留“此处已改过并确认”的记录，又让视线聚焦在剩余未审或需修改的彩色高亮上；点顶栏「💾 保存」即可将全部审阅状态与意见写回同一份 HTML 文件，无需另行导出 Markdown，直接交给 AI 读取或发给合作者查看。
+- **已接受浅灰印记 + 即时自动暂存与绑定后自动写回**：每张旁注卡片支持点击「✓ 接受」或「✎ 需修改」并直接写下修改意见。标记「✓ 接受」后，正文高亮（覆盖行内标改、左右分栏、上下对照三种视图）与右侧卡片同步退为浅灰底印记，保留「此处已改过并确认」的记录，让视线留在剩余未审或需修改的彩色高亮上。每次点选和批注都会立即暂存到浏览器本地；在 Chrome / Edge / Arc / Brave 中首次点击顶栏「绑定自动写回」选定当前 `.html` 文件后，后续改动会自动静默写回同一份文件（Safari / Firefox 可点「导出审阅文件」），无需另行导出 Markdown，直接交给 AI 读取或发给合作者查看。
 - **多轮审阅继承与 AI 直接读取**：提供 `--read-review <已保存.html>` 提取 JSON 审阅摘要（明确区分已接受锁定项与需修改意见），并提供 `--prev-review <上一轮.html>` 在下一轮生成新 Diff 时延续上一轮的已接受浅灰印记与批注；配合页面刷新持久化（macOS 可加 `--reload-tab` 自动原地刷新已打开的 Chrome / Safari / Arc / Brave 同路径标签页），AI 改完重生成后无需重新定位。
-- **AI 改稿审校 + 工作协作交接双适用**：既可结合 Git 追踪多轮改稿历史，也支持不依赖 Git 直接对比任意两份文件。输出完全自包含的单文件 `.html`，发给合作者、导师、编辑或同事后无需安装任何软件，浏览器双击即可看到正文改动、修改理由与统一评审意见。
+- **个人审校与团队协作皆适用**：既可结合 Git 追踪多轮改稿历史，也支持不依赖 Git 直接对比任意两份文件。输出完全自包含的单文件 `.html`，发给合作者、导师、编辑或同事后无需安装任何软件，浏览器双击即可看到正文改动、修改理由与统一评审意见。
 - **连续手稿排版与三视图切换**：支持「行内标改」「左右分栏」「上下对照」三种正文视图，保持连续手稿阅读体验；精确高亮发生增删改的字词句（同节纯移位段落不标亮），删除统一采用红色删除线，修改前与修改后配对使用同色荧光底色。
-- **6 色冷暖交替荧光序列 + 顶栏一体化筛选**：采用高色差冷暖交替 6 色序列（荧光黄 → 荧光青蓝 → 荧光玫粉 → 荧光绿 → 荧光橙 → 荧光紫）；桌面与横屏平板端将旁注搜索、修改阶段/批次筛选与「文章顺序 / 修改脉络 / 修改时间」视角切换整合在单行顶栏，释放右侧旁注栏完整阅读高度。
-- **大段增删与跨节移位的去向/由来双向跳转**：大段删除明确告知「整段删除（不再保留）」或「已移入某节」，大段新增明确告知「全新撰写」或「由某节移入」；配置 `jumpToNote` 后支持一键直达目标位置核实，并自动弹出浮动「↩ 返回原处」按钮随时跳回。
-- **工具与内容完全解耦 + 内置质检**：脚本与模板不包含任何具体文章内容；内置 `--strict` 旁注质检，自动排查重复理由、断链跳转、缺失去向/由来说明以及 `rule-general-edit` 兜底卡片。
+- **6 色冷暖交替荧光旁注 + 顶栏一体化筛选**：采用高色差冷暖交替 6 色序列（荧光黄 → 荧光青蓝 → 荧光玫粉 → 荧光绿 → 荧光橙 → 荧光紫）；桌面与横屏平板端将旁注搜索、修改阶段/批次筛选与「文章顺序 / 修改脉络 / 修改时间」视角切换整合在单行顶栏，释放右侧旁注栏完整阅读高度。
+- **大段增删与跨节移位的去向/由来双向跳转**：大段删除明确告知「整段删除（不再保留）」或「已移入某节」，大段新增明确告知「全新撰写」或「由某节移入」；配置 `jumpToNote` / `jumpToNotes` 后支持一键直达目标位置核实，并自动弹出浮动「↩ 返回原处」按钮随时跳回。
+- **工具与内容完全解耦 + 内置质检 + 静默版本提醒**：脚本与模板不包含任何具体文章内容；内置 `--strict` 旁注质检，自动排查重复理由、断链跳转、缺失去向/由来说明以及 `rule-general-edit` 兜底卡片；支持非阻塞、零隐私上传的版本更新检查（24 小时节流，离线静默跳过，可随时关闭）。
 
 ## 给 AI Agent 一键配置（推荐）
 
-本仓库已开启 GitHub Template（可直接点击主页 **Use this template** 复用），并在根目录内置面向 AI Agent 的标准操作协议 [`SKILL.md`](SKILL.md)。无需手动研究 CLI 参数，只需把下面的提示词与仓库链接直接发给你的 AI Agent（Antigravity / Claude Code / Cursor / Codex 等）：
+本仓库已开启 GitHub Template（可直接点击主页 **Use this template** 复用），并在根目录内置面向 AI Agent 的标准操作协议 [`SKILL.md`](SKILL.md)。无需手动研究 CLI 参数，只需把下面的提示词与仓库链接直接发给你的 AI Agent（Antigravity / Claude Code / Cursor / Codex / WorkBuddy / CodeBuddy / Trae 等）：
 
-> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库）。以后每次对我改写或润色各类文档（包括 Word `.docx`/`.doc`、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 `--list-sections` 核对章节 ID，再严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 `--reload-tab` 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并点击「💾 保存」后，请用 `--read-review` 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 `--prev-review` 继承审阅状态自动重生成新一轮审校页。
+> 请阅读 `https://github.com/eunofield/ai-doc-diff` 中的 `SKILL.md`，在本机独立工具目录克隆并配置好 `ai-doc-diff`（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word `.docx`/`.doc`、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 `--list-sections` 核对章节 ID，再严格按 `SKILL.md` 的格式生成 `notes.json`（及可选 `rules.json`），运行 `--strict` 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 `--reload-tab` 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并同步写回同一份 HTML 后，请用 `--read-review` 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 `--prev-review` 继承审阅状态自动重生成新一轮审校页。后续如收到新版本提醒，请按 `SKILL.md` 的更新流程升级工具并重读最新说明。
 
 ## 配置后的日常使用指南（按场景发指令）
 
@@ -46,8 +47,26 @@
    > 请用 `ai-doc-diff` 把《文件名》从上次定稿节点到当前最新草稿的累计改动生成一份审校页，按修订轮次与修改脉络整理好。
 3. **两份文件协作交接（不依赖 Git）**
    > 请用 `ai-doc-diff` 对比《原稿.docx》和《新稿.docx》，为主要改动写清修改理由和跨节脉络，输出单个 HTML 文件方便我发给同事/导师审阅。
-4. **读取已保存 HTML 意见、进入下一轮修改**
-   > 我已经在审校页里标记了「✓ 接受」和「✎ 需修改」意见并保存了 HTML，请用 `--read-review` 读取这份审校页，保留已接受段落不变、只按需修改意见继续修改，并用 `--prev-review` 生成新一轮审校页。
+4. **读取已同步 HTML 意见、进入下一轮修改**
+   > 我已经在审校页里标记了「✓ 接受」和「✎ 需修改」意见并写回了 HTML，请用 `--read-review` 读取这份审校页，保留已接受段落不变、只按需修改意见继续修改，并用 `--prev-review` 生成新一轮审校页。
+
+## 版本查看与更新
+
+- **在 HTML 审校面板中**：左侧栏常驻显示当前版本号与「检查更新」按钮，随时可手动核对是否为最新；检测到新版本时会在左下角弹出非阻塞提示卡片，点击**「复制给 AI 助手更新」**即可复制一条完整指令，发给你的 AI 助手完成升级并同步最新 `SKILL.md`。卡片支持「忽略此版本」与「不再提醒」。
+- **在命令行中**：
+  ```bash
+  # 查看当前版本
+  python3 generate_diff.py --version
+
+  # 立即手动检查线上最新版本（忽略 24 小时缓存）
+  python3 generate_diff.py --check-update
+
+  # 在 ai-doc-diff 独立工具目录中安全执行 git pull --ff-only（不触碰文章目录）
+  python3 generate_diff.py --upgrade
+
+  # 关闭本次 CLI 与生成 HTML 中的静默更新检查（也可设环境变量 AI_DOC_DIFF_NO_UPDATE_CHECK=1）
+  python3 generate_diff.py --old a.md --new b.md --no-update-check -o review.html
+  ```
 
 ## 快速开始
 
@@ -81,10 +100,10 @@ python3 generate_diff.py \
   -o examples/demo_review.html
 ```
 
-### 3. 读取已保存 HTML 的审阅意见并进入下一轮
+### 3. 读取已同步 HTML 的审阅意见并进入下一轮
 
 ```bash
-# 读取用户在审校页点击「💾 保存」后的审阅摘要（供 AI Agent 直接解析）
+# 读取用户在审校页同步写回后的审阅摘要（供 AI Agent 直接解析）
 python3 generate_diff.py --read-review review.html
 
 # 生成新一轮审校页，继承上一轮的「✓ 接受」浅灰印记与批注（macOS 可加 --reload-tab 自动原地刷新已打开标签页）
@@ -116,7 +135,7 @@ python3 generate_diff.py \
 完整字段表、`section` 编号映射与 `--strict` 质检清单见 [`SKILL.md`](SKILL.md)，可复用规则示例见 [`examples/sample_rules.json`](examples/sample_rules.json)。生成高质量审校面板时，建议遵循以下四条旁注规范：
 
 1. **两层分离（局部旁注 vs. 脉络总述）**：单张旁注卡片只聚焦说明**本处本身**改了什么、为何改，不塞入全局背景；跨章节的完整修改脉络通过 `threadSummary` 提供整合性总述。
-2. **明确大段增删与移位的去向/由来**：凡涉及整段删除（`kind: "del"`）、整段新增（`kind: "ins"`）或跨节移位（`kind: "move"`），务必填写 `provenance`（如 `"整段删除（不再保留）"`、`"全新撰写"`、`"已移入第二节"`、`"由第一节移入"`），移位双方互填 `jumpToNote` 以启用双向核验与「↩ 返回原处」。
+2. **明确大段增删与移位的去向/由来**：凡涉及整段删除（`kind: "del"`）、整段新增（`kind: "ins"`）或跨节移位（`kind: "move"`），务必填写 `provenance`（如 `"整段删除（不再保留）"`、`"全新撰写"`、`"已移入第二节"`、`"由第一节移入"`），移位双方互填 `jumpToNote` 或 `jumpToNotes` 以启用双向核验与「↩ 返回原处」。
 3. **杜绝笼统兜底与重复卡片**：避免使用 `rule-general-edit` 兜底卡片，不同旁注的 `reason` 不应完全重复；跨段同类的机械修改可通过 `--rules` 具名 `ruleId` 合并为共享卡片并归入同一 `thread`。
 4. **语言统一且直达意图**：正文同屏已可见具体字面增删，旁注聚焦修改意图、动机与理由，文案统一使用中文。
 
@@ -144,10 +163,12 @@ python3 generate_diff.py \
 
 ## 目录结构
 
-- `SKILL.md`：面向 AI Agent 的一键配置、工作流与 `--notes` / `--rules` / `--read-review` / `--prev-review` 完整协议
-- `generate_diff.py`：核心 CLI 生成脚本（支持多格式对照、Git 区间、`--list-sections`、`--strict` 质检、`--read-review`、`--prev-review` 与 macOS 可选 `--reload-tab`）
-- `template.html`：单文件前端模板（连续手稿三视图、6 色原子意图荧光、单行顶栏筛选、已接受浅灰印记、单文件 HTML 自保存与双向跳转引擎）
-- `docs/`：静态项目主页与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）
+- `VERSION` / `CHANGELOG.md`：语义化版本号单一来源与历史变更日志
+- `SKILL.md`：面向 AI Agent 的一键配置、工作流、版本升级与 `--notes` / `--rules` / `--read-review` / `--prev-review` 完整协议
+- `generate_diff.py`：核心 CLI 生成脚本（支持多格式对照、Git 区间、`--list-sections`、`--strict` 质检、`--read-review`、`--prev-review`、`--reload-tab`、`--version`、`--check-update` 与 `--upgrade`）
+- `template.html`：单文件前端模板（连续手稿三视图、6 色荧光旁注、单行顶栏筛选、已接受浅灰印记、绑定后自动静默写回、双向跳转与静默更新提醒）
+- `scripts/bump_version.py`：阶段性发版时的版本号一键同步脚本
+- `docs/`：静态项目主页、静态版本清单（`version.json`）与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）
 - `examples/`：完整脱敏示例（含主示例 `sample_*.md`/`.json`/`demo_review.html`，以及 `business/` Word 方案与 `academic/` LaTeX 论文示例源码）
 - `tests/`：`smoke_test.py` 与 `test_formats.py` 标准库回归测试集
 - `LICENSE`：MIT 开源协议
