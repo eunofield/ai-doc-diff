@@ -3907,106 +3907,139 @@ mark.body-search-kw-active {
   }
   /* AI Handoff Modal & All-Accepted Nudge Banner */
   #ai-ready-banner {
-    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
-    z-index: 940; display: none; align-items: center; gap: 12px;
+    position: fixed; right: 24px; bottom: 24px;
+    z-index: 1080; display: none; align-items: center; gap: 12px;
     padding: 10px 14px 10px 16px; border-radius: 999px;
-    background: var(--card, #ffffff); color: var(--text, #1f2328);
-    border: 1px solid rgba(26, 127, 55, 0.35);
-    box-shadow: 0 10px 28px rgba(0,0,0,0.14);
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--ins-fg);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.18);
     font-size: 13px; max-width: calc(100vw - 32px);
+    transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   #ai-ready-banner.is-open { display: flex; }
-  #ai-ready-banner .ai-ready-dot {
-    width: 8px; height: 8px; border-radius: 50%; background: #1a7f37; flex: 0 0 auto;
-  }
   #ai-ready-banner .ai-ready-act {
     border: 0; border-radius: 999px; padding: 5px 12px; cursor: pointer;
-    font-size: 12.5px; font-weight: 600; background: #1a7f37; color: #fff;
+    font-size: 12.5px; font-weight: 600; background: var(--ins-fg); color: var(--surface);
     white-space: nowrap;
+    transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  #ai-ready-banner .ai-ready-act:hover { filter: brightness(1.06); }
+  #ai-ready-banner .ai-ready-act:hover { opacity: 0.9; }
   #ai-ready-banner .ai-ready-close {
-    border: 0; background: transparent; color: var(--muted, #656d76);
+    border: 0; background: transparent; color: var(--muted);
     font-size: 15px; line-height: 1; cursor: pointer; padding: 2px 4px;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  #ai-ready-banner .ai-ready-close:hover { color: var(--text); }
   #ai-handoff-backdrop {
     position: fixed; inset: 0; z-index: 1200; display: none;
     align-items: center; justify-content: center; padding: 20px;
-    background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(2px);
+    background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(2px);
   }
   #ai-handoff-backdrop.is-open { display: flex; }
   #ai-handoff-modal {
     width: 100%; max-width: 720px; max-height: 88vh; overflow-y: auto;
-    background: var(--card, #ffffff); color: var(--text, #1f2328);
-    border: 1px solid var(--border, #d0d7de); border-radius: 14px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.24); padding: 20px 22px;
+    background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 14px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.28); padding: 20px 22px;
   }
   .ai-handoff-head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
     margin-bottom: 10px;
   }
-  .ai-handoff-title { margin: 0; font-size: 17px; font-weight: 700; }
-  .ai-handoff-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted, #57606a); }
+  .ai-handoff-title { margin: 0; font-size: 17px; font-weight: 700; color: var(--text); }
+  .ai-handoff-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
   .ai-handoff-close {
-    border: 1px solid var(--border, #d0d7de); background: transparent;
-    color: var(--text, #1f2328); border-radius: 8px; padding: 4px 10px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--text); border-radius: 8px; padding: 4px 10px;
     font-size: 13px; cursor: pointer; flex: 0 0 auto;
+    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .ai-handoff-close:hover { background: var(--surface-2); }
   .ai-handoff-status {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
-    padding: 8px 12px; border-radius: 8px; margin-bottom: 14px;
-    background: var(--surface, #f6f8fa); border: 1px solid var(--border, #d0d7de);
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+    padding: 8px 12px; border-radius: 8px; margin-bottom: 12px;
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 12.5px; color: var(--text);
+  }
+  .ai-handoff-status .ai-handoff-pending-note { color: var(--muted); }
+  .ai-handoff-unsaved {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; border-radius: 8px; margin-bottom: 12px;
+    background: var(--del-bg); color: var(--del-fg);
+    border: 1px solid var(--del-fg);
     font-size: 12.5px;
   }
+  .ai-handoff-save-btn {
+    border: 1px solid var(--del-fg); background: var(--surface); color: var(--del-fg);
+    border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ai-handoff-save-btn:hover { opacity: 0.9; }
   .ai-handoff-cards { display: flex; flex-direction: column; gap: 12px; }
   .ai-handoff-card {
-    border: 1px solid var(--border, #d0d7de); border-radius: 10px;
-    padding: 12px 14px; background: var(--bg, #ffffff);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; background: var(--bg);
+    transition: border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ai-handoff-card.is-rec {
-    border-color: var(--accent, #0969da);
-    box-shadow: 0 0 0 1px rgba(9, 105, 218, 0.18);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--badge-bg);
   }
   .ai-handoff-card-top {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
     margin-bottom: 6px;
   }
   .ai-handoff-card-title {
-    font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--text);
   }
   .ai-handoff-badge {
     display: none; font-size: 11px; font-weight: 600; padding: 2px 7px;
-    border-radius: 999px; background: rgba(9, 105, 218, 0.12); color: var(--accent, #0969da);
+    border-radius: 999px; background: var(--badge-bg); color: var(--badge-fg);
   }
   .ai-handoff-card.is-rec .ai-handoff-badge { display: inline-block; }
   .ai-handoff-card-desc {
-    margin: 0 0 8px; font-size: 12px; color: var(--muted, #57606a);
+    margin: 0 0 8px; font-size: 12px; color: var(--muted);
   }
   .ai-handoff-prompt {
     margin: 0; padding: 9px 11px; border-radius: 7px;
-    background: var(--surface, #f6f8fa); border: 1px solid var(--border, #d0d7de);
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-size: 12px; line-height: 1.55; white-space: pre-wrap; word-break: break-word;
     user-select: all;
   }
   .ai-handoff-copy-btn {
-    border: 1px solid var(--border, #d0d7de); background: var(--card, #ffffff);
-    color: var(--text, #1f2328); border-radius: 7px; padding: 4px 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); border-radius: 7px; padding: 4px 10px;
     font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .ai-handoff-copy-btn:hover { background: var(--surface-2); }
   .ai-handoff-card.is-rec .ai-handoff-copy-btn {
-    background: var(--accent, #0969da); border-color: var(--accent, #0969da); color: #fff;
+    background: var(--accent); border-color: var(--accent); color: #fff;
   }
   .ai-handoff-copy-btn.is-copied {
-    background: #1a7f37 !important; border-color: #1a7f37 !important; color: #fff !important;
+    background: var(--ins-fg) !important; border-color: var(--ins-fg) !important; color: var(--surface) !important;
   }
+  .ai-handoff-init-details summary {
+    cursor: pointer; font-size: 12.5px; color: var(--muted);
+    padding: 6px 2px; list-style-position: inside;
+  }
+  .ai-handoff-init-details summary:hover { color: var(--text); }
+  .ai-handoff-init-details[open] summary { margin-bottom: 8px; }
   .ai-handoff-guide {
     margin-top: 14px; padding: 11px 14px; border-radius: 9px;
-    background: var(--surface, #f6f8fa); border: 1px solid var(--border, #d0d7de);
-    font-size: 12.5px; line-height: 1.6; color: var(--muted, #57606a);
+    background: var(--surface-2); border: 1px solid var(--border);
+    font-size: 12.5px; line-height: 1.6; color: var(--muted);
   }
-  .ai-handoff-guide strong { color: var(--text, #1f2328); }
+  .ai-handoff-guide strong { color: var(--text); }
   .ai-handoff-guide ol { margin: 6px 0 0; padding-left: 18px; }
+  @media (prefers-reduced-motion: reduce) {
+    #ai-ready-banner, #ai-ready-banner .ai-ready-act, #ai-ready-banner .ai-ready-close,
+    .ai-handoff-close, .ai-handoff-save-btn, .ai-handoff-card, .ai-handoff-copy-btn {
+      transition: none !important;
+    }
+  }
   @media print { .ai-update-banner, .ai-ver-check-btn, .ai-ver-status, .mn-batch-toggle-btn, .mn-batch-cb, .mn-tg-select-btn, #mn-batch-bar, .mn-mod-bar, #ai-ready-banner, #ai-handoff-backdrop, #btn-ai-handoff { display: none !important; } }
 </style>
 <script>
@@ -4169,7 +4202,6 @@ window.MathJax = {
 </script>
 
 <div id="ai-ready-banner" role="status" aria-live="polite">
-  <span class="ai-ready-dot" aria-hidden="true"></span>
   <span id="ai-ready-text">本轮所有审阅项均已标记「接受」，可以存为阶段快照并推进对照基点。</span>
   <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令</button>
   <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
@@ -4180,15 +4212,19 @@ window.MathJax = {
     <div class="ai-handoff-head">
       <div>
         <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI · 协作指令与版本存档指南</h2>
-        <p class="ai-handoff-sub">审阅完成后，直接复制下方对应指令发给你的 AI 助手即可无缝衔接下一轮。</p>
+        <p class="ai-handoff-sub">审阅结束后，按当前进度复制下方对应指令发给 AI 助手即可。</p>
       </div>
       <button type="button" class="ai-handoff-close" id="ai-handoff-close">关闭 ✕</button>
     </div>
     <div class="ai-handoff-status" id="ai-handoff-status">正在统计当前审阅进度…</div>
+    <div class="ai-handoff-unsaved" id="ai-handoff-unsaved" style="display:none;" role="alert">
+      <span>你有尚未写回当前文件的批注，请先保存再复制指令，否则 AI 会读到旧版本。</span>
+      <button type="button" class="ai-handoff-save-btn" id="ai-handoff-save-btn">立即保存到当前文件</button>
+    </div>
     <div class="ai-handoff-cards">
       <div class="ai-handoff-card" id="ai-handoff-card-revise">
         <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">1. 继续下一轮修改 <span class="ai-handoff-badge">当前推荐</span></span>
+          <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前推荐</span></span>
           <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-revise">📋 一键复制</button>
         </div>
         <p class="ai-handoff-card-desc">当页面中还有「✎ 需修改」批注时使用：让 AI 自动读取你的全部批注、锁定已接受段落并继续精修。</p>
@@ -4196,26 +4232,29 @@ window.MathJax = {
       </div>
       <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
         <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">2. 阶段定稿 · 存快照并推进对照基点 <span class="ai-handoff-badge">当前推荐</span></span>
+          <span class="ai-handoff-card-title">阶段定稿 · 存快照并推进对照基点 <span class="ai-handoff-badge">当前推荐</span></span>
           <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
         </div>
         <p class="ai-handoff-card-desc">当本轮修改全部满意时使用：让 AI 帮你在本地存一份阶段快照，并将下一轮的对照基点推进到这里，以后只看新增改动。</p>
         <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
       </div>
-      <div class="ai-handoff-card" id="ai-handoff-card-init">
-        <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">3. 首次开启本地版本存档</span>
-          <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+      <details class="ai-handoff-init-details" id="ai-handoff-init-details" open>
+        <summary id="ai-handoff-init-summary">首次开启本地版本存档（通常无需重复开启）</summary>
+        <div class="ai-handoff-card" id="ai-handoff-card-init">
+          <div class="ai-handoff-card-top">
+            <span class="ai-handoff-card-title">首次开启本地版本存档</span>
+            <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+          </div>
+          <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 帮你无感配置本地版本存档（不会上传任何内容）。</p>
+          <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
         </div>
-        <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 帮你无感配置本地版本存档（不会上传任何内容）。</p>
-        <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
-      </div>
+      </details>
     </div>
     <div class="ai-handoff-guide">
       <strong>三步理解「阶段快照」与「对照基点」：</strong>
       <ol>
         <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「开启自动保存」后批注会自动写回本文件。</li>
-        <li><strong>阶段存快照</strong>：一轮审阅全部确认后，复制上方第 2 条指令发给 AI，它会在本地保存一份可随时回退的阶段快照。</li>
+        <li><strong>阶段存快照</strong>：一轮审阅全部确认后，复制上方「阶段定稿」指令发给 AI，它会在本地保存一份可随时回退的阶段快照。</li>
         <li><strong>轻装下一轮</strong>：下次改稿时，对照基点会从这份快照重新起算，不再重复显示早已定稿的旧改动。</li>
       </ol>
     </div>
@@ -4892,6 +4931,9 @@ updateProg();
   const supportsDirectWriteBack = typeof window.showSaveFilePicker === 'function';
 
   function updateSaveBtnUI() {
+    if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
+      setTimeout(() => window.__AI_DOC_DIFF_SYNC_HANDOFF__(), 0);
+    }
     const btn = document.getElementById('btn-save-review');
     if (!btn) return;
     btn.classList.toggle('has-unsaved', hasUnsavedReview && !reviewFileHandle);
@@ -8127,6 +8169,8 @@ updateProg();
     });
     return { total, approved, revise, pending: Math.max(0, total - approved - revise) };
   };
+  window.__AI_DOC_DIFF_HAS_UNSAVED__ = function() { return !!hasUnsavedReview; };
+  window.__AI_DOC_DIFF_SAVE_NOW__ = function() { return saveReviewHtml(); };
   if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
     window.__AI_DOC_DIFF_SYNC_HANDOFF__();
   }
@@ -8626,11 +8670,15 @@ updateProg();
   const backdrop = document.getElementById('ai-handoff-backdrop');
   const btnClose = document.getElementById('ai-handoff-close');
   const statusEl = document.getElementById('ai-handoff-status');
+  const unsavedEl = document.getElementById('ai-handoff-unsaved');
+  const saveNowBtn = document.getElementById('ai-handoff-save-btn');
   const promptReviseEl = document.getElementById('ai-prompt-revise');
   const promptCheckpointEl = document.getElementById('ai-prompt-checkpoint');
   const promptInitEl = document.getElementById('ai-prompt-init');
   const cardRevise = document.getElementById('ai-handoff-card-revise');
   const cardCheckpoint = document.getElementById('ai-handoff-card-checkpoint');
+  const initDetails = document.getElementById('ai-handoff-init-details');
+  const initSummary = document.getElementById('ai-handoff-init-summary');
   const readyBanner = document.getElementById('ai-ready-banner');
   const readyCopyBtn = document.getElementById('ai-ready-copy-btn');
   const readyCloseBtn = document.getElementById('ai-ready-close');
@@ -8643,6 +8691,16 @@ updateProg();
   } catch (_) {}
 
   let readyBannerDismissed = false;
+  if (initDetails && initSummary) {
+    if (docCtx.isGitMode) {
+      initDetails.open = false;
+      initSummary.style.display = '';
+      initSummary.textContent = '当前文稿已启用本地版本存档，通常无需重复开启（点击展开说明）';
+    } else {
+      initDetails.open = true;
+      initSummary.style.display = 'none';
+    }
+  }
 
   function getReviewPathLabel() {
     return docCtx.reviewFilePath || docCtx.reviewFileName || '当前审阅 HTML 文件';
@@ -8659,6 +8717,10 @@ updateProg();
     return { total: 0, approved: 0, revise: 0, pending: 0 };
   }
 
+  function hasUnsaved() {
+    return typeof window.__AI_DOC_DIFF_HAS_UNSAVED__ === 'function' && !!window.__AI_DOC_DIFF_HAS_UNSAVED__();
+  }
+
   function buildPrompts(stats) {
     const reviewPath = getReviewPathLabel();
     const targetFile = getTargetFileLabel();
@@ -8667,7 +8729,7 @@ updateProg();
       reviewPath,
       '',
       '请按以下要求处理：',
-      '1. 使用 --read-review 读取我标记的「需修改」条目、批量修改意见与保留批注；',
+      '1. 使用 --read-review 读取我标记的「需修改」条目、批量修改意见与单条批注；',
       '2. 已标记「接受」的段落保持锁定，不要回改；',
       '3. 按批注修订文稿（' + targetFile + '）后，立即重新生成并覆盖这份审阅页面（保留已有审阅进度）。'
     ].join('\n');
@@ -8697,15 +8759,22 @@ updateProg();
     if (promptInitEl) promptInitEl.textContent = prompts.initText;
 
     if (statusEl) {
-      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）';
+      let extra = '';
+      if (stats.total > 0 && stats.revise === 0 && stats.pending > 0) {
+        extra = '<span class="ai-handoff-pending-note"> · 尚有 ' + stats.pending + ' 项待审阅，确认后再存阶段快照</span>';
+      }
+      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
     }
 
-    const recRevise = stats.revise > 0;
-    const recCheckpoint = stats.total > 0 && stats.revise === 0;
-    if (cardRevise) cardRevise.classList.toggle('is-rec', recRevise);
-    if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', recCheckpoint);
+    if (unsavedEl) {
+      unsavedEl.style.display = hasUnsaved() ? 'flex' : 'none';
+    }
 
     const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
+    const recRevise = stats.revise > 0;
+    const recCheckpoint = allAccepted;
+    if (cardRevise) cardRevise.classList.toggle('is-rec', recRevise);
+    if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', recCheckpoint);
     if (readyBanner) {
       readyBanner.classList.toggle('is-open', allAccepted && !readyBannerDismissed);
     }
@@ -8754,6 +8823,14 @@ updateProg();
 
   btnOpen.addEventListener('click', openModal);
   if (btnClose) btnClose.addEventListener('click', closeModal);
+  if (saveNowBtn) {
+    saveNowBtn.addEventListener('click', async () => {
+      if (typeof window.__AI_DOC_DIFF_SAVE_NOW__ === 'function') {
+        await window.__AI_DOC_DIFF_SAVE_NOW__();
+      }
+      syncHandoffUI();
+    });
+  }
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeModal(); });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && backdrop.classList.contains('is-open')) closeModal();

@@ -453,6 +453,16 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn('id="btn-ai-handoff"', html)
             self.assertIn('id="ai-ready-banner"', html)
             self.assertIn('id="ai-handoff-modal"', html)
+            self.assertIn('id="ai-handoff-unsaved"', html)
+            self.assertIn('id="ai-handoff-save-btn"', html)
+            self.assertIn('id="ai-handoff-init-details"', html)
+            handoff_css_m = re.search(
+                r'/\* AI Handoff Modal & All-Accepted Nudge Banner \*/(.*?)@media print',
+                html,
+                re.S,
+            )
+            self.assertIsNotNone(handoff_css_m)
+            self.assertNotIn("var(--card", handoff_css_m.group(1))
             self.assertIn('id="doc-context-data"', html)
             self.assertNotIn("{{DOC_CONTEXT_JSON}}", html)
             m = re.search(
