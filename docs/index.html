@@ -6,7 +6,7 @@
   <title>AI Doc Diff：让 AI 改过的每一处文字都清晰可核</title>
   <meta name="description" content="免费开源、无需懂电脑技术：把修改前后的 Word、纯文本、网页、PDF 等文稿变成一个双击就能打开的审校网页，左看正文改动、右看修改理由，意见自动写回同一份网页。">
   <meta property="og:title" content="AI Doc Diff · Eunofield">
-  <meta property="og:description" content="左文右注、彩色高亮、已接受自动变浅灰、修改意见直接存回同一份网页，发给 AI 继续改或发给同事查看都方便。">
+  <meta property="og:description" content="左文右注、彩色高亮、已接受自动变浅灰、修改意见自动写回同一份网页，发给 AI 继续改或发给同事查看都方便。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://diff.eunofield.com">
   <link rel="canonical" href="https://diff.eunofield.com/">
@@ -88,7 +88,7 @@
                   <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="1" data-i18n="wb_btn_revise">✎ 需修改</button>
                 </div>
                 <div class="wb-memo" data-wb-memo="1">
-                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后交给 AI 读取…">
+                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，自动同步后交给 AI 读取…">
                 </div>
               </div>
 
@@ -103,7 +103,7 @@
                   <button type="button" class="wb-act" data-wb-act="revise" data-wb-target="2" data-i18n="wb_btn_revise">✎ 需修改</button>
                 </div>
                 <div class="wb-memo" data-wb-memo="2">
-                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，保存后交给 AI 读取…">
+                  <input type="text" class="wb-memo-input" value="" data-i18n-placeholder="wb_memo_ph" placeholder="写下修改意见，自动同步后交给 AI 读取…">
                 </div>
               </div>
             </div>
@@ -205,7 +205,7 @@
               <button type="button" class="scenario-tab is-active" role="tab" aria-selected="true" data-scenario="0" data-i18n="use1_tab">改完稿出审校页</button>
               <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="1" data-i18n="use2_tab">看多轮累计改动</button>
               <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="2" data-i18n="use3_tab">对比两份文件</button>
-              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="3" data-i18n="use4_tab">按保存的意见续改</button>
+              <button type="button" class="scenario-tab" role="tab" aria-selected="false" data-scenario="3" data-i18n="use4_tab">按网页里的意见续改</button>
             </div>
           </div>
           <div class="scenario-panel">
