@@ -169,3 +169,17 @@ python3 tests/smoke_test.py
   2. Re-read `<tool_dir>/SKILL.md` and `<tool_dir>/CHANGELOG.md` so any new CLI flags, schema fields, or workflow changes take effect immediately in subsequent runs.
 - Pass `--no-update-check` (or set `AI_DOC_DIFF_NO_UPDATE_CHECK=1`) if the user prefers completely offline runs without background version checks.
 - **Visual Figure & Image Rendering**: LaTeX vector graphics (`tikzpicture` / `pgfpicture` / `circuitikz` inside `figure`/`table`) and local images (`\includegraphics` in LaTeX, `![alt](path)` in Markdown; PNG/JPG/WebP/GIF/SVG/PDF) are automatically rendered and embedded as base64 data URIs inside the standalone HTML (with side-by-side `修改前` vs `修改后` visual diff when a figure changes, and disk caching). Pass `--no-render-figures` to disable figure rendering and show lightweight text placeholders instead.
+
+### Version Checkpointing & Baseline Progression (Silent Git / Snapshot Protocol)
+Most writers and researchers do not know `git` or `commit`, yet without periodic snapshots the diff baseline grows stale and forces them to re-review already-settled passages. AI assistants using `ai-doc-diff` should manage version checkpointing **silently in the background** using plain writing terminology:
+
+1. **Plain-Language Terminology Rule**: When talking to non-technical users, use everyday writing terms—`本地版本存档` (local version archiving), `阶段快照` (stage snapshot), and `推进对照基点` (advance the diff baseline)—instead of exposing jargon like `git`, `commit`, `HEAD`, or commit SHAs (unless the user explicitly asks for technical details).
+2. **First-Time Intake Check**: Before the first substantive revision in a manuscript folder, check whether a `.git` directory exists in the folder (or its parent project root):
+   - **If `.git` already exists**: Note the current snapshot as the starting baseline and proceed normally.
+   - **If no `.git` exists**: Briefly ask the user once in plain language whether they would like you to turn on automatic **本地版本存档** so every finalized round can be saved as a restorable **阶段快照** and future diffs only show newly edited passages.
+   - **If the user agrees**: Initialize a local Git repository in the manuscript folder, add a `.gitignore` excluding temporary review artifacts (`*_notes*.json`, `*_rules*.json`, `*diff*.html`, `.DS_Store`, `~$*`, `*.aux`, `*.log`, `*.out`, `*.synctex.gz`), and save the pre-edit manuscript as the initial snapshot (`初始基线快照`). **Never push to any remote repository** unless explicitly asked.
+   - **Non-Git Fallback** (e.g., a cloud-synced single Word/Markdown folder where `.git` is undesirable or declined): Copy a timestamped baseline into `.review-baselines/<stem>_<YYYYMMDD_HHMMSS><ext>` and compare rounds via `--old <baseline> --new <current>`.
+3. **Stage Checkpointing & Baseline Progression**: When the user confirms that a review round is finalized (for instance, by pasting the `阶段定稿 · 存快照并推进对照基点` prompt from the review HTML's `📋 发给 AI` modal):
+   - Verify all intended edits are saved in the manuscript file(s).
+   - Create a local **阶段快照** (`git add <manuscript files>` + `git commit -m "阶段定稿：<简短主题>"`, never pushing; or save a new timestamped copy into `.review-baselines/` in non-Git mode).
+   - Advance the next round's diff baseline to this new snapshot so subsequent review HTMLs only highlight new edits. Keep a brief note of the original starting baseline so you can still generate a cumulative full-history diff whenever the user wants to review the whole arc.

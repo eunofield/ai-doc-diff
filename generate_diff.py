@@ -3103,6 +3103,16 @@ def main() -> None:
         "ttlMs": UPDATE_CHECK_TTL_SECONDS * 1000,
     }
 
+    doc_context = {
+        "reviewFileName": args.out.name,
+        "reviewFilePath": str(args.out.resolve()),
+        "fileLabel": file_label,
+        "isGitMode": bool(args.repo and args.git_range),
+        "gitRange": args.git_range or "",
+        "changedCount": changed_count,
+        "totalCount": len(aligned),
+    }
+
     tpl = args.template.read_text(encoding="utf-8")
     out_html = (
         tpl.replace("{{TITLE}}", esc(title))
@@ -3112,6 +3122,7 @@ def main() -> None:
         .replace("{{TOTAL_COUNT}}", str(len(aligned)))
         .replace("{{APP_VERSION}}", esc(__version__))
         .replace("{{UPDATE_CONFIG_JSON}}", json.dumps(update_config, ensure_ascii=False).replace("</script", "<\\/script"))
+        .replace("{{DOC_CONTEXT_JSON}}", json.dumps(doc_context, ensure_ascii=False).replace("</script", "<\\/script"))
         .replace("{{NAV_ITEMS}}", nav_items)
         .replace("{{STORAGE_KEY_JSON}}", json.dumps(storage_key, ensure_ascii=False))
         .replace("{{MAIN_CONTENT}}", cards_html)

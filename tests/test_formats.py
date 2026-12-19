@@ -427,6 +427,45 @@ class MultiFormatTests(unittest.TestCase):
             html_off = gd.render_md_block("![示意图](diagram.svg)")
             self.assertNotIn("data:image/svg+xml;base64,", html_off)
 
+    def test_ai_handoff_modal_and_doc_context(self):
+        import re
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            old_md = tmp / "old.md"
+            new_md = tmp / "new.md"
+            out_html = tmp / "review.html"
+            old_md.write_text("# 第一节\n\n这是旧段落。\n", encoding="utf-8")
+            new_md.write_text("# 第一节\n\n这是新段落。\n", encoding="utf-8")
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "generate_diff.py"),
+                    "--old", str(old_md),
+                    "--new", str(new_md),
+                    "--out", str(out_html),
+                    "--no-update-check",
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            html = out_html.read_text(encoding="utf-8")
+            self.assertIn('id="btn-ai-handoff"', html)
+            self.assertIn('id="ai-ready-banner"', html)
+            self.assertIn('id="ai-handoff-modal"', html)
+            self.assertIn('id="doc-context-data"', html)
+            self.assertNotIn("{{DOC_CONTEXT_JSON}}", html)
+            m = re.search(
+                r'<script\s+id="doc-context-data"\s+type="application/json">\s*(.*?)\s*</script>',
+                html,
+                re.S,
+            )
+            self.assertIsNotNone(m)
+            ctx = json.loads(m.group(1))
+            self.assertEqual(ctx["reviewFileName"], "review.html")
+            self.assertFalse(ctx["isGitMode"])
+            self.assertGreaterEqual(ctx["totalCount"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()
