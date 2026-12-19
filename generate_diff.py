@@ -2720,6 +2720,37 @@ def extract_review_state(path: Path) -> Dict[str, object]:
     }
 
 
+def extract_embedded_json_list(path: Optional[Path], script_id: str, placeholder: str) -> List[Dict[str, object]]:
+    """从已有 HTML 审阅文件中提取内嵌的 JSON 列表（如 #margin-notes-data / #reusable-rules-data）。"""
+    if not path or not path.exists() or path.suffix.lower() not in {".html", ".htm"}:
+        return []
+    try:
+        raw = path.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    m = re.search(
+        rf'<script\s+id="{re.escape(script_id)}"\s+type="application/json">([\s\S]*?)</script>',
+        raw,
+        flags=re.IGNORECASE,
+    )
+    if not m:
+        return []
+    payload = m.group(1).strip()
+    if not payload or payload == placeholder:
+        return []
+    try:
+        data = json.loads(payload)
+    except json.JSONDecodeError:
+        return []
+    return [item for item in data if isinstance(item, dict)] if isinstance(data, list) else []
+
+
+def find_sidecar_notes_path(out_path: Path) -> Optional[Path]:
+    """探测输出 HTML 同路径的侧车批注文件（<name>.notes.json）。"""
+    sidecar = out_path.with_suffix(".notes.json")
+    return sidecar if sidecar.exists() and sidecar.is_file() else None
+
+
 def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
     """整理供 AI Agent 直接读取的审阅摘要（已接受锁定项 + 需修改意见 + 已审阅章节）。"""
     notes = state.get("notes") if isinstance(state.get("notes"), dict) else {}
@@ -2941,11 +2972,12 @@ def main() -> None:
         default="auto",
         help="文档格式（默认按后缀自动识别）",
     )
-    parser.add_argument("--notes", type=Path, help="可选：自定义修改旁批 JSON 文件")
-    parser.add_argument("--rules", type=Path, help="可选：全局可复用批注规则 JSON 文件")
+    parser.add_argument("--notes", type=Path, help="可选：自定义修改旁批 JSON 文件（省略时自动探测同路径 <out>.notes.json 或继承旧审阅 HTML 中的批注与脉络）")
+    parser.add_argument("--rules", type=Path, help="可选：全局可复用批注规则 JSON 文件（省略时自动继承旧审阅 HTML 中的规则）")
+    parser.add_argument("--clear-notes", action="store_true", help="显式清空旧审阅 HTML 中已有的精选批注、修改脉络与规则")
     parser.add_argument("--prev-review", type=Path, help="可选：继承上一轮已保存 HTML（或 JSON）中的审阅状态（接受/需修改与批注）")
     parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
-    parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复或断链时退出报错）")
+    parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复、断链或批注/脉络意外清空时退出报错）")
     parser.add_argument("--list-sections", action="store_true", help="仅以 JSON 输出对齐后的章节编号与标题（供生成 notes.json 前定位 section），不生成 HTML")
     parser.add_argument(
         "--reload-tab",
@@ -3043,8 +3075,52 @@ def main() -> None:
 
     title = args.title or default_title
     subtitle = args.subtitle or default_sub
-    notes = json.loads(args.notes.read_text(encoding="utf-8")) if args.notes else []
-    rules = json.loads(args.rules.read_text(encoding="utf-8")) if args.rules else []
+    prev_html_source: Optional[Path] = (
+        args.prev_review
+        if (args.prev_review and args.prev_review.exists() and args.prev_review.suffix.lower() in {".html", ".htm"})
+        else (args.out if (args.out and args.out.exists() and args.out.suffix.lower() in {".html", ".htm"}) else None)
+    )
+    prev_notes = extract_embedded_json_list(prev_html_source, "margin-notes-data", "{{MARGIN_NOTES_JSON}}")
+    prev_rules = extract_embedded_json_list(prev_html_source, "reusable-rules-data", "{{REUSABLE_RULES_JSON}}")
+    prev_threads = {str(n.get("thread")) for n in prev_notes if n.get("thread")}
+
+    if args.clear_notes:
+        notes = []
+        rules = []
+    else:
+        if args.notes:
+            notes = json.loads(args.notes.read_text(encoding="utf-8"))
+        else:
+            sidecar_notes = find_sidecar_notes_path(args.out) if args.out else None
+            if sidecar_notes:
+                notes = json.loads(sidecar_notes.read_text(encoding="utf-8"))
+                print(f"[notes] 自动加载侧车批注文件：{sidecar_notes}", file=sys.stderr)
+            elif prev_notes:
+                notes = prev_notes
+                print(
+                    f"[notes] 未传 --notes，已从旧审阅 HTML 自动继承 {len(prev_notes)} 条批注 / {len(prev_threads)} 条修改脉络（如需清空请加 --clear-notes）",
+                    file=sys.stderr,
+                )
+            else:
+                notes = []
+
+        if args.rules:
+            rules = json.loads(args.rules.read_text(encoding="utf-8"))
+        elif prev_rules:
+            rules = prev_rules
+            print(f"[rules] 未传 --rules，已从旧审阅 HTML 自动继承 {len(prev_rules)} 条全局规则", file=sys.stderr)
+        else:
+            rules = []
+
+    if prev_notes and not notes and not args.clear_notes:
+        warn_msg = (
+            f"旧审阅 HTML 原有 {len(prev_notes)} 条批注 / {len(prev_threads)} 条修改脉络，"
+            f"但本次生成结果为空（如需有意清空请显式传 --clear-notes）"
+        )
+        print(f"[WARNING] {warn_msg}", file=sys.stderr)
+        if args.strict:
+            sys.exit(f"Error: --strict 拦截到批注与修改脉络骤降为零：{warn_msg}")
+
     review_state = extract_review_state(args.prev_review) if args.prev_review else dict(DEFAULT_REVIEW_STATE)
 
     ref_map: Dict[str, str] = {}

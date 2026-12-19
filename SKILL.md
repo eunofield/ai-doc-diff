@@ -70,6 +70,8 @@ Follow this end-to-end workflow for every document revision task:
        -o <review_r2.html>
      ```
 
+   - **Sidecar notes & anti-regression safeguard**: Store `notes.json` alongside the output HTML as a sidecar file (`<output_stem>.notes.json`, e.g. `review.notes.json`) rather than in `/tmp/`. When `--notes` is omitted, `generate_diff.py` automatically probes `<out>.notes.json` first and otherwise carries over `#margin-notes-data` / `#reusable-rules-data` from `--prev-review` (or an existing `-o` HTML) so curated notes and threads are never silently wiped. Under `--strict`, dropping from non-empty notes to empty notes exits with an error unless `--clear-notes` is explicitly passed.
+
 ## 3. Supported Formats & How `section` IDs Are Assigned
 
 Prefer running `--list-sections` before writing `notes.json`. Behind the scenes, `generate_diff.py` normalizes documents via `load_document()` (pure Python 3.9+ stdlib for `.docx`, `.odt`, `.rtf`, `.html`, `.epub`, `.md`, `.tex`, `.rst`, `.adoc`, `.org`, `.txt`) and splits sections via `split_sections()`:

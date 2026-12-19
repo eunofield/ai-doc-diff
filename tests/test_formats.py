@@ -476,6 +476,134 @@ class MultiFormatTests(unittest.TestCase):
             self.assertFalse(ctx["isGitMode"])
             self.assertGreaterEqual(ctx["totalCount"], 1)
 
+    def test_notes_carryover_sidecar_and_strict_guard(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            v1 = tmp_dir / "v1.md"
+            v2 = tmp_dir / "v2.md"
+            v1.write_text("# Intro\n\nOriginal paragraph.\n", encoding="utf-8")
+            v2.write_text("# Intro\n\nUpdated paragraph.\n", encoding="utf-8")
+
+            sample_notes = [
+                {
+                    "id": "n-1",
+                    "section": "sec-1",
+                    "round": "精修",
+                    "kind": "mod",
+                    "title": "更新段落表述",
+                    "anchors": ["Updated paragraph"],
+                    "action": "将 Original paragraph 改为 Updated paragraph",
+                    "destination": "保留原位",
+                    "reason": "测试自动继承与防回退保护。",
+                    "thread": "t1",
+                    "threadLabel": "主线精修",
+                    "threadSummary": "测试修改脉络在刷新时的自动继承。",
+                }
+            ]
+            notes_file = tmp_dir / "initial_notes.json"
+            notes_file.write_text(json.dumps(sample_notes, ensure_ascii=False), encoding="utf-8")
+            out_html = tmp_dir / "review.html"
+
+            # 1) Initial build with explicit --notes
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "generate_diff.py"),
+                    "--old", str(v1),
+                    "--new", str(v2),
+                    "--notes", str(notes_file),
+                    "--strict",
+                    "--no-update-check",
+                    "-o", str(out_html),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn('"id": "n-1"', out_html.read_text(encoding="utf-8"))
+
+            # 2) Regenerate WITHOUT --notes (with --prev-review): auto-carries over notes & threads
+            res_carry = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "generate_diff.py"),
+                    "--old", str(v1),
+                    "--new", str(v2),
+                    "--prev-review", str(out_html),
+                    "--strict",
+                    "--no-update-check",
+                    "-o", str(out_html),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("1 curated notes, 1 threads", res_carry.stdout)
+            self.assertIn("自动继承 1 条批注", res_carry.stderr)
+
+            # 3) Sidecar <out>.notes.json takes precedence when --notes is omitted
+            sidecar = out_html.with_suffix(".notes.json")
+            sidecar_notes = [dict(sample_notes[0], id="n-sidecar", title="侧车批注")]
+            sidecar.write_text(json.dumps(sidecar_notes, ensure_ascii=False), encoding="utf-8")
+            res_sidecar = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "generate_diff.py"),
+                    "--old", str(v1),
+                    "--new", str(v2),
+                    "--prev-review", str(out_html),
+                    "--strict",
+                    "--no-update-check",
+                    "-o", str(out_html),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("自动加载侧车批注文件", res_sidecar.stderr)
+            self.assertIn('"id": "n-sidecar"', out_html.read_text(encoding="utf-8"))
+            sidecar.unlink()
+
+            # 4) Passing empty --notes over existing notes fails under --strict
+            empty_notes = tmp_dir / "empty.json"
+            empty_notes.write_text("[]", encoding="utf-8")
+            res_block = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "generate_diff.py"),
+                    "--old", str(v1),
+                    "--new", str(v2),
+                    "--notes", str(empty_notes),
+                    "--prev-review", str(out_html),
+                    "--strict",
+                    "--no-update-check",
+                    "-o", str(out_html),
+                ],
+                capture_output=True,
+                text=True,
+            )
+            self.assertNotEqual(res_block.returncode, 0)
+            self.assertIn("--clear-notes", res_block.stderr)
+
+            # 5) Explicit --clear-notes succeeds cleanly
+            res_clear = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "generate_diff.py"),
+                    "--old", str(v1),
+                    "--new", str(v2),
+                    "--prev-review", str(out_html),
+                    "--clear-notes",
+                    "--strict",
+                    "--no-update-check",
+                    "-o", str(out_html),
+                ],
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            self.assertIn("0 curated notes, 0 threads", res_clear.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
