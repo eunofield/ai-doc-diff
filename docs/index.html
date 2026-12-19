@@ -103,16 +103,16 @@
               <p data-i18n="loop1_desc">照常让 AI 润色或修改文稿，改完后它会生成一个审校网页。双击用浏览器打开，左边看正文改了哪里，右边看每一处为什么要这样改。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop2_title">在网页里逐条点选表态</h4>
-              <p data-i18n="loop2_desc">满意的改动点「✓ 接受」，正文和旁注卡片会同步变浅灰，让视线留在还没处理的彩色高亮上；不满意的点「✎ 需修改」，直接在卡片里写下想法。</p>
+              <h4 data-i18n="loop2_title">逐条或批量点选表态</h4>
+              <p data-i18n="loop2_desc">满意的改动点「✓ 接受」，正文和旁注卡片同步变浅灰，让视线留在剩余彩色高亮上；不满意的点「✎ 需修改」直接写意见，也支持「☑ 多选」跨卡批量勾选或按脉络、轮次整组表态。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop3_title">即时暂存，绑定文件后自动写回</h4>
-              <p data-i18n="loop3_desc">每次点击和输入都会立刻暂存；首次点顶栏「绑定自动写回」选定当前网页后，后续改动会自动静默写回同一份文件（Safari/Firefox 可点「导出审阅文件」）。</p>
+              <h4 data-i18n="loop3_title">即时暂存，开启自动保存</h4>
+              <p data-i18n="loop3_desc">每次点击和输入都会立刻暂存；首次点顶栏「开启自动保存」选定当前网页后，后续改动会自动静默写回同一份文件（Safari/Firefox 可点「导出审阅文件」）。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop4_title">交给 AI 续改，刷新就能接续审阅</h4>
-              <p data-i18n="loop4_desc">告诉 AI 你已经标完意见。AI 会直接读取这份网页里的意见，保留已接受的段落不轻易重改，改完后自动重生成新一轮审校页；浏览器刷新一下（macOS 下可自动刷新）就能留在刚才读到的位置，只需看新改动的彩色部分。</p>
+              <h4 data-i18n="loop4_title">点「发给 AI」续改或阶段定稿</h4>
+              <p data-i18n="loop4_desc">审完点顶栏「📋 发给 AI」，按当前进度一键复制续改或阶段定稿指令发给 AI。续改时自动锁定已接受段落；全部确认后，AI 会在本地存一份阶段快照并推进对照基点，下一轮只看新增改动。</p>
             </li>
           </ol>
         </div>
@@ -161,8 +161,16 @@
             <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat4_t">离线单文件打开，连网自动提醒新版本</h3>
-            <p data-i18n="feat4_d">整份审校页就是一个独立网页，断网也能正常查阅和批注，无需安装任何软件或插件；连网时侧边栏会自动提醒新版本，一键复制口令即可让 AI 助手完成升级。</p>
+            <h3 data-i18n="feat4_t">插图与矢量图直接内联对照</h3>
+            <p data-i18n="feat4_d">文档中的本地图片与 LaTeX 矢量图会直接嵌入审校网页中，插图发生修改时自动并排展示「修改前 / 修改后」画面，无需来回切软件核对图表。</p>
+          </article>
+          <article class="editorial-item">
+            <h3 data-i18n="feat5_t">「发给 AI」一键交接，无感本地存快照</h3>
+            <p data-i18n="feat5_d">顶栏内置「📋 发给 AI」协作弹窗，实时统计进度并提醒保存未写回批注；不用懂 Git，也能在每轮定稿后一键让 AI 存本地快照并推进对照基点。</p>
+          </article>
+          <article class="editorial-item">
+            <h3 data-i18n="feat6_t">离线单文件打开，连网自动提醒新版本</h3>
+            <p data-i18n="feat6_d">整份审校页就是一个独立网页，断网也能正常查阅和批注，无需安装任何软件或插件；连网时侧边栏会自动提醒新版本，一键复制口令即可让 AI 助手完成升级。</p>
           </article>
         </div>
       </div>
@@ -184,7 +192,7 @@
           </div>
           <div class="format-row">
             <dt><span class="fmt-name" data-i18n="fmt_md_t">笔记与学术论文</span><span class="fmt-ext">.md / .qmd / .tex</span></dt>
-            <dd data-i18n="fmt_md_d">支持常见笔记软件与学术论文排版文件，完整保留数学公式、图表、表格与参考文献。</dd>
+            <dd data-i18n="fmt_md_d">支持常见笔记软件与学术论文排版文件，完整保留数学公式、表格与参考文献，并直接内联渲染插图与 LaTeX 矢量图前后对照。</dd>
           </div>
           <div class="format-row">
             <dt><span class="fmt-name" data-i18n="fmt_odt_t">其他办公与富文本</span><span class="fmt-ext">.odt / .rtf</span></dt>
