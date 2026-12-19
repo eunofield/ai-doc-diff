@@ -1,8 +1,8 @@
 {
   "name": "ai-doc-diff",
   "version": "1.0.0",
-  "released": "2026-12-18",
-  "summary": "首个正式版本：支持 14 种文档格式对比、右侧平行旁批、双向跳转核验、审阅意见自动写回、版本更新提醒与 macOS 标签页原地刷新。",
+  "released": "2026-12-19",
+  "summary": "首个正式版本：支持 14 种文档格式对比、右侧平行旁批、多选批量与整模块审阅、LaTeX 矢量图与插图内联视觉对照、「发给 AI」一键协作指令与无感本地版本存档、审阅意见自动保存及版本更新提醒。",
   "releaseUrl": "https://github.com/eunofield/ai-doc-diff",
   "homepageUrl": "https://diff.eunofield.com",
   "upgradeCmd": "git pull --ff-only"

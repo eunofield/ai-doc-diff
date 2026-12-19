@@ -14,6 +14,9 @@
 
 ## 已完成（Done）
 
+- [x] `66acc6a` **无感本地版本存档协议与「📋 发给 AI」协作指令弹窗**：新增实时审阅进度统计、未保存批注拦截、三条一键复制白话指令、全接受右下角提醒条与深色模式适配，并在 `SKILL.md` 固化静默快照与基点推进规范
+- [x] `4ab4804` **LaTeX 矢量图与本地插图内联渲染**：支持 `tikzpicture`/`pgfpicture`/`circuitikz` 与 `\includegraphics`/Markdown 图片内联嵌入单文件 HTML，并在插图变动时并排呈现「修改前 / 修改后」对照
+- [x] `afa817b` / `33ed4c1` **多选批量审阅与模块级操作**：支持「☑ 多选」跨卡勾选与共享批注、按修改脉络/轮次一键接受或修改，并完成界面按钮白话化
 - [x] **官网交互 Demo 扩充与主 Demo 升级**：主 Demo 升级为 `jumpToNotes` 多目标拆分跳转并预置上一轮已接受浅灰记录；新增脱敏 Word 商业方案（`demo-business.html`）与 LaTeX 学术论文（`demo-academic.html`）交互演示；新增 macOS 可选 `--reload-tab` 原地刷新浏览器标签页并同步打磨首页文案
 - [x] 上下对照视觉分层（成对容器 + 修改前/后胶囊）、右栏双区常驻筛选面板（零重叠）、板块胶囊切换、去 Git 术语化「修改时间」视图与轻量自定义悬浮提示
 - [x] `0f53577` 新增 `ROADMAP.md`、自动化回归测试 `tests/smoke_test.py` 与 GitHub Actions CI
