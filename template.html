@@ -6702,7 +6702,8 @@ updateProg();
     try { window.name = 'AI_DOC_DIFF_VIEW:' + serialized; } catch (_) {}
   }
   const _savedUiView = loadSavedUiView();
-  let activeSearchView = ['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView)
+  const _hasSavedSearchView = ['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView);
+  let activeSearchView = _hasSavedSearchView
     ? _savedUiView.activeSearchView
     : 'list';
   let activeThreadChip = typeof _savedUiView.activeThreadChip === 'string' && _savedUiView.activeThreadChip
@@ -7941,6 +7942,9 @@ updateProg();
       const nextTid = THREAD_ORDER[(curPos + 1) % THREAD_ORDER.length];
       enterThreadAt(nextTid, 0, true);
     });
+  }
+  if (!_hasSavedSearchView) {
+    activeSearchView = THREAD_ORDER.length > 0 ? 'thread' : 'list';
   }
   if (viewToggleWrap) {
     viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => {
