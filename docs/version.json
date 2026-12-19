@@ -1,0 +1,9 @@
+{
+  "name": "ai-doc-diff",
+  "version": "1.0.0",
+  "released": "2026-12-18",
+  "summary": "首个正式版本：支持 14 种文档格式对比、右侧平行旁批、双向跳转核验、单文件自保存审校闭环与 macOS 标签页原地刷新。",
+  "releaseUrl": "https://github.com/eunofield/ai-doc-diff",
+  "homepageUrl": "https://diff.eunofield.com",
+  "upgradeCmd": "git pull --ff-only"
+}

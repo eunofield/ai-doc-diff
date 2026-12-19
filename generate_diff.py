@@ -13,17 +13,199 @@ import hashlib
 import html
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.request
 import xml.etree.ElementTree as ET
 import zipfile
 from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Tuple
+
+
+# ---------------------------------------------------------------------------
+# Version & Privacy-Respecting Update Check (stdlib only, 24h throttled)
+# ---------------------------------------------------------------------------
+
+FALLBACK_VERSION = "1.0.0"
+UPDATE_BASE_URL = "https://diff.eunofield.com"
+UPDATE_MANIFEST_URL = f"{UPDATE_BASE_URL}/version.json"
+UPDATE_CHECK_TTL_SECONDS = 86400
+UPDATE_CACHE_PATH = Path.home() / ".cache" / "ai-doc-diff" / "update_check.json"
+
+
+def get_app_version() -> str:
+    """Read single-source-of-truth VERSION file next to script, with safe fallback."""
+    vfile = Path(__file__).with_name("VERSION")
+    try:
+        raw = vfile.read_text(encoding="utf-8").strip().lstrip("vV")
+        if raw:
+            return raw
+    except OSError:
+        pass
+    return FALLBACK_VERSION
+
+
+__version__ = get_app_version()
+
+
+def parse_semver(ver: str) -> Tuple[int, int, int]:
+    """Parse SemVer string like '1.2.3' or 'v1.2.3-rc1' into (major, minor, patch)."""
+    m = re.match(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?", str(ver or "").strip(), re.I)
+    if not m:
+        return (0, 0, 0)
+    return (int(m.group(1) or 0), int(m.group(2) or 0), int(m.group(3) or 0))
+
+
+def is_newer_version(latest: str, current: str) -> bool:
+    return parse_semver(latest) > parse_semver(current)
+
+
+def _is_update_check_disabled(cli_flag: bool = False) -> bool:
+    if cli_flag:
+        return True
+    for env_key in ("AI_DOC_DIFF_NO_UPDATE_CHECK", "NO_UPDATE_CHECK"):
+        val = os.environ.get(env_key, "").strip().lower()
+        if val in {"1", "true", "yes", "on"}:
+            return True
+    return False
+
+
+def build_ai_upgrade_prompt(latest_version: str, release_url: str = "https://github.com/eunofield/ai-doc-diff") -> str:
+    """Build a one-sentence Chinese instruction users can paste to their AI assistant to upgrade cleanly."""
+    ver = str(latest_version or "").strip().lstrip("vV")
+    ver_part = f" v{ver}" if ver else ""
+    return (
+        f"请帮我将本机的 ai-doc-diff 工具更新到最新版本{ver_part}："
+        "进入 ai-doc-diff 独立工具目录执行 `git pull --ff-only`（不要改动我的文章仓库），"
+        f"然后重新阅读最新的 SKILL.md 和 CHANGELOG.md（{release_url}），后续请按新版本规范执行。"
+    )
+
+
+def fetch_update_manifest(
+    current_version: str = __version__,
+    timeout: float = 1.5,
+    force: bool = False,
+    cache_path: Path = UPDATE_CACHE_PATH,
+) -> Optional[Dict[str, object]]:
+    """Fetch static version.json with optional 24h local cache; zero telemetry."""
+    now = time.time()
+    if not force:
+        try:
+            if cache_path.exists():
+                cached = json.loads(cache_path.read_text(encoding="utf-8"))
+                if isinstance(cached, dict) and (now - float(cached.get("checked_at", 0))) < UPDATE_CHECK_TTL_SECONDS:
+                    return cached
+        except Exception:
+            pass
+
+    try:
+        req = urllib.request.Request(
+            UPDATE_MANIFEST_URL,
+            headers={"User-Agent": f"ai-doc-diff/{current_version}"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            payload = json.loads(resp.read().decode("utf-8", errors="replace"))
+        if isinstance(payload, dict) and payload.get("version"):
+            data: Dict[str, object] = {
+                "checked_at": now,
+                "version": str(payload.get("version", "")).strip().lstrip("vV"),
+                "released": str(payload.get("released", "")).strip(),
+                "summary": str(payload.get("summary", "")).strip(),
+                "releaseUrl": str(payload.get("releaseUrl", "https://github.com/eunofield/ai-doc-diff")).strip(),
+                "upgradeCmd": str(payload.get("upgradeCmd", "git pull --ff-only")).strip(),
+            }
+            try:
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                cache_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+            except OSError:
+                pass
+            return data
+    except Exception:
+        return None
+    return None
+
+
+def check_for_update_cli(
+    current_version: str = __version__,
+    disabled: bool = False,
+    timeout: float = 1.5,
+    force: bool = False,
+    cache_path: Path = UPDATE_CACHE_PATH,
+) -> Optional[Dict[str, str]]:
+    """Silently check static version.json at most once per 24h; never blocks or sends user data."""
+    if not force and _is_update_check_disabled(disabled):
+        return None
+    data = fetch_update_manifest(current_version=current_version, timeout=timeout, force=force, cache_path=cache_path)
+    if not data:
+        return None
+    latest = str(data.get("version", "")).strip().lstrip("vV")
+    release_url = str(data.get("releaseUrl", "https://github.com/eunofield/ai-doc-diff"))
+    if latest and is_newer_version(latest, current_version):
+        return {
+            "version": latest,
+            "released": str(data.get("released", "")),
+            "summary": str(data.get("summary", "")),
+            "releaseUrl": release_url,
+            "upgradeCmd": str(data.get("upgradeCmd", "git pull --ff-only")),
+            "aiPrompt": build_ai_upgrade_prompt(latest, release_url),
+        }
+    return None
+
+
+def run_self_upgrade() -> int:
+    """Safely fast-forward the local ai-doc-diff git repository without touching user files."""
+    tool_dir = Path(__file__).resolve().parent
+    if not (tool_dir / ".git").exists():
+        print(
+            f"[upgrade] 当前目录 {tool_dir} 不是 Git 仓库，无法自动执行 git pull。\n"
+            "请前往 https://github.com/eunofield/ai-doc-diff 下载最新版，或让你的 AI 助手重新拉取配置。",
+            file=sys.stderr,
+        )
+        return 1
+
+    try:
+        status = subprocess.check_output(
+            ["git", "-C", str(tool_dir), "status", "--porcelain"],
+            text=True,
+            stderr=subprocess.STDOUT,
+        ).strip()
+    except Exception as exc:
+        print(f"[upgrade] 无法检查 Git 状态：{exc}", file=sys.stderr)
+        return 1
+
+    if status:
+        print(
+            "[upgrade] 检测到工具目录存在未提交的本地修改，已停止自动更新以免覆盖你的改动。\n"
+            f"工具目录：{tool_dir}",
+            file=sys.stderr,
+        )
+        return 1
+
+    old_ver = get_app_version()
+    proc = subprocess.run(
+        ["git", "-C", str(tool_dir), "pull", "--ff-only"],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0:
+        err = (proc.stderr or proc.stdout or "").strip()
+        print(f"[upgrade] 更新失败：{err}", file=sys.stderr)
+        return proc.returncode
+
+    new_ver = get_app_version()
+    if old_ver == new_ver:
+        print(f"[upgrade] 已同步最新代码，当前版本：v{new_ver}（已是最新）。")
+    else:
+        print(f"[upgrade] 更新完成：v{old_ver} → v{new_ver}")
+        print("[upgrade] 如通过 AI 助手调用本工具，建议让 AI 助手重新阅读最新的 SKILL.md 与 CHANGELOG.md。")
+    return 0
 
 
 # ---------------------------------------------------------------------------
@@ -2380,6 +2562,22 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="AI Doc Diff — 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板"
     )
+    parser.add_argument("-V", "--version", action="version", version=f"ai-doc-diff {__version__}")
+    parser.add_argument(
+        "--check-update",
+        action="store_true",
+        help="立即手动检查线上最新版本（忽略 24 小时缓存）并显示当前版本与最新版本对比",
+    )
+    parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="在 ai-doc-diff 独立工具目录中安全执行 git pull --ff-only 更新（不触碰文章目录）",
+    )
+    parser.add_argument(
+        "--no-update-check",
+        action="store_true",
+        help="关闭本次运行的 CLI 与生成 HTML 中的静默更新检查（也可设置环境变量 AI_DOC_DIFF_NO_UPDATE_CHECK=1）",
+    )
     parser.add_argument("--old", type=Path, help="修改前文件路径（支持 .docx / .doc / .odt / .rtf / .html / .epub / .md / .qmd / .tex / .rst / .adoc / .org / .txt / .pdf）")
     parser.add_argument("--new", type=Path, help="修改后文件路径")
     parser.add_argument("--repo", type=Path, help="Git 仓库路径（与 --git-range 和 --file 搭配使用）")
@@ -2407,6 +2605,29 @@ def main() -> None:
     parser.add_argument("--template", type=Path, default=Path(__file__).with_name("template.html"), help="HTML 模板路径")
     parser.add_argument("-o", "--out", type=Path, help="输出 HTML 文件路径（未使用 --list-sections 时必填）")
     args = parser.parse_args()
+
+    if args.check_update:
+        manifest = fetch_update_manifest(current_version=__version__, timeout=4.0, force=True)
+        if not manifest:
+            print(f"当前版本：v{__version__}\n暂无法连接版本服务器（{UPDATE_MANIFEST_URL}），请检查网络后重试。", file=sys.stderr)
+            sys.exit(1)
+        latest = str(manifest.get("version", "")).strip().lstrip("vV")
+        release_url = str(manifest.get("releaseUrl", "https://github.com/eunofield/ai-doc-diff"))
+        if is_newer_version(latest, __version__):
+            summary = str(manifest.get("summary", "")).strip()
+            print(f"当前版本：v{__version__}")
+            print(f"最新版本：v{latest}（有可用更新）")
+            if summary:
+                print(f"更新说明：{summary}")
+            print(f"详情页面：{release_url}")
+            print(f"\n可直接复制发给你的 AI 助手完成更新：\n{build_ai_upgrade_prompt(latest, release_url)}")
+        else:
+            print(f"当前版本：v{__version__}")
+            print(f"最新版本：v{latest}（已是最新版本）")
+        return
+
+    if args.upgrade:
+        sys.exit(run_self_upgrade())
 
     if args.read_review:
         if not args.read_review.exists():
@@ -2515,6 +2736,14 @@ def main() -> None:
     )
     changed_count = sum(1 for _, _, ob, nb in aligned if ob != nb)
 
+    update_disabled = _is_update_check_disabled(args.no_update_check)
+    update_config = {
+        "currentVersion": __version__,
+        "enabled": not update_disabled,
+        "manifestUrl": UPDATE_MANIFEST_URL,
+        "ttlMs": UPDATE_CHECK_TTL_SECONDS * 1000,
+    }
+
     tpl = args.template.read_text(encoding="utf-8")
     out_html = (
         tpl.replace("{{TITLE}}", esc(title))
@@ -2522,6 +2751,8 @@ def main() -> None:
         .replace("{{FILE_LABEL}}", esc(file_label))
         .replace("{{CHANGED_COUNT}}", str(changed_count))
         .replace("{{TOTAL_COUNT}}", str(len(aligned)))
+        .replace("{{APP_VERSION}}", esc(__version__))
+        .replace("{{UPDATE_CONFIG_JSON}}", json.dumps(update_config, ensure_ascii=False).replace("</script", "<\\/script"))
         .replace("{{NAV_ITEMS}}", nav_items)
         .replace("{{STORAGE_KEY_JSON}}", json.dumps(storage_key, ensure_ascii=False))
         .replace("{{MAIN_CONTENT}}", cards_html)
@@ -2544,6 +2775,15 @@ def main() -> None:
     if args.reload_tab:
         _, reload_msg = reload_browser_tab(args.out)
         print(reload_msg)
+
+    upd = check_for_update_cli(__version__, disabled=update_disabled)
+    if upd:
+        summary_part = f"：{upd['summary']}" if upd.get("summary") else ""
+        print(
+            f"[update] 发现新版本 v{upd['version']}（当前 v{__version__}）{summary_part}\n"
+            f"         更新方式：{upd.get('upgradeCmd', 'git pull --ff-only')} | 详情：{upd.get('releaseUrl', '')}",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

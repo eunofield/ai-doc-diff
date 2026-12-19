@@ -67,6 +67,7 @@ def check_cli_smoke():
             "--notes", notes,
             "--rules", rules,
             "--strict",
+            "--no-update-check",
             "--title", "Smoke Test Diff",
             "-o", str(out_html),
         ])
@@ -75,6 +76,9 @@ def check_cli_smoke():
         html_text = out_html.read_text(encoding="utf-8")
         assert '<script id="review-state" type="application/json">' in html_text, "Missing #review-state script"
         assert "{{REVIEW_STATE_JSON}}" not in html_text, "Unreplaced {{REVIEW_STATE_JSON}}"
+        assert "{{APP_VERSION}}" not in html_text, "Unreplaced {{APP_VERSION}}"
+        assert "{{UPDATE_CONFIG_JSON}}" not in html_text, "Unreplaced {{UPDATE_CONFIG_JSON}}"
+        assert '"enabled": false' in html_text, "Expected --no-update-check to disable HTML update check"
         print(f"[OK] --strict end-to-end generation passed ({size:,} bytes).")
 
         import json
@@ -114,6 +118,7 @@ def check_cli_smoke():
             "--rules", rules,
             "--prev-review", str(saved_html),
             "--strict",
+            "--no-update-check",
             "--title", "Next Round Diff",
             "-o", str(next_html),
         ])
@@ -121,6 +126,31 @@ def check_cli_smoke():
         next_summary = json.loads(next_read.stdout)
         assert next_summary["counts"] == summary["counts"], f"Round-trip mismatch: {next_summary}"
         print("[OK] --prev-review round-trip inheritance passed.")
+
+
+def check_version_and_update():
+    """Verify VERSION, generate_diff.py --version, docs/version.json sync and SemVer comparison."""
+    import json
+    sys.path.insert(0, str(ROOT))
+    import generate_diff
+
+    ver_file = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    manifest = json.loads((ROOT / "docs" / "version.json").read_text(encoding="utf-8"))
+    cli_ver = run([sys.executable, str(ROOT / "generate_diff.py"), "--version"]).stdout.strip()
+
+    assert ver_file == generate_diff.FALLBACK_VERSION, f"VERSION ({ver_file}) != FALLBACK_VERSION ({generate_diff.FALLBACK_VERSION})"
+    assert ver_file == manifest.get("version"), f"VERSION ({ver_file}) != docs/version.json ({manifest.get('version')})"
+    assert cli_ver == f"ai-doc-diff {ver_file}", f"Unexpected --version output: {cli_ver!r}"
+
+    assert generate_diff.is_newer_version("1.0.1", "1.0.0")
+    assert generate_diff.is_newer_version("1.10.0", "1.2.0")
+    assert generate_diff.is_newer_version("v2.0.0", "1.9.9")
+    assert not generate_diff.is_newer_version("1.0.0", "1.0.0")
+    assert not generate_diff.is_newer_version("0.9.9", "1.0.0")
+    assert generate_diff.check_for_update_cli(ver_file, disabled=True) is None
+    prompt = generate_diff.build_ai_upgrade_prompt("1.1.0")
+    assert "v1.1.0" in prompt and "SKILL.md" in prompt and "git pull --ff-only" in prompt
+    print(f"[OK] Version sync, SemVer & AI upgrade prompt check passed (v{ver_file}).")
 
 
 def check_inline_js_syntax():
@@ -167,6 +197,24 @@ def check_inline_js_syntax():
             _check_js(st, f"{demo_html.relative_to(ROOT)} script #{idx}")
             checked += 1
 
+    # Also verify inline JS in freshly generated HTML from template.html
+    with tempfile.TemporaryDirectory() as tmpdir:
+        gen_html = pathlib.Path(tmpdir) / "js_check.html"
+        run([
+            sys.executable, str(ROOT / "generate_diff.py"),
+            "--old", str(ROOT / "examples" / "sample_old.md"),
+            "--new", str(ROOT / "examples" / "sample_new.md"),
+            "--no-update-check",
+            "-o", str(gen_html),
+        ])
+        scripts = re.findall(r'<script(?:\s+[^>]*)?>([\s\S]*?)</script>', gen_html.read_text(encoding="utf-8"))
+        for idx, s in enumerate(scripts):
+            st = s.strip()
+            if not st or st.startswith("{") or st.startswith("["):
+                continue
+            _check_js(st, f"generated template.html script #{idx}")
+            checked += 1
+
     main_js = ROOT / "docs" / "main.js"
     if main_js.exists():
         _check_js(main_js.read_text(encoding="utf-8"), "docs/main.js")
@@ -184,6 +232,7 @@ def check_format_tests():
 
 if __name__ == "__main__":
     check_public_hygiene()
+    check_version_and_update()
     check_cli_smoke()
     check_inline_js_syntax()
     check_format_tests()

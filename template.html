@@ -3527,6 +3527,104 @@ mark.body-search-kw-active {
   font-weight: 600;
 }
 
+  .ai-ver-check-btn {
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border, #d0d7de);
+    background: var(--bg, #f6f8fa);
+    color: var(--muted, #57606a);
+    font-size: 11px;
+    line-height: 1.5;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+  .ai-ver-check-btn:hover { color: var(--text, #1f2328); border-color: var(--accent, #2563eb); }
+  .ai-ver-check-btn.has-update {
+    background: #fff7ed;
+    border-color: #fb923c;
+    color: #c2410c;
+    font-weight: 600;
+  }
+  .ai-ver-status {
+    margin-left: 6px;
+    font-size: 11px;
+    color: var(--muted, #57606a);
+  }
+  .ai-update-banner {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    z-index: 1180;
+    max-width: 370px;
+    background: var(--card, #ffffff);
+    color: var(--text, #1f2328);
+    border: 1px solid var(--border, #d0d7de);
+    border-left: 3px solid var(--accent, #2563eb);
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .ai-update-banner-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .ai-update-banner-vers {
+    font-size: 11.5px;
+    color: var(--muted, #57606a);
+    margin: 0 0 6px 0;
+  }
+  .ai-update-banner-close {
+    border: none;
+    background: transparent;
+    color: var(--muted, #656d76);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .ai-update-banner-close:hover { color: var(--text, #1f2328); }
+  .ai-update-banner-summary {
+    margin: 0 0 8px 0;
+    color: var(--text, #24292f);
+    font-size: 12px;
+  }
+  .ai-update-banner-hint {
+    margin: 0 0 8px 0;
+    color: var(--muted, #57606a);
+    font-size: 11.5px;
+  }
+  .ai-update-banner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .ai-update-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--border, #d0d7de);
+    background: var(--bg, #f6f8fa);
+    color: var(--text, #1f2328);
+    font-size: 11.5px;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .ai-update-btn:hover { filter: brightness(0.96); }
+  .ai-update-btn-primary {
+    background: var(--accent, #2563eb);
+    border-color: var(--accent, #2563eb);
+    color: #ffffff;
+  }
+  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-ver-status { display: none !important; } }
 </style>
 <script>
 window.MathJax = {
@@ -3552,7 +3650,7 @@ window.MathJax = {
       <h1 class="brand" style="margin:0;">{{TITLE}}</h1>
       <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
     </div>
-    <p class="meta">对比范围：<code>{{SUBTITLE}}</code><br>目标文件：<code>{{FILE_LABEL}}</code><br>变动章节：<code>{{CHANGED_COUNT}}</code> 个（未改动段落已自动折叠）</p>
+    <p class="meta">对比范围：<code>{{SUBTITLE}}</code><br>目标文件：<code>{{FILE_LABEL}}</code><br>变动章节：<code>{{CHANGED_COUNT}}</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v{{APP_VERSION}}</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><span class="ai-ver-status" id="ai-ver-status"></span></p>
     <div class="progress-box">审阅进度：<strong id="prog">0 / {{TOTAL_COUNT}}</strong> 节已勾选</div>
     <ul class="nav-list">
 {{NAV_ITEMS}}
@@ -7367,6 +7465,230 @@ updateProg();
   })();
 })();
 
+</script>
+<script>
+(function () {
+  const cfg = {{UPDATE_CONFIG_JSON}};
+  if (!cfg || !cfg.manifestUrl || !cfg.currentVersion) return;
+
+  const DISABLE_KEY = 'ai_doc_diff_update_disabled';
+  const SKIP_KEY = 'ai_doc_diff_update_skip';
+  const CACHE_KEY = 'ai_doc_diff_update_cache';
+  const ttlMs = Number(cfg.ttlMs) || 86400000;
+  const checkBtn = document.getElementById('ai-ver-check-btn');
+  const statusEl = document.getElementById('ai-ver-status');
+  let latestInfo = null;
+
+  function safeGet(key) {
+    try { return window.localStorage.getItem(key); } catch (_) { return null; }
+  }
+  function safeSet(key, val) {
+    try { window.localStorage.setItem(key, val); } catch (_) {}
+  }
+  function parseVer(v) {
+    const m = String(v || '').trim().match(/^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?/i);
+    if (!m) return [0, 0, 0];
+    return [parseInt(m[1] || '0', 10), parseInt(m[2] || '0', 10), parseInt(m[3] || '0', 10)];
+  }
+  function isNewer(latest, current) {
+    const a = parseVer(latest);
+    const b = parseVer(current);
+    for (let i = 0; i < 3; i++) {
+      if (a[i] !== b[i]) return a[i] > b[i];
+    }
+    return false;
+  }
+  function buildAiPrompt(latest, releaseUrl) {
+    const repoUrl = releaseUrl || 'https://github.com/eunofield/ai-doc-diff';
+    return (
+      '请帮我将本机的 ai-doc-diff 工具更新到最新版本 v' + latest +
+      '：进入 ai-doc-diff 独立工具目录执行 `git pull --ff-only`（不要改动我的文章仓库），' +
+      '然后重新阅读最新的 SKILL.md 和 CHANGELOG.md（' + repoUrl + '），后续请按新版本规范执行。'
+    );
+  }
+  function copyText(text, onDone) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }).catch(function () {
+        fallbackCopy(text, onDone);
+      });
+      return;
+    }
+    fallbackCopy(text, onDone);
+  }
+  function fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      onDone(Boolean(ok));
+    } catch (_) {
+      onDone(false);
+    }
+  }
+
+  function renderBanner(info, manual) {
+    const latest = String(info.version || '').trim().replace(/^v/i, '');
+    if (!latest) return;
+    latestInfo = info;
+
+    if (!isNewer(latest, cfg.currentVersion)) {
+      if (manual && statusEl) statusEl.textContent = '已是最新 ✓';
+      return;
+    }
+
+    if (checkBtn) {
+      checkBtn.textContent = '有新版本 v' + latest;
+      checkBtn.classList.add('has-update');
+    }
+    if (statusEl) statusEl.textContent = '';
+
+    if (!manual && safeGet(SKIP_KEY) === latest) return;
+    const existing = document.getElementById('ai-update-banner');
+    if (existing) existing.remove();
+
+    const box = document.createElement('div');
+    box.id = 'ai-update-banner';
+    box.className = 'ai-update-banner';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+
+    const head = document.createElement('div');
+    head.className = 'ai-update-banner-head';
+    const title = document.createElement('span');
+    title.textContent = '发现 ai-doc-diff 新版本';
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'ai-update-banner-close';
+    closeBtn.setAttribute('aria-label', '暂时关闭');
+    closeBtn.textContent = '×';
+    closeBtn.addEventListener('click', function () { box.remove(); });
+    head.appendChild(title);
+    head.appendChild(closeBtn);
+    box.appendChild(head);
+
+    const vers = document.createElement('p');
+    vers.className = 'ai-update-banner-vers';
+    vers.textContent = '当前 v' + cfg.currentVersion + ' → 最新 v' + latest;
+    box.appendChild(vers);
+
+    if (info.summary) {
+      const summary = document.createElement('p');
+      summary.className = 'ai-update-banner-summary';
+      summary.textContent = info.summary;
+      box.appendChild(summary);
+    }
+
+    const hint = document.createElement('p');
+    hint.className = 'ai-update-banner-hint';
+    hint.textContent = '点击下方按钮复制更新指令，直接发给你的 AI 助手即可完成更新并同步新版规范：';
+    box.appendChild(hint);
+
+    const actions = document.createElement('div');
+    actions.className = 'ai-update-banner-actions';
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'ai-update-btn ai-update-btn-primary';
+    copyBtn.textContent = '复制给 AI 助手更新';
+    copyBtn.addEventListener('click', function () {
+      const promptText = buildAiPrompt(latest, info.releaseUrl);
+      copyText(promptText, function (ok) {
+        copyBtn.textContent = ok ? '已复制 ✓ 发给 AI 助手即可' : '复制失败，请手动查看详情';
+        setTimeout(function () { copyBtn.textContent = '复制给 AI 助手更新'; }, 3000);
+      });
+    });
+    actions.appendChild(copyBtn);
+
+    if (info.releaseUrl && /^https:\/\//i.test(info.releaseUrl)) {
+      const link = document.createElement('a');
+      link.className = 'ai-update-btn';
+      link.href = info.releaseUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = '查看详情';
+      actions.appendChild(link);
+    }
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'ai-update-btn';
+    skipBtn.textContent = '忽略此版本';
+    skipBtn.addEventListener('click', function () {
+      safeSet(SKIP_KEY, latest);
+      box.remove();
+    });
+    actions.appendChild(skipBtn);
+
+    const disableBtn = document.createElement('button');
+    disableBtn.type = 'button';
+    disableBtn.className = 'ai-update-btn';
+    disableBtn.textContent = '不再提醒';
+    disableBtn.addEventListener('click', function () {
+      safeSet(DISABLE_KEY, '1');
+      box.remove();
+    });
+    actions.appendChild(disableBtn);
+
+    box.appendChild(actions);
+    document.body.appendChild(box);
+  }
+
+  function runCheck(manual) {
+    if (typeof window.fetch !== 'function') {
+      if (manual && statusEl) statusEl.textContent = '当前浏览器不支持检查';
+      return;
+    }
+    if (manual && statusEl) statusEl.textContent = '检查中…';
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { ctrl.abort(); }, manual ? 4000 : 2500) : null;
+
+    fetch(cfg.manifestUrl, { method: 'GET', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (timer) clearTimeout(timer);
+        if (!data || !data.version) {
+          if (manual && statusEl) statusEl.textContent = '未获取到版本信息';
+          return;
+        }
+        safeSet(CACHE_KEY, JSON.stringify({ checkedAt: Date.now(), data: data }));
+        renderBanner(data, manual);
+      })
+      .catch(function () {
+        if (timer) clearTimeout(timer);
+        if (manual && statusEl) statusEl.textContent = '离线或网络超时';
+      });
+  }
+
+  if (checkBtn) {
+    checkBtn.addEventListener('click', function () {
+      if (latestInfo && isNewer(latestInfo.version, cfg.currentVersion)) {
+        renderBanner(latestInfo, true);
+      } else {
+        runCheck(true);
+      }
+    });
+  }
+
+  if (!cfg.enabled || safeGet(DISABLE_KEY) === '1') return;
+
+  try {
+    const rawCache = safeGet(CACHE_KEY);
+    if (rawCache) {
+      const cached = JSON.parse(rawCache);
+      if (cached && cached.checkedAt && (Date.now() - cached.checkedAt) < ttlMs && cached.data) {
+        renderBanner(cached.data, false);
+        return;
+      }
+    }
+  } catch (_) {}
+
+  runCheck(false);
+})();
 </script>
 </body>
 </html>
