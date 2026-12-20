@@ -6721,11 +6721,11 @@ updateProg();
     });
     let seq = 0;
     byThread.forEach((members, tid) => {
-      if (members.length < 2) return;
+      if (!members.length) return;
       const color = seq % 6;
       seq += 1;
       THREAD_COLORS.set(tid, color);
-      THREAD_ORDER.push(tid);
+      if (members.length >= 2) THREAD_ORDER.push(tid);
       const label = members[0].threadLabel || tid;
       const summary = (members.find(m => m.threadSummary) || {}).threadSummary || '';
       THREAD_META.set(tid, { tid, color, label, summary, members });
@@ -6854,6 +6854,7 @@ updateProg();
     if (!inst.thread || !THREAD_META.has(inst.thread)) return null;
     const meta = THREAD_META.get(inst.thread);
     const peers = meta.members.filter(m => m.id !== inst.id);
+    if (!peers.length) return null;
     const bar = document.createElement('div');
     bar.className = 'mn-thread-bar';
     const head = document.createElement('div');
@@ -7539,7 +7540,24 @@ updateProg();
     if (activeSearchView === 'thread') {
       const threadSource = ALL_INSTANCES.filter(inst => baseFilter(inst, true));
       const groupMap = new Map();
+      const localGroupMap = new Map();
       const standalone = [];
+      const GENERIC_ROUNDS = new Set(['', 'default', '默认', '本轮修订', '局部校准', '历史存档', '局部修改']);
+      const getLocalBucket = (inst) => {
+        const commit = String(inst.commit || '').trim();
+        const rawRound = String(inst.blockRound || inst.round || '').trim();
+        if (commit === 'WORKTREE') {
+          return { key: '__local__:WORKTREE', label: '当前草稿（尚未提交）', epoch: inst.epoch || Infinity };
+        }
+        if (commit && /^[0-9a-f]{7,40}$/i.test(commit)) {
+          const cleanLabel = !GENERIC_ROUNDS.has(rawRound) ? rawRound : `局部修改 #${commit.slice(0, 7)}`;
+          return { key: `__local__:${commit}`, label: cleanLabel, epoch: inst.epoch || 0 };
+        }
+        if (rawRound && !GENERIC_ROUNDS.has(rawRound)) {
+          return { key: `__local__:round:${rawRound}`, label: rawRound, epoch: inst.epoch || 0 };
+        }
+        return null;
+      };
       threadSource.slice().sort((a, b) => a.docOrder - b.docOrder).forEach(inst => {
         if (inst.thread && THREAD_COLORS.has(inst.thread)) {
           let g = groupMap.get(inst.thread);
@@ -7551,25 +7569,42 @@ updateProg();
           }
           g.items.push(inst);
         } else {
-          standalone.push(inst);
+          const bucket = getLocalBucket(inst);
+          if (bucket) {
+            let lg = localGroupMap.get(bucket.key);
+            if (!lg) {
+              lg = { key: bucket.key, label: bucket.label, epoch: bucket.epoch, items: [] };
+              localGroupMap.set(bucket.key, lg);
+            }
+            if ((inst.epoch || 0) > lg.epoch) lg.epoch = inst.epoch || 0;
+            lg.items.push(inst);
+          } else {
+            standalone.push(inst);
+          }
         }
       });
+      const sortedLocalGroups = Array.from(localGroupMap.values()).sort((a, b) => (b.epoch - a.epoch));
       if (activeThreadId && groupMap.has(activeThreadId)) activeThreadChip = activeThreadId;
-      else if (activeThreadChip !== 'all' && activeThreadChip !== '__standalone__' && !groupMap.has(activeThreadChip)) activeThreadChip = 'all';
+      else if (activeThreadChip !== 'all' && activeThreadChip !== '__standalone__' && !groupMap.has(activeThreadChip) && !localGroupMap.has(activeThreadChip)) activeThreadChip = 'all';
       else if (activeThreadChip === '__standalone__' && !standalone.length) activeThreadChip = 'all';
 
-      const totalBuckets = groupMap.size + (standalone.length ? 1 : 0);
+      const totalBuckets = groupMap.size + sortedLocalGroups.length + (standalone.length ? 1 : 0);
       if (totalBuckets > 1) {
         const pillsBar = document.createElement('div');
         pillsBar.className = 'mn-sub-pills';
         const onPick = (key) => {
           activeThreadChip = key;
-          if (key === 'all' || key === '__standalone__') enterThreadAt('', 0, false);
-          else enterThreadAt(key, 0, true);
+          if (key === 'all' || key === '__standalone__' || localGroupMap.has(key)) enterThreadAt('', 0, false);
+          else {
+            const targetG = groupMap.get(key);
+            if (targetG && targetG.items.length >= 2) enterThreadAt(key, 0, true);
+            else enterThreadAt('', 0, false);
+          }
         };
         addSubPill(pillsBar, 'all', '全部', threadSource.length, null, activeThreadChip, onPick);
         groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick));
-        if (standalone.length) addSubPill(pillsBar, '__standalone__', '独立局部校准', standalone.length, null, activeThreadChip, onPick);
+        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick));
+        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick);
         searchListEl.appendChild(pillsBar);
       }
 
@@ -7601,17 +7636,19 @@ updateProg();
           grpNoteIds.forEach(id => { if (allSelectedNow) selectedNoteIds.delete(id); else selectedNoteIds.add(id); });
           syncBatchUI();
         });
-        const onlyBtn = document.createElement('button');
-        onlyBtn.type = 'button';
-        onlyBtn.className = 'mn-thread-only-btn' + (isCur ? ' active' : '');
-        onlyBtn.dataset.threadId = g.tid;
-        onlyBtn.textContent = isCur ? '✓ 正在浏览' : '开始顺读';
-        onlyBtn.addEventListener('click', () => {
-          if (activeThreadId === g.tid) { activeThreadChip = 'all'; enterThreadAt('', 0, false); }
-          else { activeThreadChip = g.tid; enterThreadAt(g.tid, 0, true); }
-        });
         actionsWrap.appendChild(selectGrpBtn);
-        actionsWrap.appendChild(onlyBtn);
+        if (g.items.length >= 2) {
+          const onlyBtn = document.createElement('button');
+          onlyBtn.type = 'button';
+          onlyBtn.className = 'mn-thread-only-btn' + (isCur ? ' active' : '');
+          onlyBtn.dataset.threadId = g.tid;
+          onlyBtn.textContent = isCur ? '✓ 正在浏览' : '开始顺读';
+          onlyBtn.addEventListener('click', () => {
+            if (activeThreadId === g.tid) { activeThreadChip = 'all'; enterThreadAt('', 0, false); }
+            else { activeThreadChip = g.tid; enterThreadAt(g.tid, 0, true); }
+          });
+          actionsWrap.appendChild(onlyBtn);
+        }
         head.appendChild(actionsWrap);
         grpEl.appendChild(head);
         if (g.summary) {
@@ -7626,48 +7663,57 @@ updateProg();
         }));
         g.items.forEach((inst, idxInThread) => {
           const card = createCompactIndexCard(inst);
-          card.addEventListener('click', (e) => {
-            if (batchMode || e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap')) return;
-            const members = getThreadMembers(g.tid);
-            const realIdx = members.findIndex(m => m.id === inst.id);
-            activeThreadChip = g.tid;
-            enterThreadAt(g.tid, realIdx >= 0 ? realIdx : idxInThread, false);
-          });
+          if (g.items.length >= 2) {
+            card.addEventListener('click', (e) => {
+              if (batchMode || e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap')) return;
+              const members = getThreadMembers(g.tid);
+              const realIdx = members.findIndex(m => m.id === inst.id);
+              activeThreadChip = g.tid;
+              enterThreadAt(g.tid, realIdx >= 0 ? realIdx : idxInThread, false);
+            });
+          }
           grpEl.appendChild(card);
         });
         wrap.appendChild(grpEl);
       });
-      if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
+      const renderLocalBucketGroup = (bucketKey, bucketLabel, items) => {
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group';
         const head = document.createElement('div');
         head.className = 'mn-tg-head';
-        head.innerHTML = `<span class="mn-tg-title">独立局部校准<span class="mn-tg-meta">（${standalone.length}处）</span></span>`;
+        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(bucketLabel)}">${escapeHtml(bucketLabel)}<span class="mn-tg-meta">（${items.length}处）</span></span>`;
         const actionsWrap = document.createElement('span');
         actionsWrap.className = 'mn-tg-actions';
         const selectGrpBtn = document.createElement('button');
         selectGrpBtn.type = 'button';
         selectGrpBtn.className = 'mn-tg-select-btn';
-        selectGrpBtn.dataset.threadId = '__standalone__';
-        const standaloneIds = standalone.map(x => String(x.id));
-        selectGrpBtn.dataset.noteIds = standaloneIds.join(',');
-        const allSel = standaloneIds.length > 0 && standaloneIds.every(id => selectedNoteIds.has(id));
+        selectGrpBtn.dataset.threadId = bucketKey;
+        const ids = items.map(x => String(x.id));
+        selectGrpBtn.dataset.noteIds = ids.join(',');
+        const allSel = ids.length > 0 && ids.every(id => selectedNoteIds.has(id));
         if (allSel) selectGrpBtn.classList.add('is-all-selected');
         selectGrpBtn.textContent = allSel ? '取消本组' : '全选本组';
         selectGrpBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const allNow = standaloneIds.every(id => selectedNoteIds.has(id));
-          standaloneIds.forEach(id => { if (allNow) selectedNoteIds.delete(id); else selectedNoteIds.add(id); });
+          const allNow = ids.every(id => selectedNoteIds.has(id));
+          ids.forEach(id => { if (allNow) selectedNoteIds.delete(id); else selectedNoteIds.add(id); });
           syncBatchUI();
         });
         actionsWrap.appendChild(selectGrpBtn);
         head.appendChild(actionsWrap);
         grpEl.appendChild(head);
-        grpEl.appendChild(buildModuleActionBar(standalone, {
-          scopeType: 'standalone', scopeLabel: '独立局部校准', acceptLabel: '✓ 接受本组', reviseLabel: '✎ 本组需修改',
+        grpEl.appendChild(buildModuleActionBar(items, {
+          scopeType: 'standalone', scopeLabel: bucketLabel, acceptLabel: '✓ 接受本组', reviseLabel: '✎ 本组需修改',
         }));
-        standalone.forEach(inst => grpEl.appendChild(createCompactIndexCard(inst)));
+        items.forEach(inst => grpEl.appendChild(createCompactIndexCard(inst)));
         wrap.appendChild(grpEl);
+      };
+      sortedLocalGroups.forEach(lg => {
+        if (activeThreadChip !== 'all' && activeThreadChip !== lg.key) return;
+        renderLocalBucketGroup(lg.key, lg.label, lg.items);
+      });
+      if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
+        renderLocalBucketGroup('__standalone__', '其他零散修改', standalone);
       }
       searchListEl.appendChild(wrap);
       return;

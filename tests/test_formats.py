@@ -739,7 +739,9 @@ class MultiFormatTests(unittest.TestCase):
             self.assertEqual(first_key, second_key)
 
             html_out = out_html.read_text(encoding="utf-8")
-            self.assertIn("buildModuleActionBar(standalone,", html_out)
+            self.assertIn("renderLocalBucketGroup", html_out)
+            self.assertIn("scopeType: 'standalone'", html_out)
+            self.assertIn("getLocalBucket", html_out)
             self.assertIn("PATH_REVIEW_STORAGE_KEY", html_out)
 
     def test_single_pass_template_and_script_xss_escaping(self) -> None:
