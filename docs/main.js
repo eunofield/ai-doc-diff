@@ -1,8 +1,8 @@
 (function () {
   var STORAGE_KEY = "ai_doc_diff_site_lang";
   var PROMPTS = {
-    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并同步写回同一份 HTML 后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。后续如收到新版本提醒，请按 SKILL.md 的更新流程升级工具并重读最新说明。",
-    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to auto-regenerate the single-file HTML review panel after every edit (add --reload-tab on macOS to refresh the open browser tab in place), and share the path so I can review it. After I mark notes as Approved or Revise and sync them back to the HTML file, run --read-review on that HTML to read my feedback (keeping approved passages intact), then pass --prev-review to automatically regenerate the next round's review page as soon as edits finish. Whenever an update notice appears, follow SKILL.md to upgrade the tool and re-read the latest instructions."
+    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT、PDF 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并同步写回同一份 HTML 后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。后续如收到新版本提醒，请按 SKILL.md 的更新流程升级工具并重读最新说明。",
+    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, PDF, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to auto-regenerate the single-file HTML review panel after every edit (add --reload-tab on macOS to refresh the open browser tab in place), and share the path so I can review it. After I mark notes as Approved or Revise and sync them back to the HTML file, run --read-review on that HTML to read my feedback (keeping approved passages intact), then pass --prev-review to automatically regenerate the next round's review page as soon as edits finish. Whenever an update notice appears, follow SKILL.md to upgrade the tool and re-read the latest instructions."
   };
 
   var DEMOS = [
@@ -90,7 +90,7 @@
       feat5_t: "「交给 AI」聚焦交接，无感本地存档",
       feat5_d: "顶栏内置「📋 交给 AI」弹窗，按当前进度只展示对应指令，实时提醒保存未写回批注；不用懂 Git，也能在每轮定稿后一键让 AI 保存本地阶段存档并设为下一轮对比起点。",
       feat6_t: "离线单文件打开，连网自动提醒新版本",
-      feat6_d: "整份审校页就是一个独立网页，断网也能正常查阅和批注，无需安装任何软件或插件；连网时侧边栏会自动提醒新版本，一键复制口令即可让 AI 助手完成升级。",
+      feat6_d: "整份审校页就是一个独立网页，默认不写入本机路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式引擎；连网时侧边栏会自动提醒新版本，一键复制口令即可让 AI 助手完成升级。",
       formats_title: "平时写文章用的文件，几乎都能直接对比",
       formats_lead: "不用装额外软件，常见的办公文档、网页、电子书、笔记和论文都能直接对照，不同格式之间也能互相比较。",
       fmt_word_t: "Word 文档",
@@ -182,7 +182,7 @@
       feat5_t: "Focused AI handoff & silent local archiving",
       feat5_d: "The top-bar Hand off to AI modal surfaces only the one prompt you need right now, catches unsaved notes, and lets your AI save local checkpoints without learning Git.",
       feat6_t: "Single offline file with automatic update notices",
-      feat6_d: "Everything lives in one standalone HTML file that works completely offline with zero plugins. When online, the sidebar notifies you of new releases with a one-click AI upgrade prompt.",
+      feat6_d: "Everything lives in one standalone HTML file that omits local file paths by default, works offline, and loads the math engine only when formulas are present. When online, the sidebar notifies you of new releases with a one-click AI upgrade prompt.",
       formats_title: "Compare almost any document you already write in",
       formats_lead: "No extra apps to install. Compare office files, web pages, e-books, notes, and papers directly, even across different formats.",
       fmt_word_t: "Microsoft Word",
