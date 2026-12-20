@@ -31,18 +31,29 @@ _FIG_DISK_CACHE_DIR = Path.home() / ".cache" / "ai-doc-diff" / "fig_cache"
 _MAX_IMAGE_BYTES = 15 * 1024 * 1024
 
 
-def _find_xelatex_bin() -> Optional[str]:
-    found = shutil.which("xelatex")
+def _find_tool_bin(
+    name: str,
+    extra_dirs: tuple = ("/opt/homebrew/bin", "/usr/local/bin", "/Library/TeX/texbin", "/usr/bin"),
+) -> Optional[str]:
+    found = shutil.which(name)
     if found:
         return found
-    for cand in ("/Library/TeX/texbin/xelatex", "/usr/local/texlive/bin/xelatex", "/opt/homebrew/bin/xelatex"):
-        if Path(cand).is_file():
-            return cand
+    for d in extra_dirs:
+        cand = Path(d) / name
+        if cand.is_file():
+            return str(cand)
     return None
 
 
+def _find_xelatex_bin() -> Optional[str]:
+    return _find_tool_bin(
+        "xelatex",
+        ("/Library/TeX/texbin", "/usr/local/texlive/bin", "/opt/homebrew/bin", "/usr/local/bin"),
+    )
+
+
 def _has_pdf_rasterizer() -> bool:
-    if shutil.which("pdftoppm") or shutil.which("gs") or shutil.which("sips"):
+    if _find_tool_bin("pdftoppm") or _find_tool_bin("gs") or _find_tool_bin("sips"):
         return True
     try:
         import pypdfium2  # noqa: F401
@@ -80,7 +91,12 @@ def _init_fig_render_ctx(
 
 def _crop_pil_white_margins(pil_img, pad: int = 16):
     from PIL import Image, ImageChops
-    rgb = pil_img.convert("RGB")
+    if pil_img.mode in ("RGBA", "LA") or (pil_img.mode == "P" and "transparency" in pil_img.info):
+        rgba = pil_img.convert("RGBA")
+        white = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+        rgb = Image.alpha_composite(white, rgba).convert("RGB")
+    else:
+        rgb = pil_img.convert("RGB")
     bg = Image.new("RGB", rgb.size, (255, 255, 255))
     diff = ImageChops.difference(rgb, bg)
     bbox = diff.getbbox()
@@ -107,7 +123,7 @@ def _maybe_crop_png_bytes(png_bytes: bytes, pad: int = 16) -> bytes:
 
 
 def _pdf_first_page_to_png_bytes(pdf_path: Path, scale: float = 2.0) -> Optional[bytes]:
-    """Rasterize page 1 of a PDF using pdftoppm -> gs -> sips -> optional pypdfium2."""
+    """Rasterize page 1 of a PDF using pdftoppm -> gs -> optional pypdfium2 -> macOS sips."""
     dpi = max(72, int(round(72 * scale)))
     raw_png: Optional[bytes] = None
 
@@ -115,7 +131,7 @@ def _pdf_first_page_to_png_bytes(pdf_path: Path, scale: float = 2.0) -> Optional
         td_path = Path(td)
 
         # 1. pdftoppm (poppler)
-        pdftoppm = shutil.which("pdftoppm")
+        pdftoppm = _find_tool_bin("pdftoppm")
         if pdftoppm:
             out_prefix = td_path / "page"
             try:
@@ -133,7 +149,7 @@ def _pdf_first_page_to_png_bytes(pdf_path: Path, scale: float = 2.0) -> Optional
 
         # 2. Ghostscript (gs)
         if raw_png is None:
-            gs = shutil.which("gs")
+            gs = _find_tool_bin("gs")
             if gs:
                 out_png = td_path / "gs_page.png"
                 try:
@@ -153,9 +169,23 @@ def _pdf_first_page_to_png_bytes(pdf_path: Path, scale: float = 2.0) -> Optional
                 except Exception:
                     raw_png = None
 
-        # 3. macOS sips
+        # 3. Optional pypdfium2 (clean white canvas, respects scale; preferred over macOS sips)
         if raw_png is None:
-            sips = shutil.which("sips")
+            try:
+                import pypdfium2
+                doc = pypdfium2.PdfDocument(str(pdf_path))
+                if len(doc) > 0:
+                    pil_img = doc[0].render(scale=scale).to_pil()
+                    cropped = _crop_pil_white_margins(pil_img, pad=16)
+                    buf = io.BytesIO()
+                    cropped.save(buf, format="PNG", optimize=True)
+                    return buf.getvalue()
+            except Exception:
+                pass
+
+        # 4. macOS sips (last resort; note sips may rasterize transparent PDF canvas dark)
+        if raw_png is None:
+            sips = _find_tool_bin("sips")
             if sips:
                 out_png = td_path / "sips_page.png"
                 try:
@@ -170,25 +200,11 @@ def _pdf_first_page_to_png_bytes(pdf_path: Path, scale: float = 2.0) -> Optional
                 except Exception:
                     raw_png = None
 
-    # 4. Optional pypdfium2
-    if raw_png is None:
-        try:
-            import pypdfium2
-            doc = pypdfium2.PdfDocument(str(pdf_path))
-            if len(doc) > 0:
-                pil_img = doc[0].render(scale=scale).to_pil()
-                cropped = _crop_pil_white_margins(pil_img, pad=16)
-                buf = io.BytesIO()
-                cropped.save(buf, format="PNG", optimize=True)
-                return buf.getvalue()
-        except Exception:
-            pass
-
     if raw_png is None:
         if not _FIG_RENDER_CTX.get("warned_no_rasterizer"):
             _FIG_RENDER_CTX["warned_no_rasterizer"] = True
             print(
-                "[figures] 提示：未检测到可用 PDF 转图工具（pdftoppm / gs / sips / pypdfium2），已跳过 PDF/矢量图渲染。",
+                "[figures] 提示：未检测到可用 PDF 转图工具（pdftoppm / gs / pypdfium2 / sips），已跳过 PDF/矢量图渲染。",
                 file=sys.stderr,
             )
         return None
