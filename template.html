@@ -4352,6 +4352,17 @@ mark.body-search-kw-active {
   .ai-handoff-copy-btn.is-copied {
     background: var(--ins-fg) !important; border-color: var(--ins-fg) !important; color: var(--surface) !important;
   }
+  .ai-handoff-more {
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .ai-handoff-more > summary {
+    cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--muted);
+    padding: 4px 2px; list-style-position: inside; user-select: none;
+  }
+  .ai-handoff-more > summary:hover { color: var(--text); }
+  .ai-handoff-more-body {
+    display: flex; flex-direction: column; gap: 10px; margin-top: 10px;
+  }
   .ai-handoff-init-details summary {
     cursor: pointer; font-size: 12.5px; color: var(--muted);
     padding: 6px 2px; list-style-position: inside;
@@ -4359,7 +4370,7 @@ mark.body-search-kw-active {
   .ai-handoff-init-details summary:hover { color: var(--text); }
   .ai-handoff-init-details[open] summary { margin-bottom: 8px; }
   .ai-handoff-guide {
-    margin-top: 14px; padding: 11px 14px; border-radius: 9px;
+    margin-top: 4px; padding: 11px 14px; border-radius: 9px;
     background: var(--surface-2); border: 1px solid var(--border);
     font-size: 12.5px; line-height: 1.6; color: var(--muted);
   }
@@ -4559,8 +4570,8 @@ window.MathJax = {
 </script>
 
 <div id="ai-ready-banner" role="status" aria-live="polite">
-  <span id="ai-ready-text">本轮所有审阅项均已标记「接受」，可以请 AI 助手存为阶段存档，并设为下一轮对比起点。</span>
-  <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令给 AI 助手执行存档</button>
+  <span id="ai-ready-text">本轮已全部标记「接受」，可以复制存档指令发给 AI 助手保存阶段版本。</span>
+  <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令</button>
   <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
 </div>
 
@@ -4568,8 +4579,8 @@ window.MathJax = {
   <div id="ai-handoff-modal">
     <div class="ai-handoff-head">
       <div>
-        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI 助手 · 协作指令与存档指南</h2>
-        <p class="ai-handoff-sub">审阅结束后，按当前进度复制下方对应指令，粘贴发给你的 AI 助手即可。</p>
+        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI 助手</h2>
+        <p class="ai-handoff-sub" id="ai-handoff-sub">已根据当前审阅进度生成指令，粘贴发给 AI 助手即可。</p>
       </div>
       <button type="button" class="ai-handoff-close" id="ai-handoff-close">关闭 ✕</button>
     </div>
@@ -4579,43 +4590,50 @@ window.MathJax = {
       <span>你有尚未写回当前审阅文件的批注，请先保存再复制指令，否则 AI 助手会读到旧版本。</span>
       <button type="button" class="ai-handoff-save-btn" id="ai-handoff-save-btn">立即保存到当前文件</button>
     </div>
-    <div class="ai-handoff-cards">
+    <div class="ai-handoff-cards" id="ai-handoff-primary">
       <div class="ai-handoff-card" id="ai-handoff-card-revise">
         <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前推荐</span></span>
+          <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前适用</span></span>
           <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-revise">📋 一键复制</button>
         </div>
-        <p class="ai-handoff-card-desc">当页面中还有「✎ 需修改」批注时使用：让 AI 助手自动读取你的全部修改意见、保留已接受段落不动，并继续修改文稿。</p>
+        <p class="ai-handoff-card-desc">让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并继续修改文稿。</p>
         <pre class="ai-handoff-prompt" id="ai-prompt-revise"></pre>
       </div>
-      <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
-        <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前推荐</span></span>
-          <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
-        </div>
-        <p class="ai-handoff-card-desc">当本轮修改全部满意时使用：让 AI 助手帮你在电脑本地存一份阶段存档，并把这里设为下一轮的对比起点，以后只看新改的内容。</p>
-        <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
-      </div>
-      <details class="ai-handoff-init-details" id="ai-handoff-init-details" open>
-        <summary id="ai-handoff-init-summary">首次开启本地版本存档（通常无需重复开启）</summary>
-        <div class="ai-handoff-card" id="ai-handoff-card-init">
-          <div class="ai-handoff-card-top">
-            <span class="ai-handoff-card-title">首次开启本地版本存档</span>
-            <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+    </div>
+    <details class="ai-handoff-more" id="ai-handoff-more">
+      <summary>查看其他指令与使用说明</summary>
+      <div class="ai-handoff-more-body">
+        <div class="ai-handoff-cards" id="ai-handoff-more-cards">
+          <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
+            <div class="ai-handoff-card-top">
+              <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前适用</span></span>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
+            </div>
+            <p class="ai-handoff-card-desc">本轮修改全部满意时使用：让 AI 助手在本地存一份阶段存档，并设为下一轮对比起点，以后只看新改的内容。</p>
+            <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
           </div>
-          <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 助手帮你自动设置好本地存档（全程保存在本地，不会上传任何内容）。</p>
-          <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
         </div>
-      </details>
-    </div>
-    <div class="ai-handoff-guide">
-      <strong>三步看懂「阶段存档」与「对比起点」：</strong>
-      <ol>
-        <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
-        <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制上方「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
-        <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
-      </ol>
-    </div>
+        <details class="ai-handoff-init-details" id="ai-handoff-init-details">
+          <summary id="ai-handoff-init-summary">首次开启本地版本存档（通常无需重复开启）</summary>
+          <div class="ai-handoff-card" id="ai-handoff-card-init">
+            <div class="ai-handoff-card-top">
+              <span class="ai-handoff-card-title">首次开启本地版本存档</span>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+            </div>
+            <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 助手帮你自动设置好本地存档（全程保存在本地，不会上传任何内容）。</p>
+            <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
+          </div>
+        </details>
+        <div class="ai-handoff-guide">
+          <strong>三步看懂「阶段存档」与「对比起点」：</strong>
+          <ol>
+            <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
+            <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
+            <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
+          </ol>
+        </div>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -9176,6 +9194,9 @@ updateProg();
   const promptReviseEl = document.getElementById('ai-prompt-revise');
   const promptCheckpointEl = document.getElementById('ai-prompt-checkpoint');
   const promptInitEl = document.getElementById('ai-prompt-init');
+  const primaryWrap = document.getElementById('ai-handoff-primary');
+  const moreDetails = document.getElementById('ai-handoff-more');
+  const moreCardsWrap = document.getElementById('ai-handoff-more-cards');
   const cardRevise = document.getElementById('ai-handoff-card-revise');
   const cardCheckpoint = document.getElementById('ai-handoff-card-checkpoint');
   const initDetails = document.getElementById('ai-handoff-init-details');
@@ -9252,7 +9273,7 @@ updateProg();
     return { reviseText, checkpointText, initText };
   }
 
-  function syncHandoffUI() {
+  function syncHandoffUI(forcedFocus) {
     const stats = getStats();
     const prompts = buildPrompts(stats);
     if (promptReviseEl) promptReviseEl.textContent = prompts.reviseText;
@@ -9262,7 +9283,7 @@ updateProg();
     if (statusEl) {
       let extra = '';
       if (stats.total > 0 && stats.revise === 0 && stats.pending > 0) {
-        extra = '<span class="ai-handoff-pending-note"> · 尚有 ' + stats.pending + ' 项待审阅，确认后再存阶段快照</span>';
+        extra = '<span class="ai-handoff-pending-note"> · 尚有 ' + stats.pending + ' 项待审阅，确认后再存档</span>';
       }
       statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
     }
@@ -9272,10 +9293,15 @@ updateProg();
     }
 
     const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
-    const recRevise = stats.revise > 0;
-    const recCheckpoint = allAccepted;
-    if (cardRevise) cardRevise.classList.toggle('is-rec', recRevise);
-    if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', recCheckpoint);
+    const focusMode = forcedFocus || (allAccepted ? 'checkpoint' : 'revise');
+    if (primaryWrap && moreCardsWrap && cardRevise && cardCheckpoint) {
+      const primaryCard = focusMode === 'checkpoint' ? cardCheckpoint : cardRevise;
+      const secondaryCard = focusMode === 'checkpoint' ? cardRevise : cardCheckpoint;
+      if (primaryCard.parentElement !== primaryWrap) primaryWrap.appendChild(primaryCard);
+      if (secondaryCard.parentElement !== moreCardsWrap) moreCardsWrap.appendChild(secondaryCard);
+    }
+    if (cardRevise) cardRevise.classList.toggle('is-rec', focusMode === 'revise');
+    if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', focusMode === 'checkpoint');
     if (readyBanner) {
       readyBanner.classList.toggle('is-open', allAccepted && !readyBannerDismissed);
     }
@@ -9328,7 +9354,8 @@ updateProg();
   }
 
   function openModal(opts) {
-    syncHandoffUI();
+    syncHandoffUI(opts && opts.focus);
+    if (moreDetails) moreDetails.open = false;
     if (!(opts && opts.keepCopiedNotice)) clearCopiedNotice();
     backdrop.classList.add('is-open');
   }
@@ -9358,25 +9385,22 @@ updateProg();
       const el = targetId ? document.getElementById(targetId) : null;
       if (el) {
         copyText(el.textContent || '', btn);
-        showCopiedNotice('✓ 指令已复制到剪贴板！请直接切换到你的 AI 助手对话框粘贴并发送。');
+        showCopiedNotice('✓ 已复制到剪贴板，直接粘贴发给 AI 助手即可。');
       }
     });
   });
 
   if (readyCopyBtn) {
     readyCopyBtn.addEventListener('click', () => {
-      syncHandoffUI();
+      syncHandoffUI('checkpoint');
       const checkpointCopyBtn = cardCheckpoint ? cardCheckpoint.querySelector('.ai-handoff-copy-btn') : null;
       if (promptCheckpointEl) {
         const txt = promptCheckpointEl.textContent || '';
         copyText(txt, readyCopyBtn);
         if (checkpointCopyBtn) copyText(txt, checkpointCopyBtn);
       }
-      showCopiedNotice('✓ 存档指令已复制到剪贴板！请直接切换到你的 AI 助手对话框粘贴并发送，即可完成本地存档（下方为已复制的完整指令内容，可随时核对或重新复制）。');
-      openModal({ keepCopiedNotice: true });
-      if (cardCheckpoint && typeof cardCheckpoint.scrollIntoView === 'function') {
-        setTimeout(() => cardCheckpoint.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
-      }
+      showCopiedNotice('✓ 存档指令已复制到剪贴板，直接粘贴发给 AI 助手即可（下方为已复制的完整内容）。');
+      openModal({ keepCopiedNotice: true, focus: 'checkpoint' });
     });
   }
   if (readyCloseBtn) {
