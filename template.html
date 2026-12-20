@@ -3165,19 +3165,129 @@ body.clean-read.layout-stack .mp-split-new::before {
 body.margin-notes-off .tb-rail-tabs {
   display: none;
 }
-/* 顶栏按钮位置稳定：切换模式/状态不引起其他按钮位移 */
+/* 顶栏统一 13px 清晰字号、32px 等高对齐与三级颜色层级 */
 .toolbar .btn,
-.toolbar .tb-rail-tabs .mn-view-btn {
+.toolbar .btn-standalone,
+.toolbar .mn-filter-toggle-btn,
+.toolbar .mn-batch-toggle-btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
   font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  box-sizing: border-box;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toolbar .btn-standalone:hover,
+.toolbar .mn-filter-toggle-btn:hover,
+.toolbar .mn-batch-toggle-btn:hover {
+  background: var(--surface-2);
 }
 .toolbar .btn.active,
 .toolbar .tb-rail-tabs .mn-view-btn.active {
   font-weight: 500;
 }
-#btn-save-review {
-  min-width: 102px;
-  text-align: center;
+.toolbar .tb-body-search,
+.toolbar .tb-mn-search {
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 8px;
   box-sizing: border-box;
+}
+.toolbar .body-search-input,
+.toolbar .tb-mn-search .mn-search-input {
+  height: 28px;
+  font-size: 13px;
+}
+.toolbar .mn-batch-toggle-btn {
+  margin-left: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+/* 一级主行动：交给 AI（整条顶栏唯一深蓝主按钮） */
+#btn-ai-handoff {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+}
+#btn-ai-handoff:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+[data-theme="dark"] #btn-ai-handoff {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+[data-theme="dark"] #btn-ai-handoff:hover {
+  background: #3b82f6;
+  border-color: #3b82f6;
+}
+/* 一级状态提示：保存批注（未开启时琥珀暖提醒，开启后翠绿安心态，固定宽度不位移） */
+#btn-save-review {
+  min-width: 112px;
+  text-align: center;
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #b45309;
+  font-weight: 600;
+}
+#btn-save-review:hover {
+  background: #fef3c7;
+}
+#btn-save-review.is-autosave-on {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+#btn-save-review.is-autosave-on:hover {
+  background: #d1fae5;
+}
+[data-theme="dark"] #btn-save-review {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+}
+[data-theme="dark"] #btn-save-review.is-autosave-on {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+/* 三级低频辅助：旁注开关改为柔和浅蓝描边，格式原文与主题切为低调无框按钮 */
+#btn-margin-notes.active {
+  background: rgba(29, 78, 216, 0.08);
+  color: var(--accent);
+  border-color: rgba(29, 78, 216, 0.32);
+}
+[data-theme="dark"] #btn-margin-notes.active {
+  background: rgba(96, 165, 250, 0.14);
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.4);
+}
+#btn-show-source,
+#btn-theme {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+#btn-show-source:hover,
+#btn-theme:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+#btn-show-source.active {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+#btn-expand-unchanged {
+  min-width: 78px;
 }
 .tb-source-wrap {
   position: relative;
@@ -3198,9 +3308,11 @@ body.margin-notes-off .tb-rail-tabs {
   align-items: center;
 }
 .tb-layout-trigger {
-  min-width: 82px;
+  min-width: 84px;
   text-align: center;
-  box-sizing: border-box;
+}
+#btn-layout-toggle {
+  min-width: 102px;
 }
 .tb-layout-menu {
   display: none;
@@ -3208,8 +3320,8 @@ body.margin-notes-off .tb-rail-tabs {
   top: calc(100% + 6px);
   left: 0;
   z-index: 965;
-  min-width: 248px;
-  padding: 5px;
+  min-width: 256px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -3230,7 +3342,7 @@ body.margin-notes-off .tb-rail-tabs {
   align-items: flex-start;
   gap: 2px;
   width: 100%;
-  padding: 7px 9px;
+  padding: 8px 10px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -3251,7 +3363,7 @@ body.margin-notes-off .tb-rail-tabs {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text);
 }
@@ -3261,23 +3373,24 @@ body.margin-notes-off .tb-rail-tabs {
   font-weight: 700;
 }
 .tb-layout-opt-desc {
-  font-size: 11.5px;
-  line-height: 1.4;
+  font-size: 12px;
+  line-height: 1.45;
   color: var(--muted);
 }
 .tb-layout-menu.tb-menu-right {
   left: auto;
   right: 0;
 }
-@media (min-width: 1660px) {
+@media (min-width: 1440px) {
   .toolbar {
     flex-wrap: nowrap;
-    padding: 8px 18px !important;
+    padding: 8px 16px !important;
     gap: 8px;
   }
   .toolbar .tb-group {
     flex-wrap: nowrap;
     min-width: 0;
+    gap: 6px;
   }
   #btn-sidebar {
     max-width: 132px;
@@ -3285,8 +3398,8 @@ body.margin-notes-off .tb-rail-tabs {
     text-overflow: ellipsis;
   }
 }
-/* MacBook Air / 笔记本（1360px–1659px）：保持标准大字号（12.5px）和舒适按钮尺寸，先通过收紧留白实现整行满铺 */
-@media (max-width: 1659px) and (min-width: 981px) {
+/* MacBook Air / 常规笔记本（1201px–1439px）：保持 13px 清晰字号与 32px 等高，收紧外边距整行单排 */
+@media (max-width: 1439px) and (min-width: 981px) {
   .toolbar {
     flex-wrap: wrap;
     justify-content: space-between;
@@ -3297,170 +3410,113 @@ body.margin-notes-off .tb-rail-tabs {
   .toolbar .tb-group {
     flex-wrap: nowrap;
     min-width: 0;
-    gap: 2px;
+    gap: 4px;
   }
   .toolbar .tb-sep {
     display: none;
   }
   .toolbar .btn,
-  .toolbar .btn-standalone {
-    padding: 5px 8px;
-    font-size: 12.5px;
-    line-height: 1.3;
-  }
-  .toolbar .btn-icon {
-    padding: 5px 7px;
-  }
-  .toolbar .tb-rail-tabs .mn-view-btn {
-    padding: 5px 8px;
-    font-size: 12.5px;
-  }
+  .toolbar .btn-standalone,
   .toolbar .mn-filter-toggle-btn,
   .toolbar .mn-batch-toggle-btn {
-    padding: 5px 8px;
-    font-size: 12px;
-    margin-left: 0;
-  }
-  .toolbar .tb-body-search,
-  .toolbar .tb-mn-search {
-    padding: 2px 6px;
-    gap: 3px;
-  }
-  #btn-sidebar {
-    max-width: 120px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    padding: 0 8px;
+    font-size: 13px;
   }
   .toolbar .body-search-input,
   .toolbar .tb-mn-search .mn-search-input {
     width: 82px;
-    height: 26px;
-    font-size: 12.5px;
-  }
-  .toolbar .body-search-input:focus,
-  .toolbar .tb-mn-search .mn-search-input:focus {
-    outline: none;
+    font-size: 13px;
   }
 }
-/* 1201px–1359px：先去掉按钮间距整行满铺，仍保持 12px 清晰字号 */
-@media (max-width: 1359px) and (min-width: 981px) {
+/* 较窄笔记本/分屏（981px–1200px）：满铺放不下时再温和收紧内边距与字号 */
+@media (max-width: 1200px) and (min-width: 981px) {
   .toolbar {
-    padding: 6px 8px !important;
+    padding: 6px 6px !important;
     gap: 2px;
   }
   .toolbar .tb-group {
-    gap: 0;
+    gap: 2px;
   }
   .toolbar .btn,
   .toolbar .btn-standalone,
-  .toolbar .tb-rail-tabs .mn-view-btn,
   .toolbar .mn-filter-toggle-btn,
   .toolbar .mn-batch-toggle-btn {
-    padding: 4px 6px;
+    height: 30px;
+    padding: 0 6px;
     font-size: 12px;
+  }
+  .toolbar .tb-body-search,
+  .toolbar .tb-mn-search {
+    height: 30px;
+    padding: 0 5px;
   }
   .toolbar .body-search-input,
   .toolbar .tb-mn-search .mn-search-input {
-    width: 68px;
-    height: 24px;
+    width: 64px;
     font-size: 12px;
   }
 }
-/* 满铺仍放不下时（981px–1200px）再温和缩小字号 */
-@media (max-width: 1200px) and (min-width: 981px) {
-  .toolbar {
-    padding: 5px 6px !important;
-  }
-  .toolbar .btn,
-  .toolbar .btn-standalone,
-  .toolbar .tb-rail-tabs .mn-view-btn,
-  .toolbar .mn-filter-toggle-btn,
-  .toolbar .mn-batch-toggle-btn {
-    padding: 4px 5px;
-    font-size: 11.5px;
-  }
-  .toolbar .body-search-input,
-  .toolbar .tb-mn-search .mn-search-input {
-    width: 56px;
-    font-size: 11.5px;
-  }
-}
-/* 平板（641px–980px）：优先整行满铺并保持 12.5px 舒适字号 */
+/* 平板（641px–980px）：保持 13px 清晰字号与 32px 高度，单行整行满铺 */
 @media (max-width: 980px) {
   .toolbar {
     flex-wrap: wrap;
-    padding: 6px 8px !important;
-    gap: 3px;
+    padding: 7px 10px !important;
+    gap: 4px;
   }
   .toolbar .tb-group {
     flex-wrap: wrap;
     justify-content: space-between;
     min-width: 0;
-    gap: 2px;
+    gap: 4px;
     width: 100%;
   }
-  .toolbar .tb-sep {
-    display: none;
-  }
+  .toolbar .tb-sep,
   .tb-rail-tabs {
     display: none;
   }
-  .toolbar .btn,
-  .toolbar .btn-standalone {
-    padding: 5px 8px;
-    font-size: 12.5px;
-  }
-  .toolbar .tb-body-search {
-    padding: 2px 5px;
-    gap: 2px;
-  }
   .toolbar .body-search-input {
-    width: 72px;
-    height: 25px;
-    font-size: 12.5px;
+    width: 78px;
   }
 }
-/* 竖屏平板（641px–820px）：满铺放不下时去掉间距并微调内边距 */
-@media (max-width: 820px) and (min-width: 641px) {
+/* 竖屏窄平板（641px–780px）：微调内边距维持单行 */
+@media (max-width: 780px) and (min-width: 641px) {
   .toolbar {
-    padding: 5px 6px !important;
+    padding: 6px 6px !important;
   }
   .toolbar .tb-group {
-    gap: 0;
+    gap: 2px;
   }
   .toolbar .btn,
   .toolbar .btn-standalone {
-    padding: 4px 6px;
-    font-size: 12px;
+    height: 30px;
+    padding: 0 7px;
+    font-size: 12.5px;
   }
   .toolbar .body-search-input {
-    width: 58px;
-    font-size: 12px;
+    width: 60px;
+    font-size: 12.5px;
   }
 }
-/* 手机窄屏（<= 640px）：保持易读字号（12.5px）、整行满铺自然换行，避免字太小看不清 */
+/* 手机窄屏（<= 640px）：保持 13px 易读字号与 32px 触控高度，自然换行 */
 @media (max-width: 640px) {
   html, body {
     overflow-x: hidden;
   }
   .toolbar {
     padding: 6px 8px !important;
-    gap: 4px;
+    gap: 5px;
     max-height: 44vh;
     overflow-y: auto;
   }
   .toolbar .tb-group {
     justify-content: flex-start;
-    gap: 3px;
+    gap: 4px;
   }
   .toolbar .btn,
   .toolbar .btn-standalone {
-    padding: 5px 8px;
-    font-size: 12.5px;
-    min-height: 30px;
-  }
-  .toolbar .btn-icon {
-    padding: 5px 7px;
+    height: 32px;
+    padding: 0 9px;
+    font-size: 13px;
   }
   .toolbar .tb-body-search {
     flex: 1 1 130px;
@@ -3469,7 +3525,7 @@ body.margin-notes-off .tb-rail-tabs {
   .toolbar .body-search-input {
     width: 100%;
     min-width: 72px;
-    font-size: 12.5px;
+    font-size: 13px;
   }
   main {
     padding-left: 10px !important;
@@ -3483,7 +3539,7 @@ body.margin-notes-off .tb-rail-tabs {
     right: 8px;
     transform: none;
     max-width: none;
-    font-size: 12.5px;
+    font-size: 13px;
     padding: 8px 10px;
   }
   #ai-handoff-modal {
@@ -4324,7 +4380,7 @@ window.MathJax = {
         <button class="btn-standalone" id="btn-sidebar" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
         <div class="tb-layout-wrap" id="tb-layout-wrap">
-          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换对照显示方式：行内标改、左右分栏或上下对照">行内标改 ▾</button>
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换正文对照显示方式：行内标改、左右分栏或上下对照">对照：行内 ▾</button>
           <div class="tb-layout-menu" id="tb-layout-menu" role="menu" aria-label="对照布局">
             <button type="button" class="tb-layout-opt active" role="menuitemradio" aria-checked="true" data-layout="unified">
               <span class="tb-layout-opt-name">行内标改</span>
@@ -4340,13 +4396,13 @@ window.MathJax = {
             </button>
           </div>
         </div>
-        <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">展开未改段</button>
+        <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">显示全文</button>
         <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
         <span class="tb-source-wrap">
-          <button class="btn-standalone" id="btn-show-source" data-tip="查看文档底层的纯文本格式标记（平时保持关闭即可，直接看排版后的正文）">&lt;/&gt; 源码</button>
-          <div class="btn-group source-only-ctrl" role="group" aria-label="源码显示范围">
-            <button class="btn active" data-mode="compact" data-tip="只显示改动处附近几行源码">只看改动附近</button>
-            <button class="btn" data-mode="full" data-tip="显示改动所在的整段源码">看整段源码</button>
+          <button class="btn-standalone" id="btn-show-source" data-tip="查看文档底层的纯文本格式标记（平时保持关闭即可，直接看排版后的正文）">格式原文</button>
+          <div class="btn-group source-only-ctrl" role="group" aria-label="格式原文显示范围">
+            <button class="btn active" data-mode="compact" data-tip="只显示改动处附近几行格式原文">只看改动附近</button>
+            <button class="btn" data-mode="full" data-tip="显示改动所在的整段格式原文">看整段原文</button>
           </div>
         </span>
         <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
@@ -4360,8 +4416,8 @@ window.MathJax = {
           <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
         <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
-        <button class="btn-standalone" id="btn-save-review" data-tip="点击后在弹出的窗口中选中当前这份审阅文件，即可开启自动保存：之后每次点「接受」或写修改意见都会自动存回本文件，关掉浏览器也不会丢，AI 助手也能直接读取">开启自动保存</button>
-        <button class="btn-standalone" id="btn-ai-handoff" data-tip="打开协作指令窗口：一键复制发给 AI 助手的「继续修改」或「阶段存档」指令">📋 发给 AI</button>
+        <button class="btn-standalone" id="btn-save-review" data-tip="点击后在弹出的窗口中选中当前这份审阅文件，即可开启自动保存：之后每次点「接受」或写修改意见都会自动存回本文件，关掉浏览器也不会丢，AI 助手也能直接读取">💾 保存批注</button>
+        <button class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制发给 AI 助手的「继续修改」或「阶段存档」指令">📋 交给 AI</button>
         <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
       </div>
       <div class="tb-group tb-rail-tabs">
@@ -4395,7 +4451,7 @@ window.MathJax = {
           </div>
         </div>
         <div class="tb-layout-wrap" id="tb-mn-view-wrap">
-          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的组织方式：文章顺序、修改脉络或修改时间">文章顺序 ▾</button>
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排列方式：按章节、按脉络或按时间">按章节 ▾</button>
           <div class="tb-layout-menu tb-menu-right" id="mn-view-toggle" role="menu" aria-label="旁注组织方式">
             <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
               <span class="tb-layout-opt-name">文章顺序</span>
@@ -4526,7 +4582,7 @@ window.MathJax = {
     <div class="ai-handoff-guide">
       <strong>三步看懂「阶段存档」与「对比起点」：</strong>
       <ol>
-        <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「开启自动保存」后，批注会自动存回本文件。</li>
+        <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
         <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制上方「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
         <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
       </ol>
@@ -4537,7 +4593,7 @@ window.MathJax = {
 <script>
 window.__AI_DOC_DIFF_CLEAN_HTML__ = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const LAYOUT_PREF_KEY = 'ai_doc_diff_layout_v1';
-const LAYOUT_LABELS = { unified: '行内标改', split: '左右分栏', stack: '上下对照' };
+const LAYOUT_LABELS = { unified: '对照：行内', split: '对照：分栏', stack: '对照：上下' };
 const layoutWrap = document.getElementById('tb-layout-wrap');
 const layoutToggleBtn = document.getElementById('btn-layout-toggle');
 const layoutBtns = document.querySelectorAll('[data-layout]');
@@ -4623,7 +4679,7 @@ if (btnExpandUnchanged) {
     document.body.classList.toggle('unchanged-expanded', unchangedOpen);
     document.querySelectorAll('details.mp-fold').forEach(d => { d.open = unchangedOpen; });
     btnExpandUnchanged.classList.toggle('active', unchangedOpen);
-    btnExpandUnchanged.textContent = unchangedOpen ? '仅看改动段' : '展开未改段';
+    btnExpandUnchanged.textContent = unchangedOpen ? '只看改动' : '显示全文';
     if (unchangedOpen && window.MathJax && window.MathJax.typesetPromise) {
       window.MathJax.typesetPromise();
     }
@@ -5294,15 +5350,12 @@ updateProg();
     const btn = document.getElementById('btn-save-review');
     if (!btn) return;
     btn.classList.toggle('has-unsaved', hasUnsavedReview && !reviewFileHandle);
+    btn.classList.toggle('is-autosave-on', !!reviewFileHandle);
     if (reviewFileHandle) {
-      btn.textContent = isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 已自动保存');
+      btn.textContent = isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 自动保存中');
       return;
     }
-    if (supportsDirectWriteBack) {
-      btn.textContent = hasUnsavedReview ? '开启自动保存 ●' : '开启自动保存';
-    } else {
-      btn.textContent = hasUnsavedReview ? '保存审阅文件 ●' : '保存审阅文件';
-    }
+    btn.textContent = hasUnsavedReview ? '💾 保存批注 ●' : '💾 保存批注';
   }
 
   function scheduleAutoSaveReview() {
@@ -8178,7 +8231,7 @@ updateProg();
       renderSearchResults();
     });
   }
-  const MN_VIEW_LABELS = { list: '文章顺序', thread: '修改脉络', timeline: '修改时间' };
+  const MN_VIEW_LABELS = { list: '按章节', thread: '按脉络', timeline: '按时间' };
   const mnViewDropdownWrap = document.getElementById('tb-mn-view-wrap');
   const mnViewToggleBtn = document.getElementById('btn-mn-view-toggle');
   function setMnViewMenuOpen(open) {
