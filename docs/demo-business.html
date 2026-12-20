@@ -3165,15 +3165,261 @@ body.clean-read.layout-stack .mp-split-new::before {
 body.margin-notes-off .tb-rail-tabs {
   display: none;
 }
-@media (min-width: 981px) {
+/* 顶栏统一 13px 清晰字号、32px 等高对齐、清晰边界与三级颜色层级 */
+.toolbar .btn,
+.toolbar .btn-standalone,
+.toolbar .mn-filter-toggle-btn,
+.toolbar .mn-batch-toggle-btn {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  box-sizing: border-box;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* 二级常规控件（含右上角 筛选 / 按章节 / 多选）：明亮清爽浅天蓝底色 + 清晰描边，一眼可见且不暗沉 */
+.toolbar .btn-standalone,
+.toolbar .mn-filter-toggle-btn,
+.toolbar .mn-batch-toggle-btn {
+  background: #e8f1ff;
+  border-color: #9ec0f5;
+  color: #1e3a5f;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.08);
+}
+[data-theme="dark"] .toolbar .btn-standalone,
+[data-theme="dark"] .toolbar .mn-filter-toggle-btn,
+[data-theme="dark"] .toolbar .mn-batch-toggle-btn {
+  background: #1e2f4d;
+  border-color: #3b598a;
+  color: #dbeafe;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
+}
+.toolbar .btn-standalone:hover,
+.toolbar .mn-filter-toggle-btn:hover,
+.toolbar .mn-batch-toggle-btn:hover {
+  background: #d6e6ff;
+  border-color: #6b9ef0;
+}
+[data-theme="dark"] .toolbar .btn-standalone:hover,
+[data-theme="dark"] .toolbar .mn-filter-toggle-btn:hover,
+[data-theme="dark"] .toolbar .mn-batch-toggle-btn:hover {
+  background: #273e66;
+  border-color: #5479b5;
+}
+.toolbar .btn.active,
+.toolbar .tb-rail-tabs .mn-view-btn.active {
+  font-weight: 500;
+}
+.toolbar .tb-body-search,
+.toolbar .tb-mn-search {
+  height: 32px;
+  padding: 0 7px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+.toolbar .body-search-input,
+.toolbar .tb-mn-search .mn-search-input {
+  height: 28px;
+  font-size: 13px;
+}
+.toolbar .mn-batch-toggle-btn {
+  margin-left: 0;
+}
+/* 一级主行动：交给 AI（整条顶栏唯一深蓝主按钮） */
+#btn-ai-handoff {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.22);
+}
+#btn-ai-handoff:hover {
+  background: #1e40af;
+  border-color: #1e40af;
+}
+[data-theme="dark"] #btn-ai-handoff {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+[data-theme="dark"] #btn-ai-handoff:hover {
+  background: #3b82f6;
+  border-color: #3b82f6;
+}
+/* 一级状态提示：保存批注（未开启时琥珀暖提醒，开启后翠绿安心态，固定宽度不位移） */
+#btn-save-review {
+  min-width: 112px;
+  text-align: center;
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #b45309;
+  font-weight: 600;
+}
+#btn-save-review:hover {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+#btn-save-review.is-autosave-on {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+#btn-save-review.is-autosave-on:hover {
+  background: #d1fae5;
+  border-color: #059669;
+}
+[data-theme="dark"] #btn-save-review {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: #fcd34d;
+}
+[data-theme="dark"] #btn-save-review.is-autosave-on {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(16, 185, 129, 0.55);
+  color: #6ee7b7;
+}
+/* 状态高亮按钮（旁注开启、原始文本开启）：更饱满的晴空蓝底 + 蓝边，与常规浅天蓝清晰区分 */
+#btn-margin-notes {
+  min-width: 78px;
+}
+#btn-margin-notes.active,
+#btn-show-source.active {
+  background: #cfe2ff;
+  color: #1d4ed8;
+  border-color: #4f86f7;
+  font-weight: 600;
+}
+#btn-margin-notes.active:hover,
+#btn-show-source.active:hover {
+  background: #bdd7ff;
+  border-color: #2563eb;
+}
+[data-theme="dark"] #btn-margin-notes.active,
+[data-theme="dark"] #btn-show-source.active {
+  background: #24406e;
+  color: #93c5fd;
+  border-color: #60a5fa;
+  font-weight: 600;
+}
+[data-theme="dark"] #btn-margin-notes.active:hover,
+[data-theme="dark"] #btn-show-source.active:hover {
+  background: #2c4e85;
+  border-color: #93c5fd;
+}
+#btn-expand-unchanged,
+#btn-toggle-sections {
+  min-width: 78px;
+}
+#btn-theme {
+  min-width: 76px;
+}
+.tb-source-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tb-source-wrap .source-only-ctrl {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 960;
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+}
+.tb-layout-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tb-layout-trigger {
+  min-width: 84px;
+  text-align: center;
+}
+#btn-layout-toggle {
+  min-width: 102px;
+}
+.tb-layout-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 965;
+  min-width: 256px;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+[data-theme="dark"] .tb-layout-menu {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.tb-layout-wrap.is-open .tb-layout-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tb-layout-opt {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tb-layout-opt:hover {
+  background: var(--surface-2);
+}
+.tb-layout-opt.active {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+.tb-layout-opt-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tb-layout-opt.active .tb-layout-opt-name::after {
+  content: '✓';
+  color: var(--accent);
+  font-weight: 700;
+}
+.tb-layout-opt-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.tb-layout-menu.tb-menu-right {
+  left: auto;
+  right: 0;
+}
+@media (min-width: 1440px) {
   .toolbar {
     flex-wrap: nowrap;
-    padding: 8px 18px !important;
+    padding: 8px 16px !important;
     gap: 8px;
   }
   .toolbar .tb-group {
     flex-wrap: nowrap;
     min-width: 0;
+    gap: 6px;
   }
   #btn-sidebar {
     max-width: 132px;
@@ -3181,74 +3427,154 @@ body.margin-notes-off .tb-rail-tabs {
     text-overflow: ellipsis;
   }
 }
-@media (max-width: 1360px) and (min-width: 981px) {
+/* MacBook Air / 常规笔记本（1201px–1439px）：保持 13px 清晰字号与 32px 等高，收紧外边距整行单排 */
+@media (max-width: 1439px) and (min-width: 981px) {
   .toolbar {
-    padding: 8px 12px !important;
-    gap: 6px;
-  }
-  .tb-group {
-    gap: 5px;
-  }
-  .btn, .btn-standalone {
-    padding: 4px 7px;
-    font-size: 12px;
-  }
-  .btn-icon {
-    padding: 4px 7px;
-  }
-  .tb-rail-tabs .mn-view-btn {
-    padding: 4px 7px;
-    font-size: 12px;
-  }
-  .mn-filter-toggle-btn {
-    padding: 3px 6px;
-    font-size: 11.5px;
-  }
-  #btn-sidebar {
-    max-width: 112px;
-  }
-  .body-search-input,
-  .tb-mn-search .mn-search-input {
-    width: 88px;
-  }
-}
-@media (max-width: 1180px) and (min-width: 981px) {
-  .toolbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
     padding: 7px 10px !important;
-    gap: 5px;
-  }
-  .tb-group {
     gap: 4px;
   }
-  .tb-sep {
+  .toolbar .tb-group {
+    flex-wrap: nowrap;
+    min-width: 0;
+    gap: 4px;
+  }
+  .toolbar .tb-sep {
     display: none;
   }
-  .btn, .btn-standalone {
-    padding: 4px 6px;
-    font-size: 11.5px;
+  .toolbar .btn,
+  .toolbar .btn-standalone,
+  .toolbar .mn-filter-toggle-btn,
+  .toolbar .mn-batch-toggle-btn {
+    padding: 0 8px;
+    font-size: 13px;
   }
-  .btn-icon {
-    padding: 4px 6px;
-  }
-  .tb-rail-tabs .mn-view-btn {
-    padding: 3px 6px;
-    font-size: 11.5px;
-  }
-  .mn-filter-toggle-btn {
-    padding: 2px 5px;
-    font-size: 11px;
-  }
-  #btn-sidebar {
-    max-width: 96px;
-  }
-  .body-search-input,
-  .tb-mn-search .mn-search-input {
-    width: 72px;
+  .toolbar .body-search-input,
+  .toolbar .tb-mn-search .mn-search-input {
+    width: 82px;
+    font-size: 13px;
   }
 }
+/* 较窄笔记本/分屏（981px–1200px）：满铺放不下时再温和收紧内边距与字号 */
+@media (max-width: 1200px) and (min-width: 981px) {
+  .toolbar {
+    padding: 6px 6px !important;
+    gap: 2px;
+  }
+  .toolbar .tb-group {
+    gap: 2px;
+  }
+  .toolbar .btn,
+  .toolbar .btn-standalone,
+  .toolbar .mn-filter-toggle-btn,
+  .toolbar .mn-batch-toggle-btn {
+    height: 30px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .toolbar .tb-body-search,
+  .toolbar .tb-mn-search {
+    height: 30px;
+    padding: 0 5px;
+  }
+  .toolbar .body-search-input,
+  .toolbar .tb-mn-search .mn-search-input {
+    width: 64px;
+    font-size: 12px;
+  }
+}
+/* 平板（641px–980px）：保持 13px 清晰字号与 32px 高度，单行整行满铺 */
 @media (max-width: 980px) {
+  .toolbar {
+    flex-wrap: wrap;
+    padding: 7px 10px !important;
+    gap: 4px;
+  }
+  .toolbar .tb-group {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 4px;
+    width: 100%;
+  }
+  .toolbar .tb-sep,
   .tb-rail-tabs {
     display: none;
+  }
+  .toolbar .body-search-input {
+    width: 78px;
+  }
+}
+/* 竖屏窄平板（641px–780px）：微调内边距维持单行 */
+@media (max-width: 780px) and (min-width: 641px) {
+  .toolbar {
+    padding: 6px 6px !important;
+  }
+  .toolbar .tb-group {
+    gap: 2px;
+  }
+  .toolbar .btn,
+  .toolbar .btn-standalone {
+    height: 30px;
+    padding: 0 7px;
+    font-size: 12.5px;
+  }
+  .toolbar .body-search-input {
+    width: 60px;
+    font-size: 12.5px;
+  }
+}
+/* 手机窄屏（<= 640px）：保持 13px 易读字号与 32px 触控高度，自然换行 */
+@media (max-width: 640px) {
+  html, body {
+    overflow-x: hidden;
+  }
+  .toolbar {
+    padding: 6px 8px !important;
+    gap: 5px;
+    max-height: 44vh;
+    overflow-y: auto;
+  }
+  .toolbar .tb-group {
+    justify-content: flex-start;
+    gap: 4px;
+  }
+  .toolbar .btn,
+  .toolbar .btn-standalone {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .toolbar .tb-body-search {
+    flex: 1 1 130px;
+    min-width: 0;
+  }
+  .toolbar .body-search-input {
+    width: 100%;
+    min-width: 72px;
+    font-size: 13px;
+  }
+  main {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .diff-split {
+    grid-template-columns: 1fr !important;
+  }
+  #ai-ready-banner {
+    left: 8px;
+    right: 8px;
+    transform: none;
+    max-width: none;
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  #ai-handoff-modal {
+    width: calc(100vw - 16px);
+    max-height: 88vh;
+    padding: 14px;
   }
 }
 .tb-mn-search {
@@ -3281,7 +3607,6 @@ body.margin-notes-off .tb-rail-tabs {
   transition: width 0.15s ease;
 }
 .tb-mn-search .mn-search-input:focus {
-  width: 152px;
   outline: none;
   border: none;
 }
@@ -3364,7 +3689,7 @@ body.margin-notes-off .tb-rail-tabs {
   transition: width 0.15s ease;
 }
 .body-search-input:focus {
-  width: 152px;
+  outline: none;
 }
 .body-search-nav {
   display: none;
@@ -3976,6 +4301,12 @@ mark.body-search-kw-active {
     transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ai-handoff-save-btn:hover { opacity: 0.9; }
+  .ai-handoff-copied-notice {
+    padding: 10px 12px; border-radius: 8px; margin-bottom: 12px;
+    background: var(--ins-bg); color: var(--ins-fg);
+    border: 1px solid var(--ins-fg);
+    font-size: 12.5px; line-height: 1.55; font-weight: 500;
+  }
   .ai-handoff-cards { display: flex; flex-direction: column; gap: 12px; }
   .ai-handoff-card {
     border: 1px solid var(--border); border-radius: 10px;
@@ -4021,6 +4352,17 @@ mark.body-search-kw-active {
   .ai-handoff-copy-btn.is-copied {
     background: var(--ins-fg) !important; border-color: var(--ins-fg) !important; color: var(--surface) !important;
   }
+  .ai-handoff-more {
+    margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--border);
+  }
+  .ai-handoff-more > summary {
+    cursor: pointer; font-size: 12.5px; font-weight: 500; color: var(--muted);
+    padding: 4px 2px; list-style-position: inside; user-select: none;
+  }
+  .ai-handoff-more > summary:hover { color: var(--text); }
+  .ai-handoff-more-body {
+    display: flex; flex-direction: column; gap: 10px; margin-top: 10px;
+  }
   .ai-handoff-init-details summary {
     cursor: pointer; font-size: 12.5px; color: var(--muted);
     padding: 6px 2px; list-style-position: inside;
@@ -4028,7 +4370,7 @@ mark.body-search-kw-active {
   .ai-handoff-init-details summary:hover { color: var(--text); }
   .ai-handoff-init-details[open] summary { margin-bottom: 8px; }
   .ai-handoff-guide {
-    margin-top: 14px; padding: 11px 14px; border-radius: 9px;
+    margin-top: 4px; padding: 11px 14px; border-radius: 9px;
     background: var(--surface-2); border: 1px solid var(--border);
     font-size: 12.5px; line-height: 1.6; color: var(--muted);
   }
@@ -4067,7 +4409,7 @@ window.MathJax = {
       <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
     </div>
     <p class="meta">对比范围：<code>真实 .docx 原生解析 · 标题/列表/表格/修订定稿 + 批注继承</code><br>目标文件：<code>proposal_v2.docx</code><br>变动章节：<code>3</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v1.0.0</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><span class="ai-ver-status" id="ai-ver-status"></span></p>
-    <div class="progress-box">审阅进度：<strong id="prog">0 / 4</strong> 节已勾选</div>
+    <div class="progress-box">通读进度：<strong id="prog">0 / 4</strong> 节已勾选</div>
     <ul class="nav-list">
       <li><a href="#sec-1"><span class="nav-title">云杉零售 2026 年 Q3 会员权益升级与门店试点方案</span><span class="badge">同</span></a></li>
       <li><a href="#sec-2"><span class="nav-title">一、项目背景与升级目标</span><span class="badge">改</span></a></li>
@@ -4080,18 +4422,32 @@ window.MathJax = {
       <div class="tb-group">
         <button class="btn-standalone" id="btn-sidebar" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
-        <div class="btn-group" role="group" aria-label="对照布局">
-          <button class="btn active" data-layout="unified" data-tip="行内标改：删除与新增合并在同一段内，用红删线和彩色荧光底色呈现">行内标改</button>
-          <button class="btn" data-layout="split" data-tip="左右分栏：左栏修改前、右栏修改后，适合逐句并排核对">左右分栏</button>
-          <button class="btn" data-layout="stack" data-tip="上下对照：上方修改前、下方修改后，保留全宽段落阅读">上下对照</button>
+        <div class="tb-layout-wrap" id="tb-layout-wrap">
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换正文对照显示方式：行内标改、左右分栏或上下对照">对照：行内 ▾</button>
+          <div class="tb-layout-menu" id="tb-layout-menu" role="menu" aria-label="对照布局">
+            <button type="button" class="tb-layout-opt active" role="menuitemradio" aria-checked="true" data-layout="unified">
+              <span class="tb-layout-opt-name">行内标改</span>
+              <span class="tb-layout-opt-desc">同一段里用红删线和彩色底色直接标出改动</span>
+            </button>
+            <button type="button" class="tb-layout-opt" role="menuitemradio" aria-checked="false" data-layout="split">
+              <span class="tb-layout-opt-name">左右分栏</span>
+              <span class="tb-layout-opt-desc">左边修改前、右边修改后，适合逐句并排核对</span>
+            </button>
+            <button type="button" class="tb-layout-opt" role="menuitemradio" aria-checked="false" data-layout="stack">
+              <span class="tb-layout-opt-name">上下对照</span>
+              <span class="tb-layout-opt-desc">上方修改前、下方修改后，保留整行宽幅阅读</span>
+            </button>
+          </div>
         </div>
-        <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开全部未改动段落以连贯通读，或切回仅聚焦改动处">展开未改段</button>
-        <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
-        <button class="btn-standalone" id="btn-show-source" data-tip="查看或隐藏原始排版代码（如 LaTeX / Markdown），默认只看排版后的正文">&lt;/&gt; 原文代码</button>
-        <div class="btn-group source-only-ctrl" role="group" aria-label="语境模式">
-          <button class="btn active" data-mode="compact" data-tip="只看改动前后的几行原文">只看附近行</button>
-          <button class="btn" data-mode="full" data-tip="查看改动所在的整段原文">看整段原文</button>
-        </div>
+        <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">显示全文</button>
+        <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开全文所有章节">全部收起</button>
+        <span class="tb-source-wrap">
+          <button class="btn-standalone" id="btn-show-source" data-tip="查看未排版的原始文档内容（平时保持关闭即可）">原始文本</button>
+          <div class="btn-group source-only-ctrl" role="group" aria-label="原始文本显示范围">
+            <button class="btn active" data-mode="compact" data-tip="只显示改动处附近几行原始文本">只看改动附近</button>
+            <button class="btn" data-mode="full" data-tip="显示改动所在的整段原始文本">看整段原文</button>
+          </div>
+        </span>
         <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
           <input type="text" class="body-search-input" id="body-search-input" placeholder="🔍 搜正文…" autocomplete="off">
           <span class="body-search-nav">
@@ -4102,10 +4458,10 @@ window.MathJax = {
           </span>
           <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
-        <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
-        <button class="btn-standalone" id="btn-save-review" data-tip="点选当前文件一次即可开启自动保存：之后的每次勾选和修改意见都会自动存回原文件，刷新不丢失，也方便发给他人或交给 AI 继续修改">开启自动保存</button>
-        <button class="btn-standalone" id="btn-ai-handoff" data-tip="一键复制给 AI 的下一轮修改指令或阶段存档指令，并查看协作指南">📋 发给 AI</button>
-        <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
+        <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">隐藏旁注</button>
+        <button class="btn-standalone" id="btn-save-review" data-tip="点击后在弹出的窗口中选中当前这份审阅文件，即可开启自动保存：之后每次点「接受」或写修改意见都会自动存回本文件，关掉浏览器也不会丢，AI 助手也能直接读取">💾 保存批注</button>
+        <button class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制发给 AI 助手的「继续修改」或「阶段存档」指令">📋 交给 AI</button>
+        <button class="btn-standalone" id="btn-theme" data-tip="切换浅色 / 深色背景" aria-label="切换浅色 / 深色背景">🌙 夜间</button>
       </div>
       <div class="tb-group tb-rail-tabs">
         <div class="tb-mn-search" role="search" aria-label="旁注搜索" data-tip="在右侧旁注理由、标题与轮次中检索">
@@ -4113,12 +4469,12 @@ window.MathJax = {
             <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜旁注…" autocomplete="off">
             <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空旁注搜索">✕</button>
           </div>
-          <span class="mn-rail-count-pill" id="mn-search-count">0</span>
+          <span class="mn-rail-count-pill" id="mn-search-count" data-tip="当前筛选条件下显示的旁注总数">0 条</span>
           <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
           <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
         </div>
         <div class="tb-filter-wrap">
-          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" data-tip="按修改阶段与修改批次筛选右侧旁注">修改阶段 ▾</button>
+          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" data-tip="按修改阶段或修改批次筛选右侧旁注">筛选 ▾</button>
           <div class="mn-rail-expandable" id="mn-rail-expandable">
             <label class="mn-field" id="mn-stage-field">
               <span class="mn-field-label">修改阶段</span>
@@ -4137,10 +4493,22 @@ window.MathJax = {
             </div>
           </div>
         </div>
-        <div class="mn-view-toggle" id="mn-view-toggle" role="group" aria-label="旁注组织方式">
-          <button type="button" class="mn-view-btn active" data-view="list" data-tip="按文章章节先后浏览所有符合条件的完整旁注卡片">文章顺序</button>
-          <button type="button" class="mn-view-btn" data-view="thread" data-tip="按跨节修改主线分组汇总，支持逐条顺读整体重构逻辑">修改脉络</button>
-          <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按修订轮次与时间先后回看每次改动">修改时间</button>
+        <div class="tb-layout-wrap" id="tb-mn-view-wrap">
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排列方式：按章节、按脉络或按时间">按章节 ▾</button>
+          <div class="tb-layout-menu tb-menu-right" id="mn-view-toggle" role="menu" aria-label="旁注组织方式">
+            <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
+              <span class="tb-layout-opt-name">文章顺序</span>
+              <span class="tb-layout-opt-desc">按文章章节先后逐条查看全部旁注</span>
+            </button>
+            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="thread">
+              <span class="tb-layout-opt-name">修改脉络</span>
+              <span class="tb-layout-opt-desc">把围绕同一主题的多处修改归为一组集中看</span>
+            </button>
+            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="timeline">
+              <span class="tb-layout-opt-name">修改时间</span>
+              <span class="tb-layout-opt-desc">按修改轮次与时间先后回看每次改动</span>
+            </button>
+          </div>
         </div>
         <button type="button" class="mn-batch-toggle-btn" id="mn-batch-toggle" data-tip="开启多选后，可勾选多张卡片一次接受，或统一填写修改意见">☑ 多选</button>
       </div>
@@ -4280,13 +4648,13 @@ window.MathJax = {
 <div class="mn-jump-return" id="mn-jump-return" role="status" aria-live="polite"></div>
 <div class="mn-save-toast" id="mn-save-toast" role="status" aria-live="polite"></div>
 <div class="mn-thread-stepper" id="mn-thread-stepper" role="region" aria-label="脉络顺序浏览导航">
-  <span class="mn-stepper-info" id="mn-stepper-info" title="点击打开全部脉络列表"></span>
+  <span class="mn-stepper-info" id="mn-stepper-info" data-tip="点击返回全部修改脉络列表"></span>
   <span class="mn-stepper-count" id="mn-stepper-count"></span>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" title="查看或收起本条修改脉络的整合总述">修改脉络总述</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" title="上一处（快捷键 [）">← 上一处</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next" title="下一处（快捷键 ]）">下一处 →</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" title="切换到下一条修改脉络" style="display:none;">下一修改脉络 ⏭</button>
-  <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" title="退出脉络顺序浏览">退出 ✕</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" data-tip="查看或收起本条修改主线的总览说明">本脉络总览</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" data-tip="跳到上一处（快捷键 [）">← 上一处</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-next" data-tip="跳到下一处（快捷键 ]）">下一处 →</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" data-tip="切换到下一条修改脉络" style="display:none;">下一条脉络 ⏭</button>
+  <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" data-tip="退出当前脉络顺序浏览">退出 ✕</button>
 </div>
 
 <section id="mn-thread-rail" aria-label="按脉络重排的右侧旁注栏"></section>
@@ -4429,7 +4797,7 @@ window.MathJax = {
 </script>
 
 <div id="ai-ready-banner" role="status" aria-live="polite">
-  <span id="ai-ready-text">本轮所有审阅项均已标记「接受」，可以存为阶段快照并推进对照基点。</span>
+  <span id="ai-ready-text">本轮已全部标记「接受」，可以复制存档指令发给 AI 助手保存阶段版本。</span>
   <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令</button>
   <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
 </div>
@@ -4438,73 +4806,114 @@ window.MathJax = {
   <div id="ai-handoff-modal">
     <div class="ai-handoff-head">
       <div>
-        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI · 协作指令与版本存档指南</h2>
-        <p class="ai-handoff-sub">审阅结束后，按当前进度复制下方对应指令发给 AI 助手即可。</p>
+        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI 助手</h2>
+        <p class="ai-handoff-sub" id="ai-handoff-sub">已根据当前审阅进度生成指令，粘贴发给 AI 助手即可。</p>
       </div>
       <button type="button" class="ai-handoff-close" id="ai-handoff-close">关闭 ✕</button>
     </div>
     <div class="ai-handoff-status" id="ai-handoff-status">正在统计当前审阅进度…</div>
+    <div class="ai-handoff-copied-notice" id="ai-handoff-copied-notice" style="display:none;" role="status" aria-live="polite"></div>
     <div class="ai-handoff-unsaved" id="ai-handoff-unsaved" style="display:none;" role="alert">
-      <span>你有尚未写回当前文件的批注，请先保存再复制指令，否则 AI 会读到旧版本。</span>
+      <span>你有尚未写回当前审阅文件的批注，请先保存再复制指令，否则 AI 助手会读到旧版本。</span>
       <button type="button" class="ai-handoff-save-btn" id="ai-handoff-save-btn">立即保存到当前文件</button>
     </div>
-    <div class="ai-handoff-cards">
+    <div class="ai-handoff-cards" id="ai-handoff-primary">
       <div class="ai-handoff-card" id="ai-handoff-card-revise">
         <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前推荐</span></span>
+          <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前适用</span></span>
           <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-revise">📋 一键复制</button>
         </div>
-        <p class="ai-handoff-card-desc">当页面中还有「✎ 需修改」批注时使用：让 AI 自动读取你的全部批注、锁定已接受段落并继续精修。</p>
+        <p class="ai-handoff-card-desc">让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并继续修改文稿。</p>
         <pre class="ai-handoff-prompt" id="ai-prompt-revise"></pre>
       </div>
-      <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
-        <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">阶段定稿 · 存快照并推进对照基点 <span class="ai-handoff-badge">当前推荐</span></span>
-          <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
-        </div>
-        <p class="ai-handoff-card-desc">当本轮修改全部满意时使用：让 AI 帮你在本地存一份阶段快照，并将下一轮的对照基点推进到这里，以后只看新增改动。</p>
-        <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
-      </div>
-      <details class="ai-handoff-init-details" id="ai-handoff-init-details" open>
-        <summary id="ai-handoff-init-summary">首次开启本地版本存档（通常无需重复开启）</summary>
-        <div class="ai-handoff-card" id="ai-handoff-card-init">
-          <div class="ai-handoff-card-top">
-            <span class="ai-handoff-card-title">首次开启本地版本存档</span>
-            <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+    </div>
+    <details class="ai-handoff-more" id="ai-handoff-more">
+      <summary>查看其他指令与使用说明</summary>
+      <div class="ai-handoff-more-body">
+        <div class="ai-handoff-cards" id="ai-handoff-more-cards">
+          <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
+            <div class="ai-handoff-card-top">
+              <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前适用</span></span>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
+            </div>
+            <p class="ai-handoff-card-desc">本轮修改全部满意时使用：让 AI 助手在本地存一份阶段存档，并设为下一轮对比起点，以后只看新改的内容。</p>
+            <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
           </div>
-          <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 帮你无感配置本地版本存档（不会上传任何内容）。</p>
-          <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
         </div>
-      </details>
-    </div>
-    <div class="ai-handoff-guide">
-      <strong>三步理解「阶段快照」与「对照基点」：</strong>
-      <ol>
-        <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「开启自动保存」后批注会自动写回本文件。</li>
-        <li><strong>阶段存快照</strong>：一轮审阅全部确认后，复制上方「阶段定稿」指令发给 AI，它会在本地保存一份可随时回退的阶段快照。</li>
-        <li><strong>轻装下一轮</strong>：下次改稿时，对照基点会从这份快照重新起算，不再重复显示早已定稿的旧改动。</li>
-      </ol>
-    </div>
+        <details class="ai-handoff-init-details" id="ai-handoff-init-details">
+          <summary id="ai-handoff-init-summary">首次开启本地版本存档（通常无需重复开启）</summary>
+          <div class="ai-handoff-card" id="ai-handoff-card-init">
+            <div class="ai-handoff-card-top">
+              <span class="ai-handoff-card-title">首次开启本地版本存档</span>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+            </div>
+            <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 助手帮你自动设置好本地存档（全程保存在本地，不会上传任何内容）。</p>
+            <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
+          </div>
+        </details>
+        <div class="ai-handoff-guide">
+          <strong>三步看懂「阶段存档」与「对比起点」：</strong>
+          <ol>
+            <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
+            <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
+            <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
+          </ol>
+        </div>
+      </div>
+    </details>
   </div>
 </div>
 
 <script>
 window.__AI_DOC_DIFF_CLEAN_HTML__ = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const LAYOUT_PREF_KEY = 'ai_doc_diff_layout_v1';
+const LAYOUT_LABELS = { unified: '对照：行内', split: '对照：分栏', stack: '对照：上下' };
+const layoutWrap = document.getElementById('tb-layout-wrap');
+const layoutToggleBtn = document.getElementById('btn-layout-toggle');
 const layoutBtns = document.querySelectorAll('[data-layout]');
+let currentLayoutMode = 'unified';
 let splitMathTypeset = false;
+function setLayoutMenuOpen(open) {
+  if (!layoutWrap || !layoutToggleBtn) return;
+  layoutWrap.classList.toggle('is-open', !!open);
+  layoutToggleBtn.classList.toggle('active', !!open);
+  layoutToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  layoutToggleBtn.textContent = (LAYOUT_LABELS[currentLayoutMode] || '行内标改') + (open ? ' ▴' : ' ▾');
+}
 function applyLayout(layout) {
   const mode = (layout === 'split' || layout === 'stack') ? layout : 'unified';
+  currentLayoutMode = mode;
   const usesSplitDom = mode === 'split' || mode === 'stack';
   document.body.classList.toggle('layout-split', usesSplitDom);
   document.body.classList.toggle('layout-stack', mode === 'stack');
-  layoutBtns.forEach(x => x.classList.toggle('active', x.dataset.layout === mode));
+  layoutBtns.forEach(x => {
+    const isCur = x.dataset.layout === mode;
+    x.classList.toggle('active', isCur);
+    x.setAttribute('aria-checked', isCur ? 'true' : 'false');
+  });
+  setLayoutMenuOpen(false);
   try { localStorage.setItem(LAYOUT_PREF_KEY, mode); } catch (_) {}
   if (usesSplitDom && !splitMathTypeset && window.MathJax && window.MathJax.typesetPromise) {
     splitMathTypeset = true;
     window.MathJax.typesetPromise();
   }
 }
+if (layoutToggleBtn) {
+  layoutToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setLayoutMenuOpen(!(layoutWrap && layoutWrap.classList.contains('is-open')));
+  });
+}
+document.addEventListener('click', (e) => {
+  if (layoutWrap && layoutWrap.classList.contains('is-open') && !e.target.closest('#tb-layout-wrap')) {
+    setLayoutMenuOpen(false);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && layoutWrap && layoutWrap.classList.contains('is-open')) {
+    setLayoutMenuOpen(false);
+  }
+});
 layoutBtns.forEach(b => b.addEventListener('click', () => applyLayout(b.dataset.layout)));
 try {
   const savedLayout = localStorage.getItem(LAYOUT_PREF_KEY);
@@ -4544,7 +4953,7 @@ if (btnExpandUnchanged) {
     document.body.classList.toggle('unchanged-expanded', unchangedOpen);
     document.querySelectorAll('details.mp-fold').forEach(d => { d.open = unchangedOpen; });
     btnExpandUnchanged.classList.toggle('active', unchangedOpen);
-    btnExpandUnchanged.textContent = unchangedOpen ? '仅看改动段' : '展开未改段';
+    btnExpandUnchanged.textContent = unchangedOpen ? '只看改动' : '显示全文';
     if (unchangedOpen && window.MathJax && window.MathJax.typesetPromise) {
       window.MathJax.typesetPromise();
     }
@@ -4556,8 +4965,8 @@ function syncSectionsToggleBtn() {
   if (!btnToggleSections) return;
   const cards = Array.from(document.querySelectorAll('details.file-card'));
   const anyOpen = cards.some(d => d.open);
-  btnToggleSections.textContent = anyOpen ? '收起各节' : '展开各节';
-  btnToggleSections.title = anyOpen ? '一键收起全部章节' : '一键展开全部章节';
+  btnToggleSections.textContent = anyOpen ? '全部收起' : '全部展开';
+  btnToggleSections.title = anyOpen ? '一键收起全文所有章节' : '一键展开全文所有章节';
 }
 if (btnToggleSections) {
   btnToggleSections.addEventListener('click', () => {
@@ -4581,8 +4990,8 @@ function isDarkThemeActive() {
 function syncThemeBtn() {
   if (!btnTheme) return;
   const dark = isDarkThemeActive();
-  btnTheme.textContent = dark ? '☀️' : '🌙';
-  btnTheme.title = dark ? '切换到浅色主题' : '切换到深色主题';
+  btnTheme.textContent = dark ? '☀️ 日间' : '🌙 夜间';
+  btnTheme.title = dark ? '切换到浅色背景' : '切换到深色背景';
 }
 try {
   const savedTheme = localStorage.getItem(THEME_PREF_KEY);
@@ -4901,7 +5310,10 @@ updateProg();
     document.body.classList.toggle('margin-notes-on', railVisible);
     document.body.classList.toggle('margin-notes-off', !railVisible);
     const btn = document.getElementById('btn-margin-notes');
-    if (btn) btn.classList.toggle('active', railVisible);
+    if (btn) {
+      btn.classList.toggle('active', railVisible);
+      btn.textContent = railVisible ? '隐藏旁注' : '显示旁注';
+    }
     scheduleViewportSync();
   }
 
@@ -5097,60 +5509,111 @@ updateProg();
   function renderTimestampBadge(inst) {
     if (!inst.shortTs && !inst.ts) return '';
     const isWt = inst.commit === 'WORKTREE';
-    const tip = [inst.ts, inst.commit && inst.commit !== 'WORKTREE' ? `提交 ${inst.commit}` : '工作区未提交', inst.commitMsg].filter(Boolean).join(' · ');
+    const tip = [inst.ts, inst.commit && inst.commit !== 'WORKTREE' ? `已存档版本（${inst.commit}）` : '最新未存档草稿', inst.commitMsg].filter(Boolean).join(' · ');
     return `<span class="mn-ts${isWt ? ' mn-ts-worktree' : ''}" title="${escapeHtml(tip)}">🕒 ${escapeHtml(inst.shortTs || inst.ts)}</span>`;
   }
 
   // === Per-Note Review State & Single-File HTML Self-Save ===
   const REVIEW_STORAGE_KEY = (typeof KEY === 'string' && KEY ? KEY : 'ai_doc_diff') + '_review_state_v1';
+  const PATH_REVIEW_STORAGE_KEY = 'ai_doc_diff_path:' + (location.pathname || document.title || 'default') + '_review_state_v1';
   let reviewFileHandle = null;
   let hasUnsavedReview = false;
   let saveToastTimer = null;
+
+  function parseReviewPayload(raw) {
+    if (!raw || typeof raw !== 'string') return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          version: parsed.version || 1,
+          updatedAt: String(parsed.updatedAt || ''),
+          notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
+          sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
+        };
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  function pickNewerReviewState(candidates) {
+    let best = { version: 1, updatedAt: '', notes: {}, sections: {} };
+    candidates.forEach(cand => {
+      if (!cand) return;
+      const candCount = Object.keys(cand.notes || {}).length;
+      const bestCount = Object.keys(best.notes || {}).length;
+      if (cand.updatedAt && (!best.updatedAt || cand.updatedAt > best.updatedAt)) {
+        best = cand;
+      } else if (cand.updatedAt === best.updatedAt && candCount > bestCount) {
+        best = cand;
+      } else if (!best.updatedAt && !cand.updatedAt && candCount > bestCount) {
+        best = cand;
+      }
+    });
+    return best;
+  }
 
   function loadInitialReviewState() {
     let embedded = { version: 1, updatedAt: '', notes: {}, sections: {} };
     try {
       const el = document.getElementById('review-state');
       if (el && el.textContent.trim()) {
-        const parsed = JSON.parse(el.textContent);
-        if (parsed && typeof parsed === 'object') {
-          embedded = {
-            version: parsed.version || 1,
-            updatedAt: String(parsed.updatedAt || ''),
-            notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
-            sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
-          };
-        }
+        const parsed = parseReviewPayload(el.textContent);
+        if (parsed) embedded = parsed;
       }
     } catch (_) {}
 
     let local = null;
+    let pathLocal = null;
+    try { local = parseReviewPayload(localStorage.getItem(REVIEW_STORAGE_KEY)); } catch (_) {}
+    try { pathLocal = parseReviewPayload(localStorage.getItem(PATH_REVIEW_STORAGE_KEY)); } catch (_) {}
+
+    const chosen = pickNewerReviewState([embedded, local, pathLocal]);
+    if (Object.keys(chosen.notes || {}).length > 0 || !Array.isArray(CURATED) || CURATED.length === 0) {
+      return chosen;
+    }
+
+    // Auto-recover prior review state if title/file_label changed storage_key on regeneration
     try {
-      const raw = localStorage.getItem(REVIEW_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === 'object') {
-          local = {
-            version: parsed.version || 1,
-            updatedAt: String(parsed.updatedAt || ''),
-            notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
-            sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
-          };
+      const curatedIds = new Set(CURATED.map(n => String(n.id || '')).filter(Boolean));
+      let recovered = null;
+      let recoveredMatches = 0;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k === REVIEW_STORAGE_KEY || !/^ai_doc_diff_[0-9a-f]{10}_review_state_v1$/.test(k)) continue;
+        const cand = parseReviewPayload(localStorage.getItem(k));
+        if (!cand || !cand.notes) continue;
+        const matches = Object.keys(cand.notes).filter(id => curatedIds.has(id)).length;
+        if (matches <= 0) continue;
+        if (!recovered ||
+            (cand.updatedAt && (!recovered.updatedAt || cand.updatedAt > recovered.updatedAt)) ||
+            (cand.updatedAt === recovered.updatedAt && matches > recoveredMatches)) {
+          recovered = cand;
+          recoveredMatches = matches;
         }
+      }
+      if (recovered) {
+        try {
+          const serialized = JSON.stringify(recovered);
+          localStorage.setItem(REVIEW_STORAGE_KEY, serialized);
+          localStorage.setItem(PATH_REVIEW_STORAGE_KEY, serialized);
+        } catch (_) {}
+        return recovered;
       }
     } catch (_) {}
 
-    if (local && local.updatedAt && (!embedded.updatedAt || local.updatedAt > embedded.updatedAt)) {
-      return local;
-    }
-    return embedded;
+    return chosen;
   }
 
   const reviewState = loadInitialReviewState();
 
   function persistReviewToLocal() {
     reviewState.updatedAt = new Date().toISOString();
-    try { localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(reviewState)); } catch (_) {}
+    try {
+      const serialized = JSON.stringify(reviewState);
+      localStorage.setItem(REVIEW_STORAGE_KEY, serialized);
+      localStorage.setItem(PATH_REVIEW_STORAGE_KEY, serialized);
+    } catch (_) {}
   }
 
   let autoSaveTimer = null;
@@ -5164,15 +5627,12 @@ updateProg();
     const btn = document.getElementById('btn-save-review');
     if (!btn) return;
     btn.classList.toggle('has-unsaved', hasUnsavedReview && !reviewFileHandle);
+    btn.classList.toggle('is-autosave-on', !!reviewFileHandle);
     if (reviewFileHandle) {
-      btn.textContent = isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 已自动保存');
+      btn.textContent = isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 自动保存中');
       return;
     }
-    if (supportsDirectWriteBack) {
-      btn.textContent = hasUnsavedReview ? '开启自动保存 ●' : '开启自动保存';
-    } else {
-      btn.textContent = hasUnsavedReview ? '保存审阅文件 ●' : '保存审阅文件';
-    }
+    btn.textContent = hasUnsavedReview ? '💾 保存批注 ●' : '💾 保存批注';
   }
 
   function scheduleAutoSaveReview() {
@@ -5357,7 +5817,8 @@ updateProg();
       const ids = String(btn.dataset.noteIds || '').split(',').filter(Boolean);
       const allSel = ids.length > 0 && ids.every(id => selectedNoteIds.has(id));
       btn.classList.toggle('is-all-selected', allSel);
-      btn.textContent = allSel ? '取消本脉络' : '全选本脉络';
+      const isStandalone = btn.dataset.threadId === '__standalone__';
+      btn.textContent = allSel ? (isStandalone ? '取消本组' : '取消本脉络') : (isStandalone ? '全选本组' : '全选本脉络');
     });
     const cnt = selectedNoteIds.size;
     if (batchCountEl) batchCountEl.textContent = `已选 ${cnt} 张`;
@@ -5637,11 +6098,31 @@ updateProg();
     );
   }
 
+  function getDefaultReviewFileName() {
+    let rawName = '';
+    try {
+      const seg = (location.pathname || '').split('/').pop() || '';
+      if (seg) rawName = decodeURIComponent(seg);
+    } catch (_) {}
+    if (!rawName) {
+      try {
+        const ctxRaw = (document.getElementById('doc-context-data')?.textContent || '').trim();
+        if (ctxRaw && !ctxRaw.startsWith('{{')) {
+          const ctx = JSON.parse(ctxRaw);
+          if (ctx && ctx.reviewFileName) rawName = String(ctx.reviewFileName);
+        }
+      } catch (_) {}
+    }
+    const clean = (rawName || 'diff_review.html')
+      .replace(/[\/\\:*?"<>|\x00-\x1f]+/g, '_')
+      .trim() || 'diff_review.html';
+    return clean.toLowerCase().endsWith('.html') ? clean : (clean + '.html');
+  }
+
   async function saveReviewHtml(opts) {
     const silent = !!(opts && opts.silent);
     const htmlStr = buildSelfSavedHtml();
-    const defaultName = (location.pathname.split('/').pop() || 'diff_review.html').replace(/[^\w.\-\u4e00-\u9fff]+/g, '_') || 'diff_review.html';
-    const fileName = defaultName.endsWith('.html') ? defaultName : (defaultName + '.html');
+    const fileName = getDefaultReviewFileName();
 
     if (supportsDirectWriteBack) {
       try {
@@ -5664,7 +6145,7 @@ updateProg();
         if (firstBind) {
           showSaveToast('已开启自动保存：后续勾选和修改意见会自动存回当前文件');
         } else if (!silent) {
-          showSaveToast('审阅状态已同步到当前 HTML 文件');
+          showSaveToast('批注已自动保存到当前审阅文件');
         }
         return;
       } catch (err) {
@@ -5691,7 +6172,7 @@ updateProg();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     hasUnsavedReview = false;
     updateSaveBtnUI();
-    showSaveToast('已导出含审阅状态的 HTML 文件');
+    showSaveToast('已另存一份包含全部批注的审阅文件');
   }
 
   window.addEventListener('ai-doc-diff:section-change', (e) => {
@@ -6929,7 +7410,8 @@ updateProg();
     try { window.name = 'AI_DOC_DIFF_VIEW:' + serialized; } catch (_) {}
   }
   const _savedUiView = loadSavedUiView();
-  let activeSearchView = ['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView)
+  const _hasSavedSearchView = ['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView);
+  let activeSearchView = _hasSavedSearchView
     ? _savedUiView.activeSearchView
     : 'list';
   let activeThreadChip = typeof _savedUiView.activeThreadChip === 'string' && _savedUiView.activeThreadChip
@@ -7312,7 +7794,7 @@ updateProg();
     document.body.classList.toggle('mn-filters-open', !!open);
     if (filterToggleBtn) {
       filterToggleBtn.classList.toggle('open', !!open);
-      filterToggleBtn.textContent = open ? '修改阶段 ▴' : '修改阶段 ▾';
+      filterToggleBtn.textContent = open ? '筛选 ▴' : '筛选 ▾';
     }
     requestAnimationFrame(syncRailPanelGeometry);
   }
@@ -7401,8 +7883,8 @@ updateProg();
 
     if (searchCountEl) {
       searchCountEl.textContent = isFiltered
-        ? `${filtered.length}/${ALL_INSTANCES.length}`
-        : `${ALL_INSTANCES.length}`;
+        ? `${filtered.length}/${ALL_INSTANCES.length} 条`
+        : `${ALL_INSTANCES.length} 条`;
       searchCountEl.classList.toggle('is-filtered', isFiltered);
     }
     if (searchResetBtn) searchResetBtn.style.display = isFiltered ? '' : 'none';
@@ -7686,7 +8168,7 @@ updateProg();
           scopeType: 'thread',
           scopeLabel: g.label,
           acceptLabel: '✓ 接受本脉络',
-          reviseLabel: '✎ 修改本脉络',
+          reviseLabel: '✎ 本脉络需修改',
         }));
         g.items.forEach((inst, idxInThread) => {
           const btn = buildItemBtn(inst);
@@ -7707,7 +8189,35 @@ updateProg();
         const head = document.createElement('div');
         head.className = 'mn-tg-head';
         head.innerHTML = `<span class="mn-tg-title">独立局部校准<span class="mn-tg-meta">（${standalone.length}处）</span></span>`;
+        const actionsWrap = document.createElement('span');
+        actionsWrap.className = 'mn-tg-actions';
+        const selectGrpBtn = document.createElement('button');
+        selectGrpBtn.type = 'button';
+        selectGrpBtn.className = 'mn-tg-select-btn';
+        selectGrpBtn.dataset.threadId = '__standalone__';
+        const standaloneIds = standalone.map(x => String(x.id));
+        selectGrpBtn.dataset.noteIds = standaloneIds.join(',');
+        const allStandaloneSel = standaloneIds.length > 0 && standaloneIds.every(id => selectedNoteIds.has(id));
+        if (allStandaloneSel) selectGrpBtn.classList.add('is-all-selected');
+        selectGrpBtn.textContent = allStandaloneSel ? '取消本组' : '全选本组';
+        selectGrpBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const allSelectedNow = standaloneIds.every(id => selectedNoteIds.has(id));
+          standaloneIds.forEach(id => {
+            if (allSelectedNow) selectedNoteIds.delete(id);
+            else selectedNoteIds.add(id);
+          });
+          syncBatchUI();
+        });
+        actionsWrap.appendChild(selectGrpBtn);
+        head.appendChild(actionsWrap);
         grpEl.appendChild(head);
+        grpEl.appendChild(buildModuleActionBar(standalone, {
+          scopeType: 'standalone',
+          scopeLabel: '独立局部校准',
+          acceptLabel: '✓ 接受本组',
+          reviseLabel: '✎ 本组需修改',
+        }));
         standalone.forEach(inst => grpEl.appendChild(buildItemBtn(inst)));
         wrap.appendChild(grpEl);
       }
@@ -7816,7 +8326,7 @@ updateProg();
             scopeType: 'timeline',
             scopeLabel: n.label,
             acceptLabel: '✓ 接受本轮',
-            reviseLabel: '✎ 修改本轮',
+            reviseLabel: '✎ 本轮需修改',
           }));
           n.items.forEach(inst => stageEl.appendChild(buildItemBtn(inst)));
           wrap.appendChild(stageEl);
@@ -7894,7 +8404,7 @@ updateProg();
           scopeType: 'timeline',
           scopeLabel: st.label,
           acceptLabel: '✓ 接受本批',
-          reviseLabel: '✎ 修改本批',
+          reviseLabel: '✎ 本批需修改',
         }));
 
         const roundGroups = new Map();
@@ -8018,12 +8528,48 @@ updateProg();
       renderSearchResults();
     });
   }
+  const MN_VIEW_LABELS = { list: '按章节', thread: '按脉络', timeline: '按时间' };
+  const mnViewDropdownWrap = document.getElementById('tb-mn-view-wrap');
+  const mnViewToggleBtn = document.getElementById('btn-mn-view-toggle');
+  function setMnViewMenuOpen(open) {
+    if (!mnViewDropdownWrap || !mnViewToggleBtn) return;
+    mnViewDropdownWrap.classList.toggle('is-open', !!open);
+    mnViewToggleBtn.classList.toggle('active', !!open);
+    mnViewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '文章顺序') + (open ? ' ▴' : ' ▾');
+  }
+  function syncMnViewToggleUI() {
+    if (viewToggleWrap) {
+      viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => {
+        const isCur = (b.dataset.view || 'list') === activeSearchView;
+        b.classList.toggle('active', isCur);
+        b.setAttribute('aria-checked', isCur ? 'true' : 'false');
+      });
+    }
+    setMnViewMenuOpen(false);
+  }
+  if (mnViewToggleBtn) {
+    mnViewToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMnViewMenuOpen(!(mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open')));
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open') && !e.target.closest('#tb-mn-view-wrap')) {
+      setMnViewMenuOpen(false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open')) {
+      setMnViewMenuOpen(false);
+    }
+  });
   if (viewToggleWrap) {
     viewToggleWrap.addEventListener('click', (e) => {
       const btn = e.target.closest('.mn-view-btn');
       if (!btn) return;
       activeSearchView = btn.dataset.view || 'list';
-      viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b === btn));
+      syncMnViewToggleUI();
       renderSearchResults();
     });
   }
@@ -8169,11 +8715,10 @@ updateProg();
       enterThreadAt(nextTid, 0, true);
     });
   }
-  if (viewToggleWrap) {
-    viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => {
-      b.classList.toggle('active', (b.dataset.view || 'list') === activeSearchView);
-    });
+  if (!_hasSavedSearchView) {
+    activeSearchView = THREAD_ORDER.length > 0 ? 'thread' : 'list';
   }
+  syncMnViewToggleUI();
   if (roundFilter && _savedUiView.roundFilter) {
     const hasOpt = Array.from(roundFilter.options).some(o => o.value === _savedUiView.roundFilter);
     if (hasOpt) roundFilter.value = _savedUiView.roundFilter;
@@ -8220,18 +8765,14 @@ updateProg();
   if (stepperInfoEl) {
     stepperInfoEl.addEventListener('click', () => {
       activeSearchView = 'thread';
-      if (viewToggleWrap) {
-        viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'thread'));
-      }
+      syncMnViewToggleUI();
       setSearchDrawerOpen(true);
     });
   }
   if (stepperExitBtn) {
     stepperExitBtn.addEventListener('click', () => {
       activeSearchView = 'list';
-      if (viewToggleWrap) {
-        viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'list'));
-      }
+      syncMnViewToggleUI();
       enterThreadAt('', 0, false);
     });
   }
@@ -8239,9 +8780,7 @@ updateProg();
     btnOrderDoc.addEventListener('click', () => {
       closeThreadRail();
       activeSearchView = 'list';
-      if (viewToggleWrap) {
-        viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'list'));
-      }
+      syncMnViewToggleUI();
       enterThreadAt('', 0, false);
       setSearchDrawerOpen(false);
     });
@@ -8902,6 +9441,9 @@ updateProg();
   const promptReviseEl = document.getElementById('ai-prompt-revise');
   const promptCheckpointEl = document.getElementById('ai-prompt-checkpoint');
   const promptInitEl = document.getElementById('ai-prompt-init');
+  const primaryWrap = document.getElementById('ai-handoff-primary');
+  const moreDetails = document.getElementById('ai-handoff-more');
+  const moreCardsWrap = document.getElementById('ai-handoff-more-cards');
   const cardRevise = document.getElementById('ai-handoff-card-revise');
   const cardCheckpoint = document.getElementById('ai-handoff-card-checkpoint');
   const initDetails = document.getElementById('ai-handoff-init-details');
@@ -8956,29 +9498,29 @@ updateProg();
       reviewPath,
       '',
       '请按以下要求处理：',
-      '1. 使用 --read-review 读取我标记的「需修改」条目、批量修改意见与单条批注；',
+      '1. 读取这份审阅文件里我标记的「需修改」条目、批量修改意见与单条批注（使用 --read-review）；',
       '2. 已标记「接受」的段落保持锁定，不要回改；',
       '3. 按批注修订文稿（' + targetFile + '）后，立即重新生成并覆盖这份审阅页面（保留已有审阅进度）。'
     ].join('\n');
 
     const checkpointText = [
       '本轮针对文稿（' + targetFile + '）的审阅已经全部确认定稿（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
-      '请帮我完成以下阶段存档操作：',
-      '1. 将当前定稿的文稿在本地保存为一个「阶段快照」（仅本地存档，不要推送到远程）；',
-      '2. 将下一轮审阅的对照基点推进到这份新快照，这样下次修改时审阅页只显示新的改动；',
-      '3. 记录一份简短的阶段说明，告诉我快照已存好即可。'
+      '请帮我完成以下本地存档操作：',
+      '1. 将当前定稿的文稿在电脑本地保存为一个「阶段存档」（仅保存在本地，不要上传或推送到远程）；',
+      '2. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容；',
+      '3. 记录一份简短的阶段说明，告诉我存档已存好即可。'
     ].join('\n');
 
     const initText = [
       '请帮我检查当前文稿（' + targetFile + '）所在文件夹是否已经开启「本地版本存档」：',
-      '1. 如果尚未开启，请在本地帮我初始化版本存档，并自动忽略临时审阅文件，把当前修改前的原稿存为「初始基线快照」（纯本地保存，不上传也不推送到任何远程）；',
-      '2. 如果所在目录不适合开启常规版本库（例如云盘同步的单文件目录），请改用 .review-baselines/ 目录帮我保存带时间戳的基线副本。'
+      '1. 如果尚未开启，请在电脑本地帮我自动设置好版本存档，忽略临时审阅文件，并把修改前的原稿存为初始存档（全程仅保存在本地，不上传也不推送到任何远程）；',
+      '2. 如果所在目录不适合开启常规版本库（例如云盘同步的单文件目录），请改用本地备份目录（.review-baselines/）帮我保存带时间戳的原稿副本。'
     ].join('\n');
 
     return { reviseText, checkpointText, initText };
   }
 
-  function syncHandoffUI() {
+  function syncHandoffUI(forcedFocus) {
     const stats = getStats();
     const prompts = buildPrompts(stats);
     if (promptReviseEl) promptReviseEl.textContent = prompts.reviseText;
@@ -8988,7 +9530,7 @@ updateProg();
     if (statusEl) {
       let extra = '';
       if (stats.total > 0 && stats.revise === 0 && stats.pending > 0) {
-        extra = '<span class="ai-handoff-pending-note"> · 尚有 ' + stats.pending + ' 项待审阅，确认后再存阶段快照</span>';
+        extra = '<span class="ai-handoff-pending-note"> · 尚有 ' + stats.pending + ' 项待审阅，确认后再存档</span>';
       }
       statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
     }
@@ -8998,10 +9540,15 @@ updateProg();
     }
 
     const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
-    const recRevise = stats.revise > 0;
-    const recCheckpoint = allAccepted;
-    if (cardRevise) cardRevise.classList.toggle('is-rec', recRevise);
-    if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', recCheckpoint);
+    const focusMode = forcedFocus || (allAccepted ? 'checkpoint' : 'revise');
+    if (primaryWrap && moreCardsWrap && cardRevise && cardCheckpoint) {
+      const primaryCard = focusMode === 'checkpoint' ? cardCheckpoint : cardRevise;
+      const secondaryCard = focusMode === 'checkpoint' ? cardRevise : cardCheckpoint;
+      if (primaryCard.parentElement !== primaryWrap) primaryWrap.appendChild(primaryCard);
+      if (secondaryCard.parentElement !== moreCardsWrap) moreCardsWrap.appendChild(secondaryCard);
+    }
+    if (cardRevise) cardRevise.classList.toggle('is-rec', focusMode === 'revise');
+    if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', focusMode === 'checkpoint');
     if (readyBanner) {
       readyBanner.classList.toggle('is-open', allAccepted && !readyBannerDismissed);
     }
@@ -9039,8 +9586,24 @@ updateProg();
     if (typeof onDone === 'function') onDone();
   }
 
-  function openModal() {
-    syncHandoffUI();
+  const copiedNoticeEl = document.getElementById('ai-handoff-copied-notice');
+
+  function showCopiedNotice(msg) {
+    if (!copiedNoticeEl) return;
+    copiedNoticeEl.textContent = msg;
+    copiedNoticeEl.style.display = 'block';
+  }
+
+  function clearCopiedNotice() {
+    if (!copiedNoticeEl) return;
+    copiedNoticeEl.textContent = '';
+    copiedNoticeEl.style.display = 'none';
+  }
+
+  function openModal(opts) {
+    syncHandoffUI(opts && opts.focus);
+    if (moreDetails) moreDetails.open = false;
+    if (!(opts && opts.keepCopiedNotice)) clearCopiedNotice();
     backdrop.classList.add('is-open');
   }
 
@@ -9048,7 +9611,7 @@ updateProg();
     backdrop.classList.remove('is-open');
   }
 
-  btnOpen.addEventListener('click', openModal);
+  btnOpen.addEventListener('click', () => openModal());
   if (btnClose) btnClose.addEventListener('click', closeModal);
   if (saveNowBtn) {
     saveNowBtn.addEventListener('click', async () => {
@@ -9067,14 +9630,24 @@ updateProg();
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-copy-target');
       const el = targetId ? document.getElementById(targetId) : null;
-      if (el) copyText(el.textContent || '', btn);
+      if (el) {
+        copyText(el.textContent || '', btn);
+        showCopiedNotice('✓ 已复制到剪贴板，直接粘贴发给 AI 助手即可。');
+      }
     });
   });
 
   if (readyCopyBtn) {
     readyCopyBtn.addEventListener('click', () => {
-      syncHandoffUI();
-      if (promptCheckpointEl) copyText(promptCheckpointEl.textContent || '', readyCopyBtn);
+      syncHandoffUI('checkpoint');
+      const checkpointCopyBtn = cardCheckpoint ? cardCheckpoint.querySelector('.ai-handoff-copy-btn') : null;
+      if (promptCheckpointEl) {
+        const txt = promptCheckpointEl.textContent || '';
+        copyText(txt, readyCopyBtn);
+        if (checkpointCopyBtn) copyText(txt, checkpointCopyBtn);
+      }
+      showCopiedNotice('✓ 存档指令已复制到剪贴板，直接粘贴发给 AI 助手即可（下方为已复制的完整内容）。');
+      openModal({ keepCopiedNotice: true, focus: 'checkpoint' });
     });
   }
   if (readyCloseBtn) {
