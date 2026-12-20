@@ -3182,11 +3182,11 @@ body.margin-notes-off .tb-rail-tabs {
   box-sizing: border-box;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* 二级常规控件（含右上角 筛选 / 按章节 / 多选）：清晰白底 + 高对比描边 + 轻阴影 */
+/* 二级常规控件（含右上角 筛选 / 按章节 / 多选）：统一柔和浅灰蓝底色 + 清晰描边，与白色输入框自然区分 */
 .toolbar .btn-standalone,
 .toolbar .mn-filter-toggle-btn,
 .toolbar .mn-batch-toggle-btn {
-  background: var(--surface);
+  background: #edf1f7;
   border-color: #c4cdd8;
   color: var(--text);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
@@ -3194,19 +3194,22 @@ body.margin-notes-off .tb-rail-tabs {
 [data-theme="dark"] .toolbar .btn-standalone,
 [data-theme="dark"] .toolbar .mn-filter-toggle-btn,
 [data-theme="dark"] .toolbar .mn-batch-toggle-btn {
-  border-color: #3a475a;
+  background: #243042;
+  border-color: #3e4d63;
+  color: var(--text);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .toolbar .btn-standalone:hover,
 .toolbar .mn-filter-toggle-btn:hover,
 .toolbar .mn-batch-toggle-btn:hover {
-  background: var(--surface-2);
+  background: #e0e7f1;
   border-color: #9aa8b8;
 }
 [data-theme="dark"] .toolbar .btn-standalone:hover,
 [data-theme="dark"] .toolbar .mn-filter-toggle-btn:hover,
 [data-theme="dark"] .toolbar .mn-batch-toggle-btn:hover {
-  border-color: #52637a;
+  background: #2e3d54;
+  border-color: #556782;
 }
 .toolbar .btn.active,
 .toolbar .tb-rail-tabs .mn-view-btn.active {
@@ -3280,53 +3283,31 @@ body.margin-notes-off .tb-rail-tabs {
   border-color: rgba(16, 185, 129, 0.55);
   color: #6ee7b7;
 }
-/* 旁注开关：开启时柔和浅蓝高亮，关闭时回到清晰白底按钮 */
+/* 状态高亮按钮（旁注开启、原始文本开启）：柔和浅蓝底 + 蓝字，关闭时回到常规灰蓝底 */
 #btn-margin-notes {
   min-width: 78px;
 }
-#btn-margin-notes.active {
-  background: rgba(29, 78, 216, 0.10);
-  color: var(--accent);
-  border-color: rgba(29, 78, 216, 0.42);
-}
-[data-theme="dark"] #btn-margin-notes.active {
-  background: rgba(96, 165, 250, 0.16);
-  color: #93c5fd;
-  border-color: rgba(96, 165, 250, 0.48);
-}
-/* 三级低频辅助：原始文本与夜间/日间切换改用柔灰底 + 清晰边框，避免隐身 */
-#btn-show-source,
-#btn-theme {
-  background: #e8edf3;
-  border-color: #c4cdd8;
-  color: var(--text);
-}
-#btn-show-source:hover,
-#btn-theme:hover {
-  background: #dde4ed;
-  border-color: #9aa8b8;
-  color: var(--text);
-}
+#btn-margin-notes.active,
 #btn-show-source.active {
-  background: rgba(29, 78, 216, 0.10);
-  border-color: rgba(29, 78, 216, 0.42);
+  background: rgba(29, 78, 216, 0.12);
   color: var(--accent);
+  border-color: rgba(29, 78, 216, 0.44);
 }
-[data-theme="dark"] #btn-show-source,
-[data-theme="dark"] #btn-theme {
-  background: #1e2736;
-  border-color: #3a475a;
-  color: var(--text);
+#btn-margin-notes.active:hover,
+#btn-show-source.active:hover {
+  background: rgba(29, 78, 216, 0.18);
+  border-color: rgba(29, 78, 216, 0.56);
 }
-[data-theme="dark"] #btn-show-source:hover,
-[data-theme="dark"] #btn-theme:hover {
-  background: #283447;
-  border-color: #52637a;
-}
+[data-theme="dark"] #btn-margin-notes.active,
 [data-theme="dark"] #btn-show-source.active {
-  background: rgba(96, 165, 250, 0.16);
-  border-color: rgba(96, 165, 250, 0.48);
+  background: rgba(96, 165, 250, 0.18);
   color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.50);
+}
+[data-theme="dark"] #btn-margin-notes.active:hover,
+[data-theme="dark"] #btn-show-source.active:hover {
+  background: rgba(96, 165, 250, 0.25);
+  border-color: rgba(96, 165, 250, 0.62);
 }
 #btn-expand-unchanged,
 #btn-toggle-sections {
