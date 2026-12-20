@@ -3182,34 +3182,34 @@ body.margin-notes-off .tb-rail-tabs {
   box-sizing: border-box;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* 二级常规控件（含右上角 筛选 / 按章节 / 多选）：暖土灰底色 + 清晰描边，与冷浅色顶栏和白色输入框形成明暗与冷暖双重反差 */
+/* 二级常规控件（含右上角 筛选 / 按章节 / 多选）：明亮清爽浅天蓝底色 + 清晰描边，一眼可见且不暗沉 */
 .toolbar .btn-standalone,
 .toolbar .mn-filter-toggle-btn,
 .toolbar .mn-batch-toggle-btn {
-  background: #e5e0d8;
-  border-color: #bcb4a7;
-  color: #1f1d1a;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  background: #e8f1ff;
+  border-color: #9ec0f5;
+  color: #1e3a5f;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.08);
 }
 [data-theme="dark"] .toolbar .btn-standalone,
 [data-theme="dark"] .toolbar .mn-filter-toggle-btn,
 [data-theme="dark"] .toolbar .mn-batch-toggle-btn {
-  background: #2e2c28;
-  border-color: #4f4a41;
-  color: #ece9e2;
+  background: #1e2f4d;
+  border-color: #3b598a;
+  color: #dbeafe;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
 }
 .toolbar .btn-standalone:hover,
 .toolbar .mn-filter-toggle-btn:hover,
 .toolbar .mn-batch-toggle-btn:hover {
-  background: #d8d1c6;
-  border-color: #9f9687;
+  background: #d6e6ff;
+  border-color: #6b9ef0;
 }
 [data-theme="dark"] .toolbar .btn-standalone:hover,
 [data-theme="dark"] .toolbar .mn-filter-toggle-btn:hover,
 [data-theme="dark"] .toolbar .mn-batch-toggle-btn:hover {
-  background: #3a3731;
-  border-color: #665f54;
+  background: #273e66;
+  border-color: #5479b5;
 }
 .toolbar .btn.active,
 .toolbar .tb-rail-tabs .mn-view-btn.active {
@@ -3283,31 +3283,33 @@ body.margin-notes-off .tb-rail-tabs {
   border-color: rgba(16, 185, 129, 0.55);
   color: #6ee7b7;
 }
-/* 状态高亮按钮（旁注开启、原始文本开启）：柔和浅蓝底 + 蓝字，关闭时回到常规灰蓝底 */
+/* 状态高亮按钮（旁注开启、原始文本开启）：更饱满的晴空蓝底 + 蓝边，与常规浅天蓝清晰区分 */
 #btn-margin-notes {
   min-width: 78px;
 }
 #btn-margin-notes.active,
 #btn-show-source.active {
-  background: rgba(29, 78, 216, 0.12);
-  color: var(--accent);
-  border-color: rgba(29, 78, 216, 0.44);
+  background: #cfe2ff;
+  color: #1d4ed8;
+  border-color: #4f86f7;
+  font-weight: 600;
 }
 #btn-margin-notes.active:hover,
 #btn-show-source.active:hover {
-  background: rgba(29, 78, 216, 0.18);
-  border-color: rgba(29, 78, 216, 0.56);
+  background: #bdd7ff;
+  border-color: #2563eb;
 }
 [data-theme="dark"] #btn-margin-notes.active,
 [data-theme="dark"] #btn-show-source.active {
-  background: rgba(96, 165, 250, 0.18);
+  background: #24406e;
   color: #93c5fd;
-  border-color: rgba(96, 165, 250, 0.50);
+  border-color: #60a5fa;
+  font-weight: 600;
 }
 [data-theme="dark"] #btn-margin-notes.active:hover,
 [data-theme="dark"] #btn-show-source.active:hover {
-  background: rgba(96, 165, 250, 0.25);
-  border-color: rgba(96, 165, 250, 0.62);
+  background: #2c4e85;
+  border-color: #93c5fd;
 }
 #btn-expand-unchanged,
 #btn-toggle-sections {
