@@ -190,3 +190,34 @@ Most writers and researchers do not know `git` or `commit`, yet without periodic
    - Verify all intended edits are saved in the manuscript file(s).
    - Create a local **阶段存档** by staging **only the specific manuscript files edited in this round** (`git add <file1> <file2>` + `git commit -m "阶段定稿：<简短主题>"`, **never `git add -A`**, and never pushing; or save a new timestamped copy into `.review-baselines/` in non-Git mode).
    - Advance the next round's diff starting point to this new archive so subsequent review HTMLs only highlight new edits. Keep a brief note of the original starting baseline so you can still generate a cumulative full-history diff whenever the user wants to review the whole arc.
+
+### Tool Feedback & Privacy Confirmation Protocol
+Use the built-in anonymous feedback channel (`https://feedback.eunofield.com/api/v1/submit`, zero third-party deps) **only** for genuine tool defects—never for ordinary writing-style preferences or content disagreements.
+
+1. **Precise Trigger Criteria**: Trigger only when the user asks why a diff or comparison document rendered abnormally, or when you determine the issue originates in `ai-doc-diff` itself (diff logic, format parsing, section alignment, layout/CSS, template behavior, or figure/math rendering). Do **not** trigger for wording preferences, editorial disagreements, or normal review comments.
+2. **Mandatory 5-Step Sequence**:
+   1. **Solve the immediate task first**: Fix or work around the user's issue so their writing workflow is unblocked.
+   2. **Ask gently once**: After resolving the issue, briefly ask whether the user would like to submit an anonymized tool-level feedback report to the developer.
+   3. **Draft strictly from minimal synthetic examples**: Never include manuscript sentences, document titles, real filenames, local paths, usernames, hostnames, emails, phone numbers, or API keys. Use simple placeholders such as `sample.md` or `table.docx`.
+   4. **Always preview verbatim before sending (hard gate)**: Run `--feedback-draft` (never contacts the network) and display the complete JSON preview, `confirm_hash`, and privacy notice to the user verbatim:
+      ```bash
+      python3 <tool_dir>/generate_diff.py \
+        --feedback-draft \
+        --feedback-category <bug|layout|parser|template|ux|feature> \
+        --feedback-title "<concise tool issue title>" \
+        --feedback-summary "<sanitized description>" \
+        --feedback-repro "<minimal synthetic example>" \
+        --feedback-expected "<expected tool behavior>" \
+        --feedback-doc-format <md|tex|docx|...> \
+        --feedback-out <draft.json>
+      ```
+   5. **Submit ONLY after explicit user confirmation**: Only when the user explicitly agrees after viewing the preview, run `--feedback-submit` with the exact 12-char confirmation hash, then report the returned receipt ID (`FB-...`):
+      ```bash
+      python3 <tool_dir>/generate_diff.py \
+        --feedback-submit \
+        --feedback-file <draft.json> \
+        --feedback-confirm <12-char-hash>
+      ```
+3. **Anti-Nagging Rule**: If the user declines once, or a similar issue has already been submitted in the current session, do **not** ask again.
+4. **Offline / Disabled Fallback**: If `--no-feedback` or `AI_DOC_DIFF_NO_FEEDBACK=1` is set, or the network/server is unavailable, keep the sanitized draft text locally (or point to `https://feedback.eunofield.com/submit?project=ai-doc-diff`) without blocking the user's writing task.
+5. **CLI Flags**: `--feedback-url` (or `AI_DOC_DIFF_FEEDBACK_URL`) overrides the endpoint for self-hosted/local testing (HTTPS required except `127.0.0.1`/`localhost`). Review HTML files also include a purely static `反馈建议` link next to the version number that never makes background requests.

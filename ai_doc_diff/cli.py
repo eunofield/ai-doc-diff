@@ -14,6 +14,14 @@ from typing import Dict, List, Optional, Tuple
 
 from .audit import audit_notes_and_rules
 from .diff_engine import build_card, esc
+from .feedback import (
+    DEFAULT_FEEDBACK_ENDPOINT,
+    FEEDBACK_WEB_URL,
+    build_feedback_payload,
+    format_feedback_preview,
+    load_feedback_draft,
+    submit_feedback,
+)
 from .figures import _init_fig_render_ctx
 from .git_ops import build_git_blame_map, load_git_bytes, reload_browser_tab
 from .parsers import BINARY_FORMATS, align_sections, load_document, split_sections
@@ -130,6 +138,35 @@ def main() -> None:
         help="关闭本次运行的 CLI 与生成 HTML 中的静默更新检查（也可设置环境变量 AI_DOC_DIFF_NO_UPDATE_CHECK=1）",
     )
     parser.add_argument(
+        "--feedback-draft",
+        action="store_true",
+        help="生成并预览脱敏后的工具问题反馈 JSON 草稿（绝不联网），输出确认哈希供审阅",
+    )
+    parser.add_argument(
+        "--feedback-submit",
+        action="store_true",
+        help="提交已向用户完整展示并确认的脱敏反馈（必须配合 --feedback-confirm <哈希>）",
+    )
+    parser.add_argument("--feedback-file", type=Path, help="读取已保存的反馈草稿 JSON 文件")
+    parser.add_argument("--feedback-out", type=Path, help="将 --feedback-draft 生成的草稿 JSON 写入指定路径")
+    parser.add_argument("--feedback-confirm", default="", help="预览输出中的 12 位确认哈希（提交必填）")
+    parser.add_argument(
+        "--feedback-category",
+        default="",
+        help="反馈分类：bug / layout / parser / template / ux / feature",
+    )
+    parser.add_argument("--feedback-title", default="", help="反馈简短标题（≤ 160 字，勿含原稿标题）")
+    parser.add_argument("--feedback-summary", default="", help="脱敏问题描述（≤ 2000 字，勿含原稿句段）")
+    parser.add_argument("--feedback-repro", default="", help="可选：最小合成复现步骤或匿名样例")
+    parser.add_argument("--feedback-expected", default="", help="可选：期望表现")
+    parser.add_argument("--feedback-doc-format", default="", help="可选：相关文档格式枚举，如 md / tex / docx")
+    parser.add_argument("--feedback-url", default="", help=f"可选：覆盖反馈接收端点（默认 {DEFAULT_FEEDBACK_ENDPOINT}）")
+    parser.add_argument(
+        "--no-feedback",
+        action="store_true",
+        help="禁用反馈联网提交并回退为本地脱敏草稿（也可设置环境变量 AI_DOC_DIFF_NO_FEEDBACK=1）",
+    )
+    parser.add_argument(
         "--no-render-figures",
         action="store_true",
         help="关闭插图与矢量图（LaTeX TikZ / 本地图片 / PDF 插图）自动渲染内嵌，仅显示文字占位",
@@ -200,6 +237,75 @@ def main() -> None:
 
     if args.upgrade:
         sys.exit(run_self_upgrade())
+
+    if args.feedback_draft and args.feedback_submit:
+        parser.error("请勿同时使用 --feedback-draft 与 --feedback-submit；应先生成预览确认后再提交")
+
+    if args.feedback_draft:
+        if args.feedback_file:
+            if not args.feedback_file.exists():
+                sys.exit(f"Error: 找不到反馈草稿文件 {args.feedback_file}")
+            payload, issues, confirm_hash = load_feedback_draft(args.feedback_file)
+        else:
+            payload, issues, confirm_hash = build_feedback_payload(
+                category=args.feedback_category,
+                title=args.feedback_title,
+                summary=args.feedback_summary,
+                repro=args.feedback_repro,
+                expected=args.feedback_expected,
+                doc_format=args.feedback_doc_format,
+                version=__version__,
+            )
+        if issues:
+            print("反馈草稿未通过校验 / 脱敏扫描（已阻止生成可提交草稿）：", file=sys.stderr)
+            for item in issues:
+                print(f"  - {item}", file=sys.stderr)
+            sys.exit(2)
+        if args.feedback_out:
+            args.feedback_out.parent.mkdir(parents=True, exist_ok=True)
+            args.feedback_out.write_text(
+                json.dumps({"confirm_hash": confirm_hash, "payload": payload}, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            print(f"[draft] 已写入脱敏草稿：{args.feedback_out}", file=sys.stderr)
+        print(format_feedback_preview(payload, confirm_hash, args.feedback_url or DEFAULT_FEEDBACK_ENDPOINT))
+        return
+
+    if args.feedback_submit:
+        if args.feedback_file:
+            if not args.feedback_file.exists():
+                sys.exit(f"Error: 找不到反馈草稿文件 {args.feedback_file}")
+            payload, issues, _ = load_feedback_draft(args.feedback_file)
+        else:
+            payload, issues, _ = build_feedback_payload(
+                category=args.feedback_category,
+                title=args.feedback_title,
+                summary=args.feedback_summary,
+                repro=args.feedback_repro,
+                expected=args.feedback_expected,
+                doc_format=args.feedback_doc_format,
+                version=__version__,
+            )
+        if issues:
+            print("脱敏校验未通过，已阻止联网发送：", file=sys.stderr)
+            for item in issues:
+                print(f"  - {item}", file=sys.stderr)
+            sys.exit(2)
+        result = submit_feedback(
+            payload,
+            confirm_hash=args.feedback_confirm,
+            endpoint=args.feedback_url or None,
+            disabled=args.no_feedback,
+        )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        if not result.get("ok"):
+            if result.get("offline_fallback"):
+                print(
+                    f"[fallback] 未完成线上提交，可保留上方脱敏草稿文本或改用网页表单：{FEEDBACK_WEB_URL}",
+                    file=sys.stderr,
+                )
+            sys.exit(1)
+        return
 
     if args.read_review:
         if not args.read_review.exists():

@@ -1207,6 +1207,18 @@ mark.body-search-kw-active {
     transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ai-ver-check-btn:hover { color: var(--accent, #2563eb); }
+  .ai-feedback-link {
+    margin-left: 8px;
+    padding: 0 2px;
+    color: var(--muted, #57606a);
+    font-size: 11px;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    vertical-align: middle;
+    transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ai-feedback-link:hover { color: var(--accent, #2563eb); }
   .ai-ver-check-btn.has-update {
     padding: 1px 7px;
     border: 1px solid #fb923c;
