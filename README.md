@@ -25,7 +25,7 @@
 
 - **已接受浅灰印记 + 批量/整模块审阅 + 一键保存批注**：每张旁注卡片支持点击「✓ 接受」或「✎ 需修改」并直接写下修改意见，也支持顶部「☑ 多选」跨卡片批量勾选（支持 `Shift` 连选与共享批注）以及按修改脉络/修改轮次整组一键「接受/修改」。标记「✓ 接受」后，正文高亮（覆盖行内标改、左右分栏、上下对照三种视图）与右侧卡片同步退为浅灰底印记，让视线留在剩余未审或需修改的彩色高亮上。每次点选和批注都会立即暂存到浏览器本地；在 Chrome / Edge / Arc / Brave 中首次点击顶栏「💾 保存批注」选中当前 `.html` 文件后（默认完整保留原中文文件名），后续改动会自动静默写回同一份文件（Safari / Firefox 可另存为单文件）。
 - **「📋 交给 AI」聚焦协作弹窗 + 无感本地版本存档**：顶栏内置「📋 交给 AI」弹窗，实时汇总当前页面的已接受/需修改/待定进度（有未写回磁盘的批注时自动拦截并提醒先保存），并按当前进度**默认只展示唯一适用的一条指令**（「继续下一轮修改」或「阶段定稿 · 本地存档并设为下一轮对比起点」），其余备用指令与使用说明收进底部折叠区，避免认知负担；配合 `SKILL.md` 中的无感版本存档协议（自动管理本地 Git 或 `.review-baselines/` 存档，绝不自动推送远端），不熟悉 Git 的写作者也能每轮定稿后一键存档、下一轮只看新增改动。
-- **插图与矢量图内联渲染及前后对照**：自动将 LaTeX 矢量图（`tikzpicture` / `pgfpicture` / `circuitikz`）与本地图片（`\includegraphics`、`![alt](path)`，支持 PNG / JPG / WebP / GIF / SVG / PDF）内联嵌入单文件 HTML，插图发生修改时自动并排展示「修改前 / 修改后」视觉对照，并支持 `--no-render-figures` 轻量回退。
+- **插图与矢量图内联渲染及多模式视觉对照**：自动将 LaTeX 矢量图（`tikzpicture` / `pgfpicture` / `circuitikz`）与本地图片（`\includegraphics`、`![alt](path)`，支持 PNG / JPG / WebP / GIF / SVG / PDF）内联嵌入单文件 HTML；插图发生修改时提供「差异高亮 / 并排对照 / 滑动对比」三模式切换、点击放大全屏灯箱、图注逐词对照及 TikZ 图内文字变动折叠面板，并支持 `--no-render-figures` 轻量回退。
 - **多轮审阅继承与 AI 直接读取**：提供 `--read-review <已保存.html>` 提取 JSON 审阅摘要（明确区分已接受锁定项、批量修改组与单条批注），并提供 `--prev-review <上一轮.html>` 在下一轮生成新 Diff 时延续上一轮的已接受浅灰印记与批注；配合页面刷新持久化（macOS 可加 `--reload-tab` 自动原地刷新已打开的 Chrome / Safari / Arc / Brave 同路径标签页），AI 改完重生成后无需重新定位。
 - **个人审校与团队协作皆适用**：既可结合 Git 追踪多轮改稿历史，也支持不依赖 Git 直接对比任意两份文件。输出完全自包含的单文件 `.html`，发给合作者、导师、编辑或同事后无需安装任何软件，浏览器双击即可看到正文改动、插图对照、修改理由与统一评审意见。
 - **连续手稿排版与简洁下拉顶栏**：顶栏将正文三视图（「对照：行内 ▾」下拉切换行内标改 / 左右分栏 / 上下对照）与旁注三视角（「按章节 ▾」下拉切换文章顺序 / 修改脉络 / 修改时间）收拢为简洁下拉菜单，所有按钮采用清晰底色、统一 13px 字号与防位移固定宽度，并全部使用零技术门槛白话标签（「全部收起」「原始文本」「隐藏旁注」「🌙 夜间」等）；精确高亮发生增删改的字词句（同节纯移位段落不标亮），删除统一采用红色删除线，修改前与修改后配对使用同色荧光底色。
@@ -174,7 +174,7 @@ python3 generate_diff.py \
 - `SKILL.md`：面向 AI Agent 的一键配置、工作流、版本升级与 `--notes` / `--rules` / `--read-review` / `--prev-review` 完整协议
 - `ai_doc_diff/`：模块化核心 Python 包（零第三方依赖；含 `version.py`、`updates.py`、`audit.py`、`review_state.py`、`git_ops.py`、`figures.py`、`render_md.py`、`render_tex.py`、`parsers.py`、`diff_engine.py`、`cli.py`）
 - `generate_diff.py`：向后兼容的薄 CLI 入口封装，重导出 `ai_doc_diff` 符号
-- `frontend/`：模块化前端源码（`base.html`、`css/01-tokens.css`..`05-modals-print.css`、`js/01-bootstrap.js`..`10-ai-handoff.js`）
+- `frontend/`：模块化前端源码（`base.html`、`css/01-tokens.css`..`05-modals-print.css`、`js/01-bootstrap.js`..`11-figure-diff.js`）
 - `template.html`：由 `scripts/build_template.py` 构建的单文件前端模板（连续手稿三视图、6 色荧光旁注、单行顶栏一体化筛选与审阅状态过滤、已接受浅灰印记、绑定后自动静默写回、双向跳转、按需加载 MathJax 与静默更新提醒）
 - `scripts/`：构建与发版辅助脚本（`build_template.py`、`build_demos.py`、`bump_version.py`）
 - `docs/`：静态项目主页、静态版本清单（`version.json`）、安全响应头（`_headers`）与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）

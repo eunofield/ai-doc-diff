@@ -5,6 +5,19 @@ All notable changes to **ai-doc-diff** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **多模式插图改动对照与点击放大灯箱**：
+  - `ai_doc_diff/figures.py` 新增 `build_visual_diff_data_uri()`：基于像素比对生成「差异高亮」图（未改动区域柔化淡化保留空间定位，改动区域以明亮琥珀底纹 + 外框标出且保持图内文字锐利可读）。
+  - `ai_doc_diff/diff_engine.py`、`frontend/css/03-diff-views.css`、`frontend/js/11-figure-diff.js` 新增 `.mp-fig-diff-widget` 插图对照组件：支持「差异高亮 / 并排对照 / 滑动对比」三模式切换、点击任意插图或按钮打开全屏放大灯箱（支持左右方向键切换视角与 `Esc` 关闭）、单份合并的图注逐词对照，以及 LaTeX TikZ/PGF 矢量图的折叠「查看图内文字变动」明细。
+  - `frontend/css/05-modals-print.css` 在 `@media print` 中隐藏 `.mp-fig-diff-bar` 与 `#fig-lightbox`，避免打印或导出 PDF 时混入交互控件。
+  - `tests/test_formats.py` 扩充至 25 项单元测试，覆盖像素级差异图、多模式组件、图注对照与 TikZ 节点文字提取。
+
+### Fixed
+- **修复精简 PATH 环境下 PDF/TikZ 矢量图偶发黑底问题**：
+  - `ai_doc_diff/figures.py` 新增 `_find_tool_bin()` 自动探测 Homebrew（`/opt/homebrew/bin`、`/usr/local/bin`）及 TeX 目录中的 `pdftoppm` / `gs`，将 `pypdfium2` 优先级调至 macOS `sips` 之前，并在 `_crop_pil_white_margins()` 中将 RGBA/LA 透明通道预合成到纯白画布。
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

@@ -2247,7 +2247,7 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
 }
 
 
-  /* Rendered visual figures & side-by-side figure diff */
+  /* Rendered visual figures & multi-mode figure diff widget */
   .mp-fig-visual {
     margin: 10px 0;
     padding: 12px;
@@ -2257,12 +2257,14 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
     text-align: center;
     box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
   }
-  .mp-fig-visual img {
+  .mp-fig-visual img,
+  .mp-fig-diff-widget img {
     max-width: 100%;
     height: auto;
     display: block;
     margin: 0 auto;
     border-radius: 4px;
+    cursor: zoom-in;
   }
   .mp-fig-visual figcaption {
     margin-top: 8px;
@@ -2271,11 +2273,92 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
     color: #334155;
     text-align: left;
   }
+  .mp-fig-diff-widget {
+    margin: 10px 0;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  .mp-fig-diff-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .mp-fig-seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .mp-fig-tab {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+  }
+  .mp-fig-tab:hover {
+    color: var(--text);
+  }
+  .mp-fig-tab.is-active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+  .mp-fig-zoom-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+  }
+  .mp-fig-zoom-btn:hover {
+    color: var(--text);
+    border-color: var(--accent);
+    background: var(--surface-2);
+  }
+  .mp-fig-pane {
+    display: none;
+  }
+  .mp-fig-pane.is-active {
+    display: block;
+  }
+  .mp-fig-frame {
+    padding: 10px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: center;
+  }
+  .mp-fig-diff-legend {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+  }
   .mp-fig-diff-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-top: 6px;
+    margin-top: 4px;
   }
   @media (max-width: 900px) {
     .mp-fig-diff-grid { grid-template-columns: 1fr; }
@@ -2283,7 +2366,7 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
   .mp-fig-diff-col {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 6px;
   }
   .mp-fig-diff-badge {
     display: inline-block;
@@ -2300,6 +2383,250 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
   .mp-fig-diff-badge.is-new {
     background: rgba(22, 163, 74, 0.12);
     color: #15803d;
+  }
+  .mp-fig-swipe {
+    --swipe: 50%;
+    position: relative;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    user-select: none;
+  }
+  .mp-fig-swipe-stage {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .mp-fig-swipe-base {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .mp-fig-swipe-overlay {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: inset(0 calc(100% - var(--swipe)) 0 0);
+    pointer-events: none;
+  }
+  .mp-fig-swipe-overlay img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .mp-fig-swipe-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--swipe);
+    width: 2px;
+    background: #d97706;
+    transform: translateX(-1px);
+    pointer-events: none;
+  }
+  .mp-fig-swipe-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #d97706;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.25);
+  }
+  .mp-fig-swipe-tag {
+    position: absolute;
+    top: 8px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .mp-fig-swipe-tag.is-old {
+    left: 8px;
+    background: rgba(185, 28, 28, 0.88);
+    color: #ffffff;
+  }
+  .mp-fig-swipe-tag.is-new {
+    right: 8px;
+    background: rgba(21, 128, 61, 0.88);
+    color: #ffffff;
+  }
+  .mp-fig-swipe-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    z-index: 3;
+  }
+  .mp-fig-diff-caption {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--text);
+    text-align: left;
+  }
+  .mp-fig-diff-caption ins {
+    background: var(--ins-bg);
+    color: var(--ins-fg);
+    text-decoration: none;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+  .mp-fig-diff-caption del {
+    background: var(--del-bg);
+    color: var(--del-fg);
+    text-decoration: line-through;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+  .mp-fig-text-diff {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface-2);
+    padding: 6px 10px;
+  }
+  .mp-fig-text-diff > summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    user-select: none;
+  }
+  .mp-fig-text-diff > summary:hover {
+    color: var(--text);
+  }
+  .mp-fig-text-diff-body {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text);
+    text-align: left;
+  }
+  .mp-fig-text-diff-body ins {
+    background: var(--ins-bg);
+    color: var(--ins-fg);
+    text-decoration: none;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+  .mp-fig-text-diff-body del {
+    background: var(--del-bg);
+    color: var(--del-fg);
+    text-decoration: line-through;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+
+  /* Click-to-Zoom Figure Lightbox */
+  #fig-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    background: rgba(15, 23, 42, 0.86);
+    backdrop-filter: blur(4px);
+    padding: 16px 20px;
+  }
+  #fig-lightbox.is-open {
+    display: flex;
+  }
+  .fig-lb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-shrink: 0;
+  }
+  .fig-lb-modes {
+    display: inline-flex;
+    gap: 4px;
+    padding: 3px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .fig-lb-mode {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .fig-lb-mode:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .fig-lb-mode.is-active {
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .fig-lb-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .fig-lb-hint {
+    font-size: 12px;
+    color: #cbd5e1;
+  }
+  .fig-lb-close {
+    appearance: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .fig-lb-close:hover {
+    background: rgba(255, 255, 255, 0.22);
+  }
+  .fig-lb-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
+  .fig-lb-stage img {
+    max-width: 96%;
+    max-height: 100%;
+    background: #ffffff;
+    padding: 12px;
+    border-radius: 8px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    object-fit: contain;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mp-fig-tab, .mp-fig-zoom-btn { transition: none; }
   }
 
 /* === Right Margin Rail, Note Cards, Filters, Threads, Timeline, Batch & Module Review === */
@@ -4187,7 +4514,7 @@ article.mn-search-item {
       transition-duration: 0.01ms !important;
     }
   }
-  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-ver-status, .mn-batch-toggle-btn, .mn-batch-cb, .mn-tg-select-btn, #mn-batch-bar, .mn-mod-bar, #ai-ready-banner, #ai-handoff-backdrop, #btn-ai-handoff { display: none !important; } }
+  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-ver-status, .mn-batch-toggle-btn, .mn-batch-cb, .mn-tg-select-btn, #mn-batch-bar, .mn-mod-bar, #ai-ready-banner, #ai-handoff-backdrop, #btn-ai-handoff, .mp-fig-diff-bar, #fig-lightbox { display: none !important; } }
 
 </style>
 <script>
@@ -8924,6 +9251,174 @@ updateProg();
 
   window.__AI_DOC_DIFF_SYNC_HANDOFF__ = syncHandoffUI;
   syncHandoffUI();
+})();
+
+/* === Interactive Figure Diff Widget & Click-to-Zoom Lightbox === */
+(function () {
+  var lbEl = null;
+  var lbState = { modes: [], idx: 0 };
+
+  function ensureLightbox() {
+    if (lbEl) return lbEl;
+    lbEl = document.createElement('div');
+    lbEl.id = 'fig-lightbox';
+    lbEl.setAttribute('role', 'dialog');
+    lbEl.setAttribute('aria-modal', 'true');
+    lbEl.setAttribute('aria-label', '插图放大对照');
+    lbEl.innerHTML =
+      '<div class="fig-lb-bar">' +
+        '<div class="fig-lb-modes" id="fig-lb-modes"></div>' +
+        '<div class="fig-lb-right">' +
+          '<span class="fig-lb-hint" id="fig-lb-hint">方向键切换视角，Esc 关闭</span>' +
+          '<button type="button" class="fig-lb-close" id="fig-lb-close">关闭</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="fig-lb-stage" id="fig-lb-stage"><img id="fig-lb-img" alt=""></div>';
+    document.body.appendChild(lbEl);
+
+    lbEl.addEventListener('click', function (e) {
+      if (e.target === lbEl || e.target.id === 'fig-lb-stage' || e.target.id === 'fig-lb-close') {
+        closeLightbox();
+        return;
+      }
+      var btn = e.target.closest('.fig-lb-mode');
+      if (btn) {
+        var i = parseInt(btn.getAttribute('data-lb-idx') || '0', 10);
+        setLightboxIdx(i);
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!lbEl || !lbEl.classList.contains('is-open')) return;
+      if (e.key === 'Escape') {
+        closeLightbox();
+      } else if (e.key === 'ArrowRight' && lbState.modes.length > 1) {
+        e.preventDefault();
+        setLightboxIdx((lbState.idx + 1) % lbState.modes.length);
+      } else if (e.key === 'ArrowLeft' && lbState.modes.length > 1) {
+        e.preventDefault();
+        setLightboxIdx((lbState.idx - 1 + lbState.modes.length) % lbState.modes.length);
+      }
+    });
+    return lbEl;
+  }
+
+  function setLightboxIdx(idx) {
+    if (!lbState.modes.length) return;
+    lbState.idx = Math.max(0, Math.min(idx, lbState.modes.length - 1));
+    var item = lbState.modes[lbState.idx];
+    var img = document.getElementById('fig-lb-img');
+    if (img) {
+      img.src = item.src;
+      img.alt = item.label || '';
+    }
+    var btns = document.querySelectorAll('#fig-lb-modes .fig-lb-mode');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('is-active', i === lbState.idx);
+    }
+  }
+
+  function openLightbox(modes, startIdx) {
+    if (!modes || !modes.length) return;
+    ensureLightbox();
+    lbState.modes = modes;
+    var modesEl = document.getElementById('fig-lb-modes');
+    var hintEl = document.getElementById('fig-lb-hint');
+    if (modesEl) {
+      modesEl.innerHTML = modes.map(function (m, i) {
+        return '<button type="button" class="fig-lb-mode" data-lb-idx="' + i + '">' + m.label + '</button>';
+      }).join('');
+      modesEl.style.display = modes.length > 1 ? 'inline-flex' : 'none';
+    }
+    if (hintEl) {
+      hintEl.textContent = modes.length > 1 ? '左右方向键切换视角，Esc 关闭' : 'Esc 关闭';
+    }
+    setLightboxIdx(startIdx || 0);
+    lbEl.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    if (!lbEl) return;
+    lbEl.classList.remove('is-open');
+    document.body.style.overflow = '';
+  }
+
+  function collectWidgetModes(widget, clickedImg) {
+    var modes = [];
+    var hiImg = widget.querySelector('[data-fig-pane="highlight"] img');
+    var oldImg = widget.querySelector('.mp-fig-img-old');
+    var newImg = widget.querySelector('.mp-fig-img-new');
+    if (hiImg && hiImg.getAttribute('src')) {
+      modes.push({ key: 'highlight', label: '差异高亮', src: hiImg.getAttribute('src') });
+    }
+    if (oldImg && oldImg.getAttribute('src')) {
+      modes.push({ key: 'old', label: '修改前', src: oldImg.getAttribute('src') });
+    }
+    if (newImg && newImg.getAttribute('src')) {
+      modes.push({ key: 'new', label: '修改后', src: newImg.getAttribute('src') });
+    }
+    var startIdx = 0;
+    if (clickedImg) {
+      if (clickedImg.classList.contains('mp-fig-img-old')) {
+        startIdx = modes.findIndex(function (m) { return m.key === 'old'; });
+      } else if (clickedImg.classList.contains('mp-fig-img-new')) {
+        startIdx = modes.findIndex(function (m) { return m.key === 'new'; });
+      } else {
+        startIdx = modes.findIndex(function (m) { return m.key === 'highlight'; });
+      }
+      if (startIdx < 0) startIdx = 0;
+    }
+    return { modes: modes, startIdx: startIdx };
+  }
+
+  document.addEventListener('click', function (e) {
+    var tab = e.target.closest('.mp-fig-tab');
+    if (tab) {
+      var widget = tab.closest('.mp-fig-diff-widget');
+      if (!widget) return;
+      var mode = tab.getAttribute('data-fig-mode');
+      var tabs = widget.querySelectorAll('.mp-fig-tab');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.toggle('is-active', tabs[i] === tab);
+      }
+      var panes = widget.querySelectorAll('.mp-fig-pane');
+      for (var j = 0; j < panes.length; j++) {
+        panes[j].classList.toggle('is-active', panes[j].getAttribute('data-fig-pane') === mode);
+      }
+      return;
+    }
+
+    var zoomBtn = e.target.closest('.mp-fig-zoom-btn');
+    if (zoomBtn) {
+      var w = zoomBtn.closest('.mp-fig-diff-widget');
+      if (w) {
+        var info = collectWidgetModes(w, null);
+        openLightbox(info.modes, info.startIdx);
+      }
+      return;
+    }
+
+    var img = e.target.closest('.mp-fig-diff-widget img, .mp-fig-visual img');
+    if (img && img.getAttribute('src')) {
+      var parentWidget = img.closest('.mp-fig-diff-widget');
+      if (parentWidget) {
+        var wInfo = collectWidgetModes(parentWidget, img);
+        openLightbox(wInfo.modes, wInfo.startIdx);
+      } else {
+        openLightbox([{ key: 'single', label: img.getAttribute('alt') || '插图', src: img.getAttribute('src') }], 0);
+      }
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    var range = e.target.closest('.mp-fig-swipe-range');
+    if (!range) return;
+    var swipe = range.closest('.mp-fig-swipe');
+    if (swipe) {
+      swipe.style.setProperty('--swipe', range.value + '%');
+    }
+  });
 })();
 
 </script>

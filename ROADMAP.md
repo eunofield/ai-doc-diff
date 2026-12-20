@@ -13,6 +13,7 @@
 
 ## 已完成（Done）
 
+- [x] `5dc6635` / `c34f1c6` **多模式插图改动对照、放大灯箱与矢量图白底修复**：新增「差异高亮 / 并排对照 / 滑动对比」三模式插图对照组件、点击放大全屏灯箱、合并图注逐词对照与 TikZ 图内文字变动折叠面板，并修复精简 PATH 环境下 PDF/TikZ 矢量图偶发黑底问题
 - [x] **v1.1.0 深度审阅修复、前后端模块化与无头浏览器 E2E**：拆分 `ai_doc_diff/` 与 `frontend/`（配套 `build_template.py` / `build_demos.py`），修复自保存脚本截断与 `$` 元字符/XSS 漏洞、统一视图正文搜索、`noteInstances` 未定义错误、`.mn-thread-bar` 可见性与深色模式样式；新增审阅状态筛选（`全部` / `待定` / `需修改` / `已接受`）、默认隐私保护（`--include-local-path`、`--allow-external-images`）、按需 MathJax SRI 校验、`--strict` 可修复提示（建议 `section` ID 与双向 `jumpToNotes` 片段）、`docs/` 安全响应头与沙箱 iframe，以及零依赖无头 Chrome E2E 测试（`tests/test_browser_e2e.mjs`）
 - [x] `66acc6a` **无感本地版本存档协议与「📋 交给 AI」协作指令弹窗**：新增实时审阅进度统计、未保存批注拦截、一键复制白话指令、全接受右下角提醒条与深色模式适配，并在 `SKILL.md` 固化静默快照与基点推进规范
 - [x] `4ab4804` **LaTeX 矢量图与本地插图内联渲染**：支持 `tikzpicture`/`pgfpicture`/`circuitikz` 与 `\includegraphics`/Markdown 图片内联嵌入单文件 HTML，并在插图变动时并排呈现「修改前 / 修改后」对照
