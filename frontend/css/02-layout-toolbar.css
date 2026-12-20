@@ -962,7 +962,7 @@ body.margin-notes-off .tb-rail-tabs {
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface-2) 85%, var(--border));
 }
-.tb-rail-tabs .mn-view-btn {
+.tb-rail-tabs .mn-view-btn:not(.tb-layout-opt) {
   padding: 4px 8px;
   font-size: 12px;
   font-weight: 600;
@@ -975,10 +975,10 @@ body.margin-notes-off .tb-rail-tabs {
   white-space: nowrap;
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
-.tb-rail-tabs .mn-view-btn:hover {
+.tb-rail-tabs .mn-view-btn:not(.tb-layout-opt):hover {
   color: var(--text);
 }
-.tb-rail-tabs .mn-view-btn.active {
+.tb-rail-tabs .mn-view-btn.active:not(.tb-layout-opt) {
   background: var(--accent, #2563eb);
   color: #ffffff;
   font-weight: 700;

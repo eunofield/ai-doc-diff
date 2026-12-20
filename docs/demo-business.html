@@ -1118,7 +1118,7 @@ body.margin-notes-off .tb-rail-tabs {
   border: 1px solid var(--border);
   background: color-mix(in srgb, var(--surface-2) 85%, var(--border));
 }
-.tb-rail-tabs .mn-view-btn {
+.tb-rail-tabs .mn-view-btn:not(.tb-layout-opt) {
   padding: 4px 8px;
   font-size: 12px;
   font-weight: 600;
@@ -1131,10 +1131,10 @@ body.margin-notes-off .tb-rail-tabs {
   white-space: nowrap;
   transition: background 0.15s, color 0.15s, box-shadow 0.15s;
 }
-.tb-rail-tabs .mn-view-btn:hover {
+.tb-rail-tabs .mn-view-btn:not(.tb-layout-opt):hover {
   color: var(--text);
 }
-.tb-rail-tabs .mn-view-btn.active {
+.tb-rail-tabs .mn-view-btn.active:not(.tb-layout-opt) {
   background: var(--accent, #2563eb);
   color: #ffffff;
   font-weight: 700;
@@ -3438,7 +3438,7 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   overflow: hidden;
   background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
 }
-.mn-view-btn {
+.mn-view-toggle .mn-view-btn {
   border: none;
   background: transparent;
   color: var(--muted);
@@ -3446,7 +3446,7 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   padding: 2px 8px;
   cursor: pointer;
 }
-.mn-view-btn.active {
+.mn-view-toggle .mn-view-btn.active {
   background: var(--accent, #2563eb);
   color: #fff;
   font-weight: 600;

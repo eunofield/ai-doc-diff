@@ -795,7 +795,7 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   overflow: hidden;
   background: var(--bg-subtle, rgba(148, 163, 184, 0.08));
 }
-.mn-view-btn {
+.mn-view-toggle .mn-view-btn {
   border: none;
   background: transparent;
   color: var(--muted);
@@ -803,7 +803,7 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   padding: 2px 8px;
   cursor: pointer;
 }
-.mn-view-btn.active {
+.mn-view-toggle .mn-view-btn.active {
   background: var(--accent, #2563eb);
   color: #fff;
   font-weight: 600;
