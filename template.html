@@ -3976,6 +3976,12 @@ mark.body-search-kw-active {
     transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ai-handoff-save-btn:hover { opacity: 0.9; }
+  .ai-handoff-copied-notice {
+    padding: 10px 12px; border-radius: 8px; margin-bottom: 12px;
+    background: var(--ins-bg); color: var(--ins-fg);
+    border: 1px solid var(--ins-fg);
+    font-size: 12.5px; line-height: 1.55; font-weight: 500;
+  }
   .ai-handoff-cards { display: flex; flex-direction: column; gap: 12px; }
   .ai-handoff-card {
     border: 1px solid var(--border); border-radius: 10px;
@@ -4202,8 +4208,8 @@ window.MathJax = {
 </script>
 
 <div id="ai-ready-banner" role="status" aria-live="polite">
-  <span id="ai-ready-text">本轮所有审阅项均已标记「接受」，可以存为阶段快照并推进对照基点。</span>
-  <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令</button>
+  <span id="ai-ready-text">本轮所有审阅项均已标记「接受」，可以请 AI 助手存为阶段快照，并推进下一轮的对照基点。</span>
+  <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令给 AI 助手执行存档</button>
   <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
 </div>
 
@@ -4217,6 +4223,7 @@ window.MathJax = {
       <button type="button" class="ai-handoff-close" id="ai-handoff-close">关闭 ✕</button>
     </div>
     <div class="ai-handoff-status" id="ai-handoff-status">正在统计当前审阅进度…</div>
+    <div class="ai-handoff-copied-notice" id="ai-handoff-copied-notice" style="display:none;" role="status" aria-live="polite"></div>
     <div class="ai-handoff-unsaved" id="ai-handoff-unsaved" style="display:none;" role="alert">
       <span>你有尚未写回当前文件的批注，请先保存再复制指令，否则 AI 会读到旧版本。</span>
       <button type="button" class="ai-handoff-save-btn" id="ai-handoff-save-btn">立即保存到当前文件</button>
@@ -8896,8 +8903,23 @@ updateProg();
     if (typeof onDone === 'function') onDone();
   }
 
-  function openModal() {
+  const copiedNoticeEl = document.getElementById('ai-handoff-copied-notice');
+
+  function showCopiedNotice(msg) {
+    if (!copiedNoticeEl) return;
+    copiedNoticeEl.textContent = msg;
+    copiedNoticeEl.style.display = 'block';
+  }
+
+  function clearCopiedNotice() {
+    if (!copiedNoticeEl) return;
+    copiedNoticeEl.textContent = '';
+    copiedNoticeEl.style.display = 'none';
+  }
+
+  function openModal(opts) {
     syncHandoffUI();
+    if (!(opts && opts.keepCopiedNotice)) clearCopiedNotice();
     backdrop.classList.add('is-open');
   }
 
@@ -8905,7 +8927,7 @@ updateProg();
     backdrop.classList.remove('is-open');
   }
 
-  btnOpen.addEventListener('click', openModal);
+  btnOpen.addEventListener('click', () => openModal());
   if (btnClose) btnClose.addEventListener('click', closeModal);
   if (saveNowBtn) {
     saveNowBtn.addEventListener('click', async () => {
@@ -8924,14 +8946,27 @@ updateProg();
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-copy-target');
       const el = targetId ? document.getElementById(targetId) : null;
-      if (el) copyText(el.textContent || '', btn);
+      if (el) {
+        copyText(el.textContent || '', btn);
+        showCopiedNotice('✓ 指令已复制到剪贴板！请直接切换到你的 AI 助手对话框粘贴并发送。');
+      }
     });
   });
 
   if (readyCopyBtn) {
     readyCopyBtn.addEventListener('click', () => {
       syncHandoffUI();
-      if (promptCheckpointEl) copyText(promptCheckpointEl.textContent || '', readyCopyBtn);
+      const checkpointCopyBtn = cardCheckpoint ? cardCheckpoint.querySelector('.ai-handoff-copy-btn') : null;
+      if (promptCheckpointEl) {
+        const txt = promptCheckpointEl.textContent || '';
+        copyText(txt, readyCopyBtn);
+        if (checkpointCopyBtn) copyText(txt, checkpointCopyBtn);
+      }
+      showCopiedNotice('✓ 存档指令已复制到剪贴板！请直接切换到你的 AI 助手对话框粘贴并发送，即可完成本地存档（下方为已复制的完整指令内容，可随时核对或重新复制）。');
+      openModal({ keepCopiedNotice: true });
+      if (cardCheckpoint && typeof cardCheckpoint.scrollIntoView === 'function') {
+        setTimeout(() => cardCheckpoint.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+      }
     });
   }
   if (readyCloseBtn) {
