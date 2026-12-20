@@ -7543,20 +7543,43 @@ updateProg();
       const localGroupMap = new Map();
       const standalone = [];
       const GENERIC_ROUNDS = new Set(['', 'default', '默认', '本轮修订', '局部校准', '历史存档', '局部修改']);
+      const HASH_ONLY_ROUND_RE = /^(?:提交|历史存档|局部修改)\s*#?[0-9a-f]{7,40}$/i;
+      const COMMIT_PREFIX_RE = /^(?:feat|fix|polish|style|refactor|clarify|docs|chore|test|perf|build|ci)(?:\([^)]*\))?!?:\s*/i;
+      const cleanCommitLabel = (msg) => String(msg || '').trim().replace(COMMIT_PREFIX_RE, '').trim();
+      const isMeaningfulRound = (r) => !!r && !GENERIC_ROUNDS.has(r) && !HASH_ONLY_ROUND_RE.test(r);
       const getLocalBucket = (inst) => {
         const commit = String(inst.commit || '').trim();
         const rawRound = String(inst.blockRound || inst.round || '').trim();
+        const shortTs = String(inst.shortTs || '').trim();
         if (commit === 'WORKTREE') {
-          return { key: '__local__:WORKTREE', label: '当前草稿（尚未提交）', epoch: inst.epoch || Infinity };
+          return { key: '__local__:WORKTREE', kind: 'worktree', label: '当前草稿（尚未提交）', shortTs, epoch: inst.epoch || Infinity };
         }
         if (commit && /^[0-9a-f]{7,40}$/i.test(commit)) {
-          const cleanLabel = !GENERIC_ROUNDS.has(rawRound) ? rawRound : `局部修改 #${commit.slice(0, 7)}`;
-          return { key: `__local__:${commit}`, label: cleanLabel, epoch: inst.epoch || 0 };
+          const msgLabel = cleanCommitLabel(inst.commitMsg);
+          const roundLabel = isMeaningfulRound(rawRound) ? rawRound : '';
+          const fallbackTitle = String(inst.title || '').trim();
+          const cleanLabel = msgLabel || roundLabel || fallbackTitle || '独立局部修改';
+          return { key: `__local__:${commit}`, kind: 'commit', label: cleanLabel, shortTs, epoch: inst.epoch || 0 };
         }
-        if (rawRound && !GENERIC_ROUNDS.has(rawRound)) {
-          return { key: `__local__:round:${rawRound}`, label: rawRound, epoch: inst.epoch || 0 };
+        if (isMeaningfulRound(rawRound)) {
+          return { key: `__local__:round:${rawRound}`, kind: 'round', label: rawRound, shortTs, epoch: inst.epoch || 0 };
         }
         return null;
+      };
+      const buildLocalBucketSummary = (lg) => {
+        const ts = lg.shortTs ? `（${lg.shortTs}）` : '';
+        if (lg.kind === 'worktree') {
+          return '尚未归档的本地修改，自动归为同一组。';
+        }
+        if (lg.kind === 'commit') {
+          return lg.items.length >= 2
+            ? `同一波修改${ts}中的 ${lg.items.length} 处改动，按批次自动归组。`
+            : `同一波修改${ts}中的独立调整。`;
+        }
+        if (lg.kind === 'round') {
+          return `同属“${lg.label}”的局部调整，按轮次自动归组。`;
+        }
+        return '未标注统一脉络与提交说明的零散修改，按出现顺序汇集于此。';
       };
       threadSource.slice().sort((a, b) => a.docOrder - b.docOrder).forEach(inst => {
         if (inst.thread && THREAD_COLORS.has(inst.thread)) {
@@ -7573,10 +7596,18 @@ updateProg();
           if (bucket) {
             let lg = localGroupMap.get(bucket.key);
             if (!lg) {
-              lg = { key: bucket.key, label: bucket.label, epoch: bucket.epoch, items: [] };
+              lg = { key: bucket.key, kind: bucket.kind, label: bucket.label, shortTs: bucket.shortTs, epoch: bucket.epoch, items: [] };
               localGroupMap.set(bucket.key, lg);
             }
-            if ((inst.epoch || 0) > lg.epoch) lg.epoch = inst.epoch || 0;
+            if ((inst.epoch || 0) > lg.epoch) {
+              lg.epoch = inst.epoch || 0;
+              if (bucket.shortTs) lg.shortTs = bucket.shortTs;
+            } else if (!lg.shortTs && bucket.shortTs) {
+              lg.shortTs = bucket.shortTs;
+            }
+            if (lg.label === '独立局部修改' && bucket.label && bucket.label !== '独立局部修改') {
+              lg.label = bucket.label;
+            }
             lg.items.push(inst);
           } else {
             standalone.push(inst);
@@ -7676,7 +7707,7 @@ updateProg();
         });
         wrap.appendChild(grpEl);
       });
-      const renderLocalBucketGroup = (bucketKey, bucketLabel, items) => {
+      const renderLocalBucketGroup = (bucketKey, bucketLabel, items, bucketSummary) => {
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group';
         const head = document.createElement('div');
@@ -7702,6 +7733,12 @@ updateProg();
         actionsWrap.appendChild(selectGrpBtn);
         head.appendChild(actionsWrap);
         grpEl.appendChild(head);
+        if (bucketSummary) {
+          const sumEl = document.createElement('div');
+          sumEl.className = 'mn-tg-summary';
+          sumEl.textContent = bucketSummary;
+          grpEl.appendChild(sumEl);
+        }
         grpEl.appendChild(buildModuleActionBar(items, {
           scopeType: 'standalone', scopeLabel: bucketLabel, acceptLabel: '✓ 接受本组', reviseLabel: '✎ 本组需修改',
         }));
@@ -7710,10 +7747,10 @@ updateProg();
       };
       sortedLocalGroups.forEach(lg => {
         if (activeThreadChip !== 'all' && activeThreadChip !== lg.key) return;
-        renderLocalBucketGroup(lg.key, lg.label, lg.items);
+        renderLocalBucketGroup(lg.key, lg.label, lg.items, buildLocalBucketSummary(lg));
       });
       if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
-        renderLocalBucketGroup('__standalone__', '其他零散修改', standalone);
+        renderLocalBucketGroup('__standalone__', '其他零散修改', standalone, buildLocalBucketSummary({ kind: 'standalone', items: standalone }));
       }
       searchListEl.appendChild(wrap);
       return;
