@@ -3165,7 +3165,7 @@ body.clean-read.layout-stack .mp-split-new::before {
 body.margin-notes-off .tb-rail-tabs {
   display: none;
 }
-/* 顶栏统一 13px 清晰字号、32px 等高对齐与三级颜色层级 */
+/* 顶栏统一 13px 清晰字号、32px 等高对齐、清晰边界与三级颜色层级 */
 .toolbar .btn,
 .toolbar .btn-standalone,
 .toolbar .mn-filter-toggle-btn,
@@ -3180,12 +3180,33 @@ body.margin-notes-off .tb-rail-tabs {
   justify-content: center;
   border-radius: 8px;
   box-sizing: border-box;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* 二级常规控件（含右上角 筛选 / 按章节 / 多选）：清晰白底 + 高对比描边 + 轻阴影 */
+.toolbar .btn-standalone,
+.toolbar .mn-filter-toggle-btn,
+.toolbar .mn-batch-toggle-btn {
+  background: var(--surface);
+  border-color: #c4cdd8;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+[data-theme="dark"] .toolbar .btn-standalone,
+[data-theme="dark"] .toolbar .mn-filter-toggle-btn,
+[data-theme="dark"] .toolbar .mn-batch-toggle-btn {
+  border-color: #3a475a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .toolbar .btn-standalone:hover,
 .toolbar .mn-filter-toggle-btn:hover,
 .toolbar .mn-batch-toggle-btn:hover {
   background: var(--surface-2);
+  border-color: #9aa8b8;
+}
+[data-theme="dark"] .toolbar .btn-standalone:hover,
+[data-theme="dark"] .toolbar .mn-filter-toggle-btn:hover,
+[data-theme="dark"] .toolbar .mn-batch-toggle-btn:hover {
+  border-color: #52637a;
 }
 .toolbar .btn.active,
 .toolbar .tb-rail-tabs .mn-view-btn.active {
@@ -3205,8 +3226,6 @@ body.margin-notes-off .tb-rail-tabs {
 }
 .toolbar .mn-batch-toggle-btn {
   margin-left: 0;
-  background: var(--surface);
-  color: var(--text);
 }
 /* 一级主行动：交给 AI（整条顶栏唯一深蓝主按钮） */
 #btn-ai-handoff {
@@ -3214,6 +3233,7 @@ body.margin-notes-off .tb-rail-tabs {
   border-color: #1d4ed8;
   color: #ffffff;
   font-weight: 600;
+  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.22);
 }
 #btn-ai-handoff:hover {
   background: #1e40af;
@@ -3239,6 +3259,7 @@ body.margin-notes-off .tb-rail-tabs {
 }
 #btn-save-review:hover {
   background: #fef3c7;
+  border-color: #d97706;
 }
 #btn-save-review.is-autosave-on {
   background: #ecfdf5;
@@ -3247,6 +3268,7 @@ body.margin-notes-off .tb-rail-tabs {
 }
 #btn-save-review.is-autosave-on:hover {
   background: #d1fae5;
+  border-color: #059669;
 }
 [data-theme="dark"] #btn-save-review {
   background: rgba(245, 158, 11, 0.16);
@@ -3258,36 +3280,60 @@ body.margin-notes-off .tb-rail-tabs {
   border-color: rgba(16, 185, 129, 0.55);
   color: #6ee7b7;
 }
-/* 三级低频辅助：旁注开关改为柔和浅蓝描边，格式原文与主题切为低调无框按钮 */
+/* 旁注开关：开启时柔和浅蓝高亮，关闭时回到清晰白底按钮 */
+#btn-margin-notes {
+  min-width: 78px;
+}
 #btn-margin-notes.active {
-  background: rgba(29, 78, 216, 0.08);
+  background: rgba(29, 78, 216, 0.10);
   color: var(--accent);
-  border-color: rgba(29, 78, 216, 0.32);
+  border-color: rgba(29, 78, 216, 0.42);
 }
 [data-theme="dark"] #btn-margin-notes.active {
-  background: rgba(96, 165, 250, 0.14);
+  background: rgba(96, 165, 250, 0.16);
   color: #93c5fd;
-  border-color: rgba(96, 165, 250, 0.4);
+  border-color: rgba(96, 165, 250, 0.48);
 }
+/* 三级低频辅助：原始文本与夜间/日间切换改用柔灰底 + 清晰边框，避免隐身 */
 #btn-show-source,
 #btn-theme {
-  background: transparent;
-  border-color: transparent;
-  color: var(--muted);
+  background: #e8edf3;
+  border-color: #c4cdd8;
+  color: var(--text);
 }
 #btn-show-source:hover,
 #btn-theme:hover {
-  background: var(--surface-2);
-  border-color: var(--border);
+  background: #dde4ed;
+  border-color: #9aa8b8;
   color: var(--text);
 }
 #btn-show-source.active {
-  background: var(--surface-2);
-  border-color: var(--border);
+  background: rgba(29, 78, 216, 0.10);
+  border-color: rgba(29, 78, 216, 0.42);
+  color: var(--accent);
+}
+[data-theme="dark"] #btn-show-source,
+[data-theme="dark"] #btn-theme {
+  background: #1e2736;
+  border-color: #3a475a;
   color: var(--text);
 }
-#btn-expand-unchanged {
+[data-theme="dark"] #btn-show-source:hover,
+[data-theme="dark"] #btn-theme:hover {
+  background: #283447;
+  border-color: #52637a;
+}
+[data-theme="dark"] #btn-show-source.active {
+  background: rgba(96, 165, 250, 0.16);
+  border-color: rgba(96, 165, 250, 0.48);
+  color: #93c5fd;
+}
+#btn-expand-unchanged,
+#btn-toggle-sections {
   min-width: 78px;
+}
+#btn-theme {
+  min-width: 76px;
 }
 .tb-source-wrap {
   position: relative;
@@ -4397,12 +4443,12 @@ window.MathJax = {
           </div>
         </div>
         <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">显示全文</button>
-        <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
+        <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开全文所有章节">全部收起</button>
         <span class="tb-source-wrap">
-          <button class="btn-standalone" id="btn-show-source" data-tip="查看文档底层的纯文本格式标记（平时保持关闭即可，直接看排版后的正文）">格式原文</button>
-          <div class="btn-group source-only-ctrl" role="group" aria-label="格式原文显示范围">
-            <button class="btn active" data-mode="compact" data-tip="只显示改动处附近几行格式原文">只看改动附近</button>
-            <button class="btn" data-mode="full" data-tip="显示改动所在的整段格式原文">看整段原文</button>
+          <button class="btn-standalone" id="btn-show-source" data-tip="查看未排版的原始文档内容（平时保持关闭即可）">原始文本</button>
+          <div class="btn-group source-only-ctrl" role="group" aria-label="原始文本显示范围">
+            <button class="btn active" data-mode="compact" data-tip="只显示改动处附近几行原始文本">只看改动附近</button>
+            <button class="btn" data-mode="full" data-tip="显示改动所在的整段原始文本">看整段原文</button>
           </div>
         </span>
         <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
@@ -4415,10 +4461,10 @@ window.MathJax = {
           </span>
           <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
-        <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
+        <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">隐藏旁注</button>
         <button class="btn-standalone" id="btn-save-review" data-tip="点击后在弹出的窗口中选中当前这份审阅文件，即可开启自动保存：之后每次点「接受」或写修改意见都会自动存回本文件，关掉浏览器也不会丢，AI 助手也能直接读取">💾 保存批注</button>
         <button class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制发给 AI 助手的「继续修改」或「阶段存档」指令">📋 交给 AI</button>
-        <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
+        <button class="btn-standalone" id="btn-theme" data-tip="切换浅色 / 深色背景" aria-label="切换浅色 / 深色背景">🌙 夜间</button>
       </div>
       <div class="tb-group tb-rail-tabs">
         <div class="tb-mn-search" role="search" aria-label="旁注搜索" data-tip="在右侧旁注理由、标题与轮次中检索">
@@ -4691,8 +4737,8 @@ function syncSectionsToggleBtn() {
   if (!btnToggleSections) return;
   const cards = Array.from(document.querySelectorAll('details.file-card'));
   const anyOpen = cards.some(d => d.open);
-  btnToggleSections.textContent = anyOpen ? '收起各节' : '展开各节';
-  btnToggleSections.title = anyOpen ? '一键收起全部章节' : '一键展开全部章节';
+  btnToggleSections.textContent = anyOpen ? '全部收起' : '全部展开';
+  btnToggleSections.title = anyOpen ? '一键收起全文所有章节' : '一键展开全文所有章节';
 }
 if (btnToggleSections) {
   btnToggleSections.addEventListener('click', () => {
@@ -4716,8 +4762,8 @@ function isDarkThemeActive() {
 function syncThemeBtn() {
   if (!btnTheme) return;
   const dark = isDarkThemeActive();
-  btnTheme.textContent = dark ? '☀️' : '🌙';
-  btnTheme.title = dark ? '切换到浅色主题' : '切换到深色主题';
+  btnTheme.textContent = dark ? '☀️ 日间' : '🌙 夜间';
+  btnTheme.title = dark ? '切换到浅色背景' : '切换到深色背景';
 }
 try {
   const savedTheme = localStorage.getItem(THEME_PREF_KEY);
@@ -5036,7 +5082,10 @@ updateProg();
     document.body.classList.toggle('margin-notes-on', railVisible);
     document.body.classList.toggle('margin-notes-off', !railVisible);
     const btn = document.getElementById('btn-margin-notes');
-    if (btn) btn.classList.toggle('active', railVisible);
+    if (btn) {
+      btn.classList.toggle('active', railVisible);
+      btn.textContent = railVisible ? '隐藏旁注' : '显示旁注';
+    }
     scheduleViewportSync();
   }
 
