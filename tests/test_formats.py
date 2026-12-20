@@ -456,6 +456,8 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn('id="ai-handoff-modal"', html)
             self.assertIn('id="ai-handoff-copied-notice"', html)
             self.assertIn('id="ai-handoff-unsaved"', html)
+            self.assertIn('@media (max-width: 1659px) and (min-width: 981px)', html)
+            self.assertIn('@media (max-width: 640px)', html)
             self.assertIn('id="ai-handoff-save-btn"', html)
             self.assertIn('id="ai-handoff-init-details"', html)
             handoff_css_m = re.search(
