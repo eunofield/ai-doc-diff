@@ -18,5 +18,16 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Run smoke tests & hygiene check
         run: python3 tests/smoke_test.py
+
+      - name: Run Python unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Run headless Chrome E2E tests
+        run: node tests/test_browser_e2e.mjs

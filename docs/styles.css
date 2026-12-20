@@ -33,8 +33,47 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 80px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.6rem 1.1rem;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  border-radius: 0 0 8px 0;
+}
+.skip-link:focus {
+  left: 0;
+  top: 0;
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.section {
+  scroll-margin-top: 80px;
 }
 
 body {
@@ -78,10 +117,13 @@ a {
 
 .header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.65rem 1rem;
   min-height: 64px;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
 }
 
 .brand-group {
@@ -165,10 +207,9 @@ a {
   border-color: var(--accent);
 }
 
-/* Monumental centered hero bleeding to y = 0 + wide live interactive stage */
+/* Centered hero + wide live interactive stage */
 .hero {
-  margin-top: -64px;
-  padding: calc(64px + clamp(2.5rem, 6vw, 4.5rem)) 0 clamp(2.75rem, 5vw, 4.25rem);
+  padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.75rem, 5vw, 4.25rem);
   background:
     radial-gradient(960px 420px at 50% 0%, rgba(31, 92, 72, 0.09), transparent 72%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-subtle) 100%);
@@ -500,6 +541,8 @@ a {
   line-height: 1.7;
   color: var(--ink);
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
 }
 
 .prompt-hint {
@@ -593,7 +636,7 @@ a {
   border-bottom-color: var(--accent);
 }
 
-/* Features: hairline-divided editorial 2x2 grid */
+/* Features: hairline-divided editorial 2x3 grid */
 .editorial-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -758,7 +801,7 @@ a {
   }
 
   .stage-caption {
-    display: none;
+    font-size: 0.8rem;
   }
 
   .stage-frame {
@@ -766,7 +809,32 @@ a {
   }
 
   .site-nav {
-    display: none;
+    order: 3;
+    width: 100%;
+    gap: 1.1rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .scenario-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .scenario-panel .copy-btn {
+    align-self: flex-end;
+  }
+}
+
+@media (pointer: coarse) {
+  .lang-option,
+  .stage-tab,
+  .scenario-tab,
+  .copy-btn {
+    min-height: 44px;
+    padding-left: 14px;
+    padding-right: 14px;
   }
 }
 

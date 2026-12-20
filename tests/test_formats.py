@@ -742,6 +742,315 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn("buildModuleActionBar(standalone,", html_out)
             self.assertIn("PATH_REVIEW_STORAGE_KEY", html_out)
 
+    def test_single_pass_template_and_script_xss_escaping(self) -> None:
+        tpl = "<div>{{TITLE}}</div><script>{{DATA}}</script>"
+        safe_data = gd.safe_json_for_script({"msg": "</SCRIPT><img src=x onerror=1> & {{TITLE}} \u2028\u2029"})
+        rendered = gd.render_template(tpl, {"{{TITLE}}": "{{DATA}}", "{{DATA}}": safe_data})
+        self.assertIn("<div>{{DATA}}</div>", rendered)
+        self.assertNotIn("</SCRIPT>", rendered)
+        self.assertIn("\\u003c/SCRIPT\\u003e", rendered)
+        self.assertIn("\\u0026", rendered)
+        self.assertIn("\\u2028", rendered)
+        self.assertIn("\\u2029", rendered)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            old_md = td / "old.md"
+            new_md = td / "new.md"
+            notes_json = td / "notes.json"
+            out_html = td / "xss.html"
+            old_md.write_text("# 标题\n\n普通段落。\n", encoding="utf-8")
+            new_md.write_text("# 标题\n\n包含 {{MARGIN_NOTES_JSON}} 与 </SCRIPT> 的段落。\n", encoding="utf-8")
+            notes_json.write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "n-xss",
+                            "section": "sec-1",
+                            "round": "安全",
+                            "kind": "mod",
+                            "title": "包含 {{REUSABLE_RULES_JSON}} 占位符",
+                            "anchors": ["普通段落"],
+                            "action": "测试 </SCRIPT> 注入",
+                            "destination": "保留原位",
+                            "reason": "确保单遍渲染不会二次展开占位符或提前闭合 script 标签。",
+                        }
+                    ],
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            self._run_cli(
+                "--old", str(old_md),
+                "--new", str(new_md),
+                "--notes", str(notes_json),
+                "--strict",
+                "--no-update-check",
+                "-o", str(out_html),
+            )
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("\\u003c/SCRIPT\\u003e", html_out)
+            self.assertNotIn("测试 </SCRIPT> 注入", html_out)
+            # Embedded JSON must remain valid JSON with literal placeholder strings
+            notes_loaded = gd.extract_embedded_json_list(out_html, "margin-notes-data", "{{MARGIN_NOTES_JSON}}")
+            self.assertEqual(notes_loaded[0]["title"], "包含 {{REUSABLE_RULES_JSON}} 占位符")
+
+    def test_smart_align_sections(self) -> None:
+        # 1. Section inserted in the middle
+        old_secs = [
+            ("sec-1", "一、引言", "引言正文内容保持稳定，讨论研究背景与核心问题。"),
+            ("sec-2", "二、结论", "结论正文总结主要发现与政策建议。"),
+        ]
+        new_secs = [
+            ("sec-1", "一、引言", "引言正文内容保持稳定，讨论研究背景与核心问题。"),
+            ("sec-2", "二、方法", "全新插入的方法章节，介绍识别策略与数据来源。"),
+            ("sec-3", "三、结论", "结论正文总结主要发现与政策建议。"),
+        ]
+        aligned = gd.align_sections(old_secs, new_secs)
+        self.assertEqual(len(aligned), 3)
+        self.assertEqual(aligned[0][1], "一、引言")
+        self.assertEqual(aligned[1][2], "")  # newly inserted middle section has empty old_body
+        self.assertEqual(aligned[1][3], new_secs[1][2])
+        self.assertEqual(aligned[2][2], old_secs[1][2])
+        self.assertEqual(aligned[2][3], new_secs[2][2])
+
+        # 2. # Title prepended
+        old_t = [("sec-1", "引言", "这是原本的引言段落内容。")]
+        new_t = [("sec-1", "总标题", "摘要导语。"), ("sec-2", "引言", "这是原本的引言段落内容。")]
+        aligned_t = gd.align_sections(old_t, new_t)
+        self.assertEqual(aligned_t[0][2], "")
+        self.assertEqual(aligned_t[1][2], old_t[0][2])
+        self.assertEqual(aligned_t[1][3], new_t[1][2])
+
+        # 3. Renamed section matched via body similarity
+        shared_body = "本节通过随机对照实验检验干预方案对长期储蓄率的影响，并给出异质性回归结果与稳健性检验。"
+        old_r = [("sec-1", "旧标题：实验设计", shared_body)]
+        new_r = [("sec-1", "新标题：研究策略", shared_body + "补充安慰剂检验。")]
+        aligned_r = gd.align_sections(old_r, new_r)
+        self.assertEqual(len(aligned_r), 1)
+        self.assertEqual(aligned_r[0][2], old_r[0][2])
+        self.assertEqual(aligned_r[0][3], new_r[0][2])
+
+    def test_md_fenced_code_blocks(self) -> None:
+        md_text = (
+            "# 第一节\n\n"
+            "导语。\n\n"
+            "```python\n"
+            "# 这是代码注释不是标题\n"
+            "print('hello')\n"
+            "```\n\n"
+            "## 第二节\n\n"
+            "收尾。\n"
+        )
+        secs = gd.split_sections(md_text, "md")
+        self.assertEqual([s[0] for s in secs], ["sec-1", "sec-2"])
+        self.assertIn("# 这是代码注释不是标题", secs[0][2])
+
+        blocks = gd.split_blocks(secs[0][2], "md")
+        code_blocks = [b for b in blocks if b.startswith("```")]
+        self.assertEqual(len(code_blocks), 1)
+        rendered = gd.render_md_block(code_blocks[0])
+        self.assertIn('<pre class="mp-code"><code', rendered)
+        self.assertIn("# 这是代码注释不是标题", rendered)
+
+    def test_latex_standalone_tikz_texttt_and_escaped_percent(self) -> None:
+        # Even backslashes before % still start a LaTeX comment; odd backslashes (\%) stay literal
+        cleaned = gd._strip_tex_comments("保留 10\\% 文本\\\\ % 这里是注释\n第二行 % 尾部注释")
+        self.assertIn("10\\%", cleaned)
+        self.assertIn("\\\\", cleaned)
+        self.assertNotIn("这里是注释", cleaned)
+        self.assertNotIn("尾部注释", cleaned)
+
+        # \texttt{--strict} must not turn -- into en-dash
+        inline_html = gd.render_tex_inline(r"运行 \texttt{--strict} 参数与 10--20 区间。", {})
+        self.assertIn("--strict", inline_html)
+        self.assertNotIn("–strict", inline_html)
+        self.assertIn("10–20", inline_html)
+
+        # Standalone tikzpicture is detected as a figure block
+        tikz_src = "\\begin{tikzpicture}\n\\draw (0,0) -- (1,1);\n\\end{tikzpicture}"
+        gd._init_fig_render_ctx(False, "tex", "", None)
+        fig_html = gd.render_tex_block(tikz_src, {})
+        self.assertIn("mp-fig", fig_html)
+
+    def test_image_path_confinement_and_external_opt_in(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            doc_dir = root / "doc"
+            doc_dir.mkdir()
+            secret_svg = root / "secret.svg"
+            secret_svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"></svg>', encoding="utf-8")
+
+            gd._init_fig_render_ctx(True, "md", "", doc_dir, allow_external_images=False)
+            blocked_html = gd.render_md_block("![越界图](../secret.svg)")
+            self.assertNotIn("data:image/svg+xml;base64,", blocked_html)
+
+            gd._init_fig_render_ctx(True, "md", "", doc_dir, allow_external_images=True)
+            allowed_html = gd.render_md_block("![允许图](../secret.svg)")
+            self.assertIn("data:image/svg+xml;base64,", allowed_html)
+
+    def test_doc_context_privacy_default_and_opt_in(self) -> None:
+        import re
+        with tempfile.TemporaryDirectory() as td:
+            tmp = Path(td)
+            old_md = tmp / "old.md"
+            new_md = tmp / "new.md"
+            out_default = tmp / "default.html"
+            out_opt_in = tmp / "with_path.html"
+            old_md.write_text("# 章节\n\n旧文。\n", encoding="utf-8")
+            new_md.write_text("# 章节\n\n新文。\n", encoding="utf-8")
+
+            self._run_cli("--old", str(old_md), "--new", str(new_md), "--no-update-check", "-o", str(out_default))
+            m_def = re.search(r'<script\s+id="doc-context-data"\s+type="application/json">\s*(.*?)\s*</script>', out_default.read_text(encoding="utf-8"), re.S)
+            self.assertIsNotNone(m_def)
+            ctx_def = json.loads(m_def.group(1))
+            self.assertEqual(ctx_def["reviewFilePath"], "")
+
+            self._run_cli("--old", str(old_md), "--new", str(new_md), "--include-local-path", "--no-update-check", "-o", str(out_opt_in))
+            m_opt = re.search(r'<script\s+id="doc-context-data"\s+type="application/json">\s*(.*?)\s*</script>', out_opt_in.read_text(encoding="utf-8"), re.S)
+            self.assertIsNotNone(m_opt)
+            ctx_opt = json.loads(m_opt.group(1))
+            self.assertEqual(ctx_opt["reviewFilePath"], str(out_opt_in.resolve()))
+
+    def test_diff_rendered_html_unified_table_and_list_structure(self) -> None:
+        old_tbl = '<table class="preview-table"><tbody><tr><td>A</td><td>1</td></tr><tr><td>B</td><td>2</td></tr></tbody></table>'
+        new_tbl = '<table class="preview-table"><tbody><tr><td>A</td><td>1</td></tr></tbody></table>'
+        diff_tbl = gd.diff_rendered_html_unified(old_tbl, new_tbl)
+        self.assertNotIn("<tbody><del>", diff_tbl)
+        self.assertNotIn("</tr><del>", diff_tbl)
+        self.assertIn("<td><del>B</del></td>", diff_tbl)
+
+        old_ul = '<ul class="preview-list"><li>甲</li><li>乙</li></ul>'
+        new_ul = '<ul class="preview-list"><li>甲</li></ul>'
+        diff_ul = gd.diff_rendered_html_unified(old_ul, new_ul)
+        self.assertNotIn('<ul class="preview-list"><del>', diff_ul)
+        self.assertNotIn("</li><del>", diff_ul)
+        self.assertIn('<li class="mp-del-item"><del>乙</del></li>', diff_ul)
+
+    def test_epub_encoded_paths_and_html5_unclosed_head(self) -> None:
+        # HTML5 unclosed <head> followed directly by <h1>
+        html_raw = b"<html><head><title>Test</title><style>.x{}</style><h1>\xe6\xad\xa3\xe6\x96\x87\xe6\xa0\x87\xe9\xa2\x98</h1><p>\xe5\x86\x85\xe5\xae\xb9</p></html>"
+        extracted_html = gd.extract_html(html_raw)
+        self.assertIn("# 正文标题", extracted_html)
+        self.assertIn("内容", extracted_html)
+        self.assertNotIn(".x{}", extracted_html)
+
+        # EPUB with percent-encoded path & ../ relative path
+        with tempfile.TemporaryDirectory() as td:
+            ep = Path(td) / "book.epub"
+            container = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">'
+                '<rootfiles><rootfile full-path="OEBPS/opf/content.opf" media-type="application/oebps-package+xml"/></rootfiles>'
+                '</container>'
+            )
+            opf = (
+                '<?xml version="1.0" encoding="UTF-8"?>'
+                '<package xmlns="http://www.idpf.org/2007/opf" version="3.0">'
+                '<manifest>'
+                '<item id="c1" href="../Text/chapter%20one.xhtml" media-type="application/xhtml+xml"/>'
+                '</manifest>'
+                '<spine><itemref idref="c1"/></spine>'
+                '</package>'
+            )
+            with zipfile.ZipFile(ep, "w") as zf:
+                zf.writestr("META-INF/container.xml", container)
+                zf.writestr("OEBPS/opf/content.opf", opf)
+                zf.writestr("OEBPS/Text/chapter one.xhtml", "<html><body><h1>第一章</h1><p>转义路径测试。</p></body></html>")
+            extracted_ep = gd.extract_epub(ep.read_bytes())
+            self.assertIn("# 第一章", extracted_ep)
+            self.assertIn("转义路径测试。", extracted_ep)
+
+    def test_audit_actionable_fix_hints(self) -> None:
+        notes = [
+            {
+                "id": "n-a",
+                "section": "sec-10",
+                "round": "结构",
+                "kind": "move",
+                "title": "移出段",
+                "anchors": ["甲"],
+                "action": "移至第二节",
+                "provenance": "已移入第二节",
+                "jumpToNotes": [{"noteId": "n-b", "label": "去目标 ↗"}],
+                "reason": "移出理由说明。",
+            },
+            {
+                "id": "n-b",
+                "section": "sec-2",
+                "round": "结构",
+                "kind": "move",
+                "title": "移入段",
+                "anchors": ["乙"],
+                "action": "自第一节移入",
+                "provenance": "由第一节移入",
+                "reason": "移入理由说明。",
+            },
+        ]
+        warns = gd.audit_notes_and_rules(notes, [], {"sec-1", "sec-2", "sec-3"})
+        joined = "\n".join(warns)
+        self.assertIn("建议改用：sec-1", joined)
+        self.assertIn("jumpToNotes", joined)
+        self.assertIn('"noteId": "n-a"', joined)
+
+    def test_conditional_mathjax_inclusion(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            plain_old = td_path / "p1.md"
+            plain_new = td_path / "p2.md"
+            plain_old.write_text("# 无公式\n\n纯文字内容。\n", encoding="utf-8")
+            plain_new.write_text("# 无公式\n\n纯文字修订。\n", encoding="utf-8")
+
+            out_plain = td_path / "plain.html"
+            self._run_cli("--old", str(plain_old), "--new", str(plain_new), "--no-update-check", "-o", str(out_plain))
+            plain_html = out_plain.read_text(encoding="utf-8")
+            self.assertNotIn("cdn.jsdelivr.net/npm/mathjax", plain_html)
+            self.assertNotIn("window.MathJax =", plain_html)
+
+            out_forced = td_path / "forced.html"
+            self._run_cli("--old", str(plain_old), "--new", str(plain_new), "--always-mathjax", "--no-update-check", "-o", str(out_forced))
+            forced_html = out_forced.read_text(encoding="utf-8")
+            self.assertIn("mathjax@3.2.2", forced_html)
+            self.assertIn('integrity="sha384-', forced_html)
+            self.assertIn('crossorigin="anonymous"', forced_html)
+
+            math_old = td_path / "m1.md"
+            math_new = td_path / "m2.md"
+            math_old.write_text("# 公式\n\n原式 $x=1$。\n", encoding="utf-8")
+            math_new.write_text("# 公式\n\n新式 $x=2$。\n", encoding="utf-8")
+            out_math = td_path / "math.html"
+            self._run_cli("--old", str(math_old), "--new", str(math_new), "--no-update-check", "-o", str(out_math))
+            math_html = out_math.read_text(encoding="utf-8")
+            self.assertIn("mathjax@3.2.2", math_html)
+            self.assertIn('integrity="sha384-', math_html)
+            self.assertIn('crossorigin="anonymous"', math_html)
+
+    def test_pdf_to_png_stdlib_fallback_without_pypdfium2(self) -> None:
+        from ai_doc_diff import figures as fig_mod
+
+        fake_png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+        with tempfile.TemporaryDirectory() as td:
+            pdf_path = Path(td) / "sample.pdf"
+            pdf_path.write_bytes(b"%PDF-1.4\n%%EOF\n")
+
+            def fake_which(name: str):
+                return "/usr/bin/pdftoppm" if name == "pdftoppm" else None
+
+            def fake_run(cmd, **_kwargs):
+                # pdftoppm writes <prefix>.png
+                out_prefix = cmd[-1]
+                Path(out_prefix + ".png").write_bytes(fake_png)
+                return subprocess.CompletedProcess(cmd, 0)
+
+            with (
+                mock.patch.object(fig_mod.shutil, "which", side_effect=fake_which),
+                mock.patch.object(fig_mod.subprocess, "run", side_effect=fake_run),
+                mock.patch.dict(sys.modules, {"pypdfium2": None}),
+                mock.patch.object(fig_mod, "_maybe_crop_png_bytes", return_value=fake_png),
+            ):
+                res = fig_mod._pdf_first_page_to_png_bytes(pdf_path, scale=2.0)
+            self.assertEqual(res, fake_png)
+
 
 if __name__ == "__main__":
     unittest.main()

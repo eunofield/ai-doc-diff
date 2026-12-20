@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Atomically bump ai-doc-diff version across VERSION, generate_diff.py, and docs/version.json."""
+"""Atomically bump ai-doc-diff version across VERSION, ai_doc_diff/version.py, and docs/version.json."""
 
 from __future__ import annotations
 
@@ -29,19 +29,19 @@ def main() -> None:
     version_file = ROOT / "VERSION"
     version_file.write_text(f"{ver}\n", encoding="utf-8")
 
-    # 2. generate_diff.py FALLBACK_VERSION
-    gen_file = ROOT / "generate_diff.py"
-    gen_text = gen_file.read_text(encoding="utf-8")
-    updated_gen, count = re.subn(
+    # 2. ai_doc_diff/version.py FALLBACK_VERSION
+    ver_mod_file = ROOT / "ai_doc_diff" / "version.py"
+    ver_mod_text = ver_mod_file.read_text(encoding="utf-8")
+    updated_ver_mod, count = re.subn(
         r'^(FALLBACK_VERSION\s*=\s*")[^"]+(")',
         rf"\g<1>{ver}\g<2>",
-        gen_text,
+        ver_mod_text,
         count=1,
         flags=re.M,
     )
     if count != 1:
-        sys.exit("Error: 未在 generate_diff.py 中找到 FALLBACK_VERSION 常量")
-    gen_file.write_text(updated_gen, encoding="utf-8")
+        sys.exit("Error: 未在 ai_doc_diff/version.py 中找到 FALLBACK_VERSION 常量")
+    ver_mod_file.write_text(updated_ver_mod, encoding="utf-8")
 
     # 3. docs/version.json
     manifest_file = ROOT / "docs" / "version.json"
@@ -80,14 +80,21 @@ def main() -> None:
 
     print(f"Updated version to v{ver} ({args.date}):")
     print("  - VERSION")
-    print("  - generate_diff.py (FALLBACK_VERSION)")
+    print("  - ai_doc_diff/version.py (FALLBACK_VERSION)")
     print("  - docs/version.json")
     for extra in synced_extra:
         print(f"  - {extra}")
     print("\n下一步建议：")
     print(f"  1. 在 CHANGELOG.md 顶部补充 [{ver}] - {args.date} 的更新说明")
-    print("  2. 运行 python3 tests/smoke_test.py 校验同步与回归")
-    print(f"  3. 提交并打标签：git add -A && git commit -m 'release: v{ver}' && git tag -a v{ver} -m 'Release v{ver}' && git push origin main && git push origin v{ver}")
+    print("  2. 运行 python3 scripts/build_template.py 与 python3 scripts/build_demos.py 重建模板与示例页面")
+    print("  3. 运行 python3 tests/smoke_test.py 校验同步、构建一致性与浏览器 E2E 回归")
+    print(
+        "  4. 审阅差异后显式暂存提交并打标签："
+        "git add VERSION ai_doc_diff/version.py docs/version.json docs/index.html README.md CHANGELOG.md "
+        "template.html docs/demo.html docs/demo-business.html docs/demo-academic.html "
+        f"&& git commit -m 'release: v{ver}' && git tag -a v{ver} -m 'Release v{ver}' "
+        f"&& git push origin main && git push origin v{ver}"
+    )
 
 
 if __name__ == "__main__":

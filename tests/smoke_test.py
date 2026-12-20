@@ -180,7 +180,6 @@ def check_inline_js_syntax():
 
     checked = 0
     demo_paths = [
-        ROOT / "examples" / "demo_review.html",
         ROOT / "docs" / "demo.html",
         ROOT / "docs" / "demo-business.html",
         ROOT / "docs" / "demo-academic.html",
@@ -223,6 +222,77 @@ def check_inline_js_syntax():
     print(f"[OK] Inline JS syntax check passed ({checked} scripts).")
 
 
+def check_build_consistency():
+    """Verify generated template.html and docs/demo*.html match modular sources."""
+    run([sys.executable, str(ROOT / "scripts" / "build_template.py"), "--check"])
+    print("[OK] scripts/build_template.py --check passed.")
+    run([sys.executable, str(ROOT / "scripts" / "build_demos.py"), "--check"])
+    print("[OK] scripts/build_demos.py --check passed.")
+
+
+def check_docs_copy_parity():
+    """Ensure COPY.zh and COPY.en in docs/main.js expose identical key sets."""
+    main_js = ROOT / "docs" / "main.js"
+    if not main_js.exists():
+        return
+    src = main_js.read_text(encoding="utf-8")
+    m_zh = re.search(r"\bzh\s*:\s*\{([\s\S]*?)\n\s*\},\s*\n\s*en\s*:\s*\{", src)
+    m_en = re.search(r"\ben\s*:\s*\{([\s\S]*?)\n\s*\}\s*\n\s*\};", src)
+    assert m_zh and m_en, "Failed to locate COPY.zh / COPY.en blocks in docs/main.js"
+    key_re = re.compile(r"^\s*([a-zA-Z0-9_]+)\s*:", re.M)
+    zh_keys = set(key_re.findall(m_zh.group(1)))
+    en_keys = set(key_re.findall(m_en.group(1)))
+    missing_in_en = sorted(zh_keys - en_keys)
+    missing_in_zh = sorted(en_keys - zh_keys)
+    if missing_in_en or missing_in_zh:
+        print("docs/main.js COPY key mismatch:")
+        if missing_in_en:
+            print("  Missing in en:", missing_in_en)
+        if missing_in_zh:
+            print("  Missing in zh:", missing_in_zh)
+        sys.exit(1)
+    print(f"[OK] docs/main.js COPY zh/en parity passed ({len(zh_keys)} keys).")
+
+
+def _find_chrome_binary():
+    import os
+    import shutil
+    candidates = [
+        os.environ.get("CHROME_PATH"),
+        "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+        "/Applications/Chromium.app/Contents/MacOS/Chromium",
+        "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser",
+        "/usr/bin/google-chrome",
+        "/usr/bin/google-chrome-stable",
+        "/usr/bin/chromium",
+        "/usr/bin/chromium-browser",
+        "/snap/bin/chromium",
+    ]
+    for cand in candidates:
+        if cand and pathlib.Path(cand).exists():
+            return cand
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
+def check_browser_e2e():
+    """Run headless Chrome E2E tests when Node and Chrome/Chromium are available."""
+    import shutil
+    e2e = ROOT / "tests" / "test_browser_e2e.mjs"
+    if not e2e.exists():
+        return
+    node = shutil.which("node")
+    chrome = _find_chrome_binary()
+    if not node or not chrome:
+        print("[SKIP] Node or Chrome/Chromium unavailable; skipping browser E2E test in smoke_test.py.")
+        return
+    run([node, str(e2e)])
+    print("[OK] tests/test_browser_e2e.mjs passed.")
+
+
 def check_format_tests():
     test_formats = ROOT / "tests" / "test_formats.py"
     if test_formats.exists():
@@ -233,7 +303,10 @@ def check_format_tests():
 if __name__ == "__main__":
     check_public_hygiene()
     check_version_and_update()
+    check_build_consistency()
+    check_docs_copy_parity()
     check_cli_smoke()
     check_inline_js_syntax()
     check_format_tests()
+    check_browser_e2e()
     print("All ai-doc-diff smoke tests passed.")

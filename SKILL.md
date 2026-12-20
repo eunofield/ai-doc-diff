@@ -1,6 +1,6 @@
 ---
 name: ai-doc-diff
-description: Generate a standalone HTML diff and margin-note review panel for AI-assisted editing across Word (.docx/.doc), ODT, RTF, HTML, EPUB, Markdown/Quarto, LaTeX, RST/AsciiDoc/Org, and plain text (UTF-8/UTF-16/GB18030), with strict note/rule auditing, single-file HTML self-saving review state, and multi-round inheritance (--read-review / --prev-review).
+description: Generate a standalone HTML diff and margin-note review panel for AI-assisted editing across Word (.docx/.doc), ODT, RTF, HTML, EPUB, Markdown/Quarto, LaTeX, RST/AsciiDoc/Org, plain text (UTF-8/UTF-16/GB18030), and optional PDF (.pdf), with strict note/rule auditing, single-file HTML self-saving review state, and multi-round inheritance (--read-review / --prev-review).
 ---
 
 # AI Doc Diff — Agent Operation Protocol
@@ -48,7 +48,7 @@ Follow this end-to-end workflow for every document revision task:
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
-   - Tell the user the exact path to `<review.html>` so they can open it in any browser, switch diff layouts (`对照：行内 ▾` → `行内标改` / `左右分栏` / `上下对照`) and right-rail views (`按章节 ▾` → `文章顺序` / `修改脉络` / `修改时间`), and mark each card as `✓ 接受` (turns body & card highlights into a subtle light-gray tint) or `✎ 需修改` (with inline revision comments). Users can also accept or comment on an entire module directly (`✓ 接受本脉络` / `✎ 修改本脉络` in `修改脉络` view, `✓ 接受本轮` / `✎ 修改本轮` in `修改时间` view), or toggle `☑ 多选` in the toolbar (supporting `Shift+click` range selection and `全选本脉络`) to `✓ 批量接受` or `✎ 批量需修改` across any subset of cards. Every click and comment is saved locally immediately; after clicking `💾 保存批注` once in Chrome/Edge/Arc/Brave to select the HTML file, subsequent edits auto-save silently back to the same `.html` file (Safari/Firefox save a standalone copy).
+   - Tell the user the exact path to `<review.html>` so they can open it in any browser, switch diff layouts (`对照：行内 ▾` → `行内标改` / `左右分栏` / `上下对照`) and right-rail views (`按章节 ▾` → `文章顺序` / `修改脉络` / `修改时间`), filter margin notes via the Review Status filter (`筛选 ▾` → `审阅状态`：`全部` / `待定` / `需修改` / `已接受`) as well as stage/batch filters, and mark each card as `✓ 接受` (turns body & card highlights into a subtle light-gray tint) or `✎ 需修改` (with inline revision comments). Users can also accept or comment on an entire module directly (`✓ 接受本脉络` / `✎ 修改本脉络` in `修改脉络` view, `✓ 接受本轮` / `✎ 修改本轮` in `修改时间` view), or toggle `☑ 多选` in the toolbar (supporting `Shift+click` range selection and `全选本脉络`) to `✓ 批量接受` or `✎ 批量需修改` across any subset of cards. Every click and comment is saved locally immediately; after clicking `💾 保存批注` once in Chrome/Edge/Arc/Brave to select the HTML file, subsequent edits auto-save silently back to the same `.html` file (Safari/Firefox save a standalone copy).
 8. **Read saved HTML feedback & run the next round (Zero Markdown Export)**:
    - When the user says they have finished reviewing and synced `<review.html>`, run:
      ```bash
@@ -104,7 +104,7 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 | `id` | Yes | `string` | Unique identifier across all notes (e.g. `"s2-style-1"`). Do not start curated IDs with `"rule-"` unless intended as a rule. Keep IDs stable across rounds so `--prev-review` inherits `approved` status cleanly. |
 | `section` | Yes | `string` | Exact target `sec_id` (e.g. `"sec-2"`). Must exist in the aligned sections. |
 | `round` | Yes | `string` | Short category badge (e.g. `"语风精修"`, `"结构顺排"`, `"论证补强"`). |
-| `kind` | Yes | `string` | One of `"style"`, `"mod"`, `"del"`, `"ins"`, `"move"`. |
+| `kind` | Yes | `string` | One of `"style"`, `"mod"`, `"del"`, `"ins"`, `"move"`, `"method"`, `"data"`. |
 | `title` | Yes | `string` | Concise summary of *this specific edit* (1 short line). |
 | `anchors` | Yes* | `string[]` | 1–2 short exact substrings present in the rendered paragraph (before or after edit) so the UI binds this note to the exact paragraph. (*Required unless `diffAnchors` is provided.) |
 | `diffAnchors` | No | `string[]` | Optional substrings matched strictly against the diff/changed snippet context. |
@@ -112,7 +112,8 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 | `reason` | Yes | `string` | Why this change was made. **Must be non-empty and unique across all notes.** |
 | `destination` | Conditional | `string` | Location status for in-place edits (e.g. `"保留原位"`). |
 | `provenance` | **Yes for `del`/`ins`/`move`** | `string` | Explicit origin/destination (e.g. `"整段删除（不再保留）"`, `"全新撰写"`, `"已移入「二、……」"`, `"由「一、……」移入"`). |
-| `jumpToNote` | **Yes for `move` pairs** | `string` | Target note `id` for cross-section moves. **Must be bidirectional**: if A has `"jumpToNote": "B"`, then B must have `"jumpToNote": "A"`. |
+| `jumpToNote` | Conditional | `string` | Legacy single target note `id` for cross-section moves. **Must be bidirectional**: if A has `"jumpToNote": "B"`, then B must link back to `"A"`. |
+| `jumpToNotes` | **Yes for multi-target `move`/split/merge** | `array` | Array of target objects `[{"noteId": "B", "label": "核实移入：第 X 节 ↗"}]` (or note ID strings) enabling multi-destination verification. **Must be bidirectional**. |
 | `thread` | Recommended | `string` | Shared thematic thread ID (e.g. `"thread-structure"`) grouping related edits across sections. |
 | `threadLabel` | Recommended | `string` | Human-readable name for the thread shown in `修改脉络` view. |
 | `threadSummary` | Recommended | `string` | Cross-section synthesis explaining the overall arc of this thread. |
@@ -170,7 +171,11 @@ python3 tests/smoke_test.py
   1. Run `python3 <tool_dir>/generate_diff.py --upgrade` (or `git -C <tool_dir> pull --ff-only`) strictly inside the standalone tool directory—never modify the user's manuscript repository.
   2. Re-read `<tool_dir>/SKILL.md` and `<tool_dir>/CHANGELOG.md` so any new CLI flags, schema fields, or workflow changes take effect immediately in subsequent runs.
 - Pass `--no-update-check` (or set `AI_DOC_DIFF_NO_UPDATE_CHECK=1`) if the user prefers completely offline runs without background version checks.
-- **Visual Figure & Image Rendering**: LaTeX vector graphics (`tikzpicture` / `pgfpicture` / `circuitikz` inside `figure`/`table`) and local images (`\includegraphics` in LaTeX, `![alt](path)` in Markdown; PNG/JPG/WebP/GIF/SVG/PDF) are automatically rendered and embedded as base64 data URIs inside the standalone HTML (with side-by-side `修改前` vs `修改后` visual diff when a figure changes, and disk caching). Pass `--no-render-figures` to disable figure rendering and show lightweight text placeholders instead.
+- **Privacy & Security Flags**:
+  - `--include-local-path`: Embed the absolute local review HTML path inside `#doc-context-data` (omitted by default so shared review HTML files do not leak usernames or local directory structures).
+  - `--allow-external-images`: Allow embedding local images outside the manuscript's parent directory (absolute paths or `../` traversal are blocked by default).
+  - `--always-mathjax`: Force-load the pinned MathJax 3.2.2 CDN script (with SRI integrity hash) even when no math delimiters are detected (by default, MathJax is injected conditionally only when TeX/math content is present).
+- **Visual Figure & Image Rendering**: LaTeX vector graphics (`tikzpicture` / `pgfpicture` / `circuitikz`, standalone or inside `figure`/`table`) and local images (`\includegraphics` in LaTeX, `![alt](path)` in Markdown; PNG/JPG/WebP/GIF/SVG/PDF) are automatically rendered and embedded as base64 data URIs inside the standalone HTML (with side-by-side `修改前` vs `修改后` visual diff when a figure changes, private disk caching under `~/.cache/ai-doc-diff/fig_cache`, and stdlib PDF-to-PNG fallback `pdftoppm` → `gs` → `sips` → optional `pypdfium2`). Pass `--no-render-figures` to disable figure rendering and show lightweight text placeholders instead.
 
 ### Version Checkpointing & Baseline Progression (Silent Git / Snapshot Protocol)
 Most writers and researchers do not know `git` or `commit`, yet without periodic snapshots the diff baseline grows stale and forces them to re-review already-settled passages. AI assistants using `ai-doc-diff` should manage version checkpointing **silently in the background** using plain writing terminology:

@@ -1,0 +1,501 @@
+#!/usr/bin/env python3
+"""CLI entrypoint and safe single-pass HTML template renderer for ai-doc-diff."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+from .audit import audit_notes_and_rules
+from .diff_engine import build_card, esc
+from .figures import _init_fig_render_ctx
+from .git_ops import build_git_blame_map, load_git_bytes, reload_browser_tab
+from .parsers import BINARY_FORMATS, align_sections, load_document, split_sections
+from .render_tex import build_tex_ref_map
+from .review_state import (
+    DEFAULT_REVIEW_STATE,
+    extract_embedded_json_list,
+    extract_review_state,
+    extract_storage_key,
+    find_sidecar_notes_path,
+    format_review_summary,
+)
+from .updates import (
+    UPDATE_CHECK_TTL_SECONDS,
+    UPDATE_MANIFEST_URL,
+    _is_update_check_disabled,
+    build_ai_upgrade_prompt,
+    check_for_update_cli,
+    fetch_update_manifest,
+    run_self_upgrade,
+)
+from .version import REPO_ROOT, __version__, is_newer_version
+
+MATHJAX_CDN_URL = "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"
+MATHJAX_CDN_SRI = "sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei"
+
+_MATH_DETECT_RE = re.compile(
+    r"(\$\$[\s\S]+?\$\$|(?<!\\)\$[^$\n\\]{1,200}(?<!\\)\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|\\begin\{(?:equation|align|gather|multline)\*?\}|class=\"mp-math\")"
+)
+
+
+def safe_json_for_script(data: object, indent: Optional[int] = None) -> str:
+    """Serialize JSON safely for embedding inside <script type="application/json"> tags."""
+    raw = json.dumps(data, ensure_ascii=False, indent=indent)
+    return (
+        raw.replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("&", "\\u0026")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
+def render_template(tpl: str, replacements: Dict[str, str]) -> str:
+    """Single-pass {{PLACEHOLDER}} substitution so substituted content is never re-interpreted."""
+    return re.sub(
+        r"\{\{[A-Z0-9_]+\}\}",
+        lambda m: replacements.get(m.group(0), m.group(0)),
+        tpl,
+    )
+
+
+def has_math_content(
+    file_entries: List[Dict[str, object]],
+    notes: List[Dict[str, object]],
+    cards_html: str,
+) -> bool:
+    """Return True if any document is TeX or contains LaTeX math delimiters."""
+    for entry in file_entries:
+        if str(entry.get("fmt", "")) == "tex":
+            return True
+        for key in ("old_text", "new_text"):
+            if _MATH_DETECT_RE.search(str(entry.get(key, ""))):
+                return True
+    if 'class="mp-math"' in cards_html:
+        return True
+    for n in notes:
+        if isinstance(n, dict):
+            blob = " ".join(str(n.get(k, "")) for k in ("title", "action", "reason", "provenance"))
+            if _MATH_DETECT_RE.search(blob):
+                return True
+    return False
+
+
+def build_mathjax_scripts_html(enabled: bool) -> str:
+    if not enabled:
+        return ""
+    return (
+        "<script>\n"
+        "window.MathJax = {\n"
+        "  tex: {\n"
+        "    inlineMath: [['$', '$'], ['\\\\(', '\\\\)']],\n"
+        "    displayMath: [['$$', '$$'], ['\\\\[', '\\\\]']],\n"
+        "    processEscapes: true\n"
+        "  },\n"
+        "  options: {\n"
+        "    ignoreHtmlClass: 'tex2jax_ignore',\n"
+        "    processHtmlClass: 'math-preview|mn-card'\n"
+        "  }\n"
+        "};\n"
+        "</script>\n"
+        f'<script defer src="{MATHJAX_CDN_URL}" integrity="{MATHJAX_CDN_SRI}" crossorigin="anonymous"></script>'
+    )
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="AI Doc Diff — 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板"
+    )
+    parser.add_argument("-V", "--version", action="version", version=f"ai-doc-diff {__version__}")
+    parser.add_argument(
+        "--check-update",
+        action="store_true",
+        help="立即手动检查线上最新版本（忽略 24 小时缓存）并显示当前版本与最新版本对比",
+    )
+    parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="在 ai-doc-diff 独立工具目录中安全执行 git pull --ff-only 更新（不触碰文章目录）",
+    )
+    parser.add_argument(
+        "--no-update-check",
+        action="store_true",
+        help="关闭本次运行的 CLI 与生成 HTML 中的静默更新检查（也可设置环境变量 AI_DOC_DIFF_NO_UPDATE_CHECK=1）",
+    )
+    parser.add_argument(
+        "--no-render-figures",
+        action="store_true",
+        help="关闭插图与矢量图（LaTeX TikZ / 本地图片 / PDF 插图）自动渲染内嵌，仅显示文字占位",
+    )
+    parser.add_argument(
+        "--allow-external-images",
+        action="store_true",
+        help="允许内嵌文稿所在目录之外的绝对路径或上级目录图片（默认阻止以防隐私泄露）",
+    )
+    parser.add_argument(
+        "--include-local-path",
+        action="store_true",
+        help="在生成的 HTML 中写入本机绝对审阅路径（默认省略，避免外发文件泄露用户名与目录结构）",
+    )
+    parser.add_argument(
+        "--always-mathjax",
+        action="store_true",
+        help="即使未检测到数学公式，也强制加载 MathJax 渲染脚本",
+    )
+    parser.add_argument("--old", type=Path, help="修改前文件路径（支持 .docx / .doc / .odt / .rtf / .html / .epub / .md / .qmd / .tex / .rst / .adoc / .org / .txt / .pdf）")
+    parser.add_argument("--new", type=Path, help="修改后文件路径")
+    parser.add_argument("--repo", type=Path, help="Git 仓库路径（与 --git-range 和 --file 搭配使用）")
+    parser.add_argument("--git-range", help="Git 对比区间，如 HEAD~1..HEAD 或 old_sha..new_sha")
+    parser.add_argument("--file", action="append", dest="git_files", help="Git 仓库内相对文件路径（可重复传入多个 --file 合并至同一审阅面板）")
+    parser.add_argument(
+        "--format",
+        choices=["auto", "md", "tex", "txt", "docx", "doc", "odt", "rtf", "html", "epub", "rst", "adoc", "org", "pdf"],
+        default="auto",
+        help="文档格式（默认按后缀自动识别）",
+    )
+    parser.add_argument("--notes", type=Path, help="可选：自定义修改旁批 JSON 文件（省略时自动探测同路径 <out>.notes.json 或继承旧审阅 HTML 中的批注与脉络）")
+    parser.add_argument("--rules", type=Path, help="可选：全局可复用批注规则 JSON 文件（省略时自动继承旧审阅 HTML 中的规则）")
+    parser.add_argument("--clear-notes", action="store_true", help="显式清空旧审阅 HTML 中已有的精选批注、修改脉络与规则")
+    parser.add_argument("--prev-review", type=Path, help="可选：继承上一轮已保存 HTML（或 JSON）中的审阅状态（接受/需修改与批注）")
+    parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
+    parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复、断链或批注/脉络意外清空时退出报错）")
+    parser.add_argument("--list-sections", action="store_true", help="仅以 JSON 输出对齐后的章节编号与标题（供生成 notes.json 前定位 section），不生成 HTML")
+    parser.add_argument(
+        "--reload-tab",
+        action="store_true",
+        help="可选（macOS）：生成后原地刷新 Chrome / Safari / Arc / Brave 中已打开的同路径标签页（不影响其他标签页，非 macOS 自动跳过）",
+    )
+    parser.add_argument("--title", default="", help="页面标题")
+    parser.add_argument("--subtitle", default="", help="页面副标题")
+    parser.add_argument("--template", type=Path, default=REPO_ROOT / "template.html", help="HTML 模板路径")
+    parser.add_argument("-o", "--out", type=Path, help="输出 HTML 文件路径（未使用 --list-sections 时必填）")
+    args = parser.parse_args()
+
+    if args.check_update:
+        manifest = fetch_update_manifest(current_version=__version__, timeout=4.0, force=True)
+        if not manifest:
+            print(f"当前版本：v{__version__}\n暂无法连接版本服务器（{UPDATE_MANIFEST_URL}），请检查网络后重试。", file=sys.stderr)
+            sys.exit(1)
+        latest = str(manifest.get("version", "")).strip().lstrip("vV")
+        release_url = str(manifest.get("releaseUrl", "https://github.com/eunofield/ai-doc-diff"))
+        if is_newer_version(latest, __version__):
+            summary = str(manifest.get("summary", "")).strip()
+            print(f"当前版本：v{__version__}")
+            print(f"最新版本：v{latest}（有可用更新）")
+            if summary:
+                print(f"更新说明：{summary}")
+            print(f"详情页面：{release_url}")
+            print(f"\n可直接复制发给你的 AI 助手完成更新：\n{build_ai_upgrade_prompt(latest, release_url)}")
+        else:
+            print(f"当前版本：v{__version__}")
+            print(f"最新版本：v{latest}（已是最新版本）")
+        return
+
+    if args.upgrade:
+        sys.exit(run_self_upgrade())
+
+    if args.read_review:
+        if not args.read_review.exists():
+            sys.exit(f"Error: 找不到审阅文件 {args.read_review}")
+        state = extract_review_state(args.read_review)
+        print(json.dumps(format_review_summary(state), ensure_ascii=False, indent=2))
+        return
+
+    if not args.list_sections and not args.out:
+        parser.error("未使用 --list-sections 或 --read-review 时必须提供 -o / --out 输出文件路径")
+
+    new_ref_for_blame: Optional[str] = None
+    file_entries: List[Dict[str, object]] = []
+    if args.old and args.new:
+        old_raw = args.old.read_bytes()
+        new_raw = args.new.read_bytes()
+        old_text, old_rfmt, old_det = load_document(old_raw, str(args.old), args.format, source_path=args.old)
+        new_text, new_rfmt, new_det = load_document(new_raw, str(args.new), args.format, source_path=args.new)
+        file_label = args.new.name
+        default_title = f"文档审校 Diff｜{args.old.name} → {args.new.name}"
+        default_sub = f"本地文件对照 · {args.old.name} → {args.new.name}"
+        if old_rfmt == "tex" and new_rfmt == "tex":
+            fmt = "tex"
+        elif old_rfmt == "txt" and new_rfmt == "txt":
+            fmt = "txt"
+        else:
+            fmt = "md"
+        is_binary = new_det in BINARY_FORMATS or old_det in BINARY_FORMATS
+        old_secs = split_sections(old_text, fmt)
+        new_secs = split_sections(new_text, fmt)
+        aligned_file = align_sections(old_secs, new_secs)
+        file_entries.append({
+            "file_label": file_label,
+            "git_file": None,
+            "new_path": args.new,
+            "fmt": fmt,
+            "detected_fmt": new_det,
+            "is_binary": is_binary,
+            "old_text": old_text,
+            "new_text": new_text,
+            "aligned": aligned_file,
+            "fig_base_dir": args.new.resolve().parent,
+        })
+    elif args.repo and args.git_range and args.git_files:
+        if ".." not in args.git_range:
+            sys.exit("Error: --git-range 必须采用 old_ref..new_ref 格式")
+        old_ref, new_ref = args.git_range.split("..", 1)
+        new_ref_for_blame = new_ref
+        git_files = list(dict.fromkeys(args.git_files))
+        multi_file = len(git_files) > 1
+        for f_idx, rel_file in enumerate(git_files):
+            old_exists = True
+            new_exists = True
+            try:
+                old_raw = load_git_bytes(args.repo, old_ref, rel_file)
+            except (subprocess.CalledProcessError, ValueError):
+                old_raw = b""
+                old_exists = False
+            try:
+                new_raw = load_git_bytes(args.repo, new_ref, rel_file)
+            except (subprocess.CalledProcessError, ValueError):
+                new_raw = b""
+                new_exists = False
+            if not old_exists and not new_exists:
+                sys.exit(f"Error: 文件 {rel_file} 在 {old_ref} 和 {new_ref} 中均不存在")
+            old_text, old_rfmt, old_det = (
+                load_document(old_raw, rel_file, args.format) if old_exists else ("", "txt", "txt")
+            )
+            new_text, new_rfmt, new_det = (
+                load_document(new_raw, rel_file, args.format) if new_exists else ("", old_rfmt, old_det)
+            )
+            f_fmt = new_rfmt if new_exists else old_rfmt
+            f_is_binary = (new_det in BINARY_FORMATS if new_exists else False) or (
+                old_det in BINARY_FORMATS if old_exists else False
+            )
+            old_secs = split_sections(old_text, f_fmt) if old_text.strip() else []
+            new_secs = split_sections(new_text, f_fmt) if new_text.strip() else []
+            aligned_file = align_sections(old_secs, new_secs)
+            if multi_file and f_idx > 0:
+                short_name = Path(rel_file).name
+                aligned_file = [
+                    (f"f{f_idx + 1}-{sid}", f"[{short_name}] {stitle}", ob, nb)
+                    for sid, stitle, ob, nb in aligned_file
+                ]
+            file_entries.append({
+                "file_label": rel_file,
+                "git_file": rel_file,
+                "new_path": None,
+                "fmt": f_fmt,
+                "detected_fmt": new_det if new_exists else old_det,
+                "is_binary": f_is_binary,
+                "old_text": old_text,
+                "new_text": new_text,
+                "aligned": aligned_file,
+                "fig_base_dir": (args.repo.resolve() / rel_file).parent,
+            })
+        if multi_file:
+            file_label = " + ".join(git_files)
+            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name} 等 {len(git_files)} 个文件（{old_ref} → {new_ref}）"
+            default_sub = f"{' + '.join(Path(f).name for f in git_files)} · {old_ref} → {new_ref}"
+        else:
+            file_label = git_files[0]
+            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name}（{old_ref} → {new_ref}）"
+            default_sub = f"{git_files[0]} · {old_ref} → {new_ref}"
+    else:
+        sys.exit("Error: 请提供 (--old 与 --new) 或 (--repo、--git-range 与 --file)")
+
+    all_aligned: List[Tuple[str, str, str, str, str]] = []
+    for entry in file_entries:
+        f_lbl = str(entry["file_label"])
+        for sid, stitle, ob, nb in entry["aligned"]:  # type: ignore[union-attr]
+            all_aligned.append((sid, stitle, ob, nb, f_lbl))
+
+    if args.list_sections:
+        sec_list = [
+            {
+                "section": sid,
+                "title": stitle,
+                "file": f_lbl,
+                "changed": ob != nb,
+                "old_lines": len(ob.splitlines()),
+                "new_lines": len(nb.splitlines()),
+            }
+            for sid, stitle, ob, nb, f_lbl in all_aligned
+        ]
+        print(json.dumps(sec_list, ensure_ascii=False, indent=2))
+        return
+
+    title = args.title or default_title
+    subtitle = args.subtitle or default_sub
+    prev_html_source: Optional[Path] = (
+        args.prev_review
+        if (args.prev_review and args.prev_review.exists() and args.prev_review.suffix.lower() in {".html", ".htm"})
+        else (args.out if (args.out and args.out.exists() and args.out.suffix.lower() in {".html", ".htm"}) else None)
+    )
+    prev_notes = extract_embedded_json_list(prev_html_source, "margin-notes-data", "{{MARGIN_NOTES_JSON}}")
+    prev_rules = extract_embedded_json_list(prev_html_source, "reusable-rules-data", "{{REUSABLE_RULES_JSON}}")
+    prev_threads = {str(n.get("thread")) for n in prev_notes if n.get("thread")}
+
+    if args.clear_notes:
+        notes: List[Dict[str, object]] = []
+        rules: List[Dict[str, object]] = []
+    else:
+        if args.notes:
+            notes = json.loads(args.notes.read_text(encoding="utf-8"))
+        else:
+            sidecar_notes = find_sidecar_notes_path(args.out) if args.out else None
+            if sidecar_notes:
+                notes = json.loads(sidecar_notes.read_text(encoding="utf-8"))
+                print(f"[notes] 自动加载侧车批注文件：{sidecar_notes}", file=sys.stderr)
+            elif prev_notes:
+                notes = prev_notes
+                print(
+                    f"[notes] 未传 --notes，已从旧审阅 HTML 自动继承 {len(prev_notes)} 条批注 / {len(prev_threads)} 条修改脉络（如需清空请加 --clear-notes）",
+                    file=sys.stderr,
+                )
+            else:
+                notes = []
+
+        if args.rules:
+            rules = json.loads(args.rules.read_text(encoding="utf-8"))
+        elif prev_rules:
+            rules = prev_rules
+            print(f"[rules] 未传 --rules，已从旧审阅 HTML 自动继承 {len(prev_rules)} 条全局规则", file=sys.stderr)
+        else:
+            rules = []
+
+    if prev_notes and not notes and not args.clear_notes:
+        warn_msg = (
+            f"旧审阅 HTML 原有 {len(prev_notes)} 条批注 / {len(prev_threads)} 条修改脉络，"
+            "但本次生成结果为空（如需有意清空请显式传 --clear-notes）"
+        )
+        print(f"[WARNING] {warn_msg}", file=sys.stderr)
+        if args.strict:
+            sys.exit(f"Error: --strict 拦截到批注与修改脉络骤降为零：{warn_msg}")
+
+    review_state = extract_review_state(args.prev_review) if args.prev_review else dict(DEFAULT_REVIEW_STATE)
+    valid_section_ids = {sid for sid, _, _, _, _ in all_aligned}
+
+    audit_warnings = audit_notes_and_rules(notes, rules, valid_section_ids)
+    for w in audit_warnings:
+        print(f"[audit warning] {w}", file=sys.stderr)
+    if args.strict and audit_warnings:
+        sys.exit(f"Error: --strict 质检未通过（共 {len(audit_warnings)} 项警告）")
+
+    card_chunks: List[str] = []
+    for entry in file_entries:
+        f_lbl = str(entry["file_label"])
+        f_fmt = str(entry["fmt"])
+        f_old = str(entry["old_text"])
+        f_new = str(entry["new_text"])
+        f_ref_map: Dict[str, str] = {}
+        if f_fmt == "tex":
+            f_ref_map.update(build_tex_ref_map(f_old))
+            f_ref_map.update(build_tex_ref_map(f_new))
+        f_blame_lines, f_fallback = build_git_blame_map(
+            entry["new_path"],  # type: ignore[arg-type]
+            args.repo,
+            entry["git_file"],  # type: ignore[arg-type]
+            new_ref_for_blame,
+            is_binary=bool(entry["is_binary"]),
+            detected_fmt=str(entry.get("detected_fmt", "")),
+        )
+        f_blame_ctx: Dict[str, object] = {
+            "new_text": f_new,
+            "blame_lines": f_blame_lines,
+            "fallback": f_fallback,
+        }
+        _init_fig_render_ctx(
+            not args.no_render_figures,
+            f_fmt,
+            f_new or f_old,
+            entry["fig_base_dir"],  # type: ignore[arg-type]
+            allow_external_images=args.allow_external_images,
+        )
+        for sid, stitle, ob, nb in entry["aligned"]:  # type: ignore[union-attr]
+            card_chunks.append(
+                build_card(sid, stitle, f_lbl, ob, nb, f_fmt, ref_map=f_ref_map, blame_ctx=f_blame_ctx)
+            )
+    cards_html = "\n".join(card_chunks)
+
+    prev_storage_key = None if args.clear_notes else extract_storage_key(prev_html_source)
+    key_hash = hashlib.sha1(f"{title}|{file_label}".encode("utf-8")).hexdigest()[:10]
+    storage_key = prev_storage_key or f"ai_doc_diff_{key_hash}"
+
+    nav_items = "\n".join(
+        f'      <li><a href="#{esc(sid)}"><span class="nav-title">{esc(stitle)}</span>'
+        f'<span class="badge">{"改" if ob != nb else "同"}</span></a></li>'
+        for sid, stitle, ob, nb, _ in all_aligned
+    )
+    changed_count = sum(1 for _, _, ob, nb, _ in all_aligned if ob != nb)
+
+    update_disabled = _is_update_check_disabled(args.no_update_check)
+    update_config = {
+        "currentVersion": __version__,
+        "enabled": not update_disabled,
+        "manifestUrl": UPDATE_MANIFEST_URL,
+        "ttlMs": UPDATE_CHECK_TTL_SECONDS * 1000,
+    }
+
+    doc_context = {
+        "reviewFileName": args.out.name,
+        "reviewFilePath": str(args.out.resolve()) if args.include_local_path else "",
+        "fileLabel": file_label,
+        "isGitMode": bool(args.repo and args.git_range),
+        "gitRange": args.git_range or "",
+        "changedCount": changed_count,
+        "totalCount": len(all_aligned),
+    }
+
+    use_mathjax = bool(args.always_mathjax or has_math_content(file_entries, notes, cards_html))
+
+    tpl = args.template.read_text(encoding="utf-8")
+    replacements = {
+        "{{TITLE}}": esc(title),
+        "{{SUBTITLE}}": esc(subtitle),
+        "{{FILE_LABEL}}": esc(file_label),
+        "{{CHANGED_COUNT}}": str(changed_count),
+        "{{TOTAL_COUNT}}": str(len(all_aligned)),
+        "{{APP_VERSION}}": esc(__version__),
+        "{{MATHJAX_SCRIPTS}}": build_mathjax_scripts_html(use_mathjax),
+        "{{UPDATE_CONFIG_JSON}}": safe_json_for_script(update_config),
+        "{{DOC_CONTEXT_JSON}}": safe_json_for_script(doc_context),
+        "{{NAV_ITEMS}}": nav_items,
+        "{{STORAGE_KEY_JSON}}": safe_json_for_script(storage_key),
+        "{{MAIN_CONTENT}}": cards_html,
+        "{{MARGIN_NOTES_JSON}}": safe_json_for_script(notes, indent=2),
+        "{{REUSABLE_RULES_JSON}}": safe_json_for_script(rules, indent=2),
+        "{{REVIEW_STATE_JSON}}": safe_json_for_script(review_state, indent=2),
+    }
+    out_html = render_template(tpl, replacements)
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(out_html, encoding="utf-8")
+    threads = {str(n.get("thread")) for n in notes if n.get("thread")}
+    jumps = sum(
+        (
+            len(n.get("jumpToNotes"))
+            if isinstance(n.get("jumpToNotes"), list) and n.get("jumpToNotes")
+            else (1 if (n.get("jumpToNote") or n.get("jumpTo")) else 0)
+        )
+        for n in notes
+    )
+    print(
+        f"Generated {args.out} ({len(out_html):,} bytes, {len(all_aligned)} sections, "
+        f"{len(notes)} curated notes, {len(threads)} threads, {jumps} jump links)"
+    )
+    if args.reload_tab:
+        _, reload_msg = reload_browser_tab(args.out)
+        print(reload_msg)
+
+    upd = check_for_update_cli(__version__, disabled=update_disabled)
+    if upd:
+        summary_part = f"：{upd['summary']}" if upd.get("summary") else ""
+        print(
+            f"[update] 发现新版本 v{upd['version']}（当前 v{__version__}）{summary_part}\n"
+            f"         更新方式：{upd.get('upgradeCmd', 'git pull --ff-only')} | 详情：{upd.get('releaseUrl', '')}",
+            file=sys.stderr,
+        )

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}}</title>
+<style>
+{{STYLE_BUNDLE}}
+</style>
+{{MATHJAX_SCRIPTS}}
+</head>
+<body class="show-math clean-read margin-notes-on layout-unified">
+<!-- AI Doc Diff: Standalone HTML Review Template (Zero-dependency, domain-neutral) -->
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="layout">
+  <aside id="sidebar-drawer" aria-label="章节目录与审阅进度">
+    <div class="aside-top">
+      <h1 class="brand" style="margin:0;">{{TITLE}}</h1>
+      <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
+    </div>
+    <p class="meta">对比范围：<code>{{SUBTITLE}}</code><br>目标文件：<code>{{FILE_LABEL}}</code><br>变动章节：<code>{{CHANGED_COUNT}}</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v{{APP_VERSION}}</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><span class="ai-ver-status" id="ai-ver-status"></span></p>
+    <div class="progress-box">通读进度：<strong id="prog">0 / {{TOTAL_COUNT}}</strong> 节已勾选</div>
+    <ul class="nav-list">
+{{NAV_ITEMS}}
+    </ul>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <div class="tb-group">
+        <button type="button" class="btn-standalone" id="btn-sidebar" aria-expanded="false" aria-controls="sidebar-drawer" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <div class="tb-layout-wrap" id="tb-layout-wrap">
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换正文对照显示方式：行内标改、左右分栏或上下对照">对照：行内 ▾</button>
+          <div class="tb-layout-menu" id="tb-layout-menu" role="menu" aria-label="对照布局">
+            <button type="button" class="tb-layout-opt active" role="menuitemradio" aria-checked="true" data-layout="unified">
+              <span class="tb-layout-opt-name">行内标改</span>
+              <span class="tb-layout-opt-desc">同一段里用红删线和彩色底色直接标出改动</span>
+            </button>
+            <button type="button" class="tb-layout-opt" role="menuitemradio" aria-checked="false" data-layout="split">
+              <span class="tb-layout-opt-name">左右分栏</span>
+              <span class="tb-layout-opt-desc">左边修改前、右边修改后，适合逐句并排核对</span>
+            </button>
+            <button type="button" class="tb-layout-opt" role="menuitemradio" aria-checked="false" data-layout="stack">
+              <span class="tb-layout-opt-name">上下对照</span>
+              <span class="tb-layout-opt-desc">上方修改前、下方修改后，保留整行宽幅阅读</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="btn-standalone" id="btn-expand-unchanged" aria-pressed="false" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">显示全文</button>
+        <button type="button" class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开全文所有章节">全部收起</button>
+        <span class="tb-source-wrap">
+          <button type="button" class="btn-standalone" id="btn-show-source" aria-pressed="false" data-tip="查看未排版的原始文档内容（平时保持关闭即可）">原始文本</button>
+          <div class="btn-group source-only-ctrl" role="group" aria-label="原始文本显示范围">
+            <button type="button" class="btn active" data-mode="compact" data-tip="只显示改动处附近几行原始文本">只看改动附近</button>
+            <button type="button" class="btn" data-mode="full" data-tip="显示改动所在的整段原始文本">看整段原文</button>
+          </div>
+        </span>
+        <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
+          <input type="text" class="body-search-input" id="body-search-input" placeholder="🔍 搜正文…" autocomplete="off" aria-controls="body-search-dropdown" aria-expanded="false">
+          <span class="body-search-nav">
+            <span class="body-search-count" id="body-search-count">0/0</span>
+            <button type="button" class="body-search-btn" id="body-search-prev" aria-label="上一处">▲</button>
+            <button type="button" class="body-search-btn" id="body-search-next" aria-label="下一处">▼</button>
+            <button type="button" class="body-search-btn" id="body-search-close" aria-label="清空正文搜索">✕</button>
+          </span>
+          <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
+        </div>
+        <button type="button" class="btn-standalone active" id="btn-margin-notes" aria-pressed="true" data-tip="显示或隐藏右侧旁注栏">隐藏旁注</button>
+        <button type="button" class="btn-standalone" id="btn-save-review" data-tip="点击后在弹出的窗口中选中当前这份审阅文件，即可开启自动保存：之后每次点「接受」或写修改意见都会自动存回本文件，关掉浏览器也不会丢，AI 助手也能直接读取">💾 保存批注</button>
+        <button type="button" class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制发给 AI 助手的「继续修改」或「阶段存档」指令">📋 交给 AI</button>
+        <button type="button" class="btn-standalone" id="btn-theme" data-tip="切换浅色 / 深色背景" aria-label="切换浅色 / 深色背景">🌙 夜间</button>
+      </div>
+      <div class="tb-group tb-rail-tabs">
+        <div class="tb-mn-search" role="search" aria-label="旁注搜索" data-tip="在右侧旁注理由、标题与轮次中检索">
+          <div class="mn-search-input-wrap">
+            <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜旁注…" autocomplete="off" aria-controls="mn-search-dropdown" aria-expanded="false">
+            <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空旁注搜索">✕</button>
+          </div>
+          <span class="mn-rail-count-pill" id="mn-search-count" data-tip="当前筛选条件下显示的旁注总数">0 条</span>
+          <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
+          <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
+        </div>
+        <div class="tb-filter-wrap">
+          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按审阅状态、修改阶段或修改批次筛选右侧旁注">筛选 ▾</button>
+          <div class="mn-rail-expandable" id="mn-rail-expandable">
+            <div class="mn-field" id="mn-status-field">
+              <span class="mn-field-label">审阅状态</span>
+              <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态筛选">
+                <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true">全部</button>
+                <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">待定</button>
+                <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false">需修改</button>
+                <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false">已接受</button>
+              </div>
+            </div>
+            <label class="mn-field" id="mn-stage-field">
+              <span class="mn-field-label">修改阶段</span>
+              <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
+                <option value="all">全部修改阶段</option>
+              </select>
+            </label>
+            <div class="mn-field" id="mn-time-field">
+              <span class="mn-field-label">修改批次</span>
+              <div class="mn-time-pills" id="mn-time-pills" role="group" aria-label="按修改批次筛选">
+                <button type="button" class="mn-time-pill active" data-window="all">全部</button>
+                <button type="button" class="mn-time-pill" id="mn-pill-worktree" data-window="worktree" data-tip="只看刚刚修改、尚未归档的最新草稿" style="display:none;">最新草稿</button>
+                <button type="button" class="mn-time-pill" id="mn-pill-latest-round" data-window="latest-round" data-tip="只看最近一次修订的改动" style="display:none;">最近一轮</button>
+                <button type="button" class="mn-time-pill" id="mn-pill-latest-day" data-window="latest-day" data-tip="仅看文档最后修改日期 24 小时内的改动" style="display:none;">最后修改日</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tb-layout-wrap" id="tb-mn-view-wrap">
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排列方式：按章节、按脉络或按时间">按章节 ▾</button>
+          <div class="tb-layout-menu tb-menu-right" id="mn-view-toggle" role="menu" aria-label="旁注组织方式">
+            <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
+              <span class="tb-layout-opt-name">文章顺序</span>
+              <span class="tb-layout-opt-desc">按文章章节先后逐条查看全部旁注</span>
+            </button>
+            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="thread">
+              <span class="tb-layout-opt-name">修改脉络</span>
+              <span class="tb-layout-opt-desc">把围绕同一主题的多处修改归为一组集中看</span>
+            </button>
+            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="timeline">
+              <span class="tb-layout-opt-name">修改时间</span>
+              <span class="tb-layout-opt-desc">按修改轮次与时间先后回看每次改动</span>
+            </button>
+          </div>
+        </div>
+        <button type="button" class="mn-batch-toggle-btn" id="mn-batch-toggle" aria-pressed="false" data-tip="开启多选后，可勾选多张卡片一次接受，或统一填写修改意见">☑ 多选</button>
+      </div>
+    </div>
+
+{{MAIN_CONTENT}}
+  </main>
+</div>
+
+<section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
+  <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 8px 8px 0;">
+    <span id="mn-active-thread-label"></span>
+    <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>
+  </div>
+  <div class="mn-search-list" id="mn-search-list"></div>
+  <div class="mn-batch-bar" id="mn-batch-bar" role="region" aria-label="批量审阅操作栏">
+    <div class="mn-batch-bar-row">
+      <span class="mn-batch-count" id="mn-batch-count">已选 0 张</span>
+      <button type="button" class="mn-batch-btn mn-batch-btn-approve" id="mn-batch-approve">✓ 批量接受</button>
+      <button type="button" class="mn-batch-btn mn-batch-btn-revise" id="mn-batch-revise">✎ 批量需修改</button>
+      <button type="button" class="mn-batch-btn" id="mn-batch-clear-status" title="清除所选旁注的审阅状态与意见">清除状态</button>
+      <button type="button" class="mn-batch-btn" id="mn-batch-cancel">取消</button>
+    </div>
+    <div class="mn-batch-comment-wrap" id="mn-batch-comment-wrap">
+      <textarea class="mn-batch-comment-ta" id="mn-batch-comment-input" placeholder="写下适用于这些卡片的共同修改意见（会同步记录到每张卡片中）…"></textarea>
+      <div class="mn-batch-bar-row" style="justify-content: flex-end;">
+        <button type="button" class="mn-batch-btn mn-batch-btn-revise" id="mn-batch-apply-revise">应用到全部已选卡片</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="mn-stepper-summary-pop" id="mn-stepper-summary-pop" role="region" aria-label="当前脉络整合总述"></div>
+<div class="mn-jump-return" id="mn-jump-return" role="status" aria-live="polite"></div>
+<div class="mn-save-toast" id="mn-save-toast" role="status" aria-live="polite"></div>
+<div class="mn-thread-stepper" id="mn-thread-stepper" role="region" aria-label="脉络顺序浏览导航">
+  <span class="mn-stepper-info" id="mn-stepper-info" data-tip="点击返回全部修改脉络列表"></span>
+  <span class="mn-stepper-count" id="mn-stepper-count"></span>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" data-tip="查看或收起本条修改主线的总览说明">本脉络总览</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" data-tip="跳到上一处（快捷键 [）">← 上一处</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-next" data-tip="跳到下一处（快捷键 ]）">下一处 →</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" data-tip="切换到下一条修改脉络" style="display:none;">下一条脉络 ⏭</button>
+  <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" data-tip="退出当前脉络顺序浏览">退出 ✕</button>
+</div>
+
+<script id="margin-notes-data" type="application/json">
+{{MARGIN_NOTES_JSON}}
+</script>
+
+<script id="reusable-rules-data" type="application/json">
+{{REUSABLE_RULES_JSON}}
+</script>
+
+<script id="review-state" type="application/json">
+{{REVIEW_STATE_JSON}}
+</script>
+
+<script id="doc-context-data" type="application/json">
+{{DOC_CONTEXT_JSON}}
+</script>
+
+<div id="ai-ready-banner" role="status" aria-live="polite">
+  <span id="ai-ready-text">本轮已全部标记「接受」，可以复制存档指令发给 AI 助手保存阶段版本。</span>
+  <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令</button>
+  <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
+</div>
+
+<div id="ai-handoff-backdrop" role="dialog" aria-modal="true" aria-labelledby="ai-handoff-title">
+  <div id="ai-handoff-modal">
+    <div class="ai-handoff-head">
+      <div>
+        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI 助手</h2>
+        <p class="ai-handoff-sub" id="ai-handoff-sub">已根据当前审阅进度生成指令，粘贴发给 AI 助手即可。</p>
+      </div>
+      <button type="button" class="ai-handoff-close" id="ai-handoff-close">关闭 ✕</button>
+    </div>
+    <div class="ai-handoff-status" id="ai-handoff-status">正在统计当前审阅进度…</div>
+    <div class="ai-handoff-copied-notice" id="ai-handoff-copied-notice" style="display:none;" role="status" aria-live="polite"></div>
+    <div class="ai-handoff-unsaved" id="ai-handoff-unsaved" style="display:none;" role="alert">
+      <span id="ai-handoff-unsaved-text">你有尚未写回当前审阅文件的批注，请先保存再复制指令，否则 AI 助手会读到旧版本。</span>
+      <button type="button" class="ai-handoff-save-btn" id="ai-handoff-save-btn">立即保存到当前文件</button>
+    </div>
+    <div class="ai-handoff-cards" id="ai-handoff-primary">
+      <div class="ai-handoff-card" id="ai-handoff-card-revise">
+        <div class="ai-handoff-card-top">
+          <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前适用</span></span>
+          <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-revise">📋 一键复制</button>
+        </div>
+        <p class="ai-handoff-card-desc" id="ai-handoff-revise-desc">让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并继续修改文稿。</p>
+        <pre class="ai-handoff-prompt" id="ai-prompt-revise"></pre>
+      </div>
+    </div>
+    <details class="ai-handoff-more" id="ai-handoff-more">
+      <summary>查看其他指令与使用说明</summary>
+      <div class="ai-handoff-more-body">
+        <div class="ai-handoff-cards" id="ai-handoff-more-cards">
+          <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
+            <div class="ai-handoff-card-top">
+              <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前适用</span></span>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
+            </div>
+            <p class="ai-handoff-card-desc">本轮修改全部满意时使用：让 AI 助手在本地存一份阶段存档，并设为下一轮对比起点，以后只看新改的内容。</p>
+            <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
+          </div>
+        </div>
+        <details class="ai-handoff-init-details" id="ai-handoff-init-details">
+          <summary id="ai-handoff-init-summary">首次开启本地版本存档（通常无需重复开启）</summary>
+          <div class="ai-handoff-card" id="ai-handoff-card-init">
+            <div class="ai-handoff-card-top">
+              <span class="ai-handoff-card-title">首次开启本地版本存档</span>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+            </div>
+            <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 助手帮你自动设置好本地存档（全程保存在本地，不会上传任何内容）。</p>
+            <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
+          </div>
+        </details>
+        <div class="ai-handoff-guide">
+          <strong>三步看懂「阶段存档」与「对比起点」：</strong>
+          <ol>
+            <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
+            <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
+            <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
+          </ol>
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<script id="ai-doc-diff-app">
+{{SCRIPT_BUNDLE}}
+</script>
+</body>
+</html>

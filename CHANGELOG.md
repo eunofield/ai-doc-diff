@@ -5,16 +5,45 @@ All notable changes to **ai-doc-diff** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-20
+
+### Added
+- **审阅状态筛选与模块化工程体系**：
+  - 顶栏筛选面板新增「审阅状态」过滤组（`全部` / `待定` / `需修改` / `已接受`）。
+  - 将原单体 `generate_diff.py` 拆分为 `ai_doc_diff/` 核心包（保留薄封装入口向后兼容），将原单体 `template.html` 拆分为 `frontend/` 模块源码并新增 `scripts/build_template.py`（支持 `--check`）。
+  - 新增确定性 Demo 构建脚本 `scripts/build_demos.py`（支持 `--check`），并移除重复文件 `examples/demo_review.html`。
+  - 新增零依赖无头 Chrome E2E 测试套件 `tests/test_browser_e2e.mjs`（基于 Node 内置 WebSocket + CDP），扩充 `tests/test_formats.py` 至 24 项单元测试，并在 `tests/smoke_test.py` 与 `.github/workflows/ci.yml` 中接入构建一致性、文案键对齐与浏览器 E2E 检查。
+- **隐私与安全增强选项**：
+  - 新增 `--include-local-path`（默认不在生成 HTML 中写入本机绝对路径 `reviewFilePath`）。
+  - 新增 `--allow-external-images`（默认阻止内嵌文稿目录外的绝对路径或 `../` 越界图片，单图上限 15 MB）。
+  - 新增 `--always-mathjax`（默认仅在检测到 TeX/数学公式时按需加载固定版本 `mathjax@3.2.2` 并附带 SRI `sha384` 与 `crossorigin="anonymous"`）。
+  - `--strict` 质检新增可修复建议（近似 `section` ID 推荐与双向 `jumpToNotes` JSON 补齐片段）。
 
 ### Changed
 - **顶栏交互精简与清晰视觉层级**：
   - 将正文三视图（`行内标改` / `左右分栏` / `上下对照`）收拢为 **`对照：行内 ▾`** 下拉菜单，将右侧旁注三视角（`文章顺序` / `修改脉络` / `修改时间`）收拢为 **`按章节 ▾`** 下拉菜单，单行顶栏更清爽。
-  - 统一顶栏 13px 字号、32px 按钮高度与切换防位移固定宽度；为所有常规按钮（含右上角 `筛选 ▾`、`按章节 ▾`、`☑ 多选`）配备明亮浅天蓝底色与清晰描边，与白色搜索框及一级行动按钮（`📋 交给 AI`、`💾 保存批注`）清晰分层。
+  - 统一顶栏 13px 字号、32px 按钮高度与切换防位移固定宽度；配备浅天蓝底色与描边，与白色搜索框及一级行动按钮（`📋 交给 AI`、`💾 保存批注`）清晰分层。
   - 全面白话化顶栏标签与悬停说明：`收起各节` → `全部收起`、`格式原文` → `原始文本`、`💬 旁注` → 动态 `隐藏旁注 / 显示旁注`、`🌙` → `🌙 夜间 / ☀️ 日间`。
-- **聚焦型「交给 AI」弹窗与保存文件名修复**：
-  - 底部全量接受提醒条按钮精简为 **`复制存档指令`**；「发给 AI 助手」弹窗默认只展示当前唯一适用的指令（其余备用指令与三步说明收进底部折叠区 `查看其他指令与使用说明`），避免认知干扰。
-  - 修复点击「💾 保存批注」弹出系统保存窗口时中文文件名出现 `%E9` 编码乱码的问题，完整保留当前审阅文件的真实中文名、括号与空格。
+- **聚焦型「交给 AI」弹窗与 `docs/` 首页加固**：
+  - 底部全量接受提醒条按钮精简为 **`复制存档指令`**；「发给 AI 助手」弹窗默认只展示当前唯一适用的指令，并补齐焦点锁定、背景滚动锁定、复制反馈提示与分层 `Escape` 关闭。
+  - `docs/_headers` 增配 CSP / HSTS / COOP 安全响应头，`docs/index.html` 在线 Demo iframe 移除 `allow-same-origin` 实现沙箱隔离，补齐跳链、ARIA 标签、SEO 元数据与响应式样式。
+- **文档解析、图表与发版脚本改进**：
+  - `align_sections()` 升级为智能章节对齐（特殊章节 ID、标准化标题、正文相似度与等距空缺匹配）。
+  - PDF 转 PNG 改为标准库优先链路（`pdftoppm` → `gs` → `sips` → 可选 `pypdfium2`），`xelatex` 启用 `-no-shell-escape` 与 `openin_any=p`/`openout_any=p`，图缓存移至私有目录 `~/.cache/ai-doc-diff/fig_cache`（`0o700`）。
+  - `scripts/bump_version.py` 改为更新 `ai_doc_diff/version.py` 的 `FALLBACK_VERSION`，移除 `git add -A` 并改为显式文件列表与重建提示。
+
+### Fixed
+- **P0 严重缺陷修复**：
+  - 修复单文件自保存后主脚本被截断的问题（在 `<script id="ai-doc-diff-app">` 首行捕获原始纯净 HTML 快照）。
+  - 修复 `buildSelfSavedHtml()` 中因字符串替换导致的 `$&` / `$$` / `$3` 元字符损坏与存储型 XSS（改用回调替换与 `safeJsonForHtmlScript()`，后端单遍 `render_template()` + `safe_json_for_script()` 转义 `<`, `>`, `&`, `\u2028`, `\u2029`）。
+  - 修复三处未定义变量 `noteInstances` 导致的运行时报错（统一改用 `ALL_INSTANCES`）。
+  - 修复默认统一视图下正文搜索失效的问题，并支持自动展开包含命中项的折叠章节（`details.mp-fold`）。
+- **P1/P2 前端与解析修复**：
+  - 修复点击「💾 保存批注」弹出系统保存窗口时中文文件名出现 `%E9` 编码乱码的问题。
+  - 修复 `.mn-thread-bar` 挂载在隐藏节点导致的不可见问题、深色模式 `.mn-mod-btn` 白色背景与未定义 CSS 变量 `--panel`、多批注接受态遮罩叠加、未保存状态与并发写入竞争，并清理大量死代码与滚动抖动循环。
+  - 修复 Markdown 围栏代码块误切章节、LaTeX 独立 `tikzpicture` / `\texttt` 保护 / 偶反斜杠 `\\%` 注释剥离、`diff_rendered_html_unified()` 表格行与列表项孤立 `<del>` 标签、EPUB 百分号编码与 `../` 路径解析、HTML5 未闭合 `<head>` 直接衔接正文元素导致提取为空，以及打开「交给 AI」弹窗误取消固定高亮旁注的问题。
+  - 修复 `examples/academic/notes.json` 锚点并补齐 `examples/business/build_docx.py` 中的关系与编号 XML。
+  - `updates.py` 增加严格 SemVer 与发布 URL 白名单校验；`git_ops.py` 增加引用校验并跳过已转换格式 blame。
 
 ## [1.0.0] - 2026-12-19
 

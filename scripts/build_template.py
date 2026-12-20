@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Assemble standalone template.html deterministically from modular frontend/ sources."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FRONTEND_DIR = ROOT / "frontend"
+BASE_HTML = FRONTEND_DIR / "base.html"
+CSS_DIR = FRONTEND_DIR / "css"
+JS_DIR = FRONTEND_DIR / "js"
+OUT_TEMPLATE = ROOT / "template.html"
+
+
+def build_template_text() -> str:
+    base = BASE_HTML.read_text(encoding="utf-8")
+    css_parts = [p.read_text(encoding="utf-8").strip() for p in sorted(CSS_DIR.glob("*.css"))]
+    js_parts = [p.read_text(encoding="utf-8").strip() for p in sorted(JS_DIR.glob("*.js"))]
+    css_bundle = "\n\n".join(css_parts) + "\n"
+    js_bundle = "\n\n".join(js_parts) + "\n"
+    return base.replace("{{STYLE_BUNDLE}}", css_bundle).replace("{{SCRIPT_BUNDLE}}", js_bundle)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build or verify template.html from frontend/ sources.")
+    parser.add_argument("--check", action="store_true", help="Exit non-zero if template.html is out of sync with frontend/")
+    args = parser.parse_args()
+
+    built = build_template_text()
+    if args.check:
+        if not OUT_TEMPLATE.exists():
+            print(f"[ERROR] Missing {OUT_TEMPLATE}", file=sys.stderr)
+            sys.exit(1)
+        current = OUT_TEMPLATE.read_text(encoding="utf-8")
+        if current != built:
+            print("[ERROR] template.html is out of sync with frontend/. Run: python3 scripts/build_template.py", file=sys.stderr)
+            sys.exit(1)
+        print(f"[OK] template.html is in sync with frontend/ ({len(built):,} bytes).")
+        return
+
+    OUT_TEMPLATE.write_text(built, encoding="utf-8")
+    print(f"Built {OUT_TEMPLATE} ({len(built):,} bytes, {len(built.splitlines())} lines)")
+
+
+if __name__ == "__main__":
+    main()

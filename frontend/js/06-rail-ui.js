@@ -1,0 +1,1432 @@
+/* === 06-rail-ui.js: Unified right drawer, cards, thread bar, status/stage/time filters & navigation === */
+  const THREAD_COLORS = new Map();
+  const THREAD_ORDER = [];
+  const THREAD_META = new Map(); // tid -> { color, label, summary, members }
+
+  function buildThreadMetadata() {
+    THREAD_COLORS.clear();
+    THREAD_ORDER.length = 0;
+    THREAD_META.clear();
+    const byThread = new Map();
+    ALL_INSTANCES.forEach(inst => {
+      if (!inst.thread) return;
+      if (!byThread.has(inst.thread)) byThread.set(inst.thread, []);
+      byThread.get(inst.thread).push(inst);
+    });
+    let seq = 0;
+    byThread.forEach((members, tid) => {
+      if (members.length < 2) return;
+      const color = seq % 6;
+      seq += 1;
+      THREAD_COLORS.set(tid, color);
+      THREAD_ORDER.push(tid);
+      const label = members[0].threadLabel || tid;
+      const summary = (members.find(m => m.threadSummary) || {}).threadSummary || '';
+      THREAD_META.set(tid, { tid, color, label, summary, members });
+    });
+  }
+  buildThreadMetadata();
+
+  function getActiveModeSelector() {
+    return document.body.classList.contains('show-full') ? '.mode-full' : '.mode-compact';
+  }
+
+  let pinnedNoteId = null;
+
+  function scrollRightCardIntoView(noteId) {
+    const escId = cssEsc(noteId);
+    const card = document.querySelector(`#mn-search-list .mn-card[data-note-id="${escId}"]`)
+      || document.querySelector(`#mn-search-list .mn-search-item[data-note-id="${escId}"]`);
+    if (card) {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    return card;
+  }
+
+  function clearHighlight() {
+    document.querySelectorAll('.mn-card.is-active, .mn-search-item.is-active, .mn-pin.is-active, .mn-scope.is-active, .mn-inline-mark.is-active').forEach(el => el.classList.remove('is-active'));
+  }
+
+  function restorePinnedOrClear() {
+    if (pinnedNoteId) {
+      highlightPair(pinnedNoteId, false, null);
+    } else {
+      clearHighlight();
+    }
+  }
+
+  function pinNote(noteId, scrollToScope, preferredAnchorEl) {
+    pinnedNoteId = noteId;
+    highlightPair(noteId, scrollToScope, preferredAnchorEl);
+  }
+
+  function highlightPair(noteId, scrollToScope, _preferredAnchorEl) {
+    clearHighlight();
+    const escId = cssEsc(noteId);
+    const cards = Array.from(document.querySelectorAll(`.mn-card[data-note-id="${escId}"], .mn-search-item[data-note-id="${escId}"]`));
+    const isSplit = document.body.classList.contains('layout-split');
+    const isCleanRead = document.body.classList.contains('clean-read');
+    const inlineMarks = Array.from(document.querySelectorAll(`.mn-inline-mark[data-note-id="${escId}"]`));
+    let scopes = [];
+    const matchScope = (sc) => {
+      const ids = sc.dataset.noteIds ? sc.dataset.noteIds.split(',') : [sc.dataset.noteId];
+      return ids.includes(noteId);
+    };
+    if (isCleanRead) {
+      const previewSel = isSplit ? '.math-preview .mp-split .mn-scope' : '.math-preview .mp-unified .mn-scope';
+      scopes = Array.from(document.querySelectorAll(previewSel)).filter(matchScope);
+    } else if (isSplit) {
+      scopes = Array.from(document.querySelectorAll('.mode-split .mn-scope')).filter(matchScope);
+      if (document.body.classList.contains('show-math')) {
+        scopes = scopes.concat(Array.from(document.querySelectorAll('.math-preview .mp-split .mn-scope')).filter(matchScope));
+      }
+    } else {
+      const modeSel = getActiveModeSelector();
+      scopes = Array.from(document.querySelectorAll(`${modeSel} .mn-scope`)).filter(matchScope);
+      if (!scopes.length) {
+        scopes = Array.from(document.querySelectorAll('.mn-scope')).filter(matchScope);
+      }
+    }
+    cards.forEach(c => c.classList.add('is-active'));
+    inlineMarks.forEach(mk => mk.classList.add('is-active'));
+    scopes.forEach(sc => {
+      sc.classList.add('is-active');
+      sc.querySelectorAll(`.mn-pin[data-note-id="${escId}"]`).forEach(pin => pin.classList.add('is-active'));
+    });
+    const visibleMarks = inlineMarks.filter(el => el.getClientRects && el.getClientRects().length > 0);
+    const visibleScopes = scopes.filter(el => el.getClientRects && el.getClientRects().length > 0);
+    const scrollTargets = visibleMarks.length ? visibleMarks : visibleScopes;
+    if (scrollToScope && scrollTargets.length) {
+      const target = scrollTargets[0];
+      const r = target.getBoundingClientRect();
+      const topOffset = (toolbarEl ? toolbarEl.offsetHeight : 60) + 28;
+      const desiredY = Math.max(0, window.scrollY + r.top - Math.max(topOffset, Math.round(window.innerHeight * 0.28)));
+      window.scrollTo({ top: Math.round(desiredY), behavior: 'smooth' });
+    }
+  }
+
+  function getJumpTargets(item) {
+    const kind = item.changeKind || 'mod';
+    const defaultJumpLabel = kind === 'del' ? '跳去核实 ↗' : (kind === 'ins' ? '查看原处 ↗' : '跳至关联处 ↗');
+    const list = [];
+    const seen = new Set();
+    if (Array.isArray(item.jumpToNotes)) {
+      item.jumpToNotes.forEach(entry => {
+        if (typeof entry === 'string' && entry.trim()) {
+          const nid = entry.trim();
+          if (!seen.has(nid)) { seen.add(nid); list.push({ noteId: nid, label: defaultJumpLabel }); }
+        } else if (entry && typeof entry === 'object' && entry.noteId) {
+          const nid = String(entry.noteId).trim();
+          if (nid && !seen.has(nid)) {
+            seen.add(nid);
+            list.push({ noteId: nid, label: String(entry.label || defaultJumpLabel) });
+          }
+        }
+      });
+    }
+    if (item.jumpToNote && !seen.has(String(item.jumpToNote).trim())) {
+      const nid = String(item.jumpToNote).trim();
+      seen.add(nid);
+      list.push({ noteId: nid, label: defaultJumpLabel });
+    }
+    return list;
+  }
+
+  function renderJumpListHtml(inst) {
+    const jumpTargets = getJumpTargets(inst);
+    if (jumpTargets.length) {
+      return `<div class="mn-jump-list">${jumpTargets.map(t => `<button type="button" class="mn-jump" data-jump-note="${escapeHtml(t.noteId)}">${escapeHtml(t.label)}</button>`).join('')}</div>`;
+    }
+    if (inst.jumpTo) {
+      const safeJump = escapeHtml(inst.jumpTo);
+      return `<div class="mn-jump-list"><a href="#${safeJump}" class="mn-jump" data-jump="${safeJump}">跳至目标节 ↗</a></div>`;
+    }
+    return '';
+  }
+
+  function buildThreadBarForCard(inst) {
+    if (!inst.thread || !THREAD_META.has(inst.thread)) return null;
+    const meta = THREAD_META.get(inst.thread);
+    const peers = meta.members.filter(m => m.id !== inst.id);
+    const bar = document.createElement('div');
+    bar.className = 'mn-thread-bar';
+    const head = document.createElement('div');
+    head.className = 'mn-thread-head';
+    head.innerHTML = `<span class="mn-thread-name" title="${escapeHtml(meta.label)}"><span class="mn-thread-dot" data-color="${meta.color}"></span>${escapeHtml(meta.label)}<span class="mn-thread-count">· ${meta.members.length}处</span></span>`;
+
+    const ctrls = document.createElement('span');
+    ctrls.className = 'mn-thread-controls';
+    const expandBtn = document.createElement('button');
+    expandBtn.type = 'button';
+    expandBtn.className = 'mn-thread-expand-btn';
+    expandBtn.textContent = '展开关联 ▾';
+    expandBtn.title = '展开或收起本条脉络的整合说明与其余关联位置';
+    expandBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = bar.classList.toggle('is-expanded');
+      expandBtn.classList.toggle('is-open', open);
+      expandBtn.textContent = open ? '收起 ▴' : '展开关联 ▾';
+    });
+    ctrls.appendChild(expandBtn);
+
+    const onlyBtn = document.createElement('button');
+    onlyBtn.type = 'button';
+    onlyBtn.className = 'mn-thread-only-btn' + (activeThreadId === meta.tid ? ' active' : '');
+    onlyBtn.dataset.threadId = meta.tid;
+    onlyBtn.textContent = activeThreadId === meta.tid ? '✓ 仅看此脉络' : '只看此脉络';
+    onlyBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (activeThreadId === meta.tid) {
+        enterThreadAt('', 0, false);
+      } else {
+        const curIdx = meta.members.findIndex(m => m.id === inst.id);
+        enterThreadAt(meta.tid, curIdx >= 0 ? curIdx : 0, false);
+      }
+    });
+    ctrls.appendChild(onlyBtn);
+    head.appendChild(ctrls);
+    bar.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'mn-thread-body';
+    if (meta.summary) {
+      const sumEl = document.createElement('div');
+      sumEl.className = 'mn-thread-summary';
+      sumEl.dataset.color = String(meta.color);
+      sumEl.textContent = meta.summary;
+      body.appendChild(sumEl);
+    }
+    const links = document.createElement('div');
+    links.className = 'mn-thread-links';
+    peers.forEach(peer => {
+      const secMatch = (peer.secTitle || '').match(/^(\d+\.?|§\d+(?:\.\d+)?)/);
+      const secTag = secMatch ? `§${secMatch[1].replace(/^§|\.+$/g, '')}` : peer.section.replace('sec-', '§');
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'mn-thread-chip';
+      chip.title = `跳至 ${peer.secTitle}：${peer.title}`;
+      chip.innerHTML = `<span>↗ ${escapeHtml(secTag)}</span><span class="mn-thread-chip-txt">${escapeHtml(peer.title)}</span>`;
+      chip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (activeThreadId === meta.tid) {
+          const idx = meta.members.findIndex(m => m.id === peer.id);
+          if (idx >= 0) {
+            activeThreadStepIdx = idx;
+            updateThreadStepperUI();
+          }
+        }
+        jumpToNoteInstance(peer);
+      });
+      links.appendChild(chip);
+    });
+    body.appendChild(links);
+    bar.appendChild(body);
+    return bar;
+  }
+
+  function wireCardCommonHandlers(cardEl, inst, onActivate) {
+    cardEl.addEventListener('mouseenter', () => highlightPair(inst.id, false, null));
+    cardEl.addEventListener('mouseleave', () => restorePinnedOrClear());
+
+    const headBtn = cardEl.querySelector('.mn-card-head-btn');
+    if (headBtn) {
+      headBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (batchMode) {
+          toggleSelectNote(inst.id, e.shiftKey);
+          return;
+        }
+        onActivate();
+      });
+    }
+
+    const cardCb = cardEl.querySelector('.mn-batch-cb');
+    if (cardCb) {
+      cardCb.checked = selectedNoteIds.has(String(inst.id));
+      cardCb.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleSelectNote(inst.id, e.shiftKey);
+      });
+    }
+    if (selectedNoteIds.has(String(inst.id))) cardEl.classList.add('is-batch-selected');
+
+    cardEl.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap, .mn-thread-bar')) return;
+      if (batchMode) {
+        toggleSelectNote(inst.id, e.shiftKey);
+        return;
+      }
+      onActivate();
+    });
+
+    cardEl.querySelectorAll('.mn-jump').forEach(jumpLink => {
+      jumpLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        performJumpWithReturn(inst, jumpLink.dataset.jumpNote || '', jumpLink.dataset.jump || '');
+      });
+    });
+
+    const btnApprove = cardEl.querySelector('.mn-act-approve');
+    const btnRevise = cardEl.querySelector('.mn-act-revise');
+    const memoInput = cardEl.querySelector('.mn-memo-input');
+    if (btnApprove) {
+      btnApprove.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = getNoteReview(inst);
+        setNoteReview(inst, { status: cur.status === 'approved' ? '' : 'approved' });
+      });
+    }
+    if (btnRevise) {
+      btnRevise.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = getNoteReview(inst);
+        const nextStatus = cur.status === 'revise' ? '' : 'revise';
+        setNoteReview(inst, { status: nextStatus });
+        if (nextStatus === 'revise' && memoInput) setTimeout(() => memoInput.focus(), 20);
+      });
+    }
+    if (memoInput) {
+      memoInput.addEventListener('click', (e) => e.stopPropagation());
+      memoInput.addEventListener('input', () => {
+        const cur = getNoteReview(inst);
+        const val = memoInput.value;
+        setNoteReview(inst, {
+          status: cur.status || (val.trim() ? 'revise' : ''),
+          comment: val,
+        });
+      });
+    }
+    syncCardReviewDOM(cardEl, inst);
+  }
+
+  function createNoteCard(inst, opts) {
+    const card = document.createElement('article');
+    card.className = 'mn-card';
+    card.dataset.noteId = inst.id;
+    card.dataset.color = String(inst.colorIdx);
+    card.dataset.epoch = String(inst.epoch || 0);
+
+    const kind = inst.changeKind || 'mod';
+    const provText = inst.provenance || (kind === 'del' ? '整段删除（不再保留）' : (kind === 'ins' ? '全新撰写' : ''));
+    const provLabel = kind === 'del' ? '去向：' : (kind === 'ins' ? '由来：' : '去向/由来：');
+    const jumpHtml = renderJumpListHtml(inst);
+    const showDest = !provText && inst.destination && !/^保留原位/.test(String(inst.destination).trim());
+    const provHtml = (provText || jumpHtml)
+      ? `<div class="mn-provenance mn-prov-${kind}"><span class="mn-k">${provLabel}</span><span>${escapeHtml(provText || inst.destination || '')}</span>${jumpHtml}</div>`
+      : (showDest ? `<div class="mn-row"><span class="mn-k">位置：</span>${escapeHtml(inst.destination)}</div>` : '');
+    const snipHtml = String(inst.ruleId || '').startsWith('rule-') ? renderSnippetHtml(inst) : '';
+
+    card.innerHTML = `
+      <div class="mn-head">
+        <input type="checkbox" class="mn-batch-cb" data-note-id="${escapeHtml(inst.id)}" aria-label="选择此旁注">
+        <span class="mn-num">${inst.num}</span>
+        <button type="button" class="mn-card-head-btn">
+          <div class="mn-meta-row">
+            <span class="mn-round">${escapeHtml(inst.round)}</span>
+            ${renderTimestampBadge(inst)}
+            <span class="mn-live-tag">当前屏</span>
+          </div>
+          <div class="mn-title">${escapeHtml(inst.title)}</div>
+        </button>
+      </div>
+      ${provHtml}
+      ${snipHtml}
+      <div class="mn-row"><span class="mn-k">原因：</span>${escapeHtml(inst.reason)}</div>
+      <div class="mn-actions">
+        <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 接受</button>
+        <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">✎ 需修改</button>
+      </div>
+      <div class="mn-memo-wrap">
+        <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
+      </div>
+    `;
+
+    wireCardCommonHandlers(card, inst, () => pinNote(inst.id, true, null));
+
+    if (!(opts && opts.skipThreadBar)) {
+      const threadBar = buildThreadBarForCard(inst);
+      if (threadBar) card.appendChild(threadBar);
+    }
+    return card;
+  }
+
+  function createCompactIndexCard(inst) {
+    const rec = getNoteReview(inst);
+    const pillHtml = rec.status === 'approved'
+      ? '<span class="mn-status-pill is-approved">✓ 接受</span>'
+      : (rec.status === 'revise' ? '<span class="mn-status-pill is-revise">✎ 需修改</span>' : '');
+    const card = document.createElement('article');
+    card.className = 'mn-search-item' + (rec.status === 'approved' ? ' is-review-approved' : '');
+    card.dataset.noteId = String(inst.id);
+    card.dataset.color = String(inst.colorIdx);
+    card.innerHTML = `
+      <div class="mn-search-item-top">
+        <input type="checkbox" class="mn-batch-cb" data-note-id="${escapeHtml(inst.id)}" aria-label="选择此旁注">
+        <span class="mn-num">${inst.num}</span>
+        <span class="mn-search-sec" title="${escapeHtml(inst.secTitle)}">${escapeHtml(inst.secTitle)}</span>
+        <span class="mn-round">${escapeHtml(inst.round)}</span>
+        ${renderTimestampBadge(inst)}
+        ${pillHtml}
+      </div>
+      <button type="button" class="mn-card-head-btn mn-search-item-title">${escapeHtml(inst.title)}</button>
+      <div class="mn-search-reason">${escapeHtml(inst.reason)}</div>
+      ${renderJumpListHtml(inst)}
+      <div class="mn-actions">
+        <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 接受</button>
+        <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">✎ 需修改</button>
+      </div>
+      <div class="mn-memo-wrap">
+        <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
+      </div>
+    `;
+    wireCardCommonHandlers(card, inst, () => jumpToNoteInstance(inst));
+    return card;
+  }
+
+  const jumpReturnEl = document.getElementById('mn-jump-return');
+  const jumpReturnStack = [];
+
+  function renderJumpReturnPill() {
+    if (!jumpReturnEl) return;
+    if (!jumpReturnStack.length) {
+      jumpReturnEl.classList.remove('visible');
+      jumpReturnEl.innerHTML = '';
+      return;
+    }
+    const top = jumpReturnStack[jumpReturnStack.length - 1];
+    const shortTitle = top.title && top.title.length > 18 ? top.title.slice(0, 18) + '…' : (top.title || '刚才位置');
+    jumpReturnEl.innerHTML = `
+      <span>已跳至核实处</span>
+      <button type="button" class="mn-jump-return-btn" id="mn-jump-return-go">↩ 返回原处（${escapeHtml(shortTitle)}）</button>
+      <button type="button" class="mn-jump-return-close" id="mn-jump-return-dismiss" title="关闭提示">✕</button>
+    `;
+    jumpReturnEl.classList.add('visible');
+    const goBtn = document.getElementById('mn-jump-return-go');
+    const dismissBtn = document.getElementById('mn-jump-return-dismiss');
+    if (goBtn) {
+      goBtn.addEventListener('click', () => {
+        const back = jumpReturnStack.pop();
+        renderJumpReturnPill();
+        if (!back) return;
+        const origInst = INSTANCE_BY_ID.get(String(back.noteId));
+        if (origInst) {
+          jumpToNoteInstance(origInst);
+        } else {
+          window.scrollTo({ top: back.scrollY, behavior: 'smooth' });
+        }
+      });
+    }
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        jumpReturnStack.length = 0;
+        renderJumpReturnPill();
+      });
+    }
+  }
+
+  function performJumpWithReturn(fromInst, targetRuleId, targetSecId) {
+    jumpReturnStack.push({ scrollY: window.scrollY, noteId: fromInst.id, title: fromInst.title });
+    if (targetRuleId) {
+      const targetInst = ALL_INSTANCES.find(x => x.ruleId === targetRuleId || x.id === targetRuleId);
+      if (targetInst) {
+        jumpToNoteInstance(targetInst);
+        renderJumpReturnPill();
+        return;
+      }
+    }
+    if (targetSecId) {
+      const targetEl = document.getElementById(targetSecId);
+      if (targetEl) {
+        if (targetEl.tagName === 'DETAILS') targetEl.open = true;
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        renderJumpReturnPill();
+        return;
+      }
+    }
+    jumpReturnStack.pop();
+    showSaveToast('未找到关联跳转目标，可能对应章节已被移除');
+  }
+
+  function jumpToNoteInstance(inst) {
+    const secEl = document.getElementById(inst.section);
+    if (secEl && secEl.tagName === 'DETAILS' && !secEl.open) secEl.open = true;
+    requestAnimationFrame(() => {
+      pinNote(inst.id, true, null);
+      scrollRightCardIntoView(inst.id);
+    });
+  }
+
+  const searchInput = document.getElementById('mn-search-input');
+  const searchClear = document.getElementById('mn-search-clear');
+  const roundFilter = document.getElementById('mn-round-filter');
+  const timeFieldEl = document.getElementById('mn-time-field');
+  const timePillsWrap = document.getElementById('mn-time-pills');
+  const statusPillsWrap = document.getElementById('mn-status-pills');
+  const pillWorktree = document.getElementById('mn-pill-worktree');
+  const pillLatestRound = document.getElementById('mn-pill-latest-round');
+  const pillLatestDay = document.getElementById('mn-pill-latest-day');
+  const searchCountEl = document.getElementById('mn-search-count');
+  const searchResetBtn = document.getElementById('mn-search-reset');
+  const searchListEl = document.getElementById('mn-search-list');
+  const viewToggleWrap = document.getElementById('mn-view-toggle');
+  const activeThreadBar = document.getElementById('mn-active-thread-bar');
+  const activeThreadLabelEl = document.getElementById('mn-active-thread-label');
+  const activeThreadClearBtn = document.getElementById('mn-active-thread-clear');
+
+  let activeTimeWindow = 'all';
+  let activeStatusFilter = 'all';
+  let activeThreadId = '';
+  const UI_VIEW_STORAGE_KEY = 'ai-doc-diff:view:' + (location.pathname || document.title || 'default');
+
+  function loadSavedUiView() {
+    const tryParse = (raw) => {
+      if (!raw) return null;
+      try {
+        const p = JSON.parse(raw);
+        return (p && typeof p === 'object') ? p : null;
+      } catch (_) { return null; }
+    };
+    try {
+      const fromLs = tryParse(localStorage.getItem(UI_VIEW_STORAGE_KEY));
+      if (fromLs) return fromLs;
+    } catch (_) {}
+    try {
+      const fromSs = tryParse(sessionStorage.getItem(UI_VIEW_STORAGE_KEY));
+      if (fromSs) return fromSs;
+    } catch (_) {}
+    return {};
+  }
+
+  let _uiViewInitialized = false;
+  const _savedUiView = loadSavedUiView();
+  let activeSearchView = (['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView)) ? _savedUiView.activeSearchView : 'list';
+  const _hasSavedSearchView = ['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView);
+  let activeThreadChip = _savedUiView.activeThreadChip || 'all';
+  let activeTimelineKey = _savedUiView.activeTimelineKey || 'all';
+  let timelineSortAsc = !!_savedUiView.timelineSortAsc;
+  let activeThreadStepIdx = typeof _savedUiView.activeThreadStepIdx === 'number' ? _savedUiView.activeThreadStepIdx : 0;
+  if (typeof _savedUiView.activeThreadId === 'string') activeThreadId = _savedUiView.activeThreadId;
+  if (['all', 'pending', 'revise', 'approved'].includes(_savedUiView.activeStatusFilter)) {
+    activeStatusFilter = _savedUiView.activeStatusFilter;
+  }
+
+  function saveUiView() {
+    if (!_uiViewInitialized) return;
+    const payload = {
+      activeSearchView,
+      activeThreadChip,
+      activeTimelineKey,
+      timelineSortAsc,
+      activeThreadId,
+      activeThreadStepIdx,
+      activeStatusFilter,
+      roundFilter: roundFilter ? roundFilter.value : 'all',
+      layout: document.body.classList.contains('layout-stack')
+        ? 'stack'
+        : (document.body.classList.contains('layout-split') ? 'split' : 'unified'),
+      railScrollTop: searchListEl ? Math.round(searchListEl.scrollTop || 0) : 0,
+      pinnedNoteId: pinnedNoteId || ''
+    };
+    const serialized = JSON.stringify(payload);
+    try { localStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
+    try { sessionStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
+  }
+
+  const stepperEl = document.getElementById('mn-thread-stepper');
+  const stepperInfoEl = document.getElementById('mn-stepper-info');
+  const stepperCountEl = document.getElementById('mn-stepper-count');
+  const stepperSummaryBtn = document.getElementById('mn-stepper-summary-btn');
+  const stepperSummaryPop = document.getElementById('mn-stepper-summary-pop');
+  const stepperPrevBtn = document.getElementById('mn-stepper-prev');
+  const stepperNextBtn = document.getElementById('mn-stepper-next');
+  const stepperNextThreadBtn = document.getElementById('mn-stepper-next-thread');
+  const stepperExitBtn = document.getElementById('mn-stepper-exit');
+
+  function getThreadMembers(tid) {
+    if (!tid) return [];
+    const meta = THREAD_META.get(tid);
+    return meta ? meta.members.slice() : ALL_INSTANCES.filter(x => x.thread === tid).sort((a, b) => a.docOrder - b.docOrder);
+  }
+
+  function updateThreadStepperUI() {
+    if (!stepperEl) return;
+    if (!activeThreadId) {
+      stepperEl.classList.remove('visible');
+      document.body.classList.remove('mn-stepper-open');
+      if (stepperSummaryPop) stepperSummaryPop.classList.remove('visible');
+      return;
+    }
+    const members = getThreadMembers(activeThreadId);
+    if (!members.length) {
+      stepperEl.classList.remove('visible');
+      document.body.classList.remove('mn-stepper-open');
+      if (stepperSummaryPop) stepperSummaryPop.classList.remove('visible');
+      return;
+    }
+    if (activeThreadStepIdx < 0) activeThreadStepIdx = 0;
+    if (activeThreadStepIdx >= members.length) activeThreadStepIdx = members.length - 1;
+    const tColor = THREAD_COLORS.has(activeThreadId) ? THREAD_COLORS.get(activeThreadId) : 0;
+    const tLabel = members[0].threadLabel || activeThreadId;
+    const tSummary = (members.find(m => m.threadSummary) || {}).threadSummary || '';
+    if (stepperInfoEl) {
+      stepperInfoEl.innerHTML = `<span class="mn-thread-dot" data-color="${tColor}"></span>${escapeHtml(tLabel)}`;
+      stepperInfoEl.setAttribute('data-tip', `${tLabel}（点击返回修改脉络列表）`);
+      stepperInfoEl.removeAttribute('title');
+    }
+    if (stepperCountEl) stepperCountEl.textContent = `${activeThreadStepIdx + 1} / ${members.length}`;
+    if (stepperSummaryBtn) stepperSummaryBtn.style.display = tSummary ? '' : 'none';
+    if (stepperSummaryPop) {
+      stepperSummaryPop.dataset.color = String(tColor);
+      stepperSummaryPop.innerHTML = tSummary
+        ? `<div class="mn-stepper-summary-head"><span><span class="mn-thread-dot" data-color="${tColor}"></span>${escapeHtml(tLabel)} · 整合总述（共 ${members.length} 处）</span><button type="button" class="mn-stepper-exit" id="mn-stepper-summary-close">✕</button></div><div>${escapeHtml(tSummary)}</div>`
+        : '';
+      const closeBtn = stepperSummaryPop.querySelector('#mn-stepper-summary-close');
+      if (closeBtn) closeBtn.addEventListener('click', () => stepperSummaryPop.classList.remove('visible'));
+      if (!tSummary) stepperSummaryPop.classList.remove('visible');
+    }
+    if (stepperPrevBtn) stepperPrevBtn.disabled = activeThreadStepIdx <= 0;
+    if (stepperNextBtn) stepperNextBtn.disabled = activeThreadStepIdx >= members.length - 1;
+    if (stepperNextThreadBtn) stepperNextThreadBtn.style.display = THREAD_ORDER.length > 1 ? '' : 'none';
+    stepperEl.classList.add('visible');
+    document.body.classList.add('mn-stepper-open');
+  }
+
+  function enterThreadAt(tid, stepIdx, shouldJump) {
+    activeThreadId = tid || '';
+    activeThreadStepIdx = stepIdx || 0;
+    renderSearchResults();
+    updateThreadStepperUI();
+    if (shouldJump && activeThreadId) {
+      const members = getThreadMembers(activeThreadId);
+      const target = members[activeThreadStepIdx];
+      if (target) jumpToNoteInstance(target);
+    }
+  }
+
+  const maxDocEpoch = ALL_INSTANCES.reduce((m, x) => Math.max(m, x.epoch || 0), 0);
+  const minDocEpoch = ALL_INSTANCES.reduce((m, x) => (x.epoch ? Math.min(m, x.epoch) : m), Infinity);
+  const hasWorktree = ALL_INSTANCES.some(x => x.commit === 'WORKTREE');
+  const hasCommitted = ALL_INSTANCES.some(x => x.commit !== 'WORKTREE');
+
+  const roundMap = new Map();
+  ALL_INSTANCES.forEach(inst => {
+    const key = inst.commit || inst.blockRound || inst.round || 'default';
+    const isWorktree = key === 'WORKTREE';
+    const isCommitHash = /^[0-9a-f]{7,40}$/i.test(key);
+    const stageLabel = isWorktree
+      ? '当前草稿（尚未提交）'
+      : (isCommitHash ? `${inst.shortTs ? inst.shortTs + ' ' : ''}${inst.round || '历史存档'} (#${key.slice(0, 7)})` : (inst.blockRound || inst.round || key));
+    const cur = roundMap.get(key);
+    if (!cur) {
+      roundMap.set(key, { key, label: stageLabel, shortTs: inst.shortTs || '', epoch: inst.epoch || 0, count: 1 });
+    } else {
+      cur.count += 1;
+      if ((inst.epoch || 0) > cur.epoch) {
+        cur.epoch = inst.epoch || 0;
+        cur.shortTs = inst.shortTs || cur.shortTs;
+      }
+    }
+  });
+  const sortedRounds = Array.from(roundMap.values()).sort((a, b) => b.epoch - a.epoch);
+  const latestStageKey = sortedRounds.length ? sortedRounds[0].key : '';
+
+  let extraBatchPills = 0;
+  if (pillWorktree && hasWorktree && hasCommitted) { pillWorktree.style.display = ''; extraBatchPills += 1; }
+  if (pillLatestRound && sortedRounds.length >= 2 && !(hasWorktree && hasCommitted && latestStageKey === 'WORKTREE')) {
+    pillLatestRound.style.display = ''; extraBatchPills += 1;
+  }
+  if (pillLatestDay && maxDocEpoch > 0 && minDocEpoch < Infinity && (maxDocEpoch - minDocEpoch) > 86400) {
+    pillLatestDay.style.display = ''; extraBatchPills += 1;
+  }
+  if (timeFieldEl && extraBatchPills === 0) timeFieldEl.style.display = 'none';
+
+  const stageFieldEl = document.getElementById('mn-stage-field');
+  if (roundFilter) {
+    sortedRounds.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g.key;
+      opt.textContent = `${g.label}（${g.count}处${g.shortTs ? ' · ' + g.shortTs : ''}）`;
+      roundFilter.appendChild(opt);
+    });
+    if (stageFieldEl && sortedRounds.length <= 1) stageFieldEl.style.display = 'none';
+  }
+
+  function syncFilterToDocument(filtered, isFiltered) {
+    const matchedIds = new Set(filtered.map(inst => inst.id));
+    document.querySelectorAll('.mn-card[data-note-id]').forEach(card => {
+      card.classList.toggle('mn-filtered-out', isFiltered && !matchedIds.has(card.dataset.noteId));
+    });
+    document.querySelectorAll('.mn-inline-mark[data-note-id], .mn-scope ins[data-note-id], .mn-scope del[data-note-id]').forEach(el => {
+      el.classList.toggle('mn-filtered-out', isFiltered && !matchedIds.has(el.dataset.noteId));
+    });
+  }
+
+  const searchDrawerEl = document.getElementById('mn-search-drawer');
+  const filterToggleBtn = document.getElementById('mn-filter-toggle');
+
+  function syncRailPanelGeometry() {
+    const rail = Array.from(document.querySelectorAll('.card-margin-rail')).find(el => el.offsetWidth > 0);
+    if (rail) {
+      const r = rail.getBoundingClientRect();
+      document.documentElement.style.setProperty('--mn-rail-left', Math.round(r.left) + 'px');
+    }
+  }
+
+  function setSearchDrawerOpen(open) {
+    document.body.classList.toggle('mn-filters-open', !!open);
+    if (filterToggleBtn) {
+      filterToggleBtn.classList.toggle('open', !!open);
+      filterToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      filterToggleBtn.textContent = open ? '筛选 ▴' : '筛选 ▾';
+    }
+    requestAnimationFrame(syncRailPanelGeometry);
+  }
+
+  if (filterToggleBtn) {
+    filterToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setSearchDrawerOpen(!document.body.classList.contains('mn-filters-open'));
+    });
+  }
+  if (window.ResizeObserver && searchDrawerEl) {
+    new ResizeObserver(() => syncRailPanelGeometry()).observe(searchDrawerEl);
+  }
+  window.addEventListener('resize', () => requestAnimationFrame(syncRailPanelGeometry));
+  document.querySelectorAll('[data-layout], #btn-show-source, #btn-margin-notes').forEach(b => {
+    b.addEventListener('click', () => setTimeout(syncRailPanelGeometry, 60));
+  });
+
+  function syncStatusPillsUI() {
+    if (!statusPillsWrap) return;
+    statusPillsWrap.querySelectorAll('.mn-status-pill').forEach(p => {
+      const on = (p.dataset.statusFilter || 'all') === activeStatusFilter;
+      p.classList.toggle('active', on);
+      p.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function matchesStatusFilter(inst) {
+    if (activeStatusFilter === 'all') return true;
+    const status = getNoteReview(inst).status;
+    if (activeStatusFilter === 'approved') return status === 'approved';
+    if (activeStatusFilter === 'revise') return status === 'revise';
+    if (activeStatusFilter === 'pending') return !status;
+    return true;
+  }
+
+  function addSubPill(bar, key, label, cnt, color, activeKey, onSelect) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mn-sub-pill' + (activeKey === key ? ' active' : '');
+    const dotHtml = color !== null && color !== undefined ? `<span class="mn-thread-dot" data-color="${color}"></span>` : '';
+    b.innerHTML = `${dotHtml}<span>${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
+    b.addEventListener('click', () => onSelect(key));
+    bar.appendChild(b);
+  }
+
+  function renderSearchResults() {
+    _renderSearchResultsCore();
+    syncBatchUI();
+  }
+
+  function _renderSearchResultsCore() {
+    saveUiView();
+    if (!searchListEl) return;
+    const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    const sortMode = activeSearchView === 'timeline' ? (timelineSortAsc ? 'time-asc' : 'time-desc') : 'doc-order';
+    const rKey = roundFilter ? roundFilter.value : 'all';
+    const matchesTimeWindow = (inst) => {
+      if (activeTimeWindow === 'worktree') return inst.commit === 'WORKTREE';
+      if (activeTimeWindow === 'latest-round') {
+        const k = inst.commit || inst.blockRound || inst.round || 'default';
+        return !!latestStageKey && k === latestStageKey;
+      }
+      if (activeTimeWindow === 'latest-day') return !!inst.epoch && (maxDocEpoch - inst.epoch) <= 86400;
+      return true;
+    };
+
+    if (searchClear) searchClear.classList.toggle('visible', !!q);
+
+    const baseFilter = (inst, ignoreThread) => {
+      if (!ignoreThread && activeThreadId && inst.thread !== activeThreadId) return false;
+      if (rKey !== 'all') {
+        const k = inst.commit || inst.blockRound || inst.round || 'default';
+        if (k !== rKey) return false;
+      }
+      if (!matchesTimeWindow(inst)) return false;
+      if (!matchesStatusFilter(inst)) return false;
+      if (q) {
+        const terms = q.split(/\s+/).filter(Boolean);
+        if (!terms.every(t => inst.searchText.indexOf(t) !== -1)) return false;
+      }
+      return true;
+    };
+
+    let filtered = ALL_INSTANCES.filter(inst => baseFilter(inst, false));
+    if (sortMode === 'time-desc') {
+      filtered.sort((a, b) => (b.epoch - a.epoch) || (a.docOrder - b.docOrder));
+    } else if (sortMode === 'time-asc') {
+      filtered.sort((a, b) => (a.epoch - b.epoch) || (a.docOrder - b.docOrder));
+    } else {
+      filtered.sort((a, b) => a.docOrder - b.docOrder);
+    }
+
+    const isFiltered = !!q || rKey !== 'all' || activeTimeWindow !== 'all' || activeStatusFilter !== 'all' || !!activeThreadId;
+    if (activeThreadBar) {
+      if (activeThreadId) {
+        const sample = ALL_INSTANCES.find(x => x.thread === activeThreadId);
+        const tColor = THREAD_COLORS.has(activeThreadId) ? THREAD_COLORS.get(activeThreadId) : 0;
+        if (activeThreadLabelEl) {
+          activeThreadLabelEl.innerHTML = `<span class="mn-thread-dot" data-color="${tColor}"></span>脉络：${escapeHtml(sample ? (sample.threadLabel || activeThreadId) : activeThreadId)}`;
+        }
+        activeThreadBar.classList.add('visible');
+      } else {
+        activeThreadBar.classList.remove('visible');
+      }
+    }
+    if (searchCountEl) {
+      searchCountEl.textContent = isFiltered ? `${filtered.length}/${ALL_INSTANCES.length} 条` : `${ALL_INSTANCES.length} 条`;
+      searchCountEl.classList.toggle('is-filtered', isFiltered);
+    }
+    if (searchResetBtn) searchResetBtn.style.display = isFiltered ? '' : 'none';
+
+    const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
+    if (searchDrawerEl) searchDrawerEl.classList.toggle('show-index-list', showIndexList);
+    searchListEl.innerHTML = '';
+
+    if (!filtered.length) {
+      searchListEl.innerHTML = '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
+      syncFilterToDocument(filtered, isFiltered);
+      updateThreadStepperUI();
+      return;
+    }
+
+    if (!showIndexList) {
+      const secCounts = new Map();
+      filtered.forEach(inst => secCounts.set(inst.section, (secCounts.get(inst.section) || 0) + 1));
+      const multiSec = secCounts.size > 1;
+      let lastSec = null;
+      const frag = document.createDocumentFragment();
+      filtered.forEach(inst => {
+        if (sortMode === 'doc-order' && multiSec && inst.section !== lastSec) {
+          lastSec = inst.section;
+          const sh = document.createElement('div');
+          sh.className = 'mn-rail-sec-head';
+          sh.dataset.secId = inst.section;
+          sh.innerHTML = `<span>${escapeHtml(inst.secTitle)}</span><span>${secCounts.get(inst.section)} 处</span>`;
+          frag.appendChild(sh);
+        }
+        const card = createNoteCard(inst);
+        if (pinnedNoteId && pinnedNoteId === inst.id) card.classList.add('is-active');
+        frag.appendChild(card);
+      });
+      searchListEl.appendChild(frag);
+      syncFilterToDocument(filtered, isFiltered);
+      updateThreadStepperUI();
+      return;
+    }
+
+    syncFilterToDocument(filtered, isFiltered);
+    updateThreadStepperUI();
+
+    if (activeSearchView === 'thread') {
+      const threadSource = ALL_INSTANCES.filter(inst => baseFilter(inst, true));
+      const groupMap = new Map();
+      const standalone = [];
+      threadSource.slice().sort((a, b) => a.docOrder - b.docOrder).forEach(inst => {
+        if (inst.thread && THREAD_COLORS.has(inst.thread)) {
+          let g = groupMap.get(inst.thread);
+          if (!g) {
+            g = { tid: inst.thread, label: inst.threadLabel || inst.thread, summary: inst.threadSummary || '', color: THREAD_COLORS.get(inst.thread), items: [] };
+            groupMap.set(inst.thread, g);
+          } else if (!g.summary && inst.threadSummary) {
+            g.summary = inst.threadSummary;
+          }
+          g.items.push(inst);
+        } else {
+          standalone.push(inst);
+        }
+      });
+      if (activeThreadId && groupMap.has(activeThreadId)) activeThreadChip = activeThreadId;
+      else if (activeThreadChip !== 'all' && activeThreadChip !== '__standalone__' && !groupMap.has(activeThreadChip)) activeThreadChip = 'all';
+      else if (activeThreadChip === '__standalone__' && !standalone.length) activeThreadChip = 'all';
+
+      const totalBuckets = groupMap.size + (standalone.length ? 1 : 0);
+      if (totalBuckets > 1) {
+        const pillsBar = document.createElement('div');
+        pillsBar.className = 'mn-sub-pills';
+        const onPick = (key) => {
+          activeThreadChip = key;
+          if (key === 'all' || key === '__standalone__') enterThreadAt('', 0, false);
+          else enterThreadAt(key, 0, true);
+        };
+        addSubPill(pillsBar, 'all', '全部', threadSource.length, null, activeThreadChip, onPick);
+        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick));
+        if (standalone.length) addSubPill(pillsBar, '__standalone__', '独立局部校准', standalone.length, null, activeThreadChip, onPick);
+        searchListEl.appendChild(pillsBar);
+      }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'mn-tg-wrap';
+      groupMap.forEach(g => {
+        if (activeThreadChip !== 'all' && activeThreadChip !== g.tid) return;
+        const isCur = activeThreadId === g.tid;
+        const grpEl = document.createElement('div');
+        grpEl.className = 'mn-tg-group' + (isCur ? ' is-active-thread' : '');
+        grpEl.dataset.color = String(g.color);
+        const head = document.createElement('div');
+        head.className = 'mn-tg-head';
+        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(g.label)}"><span class="mn-thread-dot" data-color="${g.color}"></span>${escapeHtml(g.label)}<span class="mn-tg-meta">（${g.items.length}处）</span></span>`;
+        const actionsWrap = document.createElement('span');
+        actionsWrap.className = 'mn-tg-actions';
+        const selectGrpBtn = document.createElement('button');
+        selectGrpBtn.type = 'button';
+        selectGrpBtn.className = 'mn-tg-select-btn';
+        selectGrpBtn.dataset.threadId = g.tid;
+        const grpNoteIds = g.items.map(x => String(x.id));
+        selectGrpBtn.dataset.noteIds = grpNoteIds.join(',');
+        const allGrpSel = grpNoteIds.length > 0 && grpNoteIds.every(id => selectedNoteIds.has(id));
+        if (allGrpSel) selectGrpBtn.classList.add('is-all-selected');
+        selectGrpBtn.textContent = allGrpSel ? '取消本脉络' : '全选本脉络';
+        selectGrpBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const allSelectedNow = grpNoteIds.every(id => selectedNoteIds.has(id));
+          grpNoteIds.forEach(id => { if (allSelectedNow) selectedNoteIds.delete(id); else selectedNoteIds.add(id); });
+          syncBatchUI();
+        });
+        const onlyBtn = document.createElement('button');
+        onlyBtn.type = 'button';
+        onlyBtn.className = 'mn-thread-only-btn' + (isCur ? ' active' : '');
+        onlyBtn.dataset.threadId = g.tid;
+        onlyBtn.textContent = isCur ? '✓ 正在浏览' : '开始顺读';
+        onlyBtn.addEventListener('click', () => {
+          if (activeThreadId === g.tid) { activeThreadChip = 'all'; enterThreadAt('', 0, false); }
+          else { activeThreadChip = g.tid; enterThreadAt(g.tid, 0, true); }
+        });
+        actionsWrap.appendChild(selectGrpBtn);
+        actionsWrap.appendChild(onlyBtn);
+        head.appendChild(actionsWrap);
+        grpEl.appendChild(head);
+        if (g.summary) {
+          const sumEl = document.createElement('div');
+          sumEl.className = 'mn-tg-summary';
+          sumEl.dataset.color = String(g.color);
+          sumEl.textContent = g.summary;
+          grpEl.appendChild(sumEl);
+        }
+        grpEl.appendChild(buildModuleActionBar(g.items, {
+          scopeType: 'thread', scopeLabel: g.label, acceptLabel: '✓ 接受本脉络', reviseLabel: '✎ 本脉络需修改',
+        }));
+        g.items.forEach((inst, idxInThread) => {
+          const card = createCompactIndexCard(inst);
+          card.addEventListener('click', (e) => {
+            if (batchMode || e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap')) return;
+            const members = getThreadMembers(g.tid);
+            const realIdx = members.findIndex(m => m.id === inst.id);
+            activeThreadChip = g.tid;
+            enterThreadAt(g.tid, realIdx >= 0 ? realIdx : idxInThread, false);
+          });
+          grpEl.appendChild(card);
+        });
+        wrap.appendChild(grpEl);
+      });
+      if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
+        const grpEl = document.createElement('div');
+        grpEl.className = 'mn-tg-group';
+        const head = document.createElement('div');
+        head.className = 'mn-tg-head';
+        head.innerHTML = `<span class="mn-tg-title">独立局部校准<span class="mn-tg-meta">（${standalone.length}处）</span></span>`;
+        const actionsWrap = document.createElement('span');
+        actionsWrap.className = 'mn-tg-actions';
+        const selectGrpBtn = document.createElement('button');
+        selectGrpBtn.type = 'button';
+        selectGrpBtn.className = 'mn-tg-select-btn';
+        selectGrpBtn.dataset.threadId = '__standalone__';
+        const standaloneIds = standalone.map(x => String(x.id));
+        selectGrpBtn.dataset.noteIds = standaloneIds.join(',');
+        const allSel = standaloneIds.length > 0 && standaloneIds.every(id => selectedNoteIds.has(id));
+        if (allSel) selectGrpBtn.classList.add('is-all-selected');
+        selectGrpBtn.textContent = allSel ? '取消本组' : '全选本组';
+        selectGrpBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const allNow = standaloneIds.every(id => selectedNoteIds.has(id));
+          standaloneIds.forEach(id => { if (allNow) selectedNoteIds.delete(id); else selectedNoteIds.add(id); });
+          syncBatchUI();
+        });
+        actionsWrap.appendChild(selectGrpBtn);
+        head.appendChild(actionsWrap);
+        grpEl.appendChild(head);
+        grpEl.appendChild(buildModuleActionBar(standalone, {
+          scopeType: 'standalone', scopeLabel: '独立局部校准', acceptLabel: '✓ 接受本组', reviseLabel: '✎ 本组需修改',
+        }));
+        standalone.forEach(inst => grpEl.appendChild(createCompactIndexCard(inst)));
+        wrap.appendChild(grpEl);
+      }
+      searchListEl.appendChild(wrap);
+      return;
+    }
+
+    if (activeSearchView === 'timeline') {
+      const stageMap = new Map();
+      filtered.forEach(inst => {
+        const key = inst.commit || inst.blockRound || 'default';
+        const isWt = key === 'WORKTREE';
+        const isHash = /^[0-9a-f]{7,40}$/i.test(key);
+        let st = stageMap.get(key);
+        if (!st) {
+          st = { key, isWt, hash: isHash ? key.slice(0, 7) : '', epoch: inst.epoch || 0, shortTs: inst.shortTs || '', rounds: new Set(), items: [] };
+          stageMap.set(key, st);
+        }
+        st.items.push(inst);
+        if (inst.round) st.rounds.add(inst.round);
+        if ((inst.epoch || 0) > st.epoch) { st.epoch = inst.epoch || 0; st.shortTs = inst.shortTs || st.shortTs; }
+      });
+      const stages = Array.from(stageMap.values()).sort((a, b) => {
+        if (a.isWt !== b.isWt) return a.isWt ? -1 : 1;
+        return sortMode === 'time-asc' ? (a.epoch - b.epoch) : (b.epoch - a.epoch);
+      });
+      const singleCommitMode = stages.length === 1 && !stages[0].isWt;
+      const nodes = [];
+      if (singleCommitMode) {
+        const rMap = new Map();
+        stages[0].items.forEach(inst => {
+          const rk = inst.round || '本轮修订';
+          let n = rMap.get(rk);
+          if (!n) { n = { key: rk, label: rk, epoch: inst.epoch || 0, shortTs: inst.shortTs || '', hash: '', items: [], subRounds: null }; rMap.set(rk, n); }
+          n.items.push(inst);
+          if ((inst.epoch || 0) > n.epoch) { n.epoch = inst.epoch || 0; n.shortTs = inst.shortTs || n.shortTs; }
+        });
+        nodes.push(...rMap.values());
+        if (timelineSortAsc) nodes.reverse();
+      } else {
+        stages.forEach(st => {
+          const rList = Array.from(st.rounds);
+          const mainRound = rList.length === 1 ? rList[0] : (rList.length > 1 ? `${rList[0]} 等${rList.length}轮` : '历史修订');
+          st.label = st.isWt ? '最新草稿（尚未归档）' : (st.shortTs ? `${st.shortTs} · ${mainRound}` : mainRound);
+          const rg = new Map();
+          st.items.forEach(inst => {
+            const rk = inst.round || '本轮修订';
+            if (!rg.has(rk)) rg.set(rk, []);
+            rg.get(rk).push(inst);
+          });
+          st.subRounds = rg;
+          nodes.push(st);
+        });
+      }
+
+      const validKeys = new Set(['all', ...nodes.map(n => n.key)]);
+      if (!validKeys.has(activeTimelineKey)) activeTimelineKey = 'all';
+      if (nodes.length >= 2) {
+        const pillsBar = document.createElement('div');
+        pillsBar.className = 'mn-sub-pills';
+        const onPick = (k) => { activeTimelineKey = k; renderSearchResults(); };
+        addSubPill(pillsBar, 'all', '全部', filtered.length, null, activeTimelineKey, onPick);
+        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, n.items.length, null, activeTimelineKey, onPick));
+        const sortToggle = document.createElement('button');
+        sortToggle.type = 'button';
+        sortToggle.className = 'mn-tl-sort-btn';
+        sortToggle.textContent = timelineSortAsc ? '最早在前 ⇅' : '最新在前 ⇅';
+        sortToggle.setAttribute('data-tip', '切换时间轴的正序与倒序');
+        sortToggle.addEventListener('click', () => { timelineSortAsc = !timelineSortAsc; renderSearchResults(); });
+        pillsBar.appendChild(sortToggle);
+        searchListEl.appendChild(pillsBar);
+      }
+      const wrap = document.createElement('div');
+      wrap.className = 'mn-tl-wrap';
+      nodes.forEach(n => {
+        if (activeTimelineKey !== 'all' && activeTimelineKey !== n.key) return;
+        const stageEl = document.createElement('div');
+        stageEl.className = 'mn-tl-stage';
+        const dot = document.createElement('span');
+        dot.className = 'mn-tl-dot';
+        stageEl.appendChild(dot);
+        const metaParts = [`${n.items.length} 处`];
+        if (singleCommitMode && n.shortTs) metaParts.push(n.shortTs);
+        if (!singleCommitMode && n.hash) metaParts.push(`#${n.hash}`);
+        const headBtn = document.createElement('button');
+        headBtn.type = 'button';
+        headBtn.className = 'mn-tl-stage-head';
+        headBtn.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
+        headBtn.addEventListener('click', () => {
+          if (nodes.length >= 2) { activeTimelineKey = activeTimelineKey === n.key ? 'all' : n.key; renderSearchResults(); }
+        });
+        stageEl.appendChild(headBtn);
+        stageEl.appendChild(buildModuleActionBar(n.items, {
+          scopeType: 'timeline',
+          scopeLabel: n.label,
+          acceptLabel: singleCommitMode ? '✓ 接受本轮' : '✓ 接受本批',
+          reviseLabel: singleCommitMode ? '✎ 本轮需修改' : '✎ 本批需修改',
+        }));
+        if (n.subRounds && n.subRounds.size > 1) {
+          n.subRounds.forEach((items, rName) => {
+            const grp = document.createElement('div');
+            grp.className = 'mn-tl-group';
+            const lbl = document.createElement('div');
+            lbl.className = 'mn-tl-group-label';
+            lbl.textContent = `${rName}（${items.length}）`;
+            grp.appendChild(lbl);
+            items.forEach(inst => grp.appendChild(createCompactIndexCard(inst)));
+            stageEl.appendChild(grp);
+          });
+        } else {
+          n.items.forEach(inst => stageEl.appendChild(createCompactIndexCard(inst)));
+        }
+        wrap.appendChild(stageEl);
+      });
+      searchListEl.appendChild(wrap);
+    }
+  }
+
+  // P0-3 FIX: Margin-note search dropdown uses ALL_INSTANCES (previously threw ReferenceError: noteInstances)
+  const mnSearchDropdown = document.getElementById('mn-search-dropdown');
+  const closeMnSearchDropdown = () => {
+    if (mnSearchDropdown) mnSearchDropdown.classList.remove('is-open');
+    if (searchInput) searchInput.setAttribute('aria-expanded', 'false');
+  };
+  const renderMnSearchDropdown = () => {
+    if (!mnSearchDropdown || !searchInput) return;
+    const rawQ = searchInput.value.trim();
+    const q = rawQ.toLowerCase();
+    if (!q) {
+      mnSearchDropdown.innerHTML = '';
+      closeMnSearchDropdown();
+      return;
+    }
+    const matched = ALL_INSTANCES.filter(inst => {
+      const hay = `${inst.title} ${inst.action} ${inst.reason} ${inst.round} ${inst.secTitle} ${inst.provenance || ''}`.toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if (!matched.length) {
+      mnSearchDropdown.innerHTML = `<div class="search-dd-empty">未在旁注中找到 “${escapeHtml(rawQ)}”</div>`;
+      mnSearchDropdown.classList.add('is-open');
+      searchInput.setAttribute('aria-expanded', 'true');
+      return;
+    }
+    const hlText = (str) => {
+      const s = String(str || '');
+      const pos = s.toLowerCase().indexOf(q);
+      if (pos < 0) return escapeHtml(s);
+      return escapeHtml(s.slice(0, pos))
+        + `<mark class="search-kw-hl">${escapeHtml(s.slice(pos, pos + q.length))}</mark>`
+        + escapeHtml(s.slice(pos + q.length));
+    };
+    const capped = matched.slice(0, 100);
+    const capNote = matched.length > capped.length ? `（显示前 ${capped.length} 条）` : '';
+    const head = `<div class="search-dd-head"><span>旁注共匹配 ${matched.length} 条${capNote}</span><span>Esc 关闭</span></div>`;
+    const itemsHtml = capped.map(inst => `
+      <button type="button" role="option" class="search-dd-item" data-note-id="${escapeHtml(inst.id)}" data-color="${inst.colorIdx}">
+        <div class="search-dd-meta">
+          <span class="search-dd-badge" style="background:var(--mn-c, #2563eb);color:#fff;">${inst.num}</span>
+          <span class="search-dd-sec">${escapeHtml(inst.secTitle)}</span>
+        </div>
+        <div class="search-dd-title">${hlText(inst.title)}</div>
+        <div class="search-dd-snip">${hlText(inst.reason || inst.action)}</div>
+      </button>
+    `).join('');
+    mnSearchDropdown.innerHTML = head + itemsHtml;
+    mnSearchDropdown.classList.add('is-open');
+    searchInput.setAttribute('aria-expanded', 'true');
+    mnSearchDropdown.querySelectorAll('.search-dd-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const inst = INSTANCE_BY_ID.get(String(btn.dataset.noteId));
+        if (inst) jumpToNoteInstance(inst);
+        closeMnSearchDropdown();
+      });
+    });
+  };
+  if (searchInput) {
+    const onMnInput = debounce(() => {
+      renderSearchResults();
+      renderMnSearchDropdown();
+    }, 120);
+    searchInput.addEventListener('input', onMnInput);
+    searchInput.addEventListener('focus', () => {
+      if (searchInput.value.trim()) renderMnSearchDropdown();
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' && mnSearchDropdown && mnSearchDropdown.classList.contains('is-open')) {
+        e.preventDefault();
+        const first = mnSearchDropdown.querySelector('.search-dd-item');
+        if (first) first.focus();
+      } else if (e.key === 'Escape' && mnSearchDropdown && mnSearchDropdown.classList.contains('is-open')) {
+        e.stopPropagation();
+        closeMnSearchDropdown();
+      }
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.tb-mn-search')) closeMnSearchDropdown();
+  });
+  if (searchClear) {
+    searchClear.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      closeMnSearchDropdown();
+      renderSearchResults();
+      if (searchInput) searchInput.focus();
+    });
+  }
+  if (roundFilter) roundFilter.addEventListener('change', renderSearchResults);
+  if (timePillsWrap) {
+    timePillsWrap.addEventListener('click', (e) => {
+      const pill = e.target.closest('.mn-time-pill');
+      if (!pill) return;
+      activeTimeWindow = pill.dataset.window || 'all';
+      timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p === pill));
+      renderSearchResults();
+    });
+  }
+  if (statusPillsWrap) {
+    statusPillsWrap.addEventListener('click', (e) => {
+      const pill = e.target.closest('.mn-status-pill');
+      if (!pill) return;
+      activeStatusFilter = pill.dataset.statusFilter || 'all';
+      syncStatusPillsUI();
+      renderSearchResults();
+    });
+  }
+
+  const MN_VIEW_LABELS = { list: '按章节', thread: '按脉络', timeline: '按时间' };
+  const mnViewDropdownWrap = document.getElementById('tb-mn-view-wrap');
+  const mnViewToggleBtn = document.getElementById('btn-mn-view-toggle');
+  function setMnViewMenuOpen(open, restoreFocus) {
+    if (!mnViewDropdownWrap || !mnViewToggleBtn) return;
+    mnViewDropdownWrap.classList.toggle('is-open', !!open);
+    mnViewToggleBtn.classList.toggle('active', !!open);
+    mnViewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '按章节') + (open ? ' ▴' : ' ▾');
+    if (!open && restoreFocus) mnViewToggleBtn.focus();
+  }
+  function syncMnViewToggleUI() {
+    if (viewToggleWrap) {
+      viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => {
+        const isCur = (b.dataset.view || 'list') === activeSearchView;
+        b.classList.toggle('active', isCur);
+        b.setAttribute('aria-checked', isCur ? 'true' : 'false');
+      });
+    }
+    setMnViewMenuOpen(false, false);
+  }
+  if (mnViewToggleBtn) {
+    mnViewToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMnViewMenuOpen(!(mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open')), false);
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open') && !e.target.closest('#tb-mn-view-wrap')) {
+      setMnViewMenuOpen(false, false);
+    }
+  });
+  if (viewToggleWrap) {
+    viewToggleWrap.addEventListener('click', (e) => {
+      const btn = e.target.closest('.mn-view-btn');
+      if (!btn) return;
+      activeSearchView = btn.dataset.view || 'list';
+      syncMnViewToggleUI();
+      renderSearchResults();
+    });
+  }
+  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; renderSearchResults(); });
+  if (searchResetBtn) {
+    searchResetBtn.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      if (roundFilter) roundFilter.value = 'all';
+      activeTimeWindow = 'all';
+      activeStatusFilter = 'all';
+      activeThreadId = '';
+      if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
+      syncStatusPillsUI();
+      renderSearchResults();
+    });
+  }
+
+  if (stepperPrevBtn) stepperPrevBtn.addEventListener('click', () => { if (activeThreadId && activeThreadStepIdx > 0) enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true); });
+  if (stepperNextBtn) {
+    stepperNextBtn.addEventListener('click', () => {
+      if (!activeThreadId) return;
+      const members = getThreadMembers(activeThreadId);
+      if (activeThreadStepIdx < members.length - 1) enterThreadAt(activeThreadId, activeThreadStepIdx + 1, true);
+    });
+  }
+  if (stepperNextThreadBtn) {
+    stepperNextThreadBtn.addEventListener('click', () => {
+      if (!activeThreadId || THREAD_ORDER.length < 2) return;
+      const curPos = THREAD_ORDER.indexOf(activeThreadId);
+      enterThreadAt(THREAD_ORDER[(curPos + 1) % THREAD_ORDER.length], 0, true);
+    });
+  }
+  if (stepperSummaryBtn && stepperSummaryPop) stepperSummaryBtn.addEventListener('click', () => stepperSummaryPop.classList.toggle('visible'));
+  if (stepperInfoEl) {
+    stepperInfoEl.addEventListener('click', () => {
+      activeSearchView = 'thread';
+      syncMnViewToggleUI();
+      renderSearchResults();
+    });
+  }
+  if (stepperExitBtn) {
+    stepperExitBtn.addEventListener('click', () => {
+      activeSearchView = 'list';
+      syncMnViewToggleUI();
+      enterThreadAt('', 0, false);
+    });
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (!activeThreadId) return;
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === '[' && activeThreadStepIdx > 0) {
+      e.preventDefault();
+      enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true);
+    } else if (e.key === ']') {
+      const members = getThreadMembers(activeThreadId);
+      if (activeThreadStepIdx < members.length - 1) {
+        e.preventDefault();
+        enterThreadAt(activeThreadId, activeThreadStepIdx + 1, true);
+      }
+    }
+  });
+
+  // Narrow-screen popover
+  const floatPop = document.createElement('div');
+  floatPop.className = 'mn-float-pop';
+  document.body.appendChild(floatPop);
+
+  function closeFloatPop() {
+    floatPop.classList.remove('is-open');
+    floatPop.innerHTML = '';
+  }
+
+  function openFloatPopFor(noteId, triggerEl) {
+    const inst = INSTANCE_BY_ID.get(String(noteId));
+    if (!inst) return;
+    floatPop.innerHTML = '';
+    const closeBar = document.createElement('div');
+    closeBar.style.cssText = 'display:flex;justify-content:flex-end;margin-bottom:4px;';
+    closeBar.innerHTML = '<button type="button" style="border:none;background:none;color:var(--muted,#64748b);cursor:pointer;font-size:13px;">✕ 关闭</button>';
+    closeBar.querySelector('button').addEventListener('click', closeFloatPop);
+    floatPop.appendChild(closeBar);
+    floatPop.appendChild(createNoteCard(inst));
+    floatPop.classList.add('is-open');
+    const rect = triggerEl.getBoundingClientRect();
+    floatPop.style.top = Math.min(window.innerHeight - 280, Math.max(76, rect.bottom + 8)) + 'px';
+    floatPop.style.left = Math.max(8, Math.min(window.innerWidth - 380, rect.left - 40)) + 'px';
+  }
+
+  document.addEventListener('click', (e) => {
+    const pin = e.target.closest('.mn-pin');
+    if (pin) {
+      e.preventDefault();
+      e.stopPropagation();
+      const noteId = pin.dataset.noteId;
+      const railShown = railVisible && window.innerWidth > 980;
+      if (railShown) { pinNote(noteId, false, pin); scrollRightCardIntoView(noteId); }
+      else { openFloatPopFor(noteId, pin); }
+      return;
+    }
+    const blockTarget = !e.target.closest('a, button, input, textarea, select, summary, .mn-pin, .mn-inline-mark, .mn-card, .mn-search-item')
+      ? e.target.closest('.mp-math-ins[data-note-id], .mp-math-del[data-note-id], .mn-scope[data-note-id]')
+      : null;
+    if (blockTarget) {
+      const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+      if (!sel) {
+        const noteId = blockTarget.dataset.noteId || (blockTarget.dataset.noteIds ? blockTarget.dataset.noteIds.split(',')[0] : '');
+        if (noteId) {
+          const railShown = railVisible && window.innerWidth > 980;
+          if (railShown) { pinNote(noteId, false, blockTarget); scrollRightCardIntoView(noteId); }
+          else { openFloatPopFor(noteId, blockTarget); }
+          return;
+        }
+      }
+    }
+    if (document.body.classList.contains('mn-filters-open') && !e.target.closest('.tb-filter-wrap')) setSearchDrawerOpen(false);
+    if (floatPop.classList.contains('is-open') && !e.target.closest('.mn-float-pop')) closeFloatPop();
+    if (pinnedNoteId && !e.target.closest('.mn-card, .mn-search-item, .mn-pin, .mn-inline-mark, .mn-scope, .mp-math-ins, .mp-math-del, .mn-search-drawer, #btn-ai-handoff, #ai-handoff-backdrop, #ai-ready-banner')) {
+      pinnedNoteId = null;
+      clearHighlight();
+    }
+  });
+
+  // Restore saved state & initial render (P0-3 FIX: use ALL_INSTANCES, not undefined noteInstances)
+  if (!_hasSavedSearchView) {
+    activeSearchView = THREAD_ORDER.length > 0 ? 'thread' : 'list';
+  }
+  syncMnViewToggleUI();
+  syncStatusPillsUI();
+  if (roundFilter && _savedUiView.roundFilter) {
+    const hasOpt = Array.from(roundFilter.options).some(o => o.value === _savedUiView.roundFilter);
+    if (hasOpt) roundFilter.value = _savedUiView.roundFilter;
+  }
+  if (['unified', 'split', 'stack'].includes(_savedUiView.layout) && typeof applyLayout === 'function') {
+    applyLayout(_savedUiView.layout);
+  }
+  document.querySelectorAll('[data-layout]').forEach(el => {
+    el.addEventListener('click', () => setTimeout(saveUiView, 0));
+  });
+  renderSearchResults();
+  requestAnimationFrame(syncRailPanelGeometry);
+  const _restoreRailPos = () => {
+    if (searchListEl && typeof _savedUiView.railScrollTop === 'number' && _savedUiView.railScrollTop > 0) {
+      searchListEl.scrollTop = _savedUiView.railScrollTop;
+    }
+  };
+  requestAnimationFrame(() => {
+    _restoreRailPos();
+    if (_savedUiView.pinnedNoteId && ALL_INSTANCES.some(x => x.id === _savedUiView.pinnedNoteId)) {
+      pinNote(_savedUiView.pinnedNoteId, false, null);
+    }
+    setTimeout(() => {
+      _restoreRailPos();
+      _uiViewInitialized = true;
+    }, 180);
+  });
+  if (searchListEl) {
+    let _railScrollTimer = null;
+    searchListEl.addEventListener('scroll', () => {
+      if (!_uiViewInitialized) return;
+      clearTimeout(_railScrollTimer);
+      _railScrollTimer = setTimeout(saveUiView, 120);
+    }, { passive: true });
+  }
+  window.addEventListener('pagehide', saveUiView);
+
+  if (reviewState && reviewState.sections) {
+    document.querySelectorAll('.viewed-cb').forEach(cb => {
+      const sid = cb.dataset.id;
+      if (sid && Object.prototype.hasOwnProperty.call(reviewState.sections, sid)) {
+        cb.checked = !!reviewState.sections[sid];
+      }
+    });
+    if (typeof window.__AI_DOC_DIFF_UPDATE_PROG__ === 'function') {
+      window.__AI_DOC_DIFF_UPDATE_PROG__();
+    }
+  }
+  // O(N) startup wash (skip redundant per-item syncModuleBarsUI)
+  ALL_INSTANCES.forEach(inst => applyReviewVisualsFor(inst, { skipModuleSync: true }));
+  syncModuleBarsUI();
+
+  window.__AI_DOC_DIFF_GET_REVIEW_STATS__ = function () {
+    let total = 0, approved = 0, revise = 0;
+    ALL_INSTANCES.forEach(inst => {
+      total += 1;
+      const r = getNoteReview(inst);
+      if (r.status === 'approved') approved += 1;
+      else if (r.status === 'revise') revise += 1;
+    });
+    return { total, approved, revise, pending: Math.max(0, total - approved - revise), downloadCopy: lastSaveWasDownloadCopy };
+  };
+  window.__AI_DOC_DIFF_HAS_UNSAVED__ = function () { return !!hasUnsavedReview; };
+  window.__AI_DOC_DIFF_SAVE_NOW__ = function () { return saveReviewHtml(); };
+  if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') window.__AI_DOC_DIFF_SYNC_HANDOFF__();
+  updateSaveBtnUI();
+
+  const saveReviewBtn = document.getElementById('btn-save-review');
+  if (saveReviewBtn) saveReviewBtn.addEventListener('click', () => { saveReviewHtml(); });
+
+  applyRailVisibility();
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+    window.MathJax.startup.promise.then(() => setTimeout(syncToolbarOffset, 180));
+  }
+  window.addEventListener('load', () => setTimeout(syncToolbarOffset, 250));

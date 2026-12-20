@@ -29,6 +29,16 @@
   var COPY = {
     zh: {
       page_title: "AI Doc Diff：让 AI 改过的每一处文字都清晰可核",
+      meta_desc: "免费开源、无需懂代码：把修改前后的 Word、纯文本、网页或 PDF 变成一个双击就能打开的审校网页，左看正文改动、右看修改理由，意见自动写回同一份网页。",
+      skip_link: "跳至主要内容",
+      iframe_title: "AI Doc Diff 交互审校演示",
+      aria_home: "AI Doc Diff 首页",
+      aria_nav: "主导航",
+      aria_lang: "语言切换",
+      aria_stage: "在线交互审校演示",
+      aria_stage_tabs: "演示场景",
+      aria_scenario_tabs: "日常使用场景",
+      copy_failed: "复制失败，请手动复制",
       nav_stage: "在线体验",
       nav_howto: "怎么用",
       nav_features: "审校体验",
@@ -111,6 +121,16 @@
     },
     en: {
       page_title: "AI Doc Diff: Verify Every AI Edit in One Web Page",
+      meta_desc: "Free and open-source, no coding required: turn before-and-after Word docs, plain text, web pages, or PDFs into one double-click review web page with side-by-side rationale and self-saving feedback.",
+      skip_link: "Skip to main content",
+      iframe_title: "AI Doc Diff interactive review demo",
+      aria_home: "AI Doc Diff home",
+      aria_nav: "Primary navigation",
+      aria_lang: "Language",
+      aria_stage: "Live interactive review demo",
+      aria_stage_tabs: "Demo scenarios",
+      aria_scenario_tabs: "Usage scenarios",
+      copy_failed: "Copy failed, please copy manually",
       nav_stage: "Live Demo",
       nav_howto: "How to Use",
       nav_features: "Experience",
@@ -211,11 +231,16 @@
     if (caption && COPY[currentLang] && COPY[currentLang][item.capKey]) {
       caption.textContent = COPY[currentLang][item.capKey];
     }
+    var stagePanel = document.getElementById("stage-panel");
     var tabs = document.querySelectorAll(".stage-tab");
     for (var i = 0; i < tabs.length; i++) {
       var active = i === idx;
       tabs[i].classList.toggle("is-active", active);
       tabs[i].setAttribute("aria-selected", active ? "true" : "false");
+      tabs[i].setAttribute("tabindex", active ? "0" : "-1");
+    }
+    if (stagePanel && tabs[idx]) {
+      stagePanel.setAttribute("aria-labelledby", tabs[idx].id);
     }
   }
 
@@ -225,6 +250,23 @@
     var dict = COPY[lang];
     document.documentElement.lang = lang === "zh" ? "zh-Hans" : "en";
     document.title = dict.page_title;
+
+    var metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc && dict.meta_desc) metaDesc.setAttribute("content", dict.meta_desc);
+    var frame = document.getElementById("live-demo-frame");
+    if (frame && dict.iframe_title) frame.setAttribute("title", dict.iframe_title);
+    var brand = document.querySelector(".brand-group");
+    if (brand && dict.aria_home) brand.setAttribute("aria-label", dict.aria_home);
+    var nav = document.querySelector(".site-nav");
+    if (nav && dict.aria_nav) nav.setAttribute("aria-label", dict.aria_nav);
+    var langGrp = document.querySelector(".lang-switch");
+    if (langGrp && dict.aria_lang) langGrp.setAttribute("aria-label", dict.aria_lang);
+    var stageShell = document.querySelector(".stage-shell");
+    if (stageShell && dict.aria_stage) stageShell.setAttribute("aria-label", dict.aria_stage);
+    var stageTabs = document.querySelector(".stage-tabs");
+    if (stageTabs && dict.aria_stage_tabs) stageTabs.setAttribute("aria-label", dict.aria_stage_tabs);
+    var scTabs = document.querySelector(".scenario-tabs");
+    if (scTabs && dict.aria_scenario_tabs) scTabs.setAttribute("aria-label", dict.aria_scenario_tabs);
 
     var nodes = document.querySelectorAll("[data-i18n]");
     for (var i = 0; i < nodes.length; i++) {
@@ -268,6 +310,25 @@
     window.addEventListener("scroll", sync, { passive: true });
   }
 
+  function wireTablistKeyboard(tabs, onSelect) {
+    for (var i = 0; i < tabs.length; i++) {
+      (function (tab, idx) {
+        tab.addEventListener("keydown", function (e) {
+          var nextIdx = -1;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx >= 0) {
+            e.preventDefault();
+            onSelect(nextIdx);
+            tabs[nextIdx].focus();
+          }
+        });
+      })(tabs[i], i);
+    }
+  }
+
   function initStageTabs() {
     var tabs = document.querySelectorAll(".stage-tab");
     for (var i = 0; i < tabs.length; i++) {
@@ -276,23 +337,33 @@
         applyDemo(idx);
       });
     }
+    wireTablistKeyboard(tabs, applyDemo);
+  }
+
+  function applyScenario(idx) {
+    var tabs = document.querySelectorAll(".scenario-tab");
+    var out = document.getElementById("scenario-prompt-text");
+    var panel = document.getElementById("scenario-panel");
+    currentScenario = idx;
+    for (var j = 0; j < tabs.length; j++) {
+      var active = j === idx;
+      tabs[j].classList.toggle("is-active", active);
+      tabs[j].setAttribute("aria-selected", active ? "true" : "false");
+      tabs[j].setAttribute("tabindex", active ? "0" : "-1");
+    }
+    if (panel && tabs[idx]) panel.setAttribute("aria-labelledby", tabs[idx].id);
+    if (out) out.textContent = SCENARIOS[currentLang][idx] || SCENARIOS[currentLang][0];
   }
 
   function initScenarioTabs() {
     var tabs = document.querySelectorAll(".scenario-tab");
-    var out = document.getElementById("scenario-prompt-text");
     for (var i = 0; i < tabs.length; i++) {
       tabs[i].addEventListener("click", function () {
         var idx = parseInt(this.getAttribute("data-scenario"), 10) || 0;
-        currentScenario = idx;
-        for (var j = 0; j < tabs.length; j++) {
-          var active = j === idx;
-          tabs[j].classList.toggle("is-active", active);
-          tabs[j].setAttribute("aria-selected", active ? "true" : "false");
-        }
-        if (out) out.textContent = SCENARIOS[currentLang][idx] || SCENARIOS[currentLang][0];
+        applyScenario(idx);
       });
     }
+    wireTablistKeyboard(tabs, applyScenario);
   }
 
   function initLang() {
@@ -313,9 +384,16 @@
     }
   }
 
+  function announceLive(msg) {
+    var live = document.getElementById("a11y-live");
+    if (!live) return;
+    live.textContent = "";
+    setTimeout(function () { live.textContent = msg; }, 10);
+  }
+
   function copyText(text, onDone) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(onDone, function () {
+      navigator.clipboard.writeText(text).then(function () { onDone(true); }, function () {
         fallbackCopy(text, onDone);
       });
     } else {
@@ -331,11 +409,12 @@
     ta.style.opacity = "0";
     document.body.appendChild(ta);
     ta.select();
+    var ok = false;
     try {
-      document.execCommand("copy");
-      onDone();
+      ok = !!document.execCommand("copy");
     } catch (_) {}
     document.body.removeChild(ta);
+    onDone(ok);
   }
 
   function initCopyButtons() {
@@ -346,10 +425,14 @@
         var target = document.getElementById(btn.getAttribute("data-copy-target"));
         if (!target) return;
         var key = btn.getAttribute("data-i18n") || "btn_copy";
-        copyText(target.textContent, function () {
-          btn.textContent = COPY[currentLang].copied;
-          setTimeout(function () {
+        copyText(target.textContent, function (ok) {
+          var label = ok ? COPY[currentLang].copied : COPY[currentLang].copy_failed;
+          btn.textContent = label;
+          announceLive(label);
+          if (btn._copyTimer) clearTimeout(btn._copyTimer);
+          btn._copyTimer = setTimeout(function () {
             btn.textContent = COPY[currentLang][key] || COPY[currentLang].btn_copy;
+            btn._copyTimer = null;
           }, 1600);
         });
       });

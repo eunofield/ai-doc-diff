@@ -1,8 +1,8 @@
 # AI Doc Diff：面向 AI 协作长文审校的单文件 HTML Diff 面板
 
-一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）与纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
+一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）、纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）与可选 PDF（`.pdf`）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
 
-- **当前版本**：`v1.0.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
+- **当前版本**：`v1.1.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
 - **项目主页**：[diff.eunofield.com](https://diff.eunofield.com)
 - **在线交互 Demo**：
   - 综合长文改稿（Markdown，含 `jumpToNotes` 多目标拆分与已接受浅灰继承态）：[diff.eunofield.com/demo.html](https://diff.eunofield.com/demo.html)
@@ -99,7 +99,7 @@ python3 generate_diff.py \
   --rules examples/sample_rules.json \
   --strict \
   --title "示例审校｜城市公共图书馆与数字阅读" \
-  -o examples/demo_review.html
+  -o review.html
 ```
 
 ### 3. 读取已同步 HTML 的审阅意见并进入下一轮
@@ -154,7 +154,12 @@ python3 generate_diff.py \
     "anchors": ["算法推送与碎片化界面"],
     "action": "将原第一节第二段整体移至第二节末尾",
     "provenance": "已移入「二、安静空间与公共信任」末尾",
-    "jumpToNote": "demo-s2-move-in",
+    "jumpToNotes": [
+      {
+        "noteId": "demo-s2-move-in",
+        "label": "核实移入：二、安静空间与公共信任 ↗"
+      }
+    ],
     "reason": "该段核心在说明注意力分散，放在探讨安静空间与共同在场的第二节中衔接更紧。",
     "thread": "thread-structure",
     "threadLabel": "结构顺排与增删清理",
@@ -167,10 +172,12 @@ python3 generate_diff.py \
 
 - `VERSION` / `CHANGELOG.md`：语义化版本号单一来源与历史变更日志
 - `SKILL.md`：面向 AI Agent 的一键配置、工作流、版本升级与 `--notes` / `--rules` / `--read-review` / `--prev-review` 完整协议
-- `generate_diff.py`：核心 CLI 生成脚本（支持多格式对照、Git 区间、`--list-sections`、`--strict` 质检、`--read-review`、`--prev-review`、`--reload-tab`、`--version`、`--check-update` 与 `--upgrade`）
-- `template.html`：单文件前端模板（连续手稿三视图、6 色荧光旁注、单行顶栏筛选、已接受浅灰印记、绑定后自动静默写回、双向跳转与静默更新提醒）
-- `scripts/bump_version.py`：阶段性发版时的版本号一键同步脚本
-- `docs/`：静态项目主页、静态版本清单（`version.json`）与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）
-- `examples/`：完整脱敏示例（含主示例 `sample_*.md`/`.json`/`demo_review.html`，以及 `business/` Word 方案与 `academic/` LaTeX 论文示例源码）
-- `tests/`：`smoke_test.py` 与 `test_formats.py` 标准库回归测试集
+- `ai_doc_diff/`：模块化核心 Python 包（零第三方依赖；含 `version.py`、`updates.py`、`audit.py`、`review_state.py`、`git_ops.py`、`figures.py`、`render_md.py`、`render_tex.py`、`parsers.py`、`diff_engine.py`、`cli.py`）
+- `generate_diff.py`：向后兼容的薄 CLI 入口封装，重导出 `ai_doc_diff` 符号
+- `frontend/`：模块化前端源码（`base.html`、`css/01-tokens.css`..`05-modals-print.css`、`js/01-bootstrap.js`..`10-ai-handoff.js`）
+- `template.html`：由 `scripts/build_template.py` 构建的单文件前端模板（连续手稿三视图、6 色荧光旁注、单行顶栏一体化筛选与审阅状态过滤、已接受浅灰印记、绑定后自动静默写回、双向跳转、按需加载 MathJax 与静默更新提醒）
+- `scripts/`：构建与发版辅助脚本（`build_template.py`、`build_demos.py`、`bump_version.py`）
+- `docs/`：静态项目主页、静态版本清单（`version.json`）、安全响应头（`_headers`）与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）
+- `examples/`：完整脱敏示例（含主示例 `sample_*.md`/`.json`，以及 `business/` Word 方案与 `academic/` LaTeX 论文示例源码）
+- `tests/`：`smoke_test.py`、`test_formats.py` 标准库回归测试集与零依赖无头浏览器 E2E 测试 `test_browser_e2e.mjs`
 - `LICENSE`：MIT 开源协议
