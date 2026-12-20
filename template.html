@@ -3192,6 +3192,83 @@ body.margin-notes-off .tb-rail-tabs {
   background: var(--surface);
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
 }
+.tb-layout-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tb-layout-trigger {
+  min-width: 82px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.tb-layout-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 965;
+  min-width: 248px;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+[data-theme="dark"] .tb-layout-menu {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.tb-layout-wrap.is-open .tb-layout-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tb-layout-opt {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tb-layout-opt:hover {
+  background: var(--surface-2);
+}
+.tb-layout-opt.active {
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.35);
+}
+.tb-layout-opt-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tb-layout-opt.active .tb-layout-opt-name::after {
+  content: '✓';
+  color: var(--accent);
+  font-weight: 700;
+}
+.tb-layout-opt-desc {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.tb-layout-menu.tb-menu-right {
+  left: auto;
+  right: 0;
+}
 @media (min-width: 1660px) {
   .toolbar {
     flex-wrap: nowrap;
@@ -4246,10 +4323,22 @@ window.MathJax = {
       <div class="tb-group">
         <button class="btn-standalone" id="btn-sidebar" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
-        <div class="btn-group" role="group" aria-label="对照布局">
-          <button class="btn active" data-layout="unified" data-tip="在同一段里直接标出改动：红线划掉的是删掉的，彩色底色是新加的">行内标改</button>
-          <button class="btn" data-layout="split" data-tip="左右分栏：左栏修改前、右栏修改后，适合逐句并排核对">左右分栏</button>
-          <button class="btn" data-layout="stack" data-tip="上下对照：上方修改前、下方修改后，保留全宽段落阅读">上下对照</button>
+        <div class="tb-layout-wrap" id="tb-layout-wrap">
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换对照显示方式：行内标改、左右分栏或上下对照">行内标改 ▾</button>
+          <div class="tb-layout-menu" id="tb-layout-menu" role="menu" aria-label="对照布局">
+            <button type="button" class="tb-layout-opt active" role="menuitemradio" aria-checked="true" data-layout="unified">
+              <span class="tb-layout-opt-name">行内标改</span>
+              <span class="tb-layout-opt-desc">同一段里用红删线和彩色底色直接标出改动</span>
+            </button>
+            <button type="button" class="tb-layout-opt" role="menuitemradio" aria-checked="false" data-layout="split">
+              <span class="tb-layout-opt-name">左右分栏</span>
+              <span class="tb-layout-opt-desc">左边修改前、右边修改后，适合逐句并排核对</span>
+            </button>
+            <button type="button" class="tb-layout-opt" role="menuitemradio" aria-checked="false" data-layout="stack">
+              <span class="tb-layout-opt-name">上下对照</span>
+              <span class="tb-layout-opt-desc">上方修改前、下方修改后，保留整行宽幅阅读</span>
+            </button>
+          </div>
         </div>
         <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">展开未改段</button>
         <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
@@ -4305,10 +4394,22 @@ window.MathJax = {
             </div>
           </div>
         </div>
-        <div class="mn-view-toggle" id="mn-view-toggle" role="group" aria-label="旁注组织方式">
-          <button type="button" class="mn-view-btn active" data-view="list" data-tip="按文章章节先后浏览全部旁注卡片">文章顺序</button>
-          <button type="button" class="mn-view-btn" data-view="thread" data-tip="把围绕同一主题的多处修改归为一组，方便顺着一条主线集中看完">修改脉络</button>
-          <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按修改轮次与时间先后回看每次改动">修改时间</button>
+        <div class="tb-layout-wrap" id="tb-mn-view-wrap">
+          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的组织方式：文章顺序、修改脉络或修改时间">文章顺序 ▾</button>
+          <div class="tb-layout-menu tb-menu-right" id="mn-view-toggle" role="menu" aria-label="旁注组织方式">
+            <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
+              <span class="tb-layout-opt-name">文章顺序</span>
+              <span class="tb-layout-opt-desc">按文章章节先后逐条查看全部旁注</span>
+            </button>
+            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="thread">
+              <span class="tb-layout-opt-name">修改脉络</span>
+              <span class="tb-layout-opt-desc">把围绕同一主题的多处修改归为一组集中看</span>
+            </button>
+            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="timeline">
+              <span class="tb-layout-opt-name">修改时间</span>
+              <span class="tb-layout-opt-desc">按修改轮次与时间先后回看每次改动</span>
+            </button>
+          </div>
         </div>
         <button type="button" class="mn-batch-toggle-btn" id="mn-batch-toggle" data-tip="开启多选后，可勾选多张卡片一次接受，或统一填写修改意见">☑ 多选</button>
       </div>
@@ -4436,20 +4537,53 @@ window.MathJax = {
 <script>
 window.__AI_DOC_DIFF_CLEAN_HTML__ = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
 const LAYOUT_PREF_KEY = 'ai_doc_diff_layout_v1';
+const LAYOUT_LABELS = { unified: '行内标改', split: '左右分栏', stack: '上下对照' };
+const layoutWrap = document.getElementById('tb-layout-wrap');
+const layoutToggleBtn = document.getElementById('btn-layout-toggle');
 const layoutBtns = document.querySelectorAll('[data-layout]');
+let currentLayoutMode = 'unified';
 let splitMathTypeset = false;
+function setLayoutMenuOpen(open) {
+  if (!layoutWrap || !layoutToggleBtn) return;
+  layoutWrap.classList.toggle('is-open', !!open);
+  layoutToggleBtn.classList.toggle('active', !!open);
+  layoutToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  layoutToggleBtn.textContent = (LAYOUT_LABELS[currentLayoutMode] || '行内标改') + (open ? ' ▴' : ' ▾');
+}
 function applyLayout(layout) {
   const mode = (layout === 'split' || layout === 'stack') ? layout : 'unified';
+  currentLayoutMode = mode;
   const usesSplitDom = mode === 'split' || mode === 'stack';
   document.body.classList.toggle('layout-split', usesSplitDom);
   document.body.classList.toggle('layout-stack', mode === 'stack');
-  layoutBtns.forEach(x => x.classList.toggle('active', x.dataset.layout === mode));
+  layoutBtns.forEach(x => {
+    const isCur = x.dataset.layout === mode;
+    x.classList.toggle('active', isCur);
+    x.setAttribute('aria-checked', isCur ? 'true' : 'false');
+  });
+  setLayoutMenuOpen(false);
   try { localStorage.setItem(LAYOUT_PREF_KEY, mode); } catch (_) {}
   if (usesSplitDom && !splitMathTypeset && window.MathJax && window.MathJax.typesetPromise) {
     splitMathTypeset = true;
     window.MathJax.typesetPromise();
   }
 }
+if (layoutToggleBtn) {
+  layoutToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setLayoutMenuOpen(!(layoutWrap && layoutWrap.classList.contains('is-open')));
+  });
+}
+document.addEventListener('click', (e) => {
+  if (layoutWrap && layoutWrap.classList.contains('is-open') && !e.target.closest('#tb-layout-wrap')) {
+    setLayoutMenuOpen(false);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && layoutWrap && layoutWrap.classList.contains('is-open')) {
+    setLayoutMenuOpen(false);
+  }
+});
 layoutBtns.forEach(b => b.addEventListener('click', () => applyLayout(b.dataset.layout)));
 try {
   const savedLayout = localStorage.getItem(LAYOUT_PREF_KEY);
@@ -8044,12 +8178,48 @@ updateProg();
       renderSearchResults();
     });
   }
+  const MN_VIEW_LABELS = { list: '文章顺序', thread: '修改脉络', timeline: '修改时间' };
+  const mnViewDropdownWrap = document.getElementById('tb-mn-view-wrap');
+  const mnViewToggleBtn = document.getElementById('btn-mn-view-toggle');
+  function setMnViewMenuOpen(open) {
+    if (!mnViewDropdownWrap || !mnViewToggleBtn) return;
+    mnViewDropdownWrap.classList.toggle('is-open', !!open);
+    mnViewToggleBtn.classList.toggle('active', !!open);
+    mnViewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '文章顺序') + (open ? ' ▴' : ' ▾');
+  }
+  function syncMnViewToggleUI() {
+    if (viewToggleWrap) {
+      viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => {
+        const isCur = (b.dataset.view || 'list') === activeSearchView;
+        b.classList.toggle('active', isCur);
+        b.setAttribute('aria-checked', isCur ? 'true' : 'false');
+      });
+    }
+    setMnViewMenuOpen(false);
+  }
+  if (mnViewToggleBtn) {
+    mnViewToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setMnViewMenuOpen(!(mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open')));
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open') && !e.target.closest('#tb-mn-view-wrap')) {
+      setMnViewMenuOpen(false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open')) {
+      setMnViewMenuOpen(false);
+    }
+  });
   if (viewToggleWrap) {
     viewToggleWrap.addEventListener('click', (e) => {
       const btn = e.target.closest('.mn-view-btn');
       if (!btn) return;
       activeSearchView = btn.dataset.view || 'list';
-      viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b === btn));
+      syncMnViewToggleUI();
       renderSearchResults();
     });
   }
@@ -8198,11 +8368,7 @@ updateProg();
   if (!_hasSavedSearchView) {
     activeSearchView = THREAD_ORDER.length > 0 ? 'thread' : 'list';
   }
-  if (viewToggleWrap) {
-    viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => {
-      b.classList.toggle('active', (b.dataset.view || 'list') === activeSearchView);
-    });
-  }
+  syncMnViewToggleUI();
   if (roundFilter && _savedUiView.roundFilter) {
     const hasOpt = Array.from(roundFilter.options).some(o => o.value === _savedUiView.roundFilter);
     if (hasOpt) roundFilter.value = _savedUiView.roundFilter;
@@ -8249,18 +8415,14 @@ updateProg();
   if (stepperInfoEl) {
     stepperInfoEl.addEventListener('click', () => {
       activeSearchView = 'thread';
-      if (viewToggleWrap) {
-        viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'thread'));
-      }
+      syncMnViewToggleUI();
       setSearchDrawerOpen(true);
     });
   }
   if (stepperExitBtn) {
     stepperExitBtn.addEventListener('click', () => {
       activeSearchView = 'list';
-      if (viewToggleWrap) {
-        viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'list'));
-      }
+      syncMnViewToggleUI();
       enterThreadAt('', 0, false);
     });
   }
@@ -8268,9 +8430,7 @@ updateProg();
     btnOrderDoc.addEventListener('click', () => {
       closeThreadRail();
       activeSearchView = 'list';
-      if (viewToggleWrap) {
-        viewToggleWrap.querySelectorAll('.mn-view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === 'list'));
-      }
+      syncMnViewToggleUI();
       enterThreadAt('', 0, false);
       setSearchDrawerOpen(false);
     });
