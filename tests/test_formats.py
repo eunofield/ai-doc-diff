@@ -1052,5 +1052,44 @@ class MultiFormatTests(unittest.TestCase):
             self.assertEqual(res, fake_png)
 
 
+    def test_visual_figure_diff_widget_caption_and_tikz_text(self) -> None:
+        import base64
+        import io
+        from PIL import Image
+        from ai_doc_diff.diff_engine import _build_figure_diff_widget, _extract_tikz_node_texts
+        from ai_doc_diff.figures import build_visual_diff_data_uri
+
+        def _make_png_uri(box_color: tuple[int, int, int]) -> str:
+            im = Image.new("RGB", (80, 40), (255, 255, 255))
+            for x in range(10, 30):
+                for y in range(10, 30):
+                    im.putpixel((x, y), box_color)
+            buf = io.BytesIO()
+            im.save(buf, format="PNG")
+            return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+
+        old_uri = _make_png_uri((0, 0, 0))
+        new_uri = _make_png_uri((20, 120, 220))
+        self.assertIsNone(build_visual_diff_data_uri(old_uri, old_uri))
+        diff_uri = build_visual_diff_data_uri(old_uri, new_uri)
+        self.assertIsNotNone(diff_uri)
+        self.assertTrue(diff_uri.startswith("data:image/png;base64,"))
+
+        old_fig = f'<figure class="mp-fig-visual"><img src="{old_uri}" alt="图1"><figcaption>图1：旧版说明</figcaption></figure>'
+        new_fig = f'<figure class="mp-fig-visual"><img src="{new_uri}" alt="图1"><figcaption>图1：新版说明</figcaption></figure>'
+        old_tex = r"\begin{tikzpicture}\node[draw] (a) {旧节点文本};\end{tikzpicture}"
+        new_tex = r"\begin{tikzpicture}\node[draw] (a) {新节点文本};\end{tikzpicture}"
+
+        self.assertEqual(_extract_tikz_node_texts(old_tex), ["旧节点文本"])
+        widget_html = _build_figure_diff_widget(old_fig, new_fig, old_tex, new_tex, "tex", "")
+        self.assertIn('class="mp-fig-diff-widget"', widget_html)
+        self.assertIn('data-fig-mode="highlight"', widget_html)
+        self.assertIn('data-fig-mode="side"', widget_html)
+        self.assertIn('data-fig-mode="swipe"', widget_html)
+        self.assertIn("mp-fig-diff-caption", widget_html)
+        self.assertIn("<del>旧</del><ins>新</ins>", widget_html)
+        self.assertIn("查看图内文字变动", widget_html)
+
+
 if __name__ == "__main__":
     unittest.main()

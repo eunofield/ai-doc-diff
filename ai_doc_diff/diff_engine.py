@@ -8,6 +8,7 @@ import html
 import re
 from typing import Dict, List, Optional, Tuple
 
+from .figures import build_visual_diff_data_uri
 from .git_ops import format_meta_attrs, lookup_block_meta
 from .render_md import render_md_block
 from .render_tex import _strip_tex_comments, render_tex_block
@@ -380,6 +381,191 @@ def split_blocks(text: str, fmt: str) -> List[str]:
     return restored
 
 
+def _extract_figure_parts(fig_html: str) -> Tuple[Optional[str], str, Optional[str]]:
+    """Extract (img_src, alt_text, figcaption_inner_html) from a rendered .mp-fig-visual figure."""
+    m_img = re.search(r'<img\b[^>]*\bsrc="([^"]+)"[^>]*>', fig_html)
+    src = m_img.group(1) if m_img else None
+    alt = ""
+    if m_img:
+        m_alt = re.search(r'\balt="([^"]*)"', m_img.group(0))
+        if m_alt:
+            alt = html.unescape(m_alt.group(1))
+    m_cap = re.search(r"<figcaption\b[^>]*>([\s\S]*?)</figcaption>", fig_html)
+    cap = m_cap.group(1).strip() if m_cap else None
+    return src, alt, cap
+
+
+def _extract_tikz_node_texts(tex_block: str) -> List[str]:
+    """Extract readable text labels from TikZ/PGF \\node{...} statements in a LaTeX figure block."""
+    if not re.search(r"\\begin\{(?:tikzpicture|pgfpicture|circuitikz)\}", tex_block):
+        return []
+    cleaned = _strip_tex_comments(tex_block)
+    out: List[str] = []
+    pos = 0
+    n = len(cleaned)
+    node_pat = re.compile(r"\\node\b|node\s*(?=\[|\(|\{)")
+    while pos < n:
+        m = node_pat.search(cleaned, pos)
+        if not m:
+            break
+        i = m.end()
+        # Skip optional [...], (...), 'at (...)', 'above/below/...', whitespace until '{' or ';'
+        while i < n and cleaned[i] not in "{;":
+            ch = cleaned[i]
+            if ch == "[":
+                depth = 1
+                i += 1
+                while i < n and depth > 0:
+                    if cleaned[i] == "[":
+                        depth += 1
+                    elif cleaned[i] == "]":
+                        depth -= 1
+                    i += 1
+            elif ch == "(":
+                depth = 1
+                i += 1
+                while i < n and depth > 0:
+                    if cleaned[i] == "(":
+                        depth += 1
+                    elif cleaned[i] == ")":
+                        depth -= 1
+                    i += 1
+            else:
+                i += 1
+        if i >= n or cleaned[i] != "{":
+            pos = i + 1
+            continue
+        depth = 1
+        start = i + 1
+        i += 1
+        while i < n and depth > 0:
+            if cleaned[i] == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if cleaned[i] == "{":
+                depth += 1
+            elif cleaned[i] == "}":
+                depth -= 1
+            i += 1
+        raw_inner = cleaned[start : i - 1]
+        pos = i
+        # Clean common TeX formatting inside TikZ node labels
+        txt = re.sub(r"\\\\(?:\[[^\]]*\])?", " ", raw_inner)
+        txt = re.sub(r"\\(?:textbf|textit|emph|textrm|textsf|texttt|text)\{([^{}]*)\}", r"\1", txt)
+        txt = re.sub(r"\\textcolor\{[^{}]*\}\{([^{}]*)\}", r"\1", txt)
+        txt = re.sub(r"\\(?:color|fontsize)\{[^{}]*\}(?:\{[^{}]*\})?", "", txt)
+        txt = re.sub(
+            r"\\(?:footnotesize|scriptsize|tiny|small|normalsize|large|Large|bfseries|itshape|centering|raggedright|selectfont|strut)\b",
+            "",
+            txt,
+        )
+        txt = re.sub(r"\s+", " ", txt).strip()
+        if txt:
+            out.append(txt)
+    return out
+
+
+def _build_figure_diff_widget(
+    old_r: str,
+    new_r: str,
+    old_raw: str,
+    new_raw: str,
+    fmt: str,
+    mattrs: str,
+) -> str:
+    """Build multi-mode visual figure diff widget (highlight / side-by-side / swipe + caption & TikZ text diff)."""
+    old_src, old_alt, old_cap = _extract_figure_parts(old_r)
+    new_src, new_alt, new_cap = _extract_figure_parts(new_r)
+
+    if not old_src or not new_src:
+        return (
+            f'<div class="mp-block mp-block-mod"{mattrs}>'
+            '<div class="mp-block-head"><span class="mp-chip">插图改动对照</span></div>'
+            '<div class="mp-fig-diff-grid">'
+            f'<div class="mp-fig-diff-col"><div class="mp-fig-diff-badge is-old">修改前</div>{old_r}</div>'
+            f'<div class="mp-fig-diff-col"><div class="mp-fig-diff-badge is-new">修改后</div>{new_r}</div>'
+            "</div></div>"
+        )
+
+    diff_src = build_visual_diff_data_uri(old_src, new_src)
+    default_mode = "highlight" if diff_src else "side"
+    alt_esc = esc(new_alt or old_alt or "插图")
+
+    tabs: List[str] = []
+    panes: List[str] = []
+
+    if diff_src:
+        tabs.append('<button type="button" class="mp-fig-tab is-active" data-fig-mode="highlight">差异高亮</button>')
+        panes.append(
+            '<div class="mp-fig-pane is-active" data-fig-pane="highlight">'
+            f'<div class="mp-fig-frame"><img class="mp-fig-img-hi" src="{diff_src}" alt="{alt_esc}（差异高亮）"></div>'
+            '<div class="mp-fig-diff-legend">浅色区域为未改动背景，琥珀色高亮标出图像改动位置</div>'
+            "</div>"
+        )
+
+    side_active = " is-active" if default_mode == "side" else ""
+    tabs.append(f'<button type="button" class="mp-fig-tab{side_active}" data-fig-mode="side">并排对照</button>')
+    panes.append(
+        f'<div class="mp-fig-pane{side_active}" data-fig-pane="side">'
+        '<div class="mp-fig-diff-grid">'
+        '<div class="mp-fig-diff-col">'
+        '<div class="mp-fig-diff-badge is-old">修改前</div>'
+        f'<div class="mp-fig-frame"><img class="mp-fig-img-old" src="{old_src}" alt="{alt_esc}（修改前）"></div>'
+        "</div>"
+        '<div class="mp-fig-diff-col">'
+        '<div class="mp-fig-diff-badge is-new">修改后</div>'
+        f'<div class="mp-fig-frame"><img class="mp-fig-img-new" src="{new_src}" alt="{alt_esc}（修改后）"></div>'
+        "</div>"
+        "</div></div>"
+    )
+
+    tabs.append('<button type="button" class="mp-fig-tab" data-fig-mode="swipe">滑动对比</button>')
+    panes.append(
+        '<div class="mp-fig-pane" data-fig-pane="swipe">'
+        '<div class="mp-fig-swipe" style="--swipe: 50%;">'
+        '<span class="mp-fig-swipe-tag is-old">修改前</span>'
+        '<span class="mp-fig-swipe-tag is-new">修改后</span>'
+        '<div class="mp-fig-swipe-stage">'
+        f'<img class="mp-fig-swipe-base" src="{new_src}" alt="{alt_esc}（修改后）">'
+        f'<div class="mp-fig-swipe-overlay"><img src="{old_src}" alt="{alt_esc}（修改前）"></div>'
+        '<div class="mp-fig-swipe-line"><span class="mp-fig-swipe-handle">↔</span></div>'
+        '<input type="range" class="mp-fig-swipe-range" min="0" max="100" value="50" aria-label="拖动对比修改前后">'
+        "</div></div></div>"
+    )
+
+    cap_html = ""
+    if old_cap or new_cap:
+        cap_diff = diff_rendered_html_unified(old_cap or "", new_cap or "")
+        cap_html = f'<figcaption class="mp-fig-diff-caption">{cap_diff}</figcaption>'
+
+    tikz_diff_html = ""
+    if fmt == "tex":
+        old_nodes = "\n".join(_extract_tikz_node_texts(old_raw))
+        new_nodes = "\n".join(_extract_tikz_node_texts(new_raw))
+        if old_nodes != new_nodes and (old_nodes or new_nodes):
+            nodes_diff = build_word_diff(old_nodes, new_nodes)
+            tikz_diff_html = (
+                '<details class="mp-fig-text-diff">'
+                "<summary>查看图内文字变动</summary>"
+                f'<div class="mp-fig-text-diff-body">{nodes_diff}</div>'
+                "</details>"
+            )
+
+    return (
+        f'<div class="mp-block mp-block-mod"{mattrs}>'
+        '<div class="mp-block-head"><span class="mp-chip">插图改动对照</span></div>'
+        f'<div class="mp-fig-diff-widget" data-mode="{default_mode}">'
+        '<div class="mp-fig-diff-bar">'
+        f'<div class="mp-fig-seg" role="tablist" aria-label="插图对照模式">{"".join(tabs)}</div>'
+        '<button type="button" class="mp-fig-zoom-btn" title="点击放大查看">点击放大</button>'
+        "</div>"
+        f'{"".join(panes)}'
+        f"{cap_html}"
+        f"{tikz_diff_html}"
+        "</div></div>"
+    )
+
+
 def render_targeted_preview(
     old_body: str,
     new_body: str,
@@ -546,12 +732,9 @@ def render_targeted_preview(
             return
         if 'class="mp-fig-visual"' in old_r or 'class="mp-fig-visual"' in new_r:
             unified_parts.append(
-                f'<div class="mp-block mp-block-mod"{mattrs}>'
-                '<div class="mp-block-head"><span class="mp-chip">插图改动对照</span></div>'
-                '<div class="mp-fig-diff-grid">'
-                f'<div class="mp-fig-diff-col"><div class="mp-fig-diff-badge is-old">修改前</div>{old_r}</div>'
-                f'<div class="mp-fig-diff-col"><div class="mp-fig-diff-badge is-new">修改后</div>{new_r}</div>'
-                "</div></div>"
+                _build_figure_diff_widget(
+                    old_r, new_r, old_blocks[oi], new_blocks[nj], fmt, mattrs
+                )
             )
             old_s, new_s = old_r, new_r
         else:

@@ -419,3 +419,72 @@ def _embed_image_file_to_data_uri(raw_path: str) -> Optional[str]:
     except Exception:
         return None
     return None
+
+
+def _decode_data_uri_to_rgb_pil(data_uri: str):
+    """Decode a raster data:image/...;base64,... URI to a white-composited RGB PIL Image."""
+    if not data_uri or not data_uri.startswith("data:image/"):
+        return None
+    header, _, b64_part = data_uri.partition(",")
+    if not b64_part or ";base64" not in header or "svg" in header.lower():
+        return None
+    from PIL import Image
+    raw = base64.b64decode(b64_part)
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info):
+            rgba = im.convert("RGBA")
+            white = Image.new("RGBA", rgba.size, (255, 255, 255, 255))
+            return Image.alpha_composite(white, rgba).convert("RGB")
+        return im.convert("RGB")
+
+
+def build_visual_diff_data_uri(old_uri: str, new_uri: str) -> Optional[str]:
+    """Generate an amber-highlighted visual diff PNG data URI comparing two raster image data URIs.
+
+    Unchanged areas are softly faded toward white for spatial context; changed regions receive a
+    warm amber paper wash (via multiply so dark text stays sharp) framed by a crisp amber halo.
+    Returns None if images are identical, non-raster (e.g. SVG), or Pillow is unavailable.
+    """
+    if not old_uri or not new_uri or old_uri == new_uri:
+        return None
+    try:
+        from PIL import Image, ImageChops, ImageFilter
+
+        old_im = _decode_data_uri_to_rgb_pil(old_uri)
+        new_im = _decode_data_uri_to_rgb_pil(new_uri)
+        if old_im is None or new_im is None:
+            return None
+
+        w = max(old_im.width, new_im.width)
+        h = max(old_im.height, new_im.height)
+        old_canvas = Image.new("RGB", (w, h), (255, 255, 255))
+        new_canvas = Image.new("RGB", (w, h), (255, 255, 255))
+        old_canvas.paste(old_im, ((w - old_im.width) // 2, 0))
+        new_canvas.paste(new_im, ((w - new_im.width) // 2, 0))
+
+        diff_l = ImageChops.difference(old_canvas, new_canvas).convert("L")
+        raw_mask = diff_l.point(lambda p: 255 if p > 18 else 0)
+        if not raw_mask.getbbox():
+            return None
+
+        # Smooth highlight region & crisp outer halo
+        region_mask = raw_mask.filter(ImageFilter.MaxFilter(11))
+        outer_mask = region_mask.filter(ImageFilter.MaxFilter(5))
+        outline_mask = ImageChops.subtract(outer_mask, region_mask)
+
+        # Fade unchanged background softly toward white; keep changed text crisp over warm amber wash
+        white_bg = Image.new("RGB", (w, h), (255, 255, 255))
+        faded = Image.blend(new_canvas, white_bg, 0.58)
+        amber_paper = Image.new("RGB", (w, h), (255, 224, 128))
+        highlighted = ImageChops.multiply(new_canvas, amber_paper)
+
+        out = Image.composite(highlighted, faded, region_mask)
+        halo_color = Image.new("RGB", (w, h), (217, 119, 6))
+        halo_blend = Image.blend(out, halo_color, 0.82)
+        out = Image.composite(halo_blend, out, outline_mask)
+
+        buf = io.BytesIO()
+        out.save(buf, format="PNG", optimize=True)
+        return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return None
