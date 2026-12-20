@@ -24,7 +24,7 @@ from .feedback import (
 )
 from .figures import _init_fig_render_ctx
 from .git_ops import build_git_blame_map, load_git_bytes, reload_browser_tab
-from .parsers import BINARY_FORMATS, align_sections, load_document, split_sections
+from .parsers import BINARY_FORMATS, align_sections, extract_md_section_levels, load_document, split_sections
 from .render_tex import build_tex_ref_map
 from .review_state import (
     DEFAULT_REVIEW_STATE,
@@ -337,6 +337,7 @@ def main() -> None:
         old_secs = split_sections(old_text, fmt)
         new_secs = split_sections(new_text, fmt)
         aligned_file = align_sections(old_secs, new_secs)
+        sec_levels = extract_md_section_levels(new_text, fmt)
         file_entries.append({
             "file_label": file_label,
             "git_file": None,
@@ -347,6 +348,7 @@ def main() -> None:
             "old_text": old_text,
             "new_text": new_text,
             "aligned": aligned_file,
+            "sec_levels": sec_levels,
             "fig_base_dir": args.new.resolve().parent,
         })
     elif args.repo and args.git_range and args.git_files:
@@ -384,12 +386,16 @@ def main() -> None:
             old_secs = split_sections(old_text, f_fmt) if old_text.strip() else []
             new_secs = split_sections(new_text, f_fmt) if new_text.strip() else []
             aligned_file = align_sections(old_secs, new_secs)
+            raw_levels = extract_md_section_levels(new_text if new_exists else old_text, f_fmt)
             if multi_file and f_idx > 0:
                 short_name = Path(rel_file).name
+                sec_levels = {f"f{f_idx + 1}-{sid}": lvl for sid, lvl in raw_levels.items()}
                 aligned_file = [
                     (f"f{f_idx + 1}-{sid}", f"[{short_name}] {stitle}", ob, nb)
                     for sid, stitle, ob, nb in aligned_file
                 ]
+            else:
+                sec_levels = raw_levels
             file_entries.append({
                 "file_label": rel_file,
                 "git_file": rel_file,
@@ -400,6 +406,7 @@ def main() -> None:
                 "old_text": old_text,
                 "new_text": new_text,
                 "aligned": aligned_file,
+                "sec_levels": sec_levels,
                 "fig_base_dir": (args.repo.resolve() / rel_file).parent,
             })
         if multi_file:
@@ -520,6 +527,7 @@ def main() -> None:
             f_new or f_old,
             entry["fig_base_dir"],  # type: ignore[arg-type]
             allow_external_images=args.allow_external_images,
+            repo_root=args.repo.resolve() if args.repo else None,
         )
         for sid, stitle, ob, nb in entry["aligned"]:  # type: ignore[union-attr]
             card_chunks.append(
@@ -531,11 +539,37 @@ def main() -> None:
     key_hash = hashlib.sha1(f"{title}|{file_label}".encode("utf-8")).hexdigest()[:10]
     storage_key = prev_storage_key or f"ai_doc_diff_{key_hash}"
 
-    nav_items = "\n".join(
-        f'      <li><a href="#{esc(sid)}"><span class="nav-title">{esc(stitle)}</span>'
-        f'<span class="badge">{"改" if ob != nb else "同"}</span></a></li>'
-        for sid, stitle, ob, nb, _ in all_aligned
-    )
+    is_multi_file = len(file_entries) > 1
+    nav_lines: List[str] = []
+    for f_idx, entry in enumerate(file_entries):
+        f_lbl = str(entry["file_label"])
+        short_name = Path(f_lbl).name
+        aligned_f = entry["aligned"]  # type: ignore[assignment]
+        sec_levels_f: Dict[str, int] = entry.get("sec_levels", {})  # type: ignore[assignment]
+        has_h1_and_h2 = (1 in sec_levels_f.values()) and (2 in sec_levels_f.values())
+        if is_multi_file:
+            f_changed = sum(1 for _, _, ob, nb in aligned_f if ob != nb)
+            grp_meta = f"{f_changed} 改" if f_changed else "无改动"
+            nav_lines.append(
+                f'      <li class="nav-file-group" title="{esc(f_lbl)}">'
+                f'<span class="nav-file-name">{esc(short_name)}</span>'
+                f'<span class="nav-file-meta">{esc(grp_meta)}</span></li>'
+            )
+        prefix = f"[{short_name}] "
+        for sid, stitle, ob, nb in aligned_f:
+            nav_title = stitle[len(prefix):] if (is_multi_file and f_idx > 0 and stitle.startswith(prefix)) else stitle
+            lvl = sec_levels_f.get(sid, 0)
+            li_cls = ""
+            if has_h1_and_h2:
+                if lvl == 1:
+                    li_cls = ' class="nav-h1"'
+                elif lvl == 2:
+                    li_cls = ' class="nav-h2"'
+            nav_lines.append(
+                f'      <li{li_cls}><a href="#{esc(sid)}"><span class="nav-title">{esc(nav_title)}</span>'
+                f'<span class="badge">{"改" if ob != nb else "同"}</span></a></li>'
+            )
+    nav_items = "\n".join(nav_lines)
     changed_count = sum(1 for _, _, ob, nb, _ in all_aligned if ob != nb)
 
     update_disabled = _is_update_check_disabled(args.no_update_check)

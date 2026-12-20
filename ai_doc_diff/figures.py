@@ -19,6 +19,7 @@ _FIG_RENDER_CTX: Dict[str, object] = {
     "enabled": True,
     "preamble": "",
     "base_dir": None,
+    "repo_root": None,
     "xelatex_bin": None,
     "cache": {},
     "allow_external_images": False,
@@ -77,10 +78,12 @@ def _init_fig_render_ctx(
     tex_text: str,
     base_dir: Optional[Path],
     allow_external_images: bool = False,
+    repo_root: Optional[Path] = None,
 ) -> None:
     _FIG_RENDER_CTX["enabled"] = bool(enabled)
     _FIG_RENDER_CTX["preamble"] = _extract_tex_preamble(tex_text) if (enabled and fmt == "tex") else ""
     _FIG_RENDER_CTX["base_dir"] = base_dir.resolve() if isinstance(base_dir, Path) else None
+    _FIG_RENDER_CTX["repo_root"] = repo_root.resolve() if isinstance(repo_root, Path) else None
     _FIG_RENDER_CTX["xelatex_bin"] = _find_xelatex_bin() if (enabled and fmt == "tex") else None
     _FIG_RENDER_CTX["cache"] = {}
     _FIG_RENDER_CTX["allow_external_images"] = bool(allow_external_images)
@@ -381,7 +384,9 @@ def _embed_image_file_to_data_uri(raw_path: str) -> Optional[str]:
     if not target:
         return None
 
-    if not allow_external and isinstance(base_dir, Path) and not _is_within_base_dir(target, base_dir):
+    repo_root = _FIG_RENDER_CTX.get("repo_root")
+    confinement_root = repo_root if isinstance(repo_root, Path) else base_dir
+    if not allow_external and isinstance(confinement_root, Path) and not _is_within_base_dir(target, confinement_root):
         if cleaned not in warned:
             warned.add(cleaned)
             print(

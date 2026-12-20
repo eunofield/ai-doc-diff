@@ -249,16 +249,55 @@ body.sidebar-open aside {
   padding: 0;
 }
 .nav-list li { margin-bottom: 4px; }
+.nav-list li.nav-file-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 12px 0 6px;
+  padding: 5px 8px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.nav-list li.nav-file-group:first-child {
+  margin-top: 2px;
+  border-top: 0;
+  padding-top: 2px;
+}
+.nav-file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.nav-file-meta {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  flex-shrink: 0;
+}
 .nav-list a {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   text-decoration: none;
   color: var(--text);
   font-size: 13px;
+  line-height: 1.4;
   padding: 6px 8px;
   border-radius: 6px;
+}
+.nav-list li.nav-h1 > a {
+  font-weight: 600;
+}
+.nav-list li.nav-h2 > a {
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: var(--text);
 }
 .nav-list a:hover { background: var(--surface-2); }
 .badge {
@@ -268,6 +307,7 @@ body.sidebar-open aside {
   background: var(--badge-bg);
   color: var(--badge-fg);
   flex-shrink: 0;
+  margin-top: 2px;
 }
 main {
   padding: 0 24px 60px;
@@ -4543,10 +4583,10 @@ article.mn-search-item {
     <p class="meta">对比范围：<code>示例 Markdown 改稿（含跨节拆分跳转与已接受浅灰继承）</code><br>目标文件：<code>sample_new.md</code><br>变动章节：<code>3</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v1.0.0</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><a class="ai-feedback-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v=1.0.0" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议</a><span class="ai-ver-status" id="ai-ver-status"></span></p>
     <div class="progress-box">通读进度：<strong id="prog">0 / 4</strong> 节已勾选</div>
     <ul class="nav-list">
-      <li><a href="#sec-1"><span class="nav-title">城市公共图书馆与数字阅读</span><span class="badge">同</span></a></li>
-      <li><a href="#sec-2"><span class="nav-title">一、数字时代阅读环境的变迁</span><span class="badge">改</span></a></li>
-      <li><a href="#sec-3"><span class="nav-title">二、安静空间与公共信任</span><span class="badge">改</span></a></li>
-      <li><a href="#sec-4"><span class="nav-title">三、作为社区基础设施的公共图书馆</span><span class="badge">改</span></a></li>
+      <li class="nav-h1"><a href="#sec-1"><span class="nav-title">城市公共图书馆与数字阅读</span><span class="badge">同</span></a></li>
+      <li class="nav-h2"><a href="#sec-2"><span class="nav-title">一、数字时代阅读环境的变迁</span><span class="badge">改</span></a></li>
+      <li class="nav-h2"><a href="#sec-3"><span class="nav-title">二、安静空间与公共信任</span><span class="badge">改</span></a></li>
+      <li class="nav-h2"><a href="#sec-4"><span class="nav-title">三、作为社区基础设施的公共图书馆</span><span class="badge">改</span></a></li>
     </ul>
   </aside>
   <main>

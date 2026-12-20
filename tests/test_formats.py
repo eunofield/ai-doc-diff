@@ -1111,6 +1111,50 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIsNone(build_visual_diff_data_uri(old_uri, new_uri))
             self.assertIn('class="mp-fig-tab is-active" data-fig-mode="side"', widget_html)
 
+    def test_quarto_headings_anchors_images_and_multifile_nav(self) -> None:
+        qmd_src = (
+            "# 第十一章 意志自由 {#ch-free-will .unnumbered}\n\n"
+            "导语。[]{#ch-free-will-intro}\n\n"
+            "## 第一节 边界 {#sec-boundary}\n\n"
+            "### 小节标题 {#sub-1}\n\n"
+            "正文段落。[]{#inline-anchor}\n"
+        )
+        secs = gd.split_sections(qmd_src, "md")
+        self.assertEqual([s[1] for s in secs], ["第十一章 意志自由", "第一节 边界"])
+        self.assertNotIn("{#ch-free-will", secs[0][1])
+
+        h3_html = gd.render_md_block("### 小节标题 {#sub-1}")
+        self.assertIn('<h3 class="preview-h3">小节标题</h3>', h3_html)
+        self.assertNotIn("{#sub-1}", h3_html)
+
+        p_html = gd.render_md_block("正文段落。[]{#inline-anchor}")
+        self.assertNotIn("[]{#inline-anchor}", p_html)
+        self.assertIn("正文段落。", p_html)
+
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            book_dir = root / "content" / "book"
+            assets_dir = root / "content" / "assets"
+            book_dir.mkdir(parents=True)
+            assets_dir.mkdir(parents=True)
+            (assets_dir / "fig.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"></svg>', encoding="utf-8")
+
+            gd._init_fig_render_ctx(True, "md", "", book_dir, allow_external_images=False, repo_root=root)
+            fig_html = gd.render_md_block("![装置示意](../assets/fig.svg){#fig-apparatus}")
+            self.assertIn('class="mp-fig-visual"', fig_html)
+            self.assertIn("data:image/svg+xml;base64,", fig_html)
+            self.assertNotIn("{#fig-apparatus}", fig_html)
+
+            old_qmd = root / "old.qmd"
+            new_qmd = root / "new.qmd"
+            out_html = root / "out.html"
+            old_qmd.write_text(qmd_src, encoding="utf-8")
+            new_qmd.write_text(qmd_src.replace("正文段落。", "修订后的正文段落。"), encoding="utf-8")
+            self._run_cli("--old", str(old_qmd), "--new", str(new_qmd), "--no-update-check", "-o", str(out_html))
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn('<li class="nav-h1"><a href="#sec-1"><span class="nav-title">第十一章 意志自由</span>', html_out)
+            self.assertIn('<li class="nav-h2"><a href="#sec-2"><span class="nav-title">第一节 边界</span>', html_out)
+
 
 if __name__ == "__main__":
     unittest.main()

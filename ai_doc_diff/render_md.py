@@ -8,6 +8,7 @@ import re
 from typing import List
 
 from .figures import _embed_image_file_to_data_uri
+from .parsers import strip_md_heading_attrs
 
 
 def _esc(text: str) -> str:
@@ -24,6 +25,8 @@ def _render_md_inline(text: str) -> str:
         return f"@@MDINLINE_{idx}@@"
 
     s = re.sub(r"(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([^)]+\\\)|`[^`]+`)", stash, text)
+    # Strip Pandoc/Quarto empty-span anchors such as []{#sec-anchor}
+    s = re.sub(r"\[\]\{[^{}]+\}", "", s)
     s = _esc(s)
     s = re.sub(r"\*\*\*([^*]+)\*\*\*", r"<strong><em>\1</em></strong>", s)
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
@@ -76,8 +79,8 @@ def render_md_block(block: str) -> str:
     if fenced_html is not None:
         return fenced_html
 
-    # Standalone image: ![alt](path "optional title")
-    m_img = re.match(r'^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)$', raw)
+    # Standalone image: ![alt](path "optional title"){#optional-quarto-attrs}
+    m_img = re.match(r'^!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)(?:\s*\{[^{}]*\})?$', raw)
     if m_img and "\n" not in raw:
         alt_txt = m_img.group(1).strip()
         img_path = m_img.group(2).strip()
@@ -86,13 +89,14 @@ def render_md_block(block: str) -> str:
             figcap = f"<figcaption>{_esc(alt_txt)}</figcaption>" if alt_txt else ""
             return f'<figure class="mp-fig-visual"><img src="{data_uri}" alt="{_esc(alt_txt or img_path)}">{figcap}</figure>'
 
-    # Sub-headings (### / ####)
+    # Sub-headings (### / ####) with optional Pandoc/Quarto {#id .class} attributes
     m_h = re.match(r"^(#{3,6})\s+(.+)$", raw)
     if m_h and "\n" not in raw:
         lvl = len(m_h.group(1))
         cls = "preview-h3" if lvl == 3 else "preview-h4"
         tag = "h3" if lvl == 3 else "h4"
-        return f'<{tag} class="{cls}">{_render_md_inline(m_h.group(2).strip())}</{tag}>'
+        clean_heading = strip_md_heading_attrs(m_h.group(2))
+        return f'<{tag} class="{cls}">{_render_md_inline(clean_heading)}</{tag}>'
 
     lines = raw.splitlines()
 

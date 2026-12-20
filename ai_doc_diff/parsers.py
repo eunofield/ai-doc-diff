@@ -965,9 +965,22 @@ def load_document(
     return text, "txt", fmt
 
 
-def _find_md_headings_outside_fences(text: str) -> List[Tuple[int, int, str]]:
-    """Return list of (line_start_idx, line_end_idx, title) for # / ## headings outside fenced code blocks."""
-    hits: List[Tuple[int, int, str]] = []
+_PANDOC_ATTR_BLOCK_RE = re.compile(
+    r"""\s*\{(?:\s*(?:#[^\s{}]+|\.[A-Za-z0-9_-]+|[A-Za-z0-9_-]+=(?:"[^"]*"|'[^']*'|[^\s{}]+))\s*)+\}\s*$"""
+)
+
+
+def strip_md_heading_attrs(title: str) -> str:
+    """Strip trailing Pandoc/Quarto heading attributes (e.g. {#sec-id .unnumbered}) and closing ATX hashes."""
+    s = str(title or "").strip()
+    s = _PANDOC_ATTR_BLOCK_RE.sub("", s).strip()
+    s = re.sub(r"\s+#+\s*$", "", s).strip()
+    return s
+
+
+def _find_md_headings_outside_fences(text: str) -> List[Tuple[int, int, str, int]]:
+    """Return list of (line_start_idx, line_end_idx, clean_title, level) for # / ## headings outside fenced code blocks."""
+    hits: List[Tuple[int, int, str, int]] = []
     in_fence = False
     fence_char = ""
     fence_len = 0
@@ -985,7 +998,9 @@ def _find_md_headings_outside_fences(text: str) -> List[Tuple[int, int, str]]:
                 continue
             m_head = re.match(r"^(#{1,2})\s+(.+?)\s*$", stripped)
             if m_head:
-                hits.append((pos, line_end, m_head.group(2).strip()))
+                lvl = len(m_head.group(1))
+                clean_title = strip_md_heading_attrs(m_head.group(2))
+                hits.append((pos, line_end, clean_title or m_head.group(2).strip(), lvl))
         else:
             m_close = re.match(rf"^\s*{re.escape(fence_char)}{{{fence_len},}}\s*$", stripped)
             if m_close:
@@ -994,6 +1009,19 @@ def _find_md_headings_outside_fences(text: str) -> List[Tuple[int, int, str]]:
                 fence_len = 0
         pos = line_end
     return hits
+
+
+def extract_md_section_levels(text: str, fmt: str) -> Dict[str, int]:
+    """Return {sec_id: heading_level (1 or 2)} for Markdown/Quarto documents."""
+    if fmt != "md":
+        return {}
+    hits = _find_md_headings_outside_fences(text)
+    if not hits:
+        return {}
+    levels: Dict[str, int] = {}
+    for idx, (_, _, _, lvl) in enumerate(hits):
+        levels[f"sec-{idx + 1}"] = lvl
+    return levels
 
 
 def split_sections(text: str, fmt: str) -> List[Tuple[str, str, str]]:
@@ -1028,7 +1056,7 @@ def split_sections(text: str, fmt: str) -> List[Tuple[str, str, str]]:
             pre = text[: hits[0][0]].strip()
             if pre:
                 secs.append(("sec-front", "前置内容 / 摘要", pre))
-            for idx, (_, h_end, h_title) in enumerate(hits):
+            for idx, (_, h_end, h_title, _lvl) in enumerate(hits):
                 end = hits[idx + 1][0] if idx + 1 < len(hits) else len(text)
                 secs.append((f"sec-{idx + 1}", h_title, text[h_end:end].strip()))
             return secs
