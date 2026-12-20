@@ -2,7 +2,7 @@
 
 一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）、纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）与可选 PDF（`.pdf`）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
 
-- **当前版本**：`v1.1.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
+- **当前版本**：`v1.0.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
 - **项目主页**：[diff.eunofield.com](https://diff.eunofield.com)
 - **在线交互 Demo**：
   - 综合长文改稿（Markdown，含 `jumpToNotes` 多目标拆分与已接受浅灰继承态）：[diff.eunofield.com/demo.html](https://diff.eunofield.com/demo.html)
