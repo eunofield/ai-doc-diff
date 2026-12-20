@@ -31,6 +31,7 @@ from .parsers import (
     load_document,
     number_quarto_sections,
     resolve_quarto_chapter_number,
+    sort_multifile_by_book_order,
     split_sections,
 )
 from .render_tex import build_tex_ref_map
@@ -367,7 +368,7 @@ def main() -> None:
             sys.exit("Error: --git-range 必须采用 old_ref..new_ref 格式")
         old_ref, new_ref = args.git_range.split("..", 1)
         new_ref_for_blame = new_ref
-        git_files = list(dict.fromkeys(args.git_files))
+        git_files = sort_multifile_by_book_order(list(dict.fromkeys(args.git_files)), args.repo.resolve())
         multi_file = len(git_files) > 1
         for f_idx, rel_file in enumerate(git_files):
             old_exists = True
@@ -507,15 +508,45 @@ def main() -> None:
     review_state = extract_review_state(args.prev_review) if args.prev_review else dict(DEFAULT_REVIEW_STATE)
     valid_section_ids = {sid for sid, _, _, _, _ in all_aligned}
 
+    # Resolve optional file-scoped note bindings ("file" + file-relative "section") so notes survive file reordering
+    file_prefix_map: List[Tuple[str, str, str]] = []
+    for f_idx, entry in enumerate(file_entries):
+        f_lbl = str(entry["file_label"]).replace("\\", "/")
+        sec_prefix = f"f{f_idx + 1}-" if (len(file_entries) > 1 and f_idx > 0) else ""
+        file_prefix_map.append((f_lbl, Path(f_lbl).name, sec_prefix))
+
+    def _resolve_file_prefix(note_file: str) -> Optional[str]:
+        nf = note_file.strip().replace("\\", "/").lstrip("./")
+        if not nf:
+            return None
+        for f_lbl, short_name, sec_prefix in file_prefix_map:
+            if nf == f_lbl or nf == short_name or f_lbl.endswith("/" + nf):
+                return sec_prefix
+        return None
+
+    for note in notes:
+        if not isinstance(note, dict):
+            continue
+        n_file = str(note.get("file", "")).strip()
+        n_sec = str(note.get("section", "")).strip()
+        if n_file and n_sec:
+            sec_prefix = _resolve_file_prefix(n_file)
+            if sec_prefix is not None:
+                base_sec = re.sub(r"^f\d+-", "", n_sec)
+                note["section"] = f"{sec_prefix}{base_sec}"
+
     audit_warnings = audit_notes_and_rules(notes, rules, valid_section_ids)
     for w in audit_warnings:
         print(f"[audit warning] {w}", file=sys.stderr)
     if args.strict and audit_warnings:
         sys.exit(f"Error: --strict 质检未通过（共 {len(audit_warnings)} 项警告）")
 
+    is_multi_file = len(file_entries) > 1
     card_chunks: List[str] = []
-    for entry in file_entries:
+    for f_idx, entry in enumerate(file_entries):
         f_lbl = str(entry["file_label"])
+        short_name = Path(f_lbl).name
+        short_prefix = f"[{short_name}] "
         f_fmt = str(entry["fmt"])
         f_old = str(entry["old_text"])
         f_new = str(entry["new_text"])
@@ -545,8 +576,9 @@ def main() -> None:
             repo_root=args.repo.resolve() if args.repo else None,
         )
         for sid, stitle, ob, nb in entry["aligned"]:  # type: ignore[union-attr]
+            card_title = stitle[len(short_prefix):] if (is_multi_file and f_idx > 0 and stitle.startswith(short_prefix)) else stitle
             card_chunks.append(
-                build_card(sid, stitle, f_lbl, ob, nb, f_fmt, ref_map=f_ref_map, blame_ctx=f_blame_ctx)
+                build_card(sid, card_title, f_lbl, ob, nb, f_fmt, ref_map=f_ref_map, blame_ctx=f_blame_ctx)
             )
     cards_html = "\n".join(card_chunks)
 

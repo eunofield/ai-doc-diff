@@ -44,7 +44,7 @@ Follow this end-to-end workflow for every document revision task:
      --title "<Document Review Title>" \
      -o <review.html>
    ```
-   *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`; repeat `--file` to merge multiple files—even mixed formats like `.tex` + `.qmd`—into one unified review HTML, where the first file keeps its `sec-*` IDs and additional files receive `f2-sec-*`, `f3-sec-*` prefixes. On macOS, add optional `--reload-tab` to reload an already-open matching tab in Chrome/Safari/Arc/Brave in place without launching closed browsers.)*
+   *(Or use `--repo <repo_dir> --git-range <old_ref>..<new_ref> --file <rel_path>` instead of `--old`/`--new`; repeat `--file` to merge multiple files—even mixed formats like `.tex` + `.qmd`—into one unified review HTML, where the first file keeps its `sec-*` IDs and additional files receive `f2-sec-*`, `f3-sec-*` prefixes. Sibling chapters belonging to the same Quarto book (`_quarto.yml`) are automatically ordered by book chapter order and numbered `第 N 章` / `N.M`. For order-independent multi-file notes, you may specify `"file": "<rel_path_or_filename>"` alongside the file-relative `"section": "sec-N"` instead of hardcoding positional `f2-`/`f3-` prefixes. On macOS, add optional `--reload-tab` to reload an already-open matching tab in Chrome/Safari/Arc/Brave in place without launching closed browsers.)*
 6. **Fix any `--strict` errors before finishing**:
    - If `--strict` exits non-zero, read every `[audit warning]` line on `stderr`, fix the offending entries in `notes.json`/`rules.json`, and re-run until exit code is `0` with zero warnings.
 7. **Hand off to the user**:
@@ -103,6 +103,7 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 | :--- | :--- | :--- | :--- |
 | `id` | Yes | `string` | Unique identifier across all notes (e.g. `"s2-style-1"`). Do not start curated IDs with `"rule-"` unless intended as a rule. Keep IDs stable across rounds so `--prev-review` inherits `approved` status cleanly. |
 | `section` | Yes | `string` | Exact target `sec_id` (e.g. `"sec-2"`). Must exist in the aligned sections. |
+| `file` | No | `string` | Optional file path or filename (e.g. `"dialogue-and-open-questions.qmd"`) for order-independent multi-file binding; resolves file-relative `section` (`"sec-4"`) automatically even if `--file` order changes. |
 | `round` | Yes | `string` | Short category badge (e.g. `"语风精修"`, `"结构顺排"`, `"论证补强"`). |
 | `kind` | Yes | `string` | One of `"style"`, `"mod"`, `"del"`, `"ins"`, `"move"`, `"method"`, `"data"`. |
 | `title` | Yes | `string` | Concise summary of *this specific edit* (1 short line). |

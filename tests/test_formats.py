@@ -1176,6 +1176,68 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn('<li class="nav-h2"><a href="#sec-2"><span class="nav-title">2.1 第一节讨论</span>', qbook_html)
             self.assertIn('<li class="nav-h2"><a href="#sec-3"><span class="nav-title">2.2 第二节讨论</span>', qbook_html)
 
+            # Verify automatic Quarto book sorting & order-independent file-scoped note binding
+            repo = root / "gitbook"
+            (repo / "content" / "book").mkdir(parents=True)
+            subprocess.run(["git", "-C", str(repo), "init"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.com"], check=True)
+            (repo / "_quarto.yml").write_text(
+                "project:\n  type: book\nbook:\n  chapters:\n"
+                "    - book/ch10.qmd\n    - book/ch11.qmd\n",
+                encoding="utf-8",
+            )
+            (repo / "paper.tex").write_text("\\begin{document}\n\\section{Intro}\nOld paper.\n\\end{document}\n", encoding="utf-8")
+            (repo / "content" / "book" / "ch10.qmd").write_text("# 第十章主体 {#ch10}\n\n## 讨论 {#s10}\n\n旧十。\n", encoding="utf-8")
+            (repo / "content" / "book" / "ch11.qmd").write_text("# 第十一章主体 {#ch11}\n\n## 自由 {#s11}\n\n旧十一。\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "base"], check=True, capture_output=True)
+
+            (repo / "paper.tex").write_text("\\begin{document}\n\\section{Intro}\nNew paper.\n\\end{document}\n", encoding="utf-8")
+            (repo / "content" / "book" / "ch10.qmd").write_text("# 第十章主体 {#ch10}\n\n## 讨论 {#s10}\n\n新十。\n", encoding="utf-8")
+            (repo / "content" / "book" / "ch11.qmd").write_text("# 第十一章主体 {#ch11}\n\n## 自由 {#s11}\n\n新十一。\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "edit"], check=True, capture_output=True)
+
+            # Pass ch11 BEFORE ch10 on CLI; generator must auto-order ch10 -> ch11
+            notes_path = root / "book_notes.json"
+            notes_path.write_text(
+                json.dumps(
+                    [
+                        {
+                            "id": "n-ch11",
+                            "file": "ch11.qmd",
+                            "section": "sec-2",
+                            "round": "联动",
+                            "kind": "mod",
+                            "title": "第11章联动修改",
+                            "anchors": ["新十一"],
+                            "action": "更新第11章段落",
+                            "destination": "保留原位",
+                            "reason": "验证按文件绑定在自动排序后仍准确命中。",
+                        }
+                    ],
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            out_sorted = root / "sorted.html"
+            self._run_cli(
+                "--repo", str(repo),
+                "--git-range", "HEAD~1..HEAD",
+                "--file", "paper.tex",
+                "--file", "content/book/ch11.qmd",
+                "--file", "content/book/ch10.qmd",
+                "--notes", str(notes_path),
+                "--strict",
+                "--no-update-check",
+                "-o", str(out_sorted),
+            )
+            sorted_html = out_sorted.read_text(encoding="utf-8")
+            self.assertLess(sorted_html.index("第 1 章：第十章主体"), sorted_html.index("第 2 章：第十一章主体"))
+            self.assertNotIn("<h2>[ch11.qmd]", sorted_html)
+            self.assertIn('"section": "f3-sec-2"', sorted_html)
+
 
 if __name__ == "__main__":
     unittest.main()

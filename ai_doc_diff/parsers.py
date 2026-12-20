@@ -1175,6 +1175,82 @@ def resolve_quarto_chapter_number(
     return None
 
 
+def resolve_quarto_book_order(
+    file_path: Optional[Path],
+    repo_root: Optional[Path] = None,
+) -> Optional[Tuple[Path, int]]:
+    """Return (resolved_quarto_yml_path, 0-based_reading_order) if file belongs to a Quarto book."""
+    if not file_path:
+        return None
+    target = file_path.resolve()
+    if target.suffix.lower() not in {".qmd", ".md", ".rmd"}:
+        return None
+
+    limit_root = repo_root.resolve() if repo_root else None
+    cur = target.parent
+    yml_path: Optional[Path] = None
+    for _ in range(6):
+        cand = cur / "_quarto.yml"
+        if cand.is_file():
+            yml_path = cand
+            break
+        if limit_root and cur == limit_root:
+            break
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    if not yml_path:
+        return None
+
+    try:
+        yml_text = yml_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None
+    chapters, appendices, _ = _parse_quarto_chapters_from_yml(yml_text)
+    all_entries = chapters + appendices
+    if not all_entries:
+        return None
+
+    yml_dir = yml_path.parent
+    try:
+        rel_target = target.relative_to(yml_dir).as_posix()
+    except ValueError:
+        rel_target = target.name
+
+    for idx, entry in enumerate(all_entries):
+        for base in (yml_dir, yml_dir / "content"):
+            p = (base / entry).resolve()
+            if p.is_file() and p == target:
+                return yml_path.resolve(), idx
+        norm = entry.lstrip("./")
+        if rel_target == norm or rel_target.endswith("/" + norm):
+            return yml_path.resolve(), idx
+
+    return None
+
+
+def sort_multifile_by_book_order(git_files: List[str], repo_root: Path) -> List[str]:
+    """Sort sibling Quarto book chapters in _quarto.yml reading order while keeping non-book files in place."""
+    if len(git_files) <= 1:
+        return list(git_files)
+    result = list(git_files)
+    book_groups: Dict[Path, List[Tuple[int, int, str]]] = {}
+    for pos, rel in enumerate(git_files):
+        info = resolve_quarto_book_order(repo_root / rel, repo_root=repo_root)
+        if info is not None:
+            yml_key, order_idx = info
+            book_groups.setdefault(yml_key, []).append((pos, order_idx, rel))
+
+    for items in book_groups.values():
+        if len(items) <= 1:
+            continue
+        slots = [pos for pos, _, _ in items]
+        ordered = [rel for _, _, rel in sorted(items, key=lambda x: (x[1], x[0]))]
+        for slot, rel in zip(slots, ordered):
+            result[slot] = rel
+    return result
+
+
 def number_quarto_sections(
     aligned: List[Tuple[str, str, str, str]],
     sec_levels: Dict[str, int],
