@@ -1024,6 +1024,187 @@ def extract_md_section_levels(text: str, fmt: str) -> Dict[str, int]:
     return levels
 
 
+def _is_unnumbered_md_heading(raw_line: str) -> bool:
+    return bool(re.search(r"\{[^{}]*(?:\.unnumbered|(?:(?<=\{)|(?<=\s))-(?=\s|\}))[^{}]*\}\s*$", raw_line.strip()))
+
+
+def _first_h1_is_unnumbered(file_path: Path) -> bool:
+    try:
+        text = file_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return False
+    for line in text.splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        if re.match(r"^#\s+", s):
+            return _is_unnumbered_md_heading(s)
+    return False
+
+
+def _parse_quarto_chapters_from_yml(yml_text: str) -> Tuple[List[str], List[str], bool]:
+    """Lightweight stdlib parser for _quarto.yml book chapters, appendices, and number-sections."""
+    chapters: List[str] = []
+    appendices: List[str] = []
+    number_sections = True
+    m_ns = re.search(r"^\s*number-sections\s*:\s*(true|false)\s*$", yml_text, re.M | re.I)
+    if m_ns and m_ns.group(1).lower() == "false":
+        number_sections = False
+
+    in_book = False
+    book_indent = 0
+    mode = ""  # "chapters" | "appendices" | ""
+    mode_indent = 0
+    for raw_line in yml_text.splitlines():
+        line = re.sub(r"\s+#.*$", "", raw_line).rstrip()
+        if not line.strip():
+            continue
+        indent = len(line) - len(line.lstrip(" "))
+        stripped = line.strip()
+
+        if re.match(r"^book\s*:", stripped):
+            in_book = True
+            book_indent = indent
+            mode = ""
+            continue
+        if in_book and indent <= book_indent and not stripped.startswith("-"):
+            in_book = False
+            mode = ""
+        if not in_book:
+            continue
+
+        if re.match(r"^chapters\s*:", stripped):
+            if mode != "chapters":
+                mode = "chapters"
+                mode_indent = indent
+            continue
+        if re.match(r"^appendices\s*:", stripped):
+            mode = "appendices"
+            mode_indent = indent
+            continue
+        if mode and indent <= mode_indent and not stripped.startswith("-"):
+            mode = ""
+            continue
+
+        if mode in {"chapters", "appendices"}:
+            m_item = re.match(r"^-\s+([^\s:#][^#]*)$", stripped)
+            if not m_item:
+                continue
+            val = m_item.group(1).strip().strip('"').strip("'")
+            if val.startswith("part:") or ":" in val:
+                continue
+            if val.lower().endswith((".qmd", ".md", ".rmd")):
+                if mode == "chapters":
+                    chapters.append(val.replace("\\", "/"))
+                else:
+                    appendices.append(val.replace("\\", "/"))
+    return chapters, appendices, number_sections
+
+
+def resolve_quarto_chapter_number(
+    file_path: Optional[Path],
+    repo_root: Optional[Path] = None,
+) -> Optional[str]:
+    """Return chapter number string (e.g. '10', '11', or appendix 'A') if file belongs to a Quarto book."""
+    if not file_path:
+        return None
+    target = file_path.resolve()
+    if target.suffix.lower() not in {".qmd", ".md", ".rmd"}:
+        return None
+
+    limit_root = repo_root.resolve() if repo_root else None
+    cur = target.parent
+    yml_path: Optional[Path] = None
+    for _ in range(6):
+        cand = cur / "_quarto.yml"
+        if cand.is_file():
+            yml_path = cand
+            break
+        if limit_root and cur == limit_root:
+            break
+        if cur.parent == cur:
+            break
+        cur = cur.parent
+    if not yml_path:
+        return None
+
+    try:
+        yml_text = yml_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return None
+    chapters, appendices, number_sections = _parse_quarto_chapters_from_yml(yml_text)
+    if not number_sections or (not chapters and not appendices):
+        return None
+
+    yml_dir = yml_path.parent
+    try:
+        rel_target = target.relative_to(yml_dir).as_posix()
+    except ValueError:
+        rel_target = target.name
+
+    def _resolve_entry_path(entry: str) -> Optional[Path]:
+        for base in (yml_dir, yml_dir / "content"):
+            p = (base / entry).resolve()
+            if p.is_file():
+                return p
+        return None
+
+    def _matches_target(entry: str, resolved: Optional[Path]) -> bool:
+        if resolved and resolved == target:
+            return True
+        norm = entry.lstrip("./")
+        return rel_target == norm or rel_target.endswith("/" + norm)
+
+    chap_num = 0
+    for entry in chapters:
+        resolved = _resolve_entry_path(entry)
+        is_index = Path(entry).name.lower() == "index.qmd"
+        unnumbered = is_index or (resolved is not None and _first_h1_is_unnumbered(resolved))
+        if not unnumbered:
+            chap_num += 1
+        if _matches_target(entry, resolved):
+            return None if unnumbered else str(chap_num)
+
+    for idx, entry in enumerate(appendices):
+        resolved = _resolve_entry_path(entry)
+        if _matches_target(entry, resolved):
+            if resolved is not None and _first_h1_is_unnumbered(resolved):
+                return None
+            return chr(ord("A") + idx) if idx < 26 else f"A{idx + 1}"
+
+    return None
+
+
+def number_quarto_sections(
+    aligned: List[Tuple[str, str, str, str]],
+    sec_levels: Dict[str, int],
+    chapter_num: Optional[str],
+    short_prefix: str = "",
+) -> List[Tuple[str, str, str, str]]:
+    """Prepend chapter/section numbers (e.g. 第 11 章：... / 11.1 ...) to Quarto book sections."""
+    if not chapter_num:
+        return aligned
+    is_numeric_chap = chapter_num.isdigit()
+    h2_idx = 0
+    out: List[Tuple[str, str, str, str]] = []
+    for sid, stitle, ob, nb in aligned:
+        has_prefix = bool(short_prefix and stitle.startswith(short_prefix))
+        raw_title = stitle[len(short_prefix):] if has_prefix else stitle
+        lvl = sec_levels.get(sid, 0)
+        new_title = raw_title
+        if lvl == 1:
+            if not re.match(r"^(?:第\s*\d+\s*章|Chapter\s+\d+|附录\s*[A-Z]|\d+\s+)", raw_title, re.I):
+                chap_label = f"第 {chapter_num} 章：" if is_numeric_chap else f"附录 {chapter_num}："
+                new_title = f"{chap_label}{raw_title}"
+        elif lvl == 2:
+            h2_idx += 1
+            if not re.match(r"^(?:\d+\.\d+|[A-Z]\.\d+|第\s*\d+\s*节)", raw_title):
+                new_title = f"{chapter_num}.{h2_idx} {raw_title}"
+        final_title = f"{short_prefix}{new_title}" if has_prefix else new_title
+        out.append((sid, final_title, ob, nb))
+    return out
+
+
 def split_sections(text: str, fmt: str) -> List[Tuple[str, str, str]]:
     """Split document into (sec_id, title, body) tuples."""
     if fmt == "tex":

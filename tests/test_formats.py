@@ -1155,6 +1155,27 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn('<li class="nav-h1"><a href="#sec-1"><span class="nav-title">第十一章 意志自由</span>', html_out)
             self.assertIn('<li class="nav-h2"><a href="#sec-2"><span class="nav-title">第一节 边界</span>', html_out)
 
+            # Verify _quarto.yml chapter & section auto-numbering (skipping {.unnumbered})
+            (root / "_quarto.yml").write_text(
+                "project:\n  type: book\nbook:\n  chapters:\n"
+                "    - index.qmd\n    - reading-guide.qmd\n"
+                "    - part: \"第一部\"\n      chapters:\n"
+                "        - book/ch1.qmd\n        - book/ch2.qmd\n",
+                encoding="utf-8",
+            )
+            (root / "content" / "index.qmd").write_text("# 首页 {.unnumbered}\n", encoding="utf-8")
+            (root / "content" / "reading-guide.qmd").write_text("# 导读 {.unnumbered}\n", encoding="utf-8")
+            (book_dir / "ch1.qmd").write_text("# 第一章\n\n内容。\n", encoding="utf-8")
+            ch2_old = book_dir / "ch2.qmd"
+            ch2_old.write_text("# 理论对话 {#ch2}\n\n导语。\n\n## 第一节讨论 {#s1}\n\n旧文。\n\n## 第二节讨论 {#s2}\n\n正文。\n", encoding="utf-8")
+            ch2_new = book_dir / "ch2.qmd"
+            out_qbook = root / "qbook.html"
+            self._run_cli("--old", str(ch2_old), "--new", str(ch2_new), "--no-update-check", "-o", str(out_qbook))
+            qbook_html = out_qbook.read_text(encoding="utf-8")
+            self.assertIn('<li class="nav-h1"><a href="#sec-1"><span class="nav-title">第 2 章：理论对话</span>', qbook_html)
+            self.assertIn('<li class="nav-h2"><a href="#sec-2"><span class="nav-title">2.1 第一节讨论</span>', qbook_html)
+            self.assertIn('<li class="nav-h2"><a href="#sec-3"><span class="nav-title">2.2 第二节讨论</span>', qbook_html)
+
 
 if __name__ == "__main__":
     unittest.main()

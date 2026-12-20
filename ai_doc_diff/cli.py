@@ -24,7 +24,15 @@ from .feedback import (
 )
 from .figures import _init_fig_render_ctx
 from .git_ops import build_git_blame_map, load_git_bytes, reload_browser_tab
-from .parsers import BINARY_FORMATS, align_sections, extract_md_section_levels, load_document, split_sections
+from .parsers import (
+    BINARY_FORMATS,
+    align_sections,
+    extract_md_section_levels,
+    load_document,
+    number_quarto_sections,
+    resolve_quarto_chapter_number,
+    split_sections,
+)
 from .render_tex import build_tex_ref_map
 from .review_state import (
     DEFAULT_REVIEW_STATE,
@@ -338,6 +346,9 @@ def main() -> None:
         new_secs = split_sections(new_text, fmt)
         aligned_file = align_sections(old_secs, new_secs)
         sec_levels = extract_md_section_levels(new_text, fmt)
+        if fmt == "md":
+            chap_num = resolve_quarto_chapter_number(args.new)
+            aligned_file = number_quarto_sections(aligned_file, sec_levels, chap_num)
         file_entries.append({
             "file_label": file_label,
             "git_file": None,
@@ -387,15 +398,19 @@ def main() -> None:
             new_secs = split_sections(new_text, f_fmt) if new_text.strip() else []
             aligned_file = align_sections(old_secs, new_secs)
             raw_levels = extract_md_section_levels(new_text if new_exists else old_text, f_fmt)
+            short_name = Path(rel_file).name
+            short_prefix = f"[{short_name}] " if (multi_file and f_idx > 0) else ""
             if multi_file and f_idx > 0:
-                short_name = Path(rel_file).name
                 sec_levels = {f"f{f_idx + 1}-{sid}": lvl for sid, lvl in raw_levels.items()}
                 aligned_file = [
-                    (f"f{f_idx + 1}-{sid}", f"[{short_name}] {stitle}", ob, nb)
+                    (f"f{f_idx + 1}-{sid}", f"{short_prefix}{stitle}", ob, nb)
                     for sid, stitle, ob, nb in aligned_file
                 ]
             else:
                 sec_levels = raw_levels
+            if f_fmt == "md":
+                chap_num = resolve_quarto_chapter_number(args.repo.resolve() / rel_file, repo_root=args.repo)
+                aligned_file = number_quarto_sections(aligned_file, sec_levels, chap_num, short_prefix=short_prefix)
             file_entries.append({
                 "file_label": rel_file,
                 "git_file": rel_file,
