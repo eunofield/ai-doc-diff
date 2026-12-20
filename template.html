@@ -5871,11 +5871,31 @@ updateProg();
     );
   }
 
+  function getDefaultReviewFileName() {
+    let rawName = '';
+    try {
+      const seg = (location.pathname || '').split('/').pop() || '';
+      if (seg) rawName = decodeURIComponent(seg);
+    } catch (_) {}
+    if (!rawName) {
+      try {
+        const ctxRaw = (document.getElementById('doc-context-data')?.textContent || '').trim();
+        if (ctxRaw && !ctxRaw.startsWith('{{')) {
+          const ctx = JSON.parse(ctxRaw);
+          if (ctx && ctx.reviewFileName) rawName = String(ctx.reviewFileName);
+        }
+      } catch (_) {}
+    }
+    const clean = (rawName || 'diff_review.html')
+      .replace(/[\/\\:*?"<>|\x00-\x1f]+/g, '_')
+      .trim() || 'diff_review.html';
+    return clean.toLowerCase().endsWith('.html') ? clean : (clean + '.html');
+  }
+
   async function saveReviewHtml(opts) {
     const silent = !!(opts && opts.silent);
     const htmlStr = buildSelfSavedHtml();
-    const defaultName = (location.pathname.split('/').pop() || 'diff_review.html').replace(/[^\w.\-\u4e00-\u9fff]+/g, '_') || 'diff_review.html';
-    const fileName = defaultName.endsWith('.html') ? defaultName : (defaultName + '.html');
+    const fileName = getDefaultReviewFileName();
 
     if (supportsDirectWriteBack) {
       try {
