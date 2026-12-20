@@ -3165,6 +3165,33 @@ body.clean-read.layout-stack .mp-split-new::before {
 body.margin-notes-off .tb-rail-tabs {
   display: none;
 }
+/* 顶栏按钮位置稳定：切换模式/状态不引起其他按钮位移 */
+.toolbar .btn,
+.toolbar .tb-rail-tabs .mn-view-btn {
+  font-weight: 500;
+}
+.toolbar .btn.active,
+.toolbar .tb-rail-tabs .mn-view-btn.active {
+  font-weight: 500;
+}
+#btn-save-review {
+  min-width: 102px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.tb-source-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.tb-source-wrap .source-only-ctrl {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 960;
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+}
 @media (min-width: 1660px) {
   .toolbar {
     flex-wrap: nowrap;
@@ -3235,7 +3262,7 @@ body.margin-notes-off .tb-rail-tabs {
   }
   .toolbar .body-search-input:focus,
   .toolbar .tb-mn-search .mn-search-input:focus {
-    width: 128px;
+    outline: none;
   }
 }
 /* 1201px–1359px：先去掉按钮间距整行满铺，仍保持 12px 清晰字号 */
@@ -3418,7 +3445,6 @@ body.margin-notes-off .tb-rail-tabs {
   transition: width 0.15s ease;
 }
 .tb-mn-search .mn-search-input:focus {
-  width: 152px;
   outline: none;
   border: none;
 }
@@ -3501,7 +3527,7 @@ body.margin-notes-off .tb-rail-tabs {
   transition: width 0.15s ease;
 }
 .body-search-input:focus {
-  width: 152px;
+  outline: none;
 }
 .body-search-nav {
   display: none;
@@ -4227,11 +4253,13 @@ window.MathJax = {
         </div>
         <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开全部未改动段落以连贯通读，或切回仅聚焦改动处">展开未改段</button>
         <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
-        <button class="btn-standalone" id="btn-show-source" data-tip="查看或隐藏原始排版代码（如 LaTeX / Markdown），默认只看排版后的正文">&lt;/&gt; 原文代码</button>
-        <div class="btn-group source-only-ctrl" role="group" aria-label="语境模式">
-          <button class="btn active" data-mode="compact" data-tip="只看改动前后的几行原文">只看附近行</button>
-          <button class="btn" data-mode="full" data-tip="查看改动所在的整段原文">看整段原文</button>
-        </div>
+        <span class="tb-source-wrap">
+          <button class="btn-standalone" id="btn-show-source" data-tip="查看或隐藏原始排版代码（如 LaTeX / Markdown），默认只看排版后的正文">&lt;/&gt; 原文代码</button>
+          <div class="btn-group source-only-ctrl" role="group" aria-label="语境模式">
+            <button class="btn active" data-mode="compact" data-tip="只看改动前后的几行原文">只看附近行</button>
+            <button class="btn" data-mode="full" data-tip="查看改动所在的整段原文">看整段原文</button>
+          </div>
+        </span>
         <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
           <input type="text" class="body-search-input" id="body-search-input" placeholder="🔍 搜正文…" autocomplete="off">
           <span class="body-search-nav">
