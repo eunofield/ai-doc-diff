@@ -491,7 +491,15 @@ async function main() {
   } finally {
     server.close();
     try { proc.kill('SIGKILL'); } catch (_) {}
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    if (proc.exitCode === null) {
+      await new Promise((resolve) => {
+        const timer = setTimeout(resolve, 1500);
+        proc.once('exit', () => { clearTimeout(timer); resolve(); });
+      });
+    }
+    try {
+      fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    } catch (_) {}
   }
 }
 

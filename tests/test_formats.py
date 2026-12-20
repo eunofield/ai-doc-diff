@@ -1054,27 +1054,39 @@ class MultiFormatTests(unittest.TestCase):
 
     def test_visual_figure_diff_widget_caption_and_tikz_text(self) -> None:
         import base64
-        import io
-        from PIL import Image
+        import struct
+        import zlib
         from ai_doc_diff.diff_engine import _build_figure_diff_widget, _extract_tikz_node_texts
         from ai_doc_diff.figures import build_visual_diff_data_uri
 
+        try:
+            import PIL  # noqa: F401
+            has_pil = True
+        except ImportError:
+            has_pil = False
+
+        def _chunk(ctype: bytes, data: bytes) -> bytes:
+            crc = zlib.crc32(ctype + data) & 0xFFFFFFFF
+            return struct.pack(">I", len(data)) + ctype + data + struct.pack(">I", crc)
+
         def _make_png_uri(box_color: tuple[int, int, int]) -> str:
-            im = Image.new("RGB", (80, 40), (255, 255, 255))
-            for x in range(10, 30):
-                for y in range(10, 30):
-                    im.putpixel((x, y), box_color)
-            buf = io.BytesIO()
-            im.save(buf, format="PNG")
-            return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
+            width, height = 20, 20
+            raw_rows = []
+            for y in range(height):
+                row = bytearray([0])  # filter type 0
+                for x in range(width):
+                    if 6 <= x < 14 and 6 <= y < 14:
+                        row.extend(box_color)
+                    else:
+                        row.extend((255, 255, 255))
+                raw_rows.append(bytes(row))
+            ihdr = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+            idat = zlib.compress(b"".join(raw_rows))
+            png = b"\x89PNG\r\n\x1a\n" + _chunk(b"IHDR", ihdr) + _chunk(b"IDAT", idat) + _chunk(b"IEND", b"")
+            return "data:image/png;base64," + base64.b64encode(png).decode("ascii")
 
         old_uri = _make_png_uri((0, 0, 0))
         new_uri = _make_png_uri((20, 120, 220))
-        self.assertIsNone(build_visual_diff_data_uri(old_uri, old_uri))
-        diff_uri = build_visual_diff_data_uri(old_uri, new_uri)
-        self.assertIsNotNone(diff_uri)
-        self.assertTrue(diff_uri.startswith("data:image/png;base64,"))
-
         old_fig = f'<figure class="mp-fig-visual"><img src="{old_uri}" alt="图1"><figcaption>图1：旧版说明</figcaption></figure>'
         new_fig = f'<figure class="mp-fig-visual"><img src="{new_uri}" alt="图1"><figcaption>图1：新版说明</figcaption></figure>'
         old_tex = r"\begin{tikzpicture}\node[draw] (a) {旧节点文本};\end{tikzpicture}"
@@ -1083,12 +1095,21 @@ class MultiFormatTests(unittest.TestCase):
         self.assertEqual(_extract_tikz_node_texts(old_tex), ["旧节点文本"])
         widget_html = _build_figure_diff_widget(old_fig, new_fig, old_tex, new_tex, "tex", "")
         self.assertIn('class="mp-fig-diff-widget"', widget_html)
-        self.assertIn('data-fig-mode="highlight"', widget_html)
         self.assertIn('data-fig-mode="side"', widget_html)
         self.assertIn('data-fig-mode="swipe"', widget_html)
         self.assertIn("mp-fig-diff-caption", widget_html)
         self.assertIn("<del>旧</del><ins>新</ins>", widget_html)
         self.assertIn("查看图内文字变动", widget_html)
+
+        if has_pil:
+            self.assertIsNone(build_visual_diff_data_uri(old_uri, old_uri))
+            diff_uri = build_visual_diff_data_uri(old_uri, new_uri)
+            self.assertIsNotNone(diff_uri)
+            self.assertTrue(diff_uri.startswith("data:image/png;base64,"))
+            self.assertIn('data-fig-mode="highlight"', widget_html)
+        else:
+            self.assertIsNone(build_visual_diff_data_uri(old_uri, new_uri))
+            self.assertIn('class="mp-fig-tab is-active" data-fig-mode="side"', widget_html)
 
 
 if __name__ == "__main__":

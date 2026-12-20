@@ -49,10 +49,12 @@ DEMOS: List[Dict[str, object]] = [
 
 
 def _normalize_for_compare(html_text: str) -> str:
-    """Strip checkout-dependent mtime/blame timestamps for deterministic freshness checks."""
+    """Strip checkout-dependent mtime/blame timestamps and commit metadata for deterministic freshness checks."""
     s = re.sub(r'data-ts="[^"]*"', 'data-ts="NORM"', html_text)
     s = re.sub(r'data-short-ts="[^"]*"', 'data-short-ts="NORM"', s)
     s = re.sub(r'data-epoch="\d+"', 'data-epoch="0"', s)
+    s = re.sub(r'data-commit="[^"]*"', 'data-commit="NORM"', s)
+    s = re.sub(r'data-commit-msg="[^"]*"', 'data-commit-msg="NORM"', s)
     return s
 
 
