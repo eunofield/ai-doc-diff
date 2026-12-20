@@ -4236,7 +4236,7 @@ window.MathJax = {
       <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
     </div>
     <p class="meta">对比范围：<code>{{SUBTITLE}}</code><br>目标文件：<code>{{FILE_LABEL}}</code><br>变动章节：<code>{{CHANGED_COUNT}}</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v{{APP_VERSION}}</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><span class="ai-ver-status" id="ai-ver-status"></span></p>
-    <div class="progress-box">审阅进度：<strong id="prog">0 / {{TOTAL_COUNT}}</strong> 节已勾选</div>
+    <div class="progress-box">通读进度：<strong id="prog">0 / {{TOTAL_COUNT}}</strong> 节已勾选</div>
     <ul class="nav-list">
 {{NAV_ITEMS}}
     </ul>
@@ -4247,17 +4247,17 @@ window.MathJax = {
         <button class="btn-standalone" id="btn-sidebar" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
         <div class="btn-group" role="group" aria-label="对照布局">
-          <button class="btn active" data-layout="unified" data-tip="行内标改：删除与新增合并在同一段内，用红删线和彩色荧光底色呈现">行内标改</button>
+          <button class="btn active" data-layout="unified" data-tip="在同一段里直接标出改动：红线划掉的是删掉的，彩色底色是新加的">行内标改</button>
           <button class="btn" data-layout="split" data-tip="左右分栏：左栏修改前、右栏修改后，适合逐句并排核对">左右分栏</button>
           <button class="btn" data-layout="stack" data-tip="上下对照：上方修改前、下方修改后，保留全宽段落阅读">上下对照</button>
         </div>
-        <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开全部未改动段落以连贯通读，或切回仅聚焦改动处">展开未改段</button>
+        <button class="btn-standalone" id="btn-expand-unchanged" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">展开未改段</button>
         <button class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开页面中的全部章节">收起各节</button>
         <span class="tb-source-wrap">
-          <button class="btn-standalone" id="btn-show-source" data-tip="查看或隐藏原始排版代码（如 LaTeX / Markdown），默认只看排版后的正文">&lt;/&gt; 原文代码</button>
-          <div class="btn-group source-only-ctrl" role="group" aria-label="语境模式">
-            <button class="btn active" data-mode="compact" data-tip="只看改动前后的几行原文">只看附近行</button>
-            <button class="btn" data-mode="full" data-tip="查看改动所在的整段原文">看整段原文</button>
+          <button class="btn-standalone" id="btn-show-source" data-tip="查看文档底层的纯文本格式标记（平时保持关闭即可，直接看排版后的正文）">&lt;/&gt; 源码</button>
+          <div class="btn-group source-only-ctrl" role="group" aria-label="源码显示范围">
+            <button class="btn active" data-mode="compact" data-tip="只显示改动处附近几行源码">只看改动附近</button>
+            <button class="btn" data-mode="full" data-tip="显示改动所在的整段源码">看整段源码</button>
           </div>
         </span>
         <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
@@ -4271,8 +4271,8 @@ window.MathJax = {
           <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
         <button class="btn-standalone active" id="btn-margin-notes" data-tip="显示或隐藏右侧旁注栏">💬 旁注</button>
-        <button class="btn-standalone" id="btn-save-review" data-tip="点选当前文件一次即可开启自动保存：之后的每次勾选和修改意见都会自动存回原文件，刷新不丢失，也方便发给他人或交给 AI 继续修改">开启自动保存</button>
-        <button class="btn-standalone" id="btn-ai-handoff" data-tip="一键复制给 AI 的下一轮修改指令或阶段存档指令，并查看协作指南">📋 发给 AI</button>
+        <button class="btn-standalone" id="btn-save-review" data-tip="点击后在弹出的窗口中选中当前这份审阅文件，即可开启自动保存：之后每次点「接受」或写修改意见都会自动存回本文件，关掉浏览器也不会丢，AI 助手也能直接读取">开启自动保存</button>
+        <button class="btn-standalone" id="btn-ai-handoff" data-tip="打开协作指令窗口：一键复制发给 AI 助手的「继续修改」或「阶段存档」指令">📋 发给 AI</button>
         <button class="btn-standalone btn-icon" id="btn-theme" data-tip="切换浅色 / 深色阅读主题" aria-label="切换深色/浅色主题">🌙</button>
       </div>
       <div class="tb-group tb-rail-tabs">
@@ -4281,12 +4281,12 @@ window.MathJax = {
             <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜旁注…" autocomplete="off">
             <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空旁注搜索">✕</button>
           </div>
-          <span class="mn-rail-count-pill" id="mn-search-count">0</span>
+          <span class="mn-rail-count-pill" id="mn-search-count" data-tip="当前筛选条件下显示的旁注总数">0 条</span>
           <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
           <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
         </div>
         <div class="tb-filter-wrap">
-          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" data-tip="按修改阶段与修改批次筛选右侧旁注">修改阶段 ▾</button>
+          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" data-tip="按修改阶段或修改批次筛选右侧旁注">筛选 ▾</button>
           <div class="mn-rail-expandable" id="mn-rail-expandable">
             <label class="mn-field" id="mn-stage-field">
               <span class="mn-field-label">修改阶段</span>
@@ -4306,9 +4306,9 @@ window.MathJax = {
           </div>
         </div>
         <div class="mn-view-toggle" id="mn-view-toggle" role="group" aria-label="旁注组织方式">
-          <button type="button" class="mn-view-btn active" data-view="list" data-tip="按文章章节先后浏览所有符合条件的完整旁注卡片">文章顺序</button>
-          <button type="button" class="mn-view-btn" data-view="thread" data-tip="按跨节修改主线分组汇总，支持逐条顺读整体重构逻辑">修改脉络</button>
-          <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按修订轮次与时间先后回看每次改动">修改时间</button>
+          <button type="button" class="mn-view-btn active" data-view="list" data-tip="按文章章节先后浏览全部旁注卡片">文章顺序</button>
+          <button type="button" class="mn-view-btn" data-view="thread" data-tip="把围绕同一主题的多处修改归为一组，方便顺着一条主线集中看完">修改脉络</button>
+          <button type="button" class="mn-view-btn" data-view="timeline" data-tip="按修改轮次与时间先后回看每次改动">修改时间</button>
         </div>
         <button type="button" class="mn-batch-toggle-btn" id="mn-batch-toggle" data-tip="开启多选后，可勾选多张卡片一次接受，或统一填写修改意见">☑ 多选</button>
       </div>
@@ -4345,13 +4345,13 @@ window.MathJax = {
 <div class="mn-jump-return" id="mn-jump-return" role="status" aria-live="polite"></div>
 <div class="mn-save-toast" id="mn-save-toast" role="status" aria-live="polite"></div>
 <div class="mn-thread-stepper" id="mn-thread-stepper" role="region" aria-label="脉络顺序浏览导航">
-  <span class="mn-stepper-info" id="mn-stepper-info" title="点击打开全部脉络列表"></span>
+  <span class="mn-stepper-info" id="mn-stepper-info" data-tip="点击返回全部修改脉络列表"></span>
   <span class="mn-stepper-count" id="mn-stepper-count"></span>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" title="查看或收起本条修改脉络的整合总述">修改脉络总述</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" title="上一处（快捷键 [）">← 上一处</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next" title="下一处（快捷键 ]）">下一处 →</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" title="切换到下一条修改脉络" style="display:none;">下一修改脉络 ⏭</button>
-  <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" title="退出脉络顺序浏览">退出 ✕</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" data-tip="查看或收起本条修改主线的总览说明">本脉络总览</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" data-tip="跳到上一处（快捷键 [）">← 上一处</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-next" data-tip="跳到下一处（快捷键 ]）">下一处 →</button>
+  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" data-tip="切换到下一条修改脉络" style="display:none;">下一条脉络 ⏭</button>
+  <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" data-tip="退出当前脉络顺序浏览">退出 ✕</button>
 </div>
 
 <section id="mn-thread-rail" aria-label="按脉络重排的右侧旁注栏"></section>
@@ -4373,7 +4373,7 @@ window.MathJax = {
 </script>
 
 <div id="ai-ready-banner" role="status" aria-live="polite">
-  <span id="ai-ready-text">本轮所有审阅项均已标记「接受」，可以请 AI 助手存为阶段快照，并推进下一轮的对照基点。</span>
+  <span id="ai-ready-text">本轮所有审阅项均已标记「接受」，可以请 AI 助手存为阶段存档，并设为下一轮对比起点。</span>
   <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令给 AI 助手执行存档</button>
   <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
 </div>
@@ -4382,15 +4382,15 @@ window.MathJax = {
   <div id="ai-handoff-modal">
     <div class="ai-handoff-head">
       <div>
-        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI · 协作指令与版本存档指南</h2>
-        <p class="ai-handoff-sub">审阅结束后，按当前进度复制下方对应指令发给 AI 助手即可。</p>
+        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI 助手 · 协作指令与存档指南</h2>
+        <p class="ai-handoff-sub">审阅结束后，按当前进度复制下方对应指令，粘贴发给你的 AI 助手即可。</p>
       </div>
       <button type="button" class="ai-handoff-close" id="ai-handoff-close">关闭 ✕</button>
     </div>
     <div class="ai-handoff-status" id="ai-handoff-status">正在统计当前审阅进度…</div>
     <div class="ai-handoff-copied-notice" id="ai-handoff-copied-notice" style="display:none;" role="status" aria-live="polite"></div>
     <div class="ai-handoff-unsaved" id="ai-handoff-unsaved" style="display:none;" role="alert">
-      <span>你有尚未写回当前文件的批注，请先保存再复制指令，否则 AI 会读到旧版本。</span>
+      <span>你有尚未写回当前审阅文件的批注，请先保存再复制指令，否则 AI 助手会读到旧版本。</span>
       <button type="button" class="ai-handoff-save-btn" id="ai-handoff-save-btn">立即保存到当前文件</button>
     </div>
     <div class="ai-handoff-cards">
@@ -4399,15 +4399,15 @@ window.MathJax = {
           <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前推荐</span></span>
           <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-revise">📋 一键复制</button>
         </div>
-        <p class="ai-handoff-card-desc">当页面中还有「✎ 需修改」批注时使用：让 AI 自动读取你的全部批注、锁定已接受段落并继续精修。</p>
+        <p class="ai-handoff-card-desc">当页面中还有「✎ 需修改」批注时使用：让 AI 助手自动读取你的全部修改意见、保留已接受段落不动，并继续修改文稿。</p>
         <pre class="ai-handoff-prompt" id="ai-prompt-revise"></pre>
       </div>
       <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
         <div class="ai-handoff-card-top">
-          <span class="ai-handoff-card-title">阶段定稿 · 存快照并推进对照基点 <span class="ai-handoff-badge">当前推荐</span></span>
+          <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前推荐</span></span>
           <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
         </div>
-        <p class="ai-handoff-card-desc">当本轮修改全部满意时使用：让 AI 帮你在本地存一份阶段快照，并将下一轮的对照基点推进到这里，以后只看新增改动。</p>
+        <p class="ai-handoff-card-desc">当本轮修改全部满意时使用：让 AI 助手帮你在电脑本地存一份阶段存档，并把这里设为下一轮的对比起点，以后只看新改的内容。</p>
         <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
       </div>
       <details class="ai-handoff-init-details" id="ai-handoff-init-details" open>
@@ -4417,17 +4417,17 @@ window.MathJax = {
             <span class="ai-handoff-card-title">首次开启本地版本存档</span>
             <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
           </div>
-          <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 帮你无感配置本地版本存档（不会上传任何内容）。</p>
+          <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 助手帮你自动设置好本地存档（全程保存在本地，不会上传任何内容）。</p>
           <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
         </div>
       </details>
     </div>
     <div class="ai-handoff-guide">
-      <strong>三步理解「阶段快照」与「对照基点」：</strong>
+      <strong>三步看懂「阶段存档」与「对比起点」：</strong>
       <ol>
-        <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「开启自动保存」后批注会自动写回本文件。</li>
-        <li><strong>阶段存快照</strong>：一轮审阅全部确认后，复制上方「阶段定稿」指令发给 AI，它会在本地保存一份可随时回退的阶段快照。</li>
-        <li><strong>轻装下一轮</strong>：下次改稿时，对照基点会从这份快照重新起算，不再重复显示早已定稿的旧改动。</li>
+        <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「开启自动保存」后，批注会自动存回本文件。</li>
+        <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制上方「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
+        <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
       </ol>
     </div>
   </div>
@@ -5042,7 +5042,7 @@ updateProg();
   function renderTimestampBadge(inst) {
     if (!inst.shortTs && !inst.ts) return '';
     const isWt = inst.commit === 'WORKTREE';
-    const tip = [inst.ts, inst.commit && inst.commit !== 'WORKTREE' ? `提交 ${inst.commit}` : '工作区未提交', inst.commitMsg].filter(Boolean).join(' · ');
+    const tip = [inst.ts, inst.commit && inst.commit !== 'WORKTREE' ? `已存档版本（${inst.commit}）` : '最新未存档草稿', inst.commitMsg].filter(Boolean).join(' · ');
     return `<span class="mn-ts${isWt ? ' mn-ts-worktree' : ''}" title="${escapeHtml(tip)}">🕒 ${escapeHtml(inst.shortTs || inst.ts)}</span>`;
   }
 
@@ -5661,7 +5661,7 @@ updateProg();
         if (firstBind) {
           showSaveToast('已开启自动保存：后续勾选和修改意见会自动存回当前文件');
         } else if (!silent) {
-          showSaveToast('审阅状态已同步到当前 HTML 文件');
+          showSaveToast('批注已自动保存到当前审阅文件');
         }
         return;
       } catch (err) {
@@ -5688,7 +5688,7 @@ updateProg();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     hasUnsavedReview = false;
     updateSaveBtnUI();
-    showSaveToast('已导出含审阅状态的 HTML 文件');
+    showSaveToast('已另存一份包含全部批注的审阅文件');
   }
 
   window.addEventListener('ai-doc-diff:section-change', (e) => {
@@ -7310,7 +7310,7 @@ updateProg();
     document.body.classList.toggle('mn-filters-open', !!open);
     if (filterToggleBtn) {
       filterToggleBtn.classList.toggle('open', !!open);
-      filterToggleBtn.textContent = open ? '修改阶段 ▴' : '修改阶段 ▾';
+      filterToggleBtn.textContent = open ? '筛选 ▴' : '筛选 ▾';
     }
     requestAnimationFrame(syncRailPanelGeometry);
   }
@@ -7399,8 +7399,8 @@ updateProg();
 
     if (searchCountEl) {
       searchCountEl.textContent = isFiltered
-        ? `${filtered.length}/${ALL_INSTANCES.length}`
-        : `${ALL_INSTANCES.length}`;
+        ? `${filtered.length}/${ALL_INSTANCES.length} 条`
+        : `${ALL_INSTANCES.length} 条`;
       searchCountEl.classList.toggle('is-filtered', isFiltered);
     }
     if (searchResetBtn) searchResetBtn.style.display = isFiltered ? '' : 'none';
@@ -7684,7 +7684,7 @@ updateProg();
           scopeType: 'thread',
           scopeLabel: g.label,
           acceptLabel: '✓ 接受本脉络',
-          reviseLabel: '✎ 修改本脉络',
+          reviseLabel: '✎ 本脉络需修改',
         }));
         g.items.forEach((inst, idxInThread) => {
           const btn = buildItemBtn(inst);
@@ -7732,7 +7732,7 @@ updateProg();
           scopeType: 'standalone',
           scopeLabel: '独立局部校准',
           acceptLabel: '✓ 接受本组',
-          reviseLabel: '✎ 修改本组',
+          reviseLabel: '✎ 本组需修改',
         }));
         standalone.forEach(inst => grpEl.appendChild(buildItemBtn(inst)));
         wrap.appendChild(grpEl);
@@ -7842,7 +7842,7 @@ updateProg();
             scopeType: 'timeline',
             scopeLabel: n.label,
             acceptLabel: '✓ 接受本轮',
-            reviseLabel: '✎ 修改本轮',
+            reviseLabel: '✎ 本轮需修改',
           }));
           n.items.forEach(inst => stageEl.appendChild(buildItemBtn(inst)));
           wrap.appendChild(stageEl);
@@ -7920,7 +7920,7 @@ updateProg();
           scopeType: 'timeline',
           scopeLabel: st.label,
           acceptLabel: '✓ 接受本批',
-          reviseLabel: '✎ 修改本批',
+          reviseLabel: '✎ 本批需修改',
         }));
 
         const roundGroups = new Map();
@@ -8985,23 +8985,23 @@ updateProg();
       reviewPath,
       '',
       '请按以下要求处理：',
-      '1. 使用 --read-review 读取我标记的「需修改」条目、批量修改意见与单条批注；',
+      '1. 读取这份审阅文件里我标记的「需修改」条目、批量修改意见与单条批注（使用 --read-review）；',
       '2. 已标记「接受」的段落保持锁定，不要回改；',
       '3. 按批注修订文稿（' + targetFile + '）后，立即重新生成并覆盖这份审阅页面（保留已有审阅进度）。'
     ].join('\n');
 
     const checkpointText = [
       '本轮针对文稿（' + targetFile + '）的审阅已经全部确认定稿（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
-      '请帮我完成以下阶段存档操作：',
-      '1. 将当前定稿的文稿在本地保存为一个「阶段快照」（仅本地存档，不要推送到远程）；',
-      '2. 将下一轮审阅的对照基点推进到这份新快照，这样下次修改时审阅页只显示新的改动；',
-      '3. 记录一份简短的阶段说明，告诉我快照已存好即可。'
+      '请帮我完成以下本地存档操作：',
+      '1. 将当前定稿的文稿在电脑本地保存为一个「阶段存档」（仅保存在本地，不要上传或推送到远程）；',
+      '2. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容；',
+      '3. 记录一份简短的阶段说明，告诉我存档已存好即可。'
     ].join('\n');
 
     const initText = [
       '请帮我检查当前文稿（' + targetFile + '）所在文件夹是否已经开启「本地版本存档」：',
-      '1. 如果尚未开启，请在本地帮我初始化版本存档，并自动忽略临时审阅文件，把当前修改前的原稿存为「初始基线快照」（纯本地保存，不上传也不推送到任何远程）；',
-      '2. 如果所在目录不适合开启常规版本库（例如云盘同步的单文件目录），请改用 .review-baselines/ 目录帮我保存带时间戳的基线副本。'
+      '1. 如果尚未开启，请在电脑本地帮我自动设置好版本存档，忽略临时审阅文件，并把修改前的原稿存为初始存档（全程仅保存在本地，不上传也不推送到任何远程）；',
+      '2. 如果所在目录不适合开启常规版本库（例如云盘同步的单文件目录），请改用本地备份目录（.review-baselines/）帮我保存带时间戳的原稿副本。'
     ].join('\n');
 
     return { reviseText, checkpointText, initText };
