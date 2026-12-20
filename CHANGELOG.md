@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **核心审校面板与多格式支持**：
   - 零第三方依赖（Python 3.9+ 标准库），支持 14 种常见文档格式（`.docx` / `.doc` / `.odt` / `.rtf` / `.html` / `.epub` / `.md` / `.qmd` / `.tex` / `.rst` / `.adoc` / `.org` / `.txt` / `.pdf`）与 Git 区间对比。
   - 支持 Quarto 书籍（`_quarto.yml`）自动读取章号/节号与同书章节书序排列、清理 `{#id .class}` 标题属性与 `[]{#...}` 空锚点、多文件侧边栏分组与章/节缩进层级，以及 `notes.json` 通过 `"file"` + 节内 `section` 实现顺序无关的批注绑定。
-  - 提供「行内标改 / 左右分栏 / 上下对照」三视图、右侧平行旁注与双向跳转核验（`jumpToNotes`）、「文章顺序 / 修改脉络 / 修改时间」三视角、审阅状态筛选（`全部` / `待定` / `需修改` / `已接受`）、`--strict` 旁注质检（含近似 `section` ID 推荐与双向 `jumpToNotes` 补齐片段）以及 macOS `--reload-tab` 原地刷新。
+  - 提供「行内标改 / 左右分栏 / 上下对照」三视图、右侧平行旁注与双向跳转核验（`jumpToNotes`）、「文章顺序 / 修改脉络 / 修改时间」三视角（含单处显式脉络独立成组、无脉络局部改动按波次可读命名与归组说明）、审阅状态筛选（`全部` / `待定` / `需修改` / `已接受`）、`--strict` 旁注质检（含近似 `section` ID 推荐与双向 `jumpToNotes` 补齐片段）以及 macOS `--reload-tab` 原地刷新。
 - **单文件自保存、即时暂存与批量审阅**：
   - 支持在浏览器中直接点击「✓ 接受」/「✎ 需修改」、填写意见与勾选章节，并自动暂存；在 Chrome / Edge / Arc / Brave 中首次点击「💾 保存批注」绑定当前 `.html` 文件后自动静默写回同一文件。
   - 支持「☑ 多选」模式（`Shift` 连选、按脉络全选、共享修改意见与 `--read-review` `batch_revise_groups` 聚合），以及脉络/轮次级一键批量操作。

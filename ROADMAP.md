@@ -13,6 +13,7 @@
 
 ## 已完成（Done）
 
+- [x] `a434e68` / `82f5b3b` **「按脉络」视图单处显式脉络独立成组与无脉络局部改动可读归组**：保留单处显式 `thread` 为独立模块（隐藏冗余顺读控件），将无脉络局部改动按提交波次或轮次自动分块；优先采用可读提交说明（去除技术前缀）作为模块标题并隐藏纯哈希占位符，同时在各自动归组模块下展示归组原因说明
 - [x] **统一多项目匿名反馈接入（`ai_doc_diff/feedback.py` + 两段式确认门禁）**：新增零依赖标准库反馈模块与 `--feedback-draft` / `--feedback-submit --feedback-confirm` 两段式硬门禁、严格元数据白名单（`os`/`python_version`/`doc_format`）、本机路径/邮箱/手机号/内网 IP/密钥硬拦截、6 KB UTF-8 上限、离线草稿回退、审校页静态「反馈建议」链接、`SKILL.md` 触发与隐私确认协议，以及 `tests/test_feedback.py` 单元测试
 - [x] `5dc6635` / `c34f1c6` **多模式插图改动对照、放大灯箱与矢量图白底修复**：新增「差异高亮 / 并排对照 / 滑动对比」三模式插图对照组件、点击放大全屏灯箱、合并图注逐词对照与 TikZ 图内文字变动折叠面板，并修复精简 PATH 环境下 PDF/TikZ 矢量图偶发黑底问题
 - [x] **深度审阅修复、前后端模块化与无头浏览器 E2E**：拆分 `ai_doc_diff/` 与 `frontend/`（配套 `build_template.py` / `build_demos.py`），修复自保存脚本截断与 `$` 元字符/XSS 漏洞、统一视图正文搜索、`noteInstances` 未定义错误、`.mn-thread-bar` 可见性与深色模式样式；新增审阅状态筛选（`全部` / `待定` / `需修改` / `已接受`）、默认隐私保护（`--include-local-path`、`--allow-external-images`）、按需 MathJax SRI 校验、`--strict` 可修复提示（建议 `section` ID 与双向 `jumpToNotes` 片段）、`docs/` 安全响应头与沙箱 iframe，以及零依赖无头 Chrome E2E 测试（`tests/test_browser_e2e.mjs`）
