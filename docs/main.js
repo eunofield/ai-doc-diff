@@ -127,7 +127,7 @@
       faq5_a: "支持提取并对比文字型 PDF；如本机尚未安装解析组件，首次对比 PDF 时 AI 会自动提醒安装。纯图片扫描版 PDF 需先做文字识别（OCR）。",
       faq6_q: "以后有新功能怎么更新？",
       faq6_a: "审校网页右上角会自动提示新版本，直接告诉你的 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响你已有的文稿和批注。",
-      footer_copy: "© 2026 Eunofield（晴旷）· AI Doc Diff (PolyForm Noncommercial 1.0.0)",
+      footer_copy: "© 2026 Eunofield（晴旷之野）· AI Doc Diff (PolyForm Noncommercial 1.0.0)",
       footer_stage: "在线体验",
       footer_demo: "全屏交互演示",
       footer_skill: "AI 使用协议 (SKILL.md)",

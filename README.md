@@ -194,4 +194,4 @@ python3 generate_diff.py \
 
 ## 支持项目
 
-如果 AI Doc Diff 对你的写作与审校有所帮助，欢迎前往 [Eunofield（晴旷）](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
+如果 AI Doc Diff 对你的写作与审校有所帮助，欢迎前往 [Eunofield（晴旷之野）](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
