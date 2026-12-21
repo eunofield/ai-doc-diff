@@ -28,7 +28,7 @@
 
   var COPY = {
     zh: {
-      page_title: "AI Doc Diff：让 AI 改过的每一处文字都清晰可核",
+      page_title: "AI Doc Diff · 稿件对照 — 让 AI 改过的每一处文字都清晰可核",
       meta_desc: "源码公开、个人免费、无需懂代码：把修改前后的 Word、纯文本、网页或 PDF 变成一个双击就能打开的审校网页，左看正文改动、右看修改理由，意见自动写回同一份网页。",
       skip_link: "跳至主要内容",
       iframe_title: "AI Doc Diff 交互审校演示",
@@ -127,7 +127,7 @@
       faq5_a: "支持提取并对比文字型 PDF；如本机尚未安装解析组件，首次对比 PDF 时 AI 会自动提醒安装。纯图片扫描版 PDF 需先做文字识别（OCR）。",
       faq6_q: "以后有新功能怎么更新？",
       faq6_a: "审校网页右上角会自动提示新版本，直接告诉你的 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响你已有的文稿和批注。",
-      footer_copy: "© 2026 Eunofield · AI Doc Diff (PolyForm Noncommercial 1.0.0)",
+      footer_copy: "© 2026 Eunofield（晴旷）· AI Doc Diff (PolyForm Noncommercial 1.0.0)",
       footer_stage: "在线体验",
       footer_demo: "全屏交互演示",
       footer_skill: "AI 使用协议 (SKILL.md)",
