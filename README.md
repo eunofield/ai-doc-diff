@@ -1,5 +1,7 @@
 # AI Doc Diff：面向 AI 协作长文审校的单文件 HTML Diff 面板
 
+> **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 商业使用需授权）
+
 一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）、纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）与可选 PDF（`.pdf`）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
 
 - **当前版本**：`v1.0.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
@@ -180,4 +182,12 @@ python3 generate_diff.py \
 - `docs/`：静态项目主页、静态版本清单（`version.json`）、安全响应头（`_headers`）与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）
 - `examples/`：完整脱敏示例（含主示例 `sample_*.md`/`.json`，以及 `business/` Word 方案与 `academic/` LaTeX 论文示例源码）
 - `tests/`：`smoke_test.py`、`test_formats.py` 标准库回归测试集与零依赖无头浏览器 E2E 测试 `test_browser_e2e.mjs`
-- `LICENSE`：MIT 开源协议
+- `LICENSE`：PolyForm Noncommercial 1.0.0（个人非商业免费，商业使用需授权）
+
+## 许可协议与商业授权
+
+本项目源码公开，采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（`PolyForm-Noncommercial-1.0.0`）：
+
+- **允许（免费）**：个人日常非商业使用、学术研究、教育与公益等非商业用途免费使用、复制与修改（须保留版权声明与协议链接）。
+- **禁止（未经书面商业授权）**：任何商业用途，包括有偿倒卖、改壳后挂赞赏码或付费引流分发、集成进商业产品或付费服务，以及企业商业部署。
+- **商业授权联系**：`hello@eunofield.com`
