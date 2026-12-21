@@ -141,7 +141,7 @@ class MultiFormatTests(unittest.TestCase):
                             "round": "语风精修",
                             "kind": "style",
                             "title": "收紧背景表述并更新样本数",
-                            "anchors": ["精炼表述"],
+                            "anchors": ["原始表述略显冗余", "精炼表述", "小结", "新列表项", "200"],
                             "action": "删去冗余词并更新表格样本数",
                             "destination": "保留原位",
                             "reason": "让结论前置，样本数同步至最新统计。",
@@ -772,7 +772,7 @@ class MultiFormatTests(unittest.TestCase):
                             "round": "安全",
                             "kind": "mod",
                             "title": "包含 {{REUSABLE_RULES_JSON}} 占位符",
-                            "anchors": ["普通段落"],
+                            "anchors": ["普通段落", "包含 {{MARGIN_NOTES_JSON}}"],
                             "action": "测试 </SCRIPT> 注入",
                             "destination": "保留原位",
                             "reason": "确保单遍渲染不会二次展开占位符或提前闭合 script 标签。",
@@ -1206,6 +1206,30 @@ class MultiFormatTests(unittest.TestCase):
             notes_path.write_text(
                 json.dumps(
                     [
+                        {
+                            "id": "n-paper",
+                            "file": "paper.tex",
+                            "section": "sec-1",
+                            "round": "联动",
+                            "kind": "mod",
+                            "title": "论文主体更新",
+                            "anchors": ["New paper"],
+                            "action": "更新论文导语",
+                            "destination": "保留原位",
+                            "reason": "同步更新论文引言示例。",
+                        },
+                        {
+                            "id": "n-ch10",
+                            "file": "ch10.qmd",
+                            "section": "sec-2",
+                            "round": "联动",
+                            "kind": "mod",
+                            "title": "第10章联动修改",
+                            "anchors": ["新十"],
+                            "action": "更新第10章段落",
+                            "destination": "保留原位",
+                            "reason": "同步更新第10章示例段落。",
+                        },
                         {
                             "id": "n-ch11",
                             "file": "ch11.qmd",

@@ -137,3 +137,194 @@ def audit_notes_and_rules(
             )
 
     return warnings
+
+
+def audit_note_coverage(
+    cards_html: str,
+    notes: List[Dict[str, object]],
+    rules: List[Dict[str, object]],
+) -> List[str]:
+    """Verify every curated note matches at least one diff block and zero diff blocks fall back to generic cards."""
+    from html.parser import HTMLParser
+    import re
+
+    _VOID_TAGS = frozenset({
+        "area", "base", "br", "col", "embed", "hr", "img", "input",
+        "link", "meta", "param", "source", "track", "wbr",
+    })
+
+    class _DiffBlockExtractor(HTMLParser):
+        def __init__(self) -> None:
+            super().__init__(convert_charrefs=True)
+            self.blocks: List[Dict[str, str]] = []
+            self._cur_sec = ""
+            self._sec_depth = 0
+            self._in_mp_uni = False
+            self._mp_uni_depth = 0
+            self._in_block = False
+            self._block_depth = 0
+            self._del_depth = 0
+            self._ins_depth = 0
+            self._full: List[str] = []
+            self._old: List[str] = []
+            self._new: List[str] = []
+            self._diff: List[str] = []
+            self._del_txt: List[str] = []
+            self._ins_txt: List[str] = []
+
+        def handle_starttag(self, tag: str, attrs: List[tuple[str, str | None]]) -> None:
+            t = tag.lower()
+            is_void = t in _VOID_TAGS
+            attr_map = {k: (v or "") for k, v in attrs}
+            cls_set = set(attr_map.get("class", "").split())
+            if t == "details" and "file-card" in cls_set and attr_map.get("id"):
+                self._cur_sec = attr_map["id"]
+                self._sec_depth = 1
+                return
+            if is_void:
+                return
+            if self._sec_depth > 0:
+                self._sec_depth += 1
+            if self._cur_sec and not self._in_mp_uni and "mp-unified" in cls_set:
+                self._in_mp_uni = True
+                self._mp_uni_depth = 1
+                return
+            if self._in_mp_uni:
+                self._mp_uni_depth += 1
+                if not self._in_block and self._mp_uni_depth == 2 and "mp-block" in cls_set and "mp-block-move-exact" not in cls_set:
+                    self._in_block = True
+                    self._block_depth = 1
+                    self._del_depth = 0
+                    self._ins_depth = 0
+                    self._full, self._old, self._new, self._diff = [], [], [], []
+                    self._del_txt, self._ins_txt = [], []
+                    return
+            if self._in_block:
+                self._block_depth += 1
+                if t == "del":
+                    self._del_depth += 1
+                elif t == "ins":
+                    self._ins_depth += 1
+
+        def handle_startendtag(self, tag: str, attrs: List[tuple[str, str | None]]) -> None:
+            return
+
+        def handle_endtag(self, tag: str) -> None:
+            t = tag.lower()
+            if t in _VOID_TAGS:
+                return
+            if self._in_block:
+                if t == "del" and self._del_depth > 0:
+                    self._del_depth -= 1
+                elif t == "ins" and self._ins_depth > 0:
+                    self._ins_depth -= 1
+                self._block_depth -= 1
+                if self._block_depth <= 0:
+                    self.blocks.append({
+                        "section": self._cur_sec,
+                        "full": "".join(self._full),
+                        "old": "".join(self._old),
+                        "new": "".join(self._new),
+                        "diff": " ".join(self._diff),
+                        "del": " ".join(self._del_txt),
+                        "ins": " ".join(self._ins_txt),
+                    })
+                    self._in_block = False
+            if self._in_mp_uni:
+                self._mp_uni_depth -= 1
+                if self._mp_uni_depth <= 0:
+                    self._in_mp_uni = False
+            if self._sec_depth > 0:
+                self._sec_depth -= 1
+                if self._sec_depth <= 0:
+                    self._cur_sec = ""
+
+        def handle_data(self, data: str) -> None:
+            if not self._in_block or not data:
+                return
+            self._full.append(data)
+            if self._ins_depth == 0:
+                self._old.append(data)
+            if self._del_depth == 0:
+                self._new.append(data)
+            if self._del_depth > 0 or self._ins_depth > 0:
+                self._diff.append(data)
+                if self._del_depth > 0:
+                    self._del_txt.append(data)
+                if self._ins_depth > 0:
+                    self._ins_txt.append(data)
+
+    parser = _DiffBlockExtractor()
+    parser.feed(cards_html)
+    blocks = parser.blocks
+    if not blocks:
+        return []
+
+    warnings: List[str] = []
+    used_note_ids: set[str] = set()
+    uncovered_by_sec: Dict[str, List[str]] = {}
+
+    for blk in blocks:
+        sec = blk["section"]
+        full_t, old_t, new_t, diff_t = blk["full"], blk["old"], blk["new"], blk["diff"]
+        del_t, ins_t = blk["del"], blk["ins"]
+        matched = False
+        for cn in notes:
+            if not isinstance(cn, dict):
+                continue
+            cn_sec = str(cn.get("section", "")).strip()
+            if cn_sec and cn_sec != sec:
+                continue
+            anchors = cn.get("anchors") if isinstance(cn.get("anchors"), list) else ([cn["anchor"]] if cn.get("anchor") else [])
+            diff_anchors = cn.get("diffAnchors") if isinstance(cn.get("diffAnchors"), list) else []
+            if not anchors and not diff_anchors:
+                continue
+            hit_para = any(isinstance(a, str) and a and (a in full_t or a in new_t or a in old_t) for a in anchors) if anchors else True
+            hit_diff = any(isinstance(a, str) and a and (a in diff_t or a in full_t) for a in diff_anchors) if diff_anchors else True
+            if hit_para and hit_diff:
+                matched = True
+                nid = str(cn.get("id", "")).strip()
+                if nid:
+                    used_note_ids.add(nid)
+        if not matched and rules:
+            for r in rules:
+                if not isinstance(r, dict):
+                    continue
+                if str(r.get("ruleId", "")).strip() == "rule-general-edit":
+                    continue
+                strict_p = r.get("strictDiffPatterns") if isinstance(r.get("strictDiffPatterns"), list) else []
+                del_p = r.get("delPatterns") if isinstance(r.get("delPatterns"), list) else []
+                ins_p = r.get("insPatterns") if isinstance(r.get("insPatterns"), list) else []
+                pats = r.get("patterns") if isinstance(r.get("patterns"), list) else []
+                if strict_p and any(isinstance(p, str) and p and p in diff_t for p in strict_p):
+                    matched = True
+                    break
+                if (del_p or ins_p):
+                    ok_d = (not del_p) or any(isinstance(p, str) and p and p in del_t for p in del_p)
+                    ok_i = (not ins_p) or any(isinstance(p, str) and p and p in ins_t for p in ins_p)
+                    if ok_d and ok_i:
+                        matched = True
+                        break
+                if pats and any(isinstance(p, str) and p and (p in diff_t or p in full_t) for p in pats):
+                    matched = True
+                    break
+        if not matched:
+            snip = re.sub(r"\s+", " ", (ins_t or del_t or new_t or full_t)).strip()[:48]
+            uncovered_by_sec.setdefault(sec, []).append(snip)
+
+    for cn in notes:
+        if not isinstance(cn, dict):
+            continue
+        nid = str(cn.get("id", "")).strip()
+        if nid and nid not in used_note_ids:
+            warnings.append(f"旁注 {nid} 的 anchors 未匹配到任何改动块（锚点可能已失效或 section 不匹配）")
+
+    for sec, snips in uncovered_by_sec.items():
+        sample = "；".join(f"「{s}」" for s in snips[:2])
+        more = f" 等共 {len(snips)} 处" if len(snips) > 2 else f"（共 {len(snips)} 处）"
+        warnings.append(
+            f"章节 {sec} 存在未匹配具名旁注/规则的改动块{more}，将回退为兜底卡片：{sample}"
+        )
+
+    return warnings
+

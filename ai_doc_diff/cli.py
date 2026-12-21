@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from .audit import audit_notes_and_rules
+from .audit import audit_note_coverage, audit_notes_and_rules
 from .diff_engine import build_card, esc
 from .feedback import (
     DEFAULT_FEEDBACK_ENDPOINT,
@@ -615,6 +615,12 @@ def main() -> None:
                 build_card(sid, card_title, f_lbl, ob, nb, f_fmt, ref_map=f_ref_map, blame_ctx=f_blame_ctx)
             )
     cards_html = "\n".join(card_chunks)
+    if notes or rules:
+        coverage_warnings = audit_note_coverage(cards_html, notes, rules)
+        for w in coverage_warnings:
+            print(f"[audit warning] {w}", file=sys.stderr)
+        if args.strict and coverage_warnings:
+            sys.exit(f"Error: --strict 旁注覆盖率质检未通过（共 {len(coverage_warnings)} 项警告）")
 
     prev_storage_key = None if args.clear_notes else extract_storage_key(prev_html_source)
     key_hash = hashlib.sha1(f"{title}|{file_label}".encode("utf-8")).hexdigest()[:10]

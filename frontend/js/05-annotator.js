@@ -3,10 +3,14 @@
     const delCtx = (editCtx && editCtx.delCtx) ? editCtx.delCtx : diffText;
     const insCtx = (editCtx && editCtx.insCtx) ? editCtx.insCtx : diffText;
     const winCtx = (editCtx && editCtx.window) ? editCtx.window : diffText;
+    const oldText = (editCtx && editCtx.oldText) ? editCtx.oldText : '';
+    const newText = (editCtx && editCtx.newText) ? editCtx.newText : '';
     for (const cn of curatedForSec) {
       const anchors = Array.isArray(cn.anchors) ? cn.anchors : (cn.anchor ? [cn.anchor] : []);
       const diffAnchors = Array.isArray(cn.diffAnchors) ? cn.diffAnchors : [];
-      const hitPara = anchors.length ? anchors.some(a => a && paraText.indexOf(a) !== -1) : true;
+      const hitPara = anchors.length
+        ? anchors.some(a => a && (paraText.indexOf(a) !== -1 || newText.indexOf(a) !== -1 || oldText.indexOf(a) !== -1))
+        : true;
       const hitDiff = diffAnchors.length ? diffAnchors.some(a => a && (diffText.indexOf(a) !== -1 || winCtx.indexOf(a) !== -1)) : true;
       if ((anchors.length || diffAnchors.length) && hitPara && hitDiff) {
         usedCuratedIds.add(cn.id);
@@ -47,11 +51,15 @@
 
   function classifyBlockAll(secId, paraText, diffText, curatedForSec, usedCuratedIds, editCtx) {
     const winCtx = (editCtx && editCtx.window) ? editCtx.window : diffText;
+    const oldText = (editCtx && editCtx.oldText) ? editCtx.oldText : '';
+    const newText = (editCtx && editCtx.newText) ? editCtx.newText : '';
     const matched = [];
     for (const cn of curatedForSec) {
       const anchors = Array.isArray(cn.anchors) ? cn.anchors : (cn.anchor ? [cn.anchor] : []);
       const diffAnchors = Array.isArray(cn.diffAnchors) ? cn.diffAnchors : [];
-      const hitPara = anchors.length ? anchors.some(a => a && paraText.indexOf(a) !== -1) : true;
+      const hitPara = anchors.length
+        ? anchors.some(a => a && (paraText.indexOf(a) !== -1 || newText.indexOf(a) !== -1 || oldText.indexOf(a) !== -1))
+        : true;
       const hitDiff = diffAnchors.length ? diffAnchors.some(a => a && (diffText.indexOf(a) !== -1 || winCtx.indexOf(a) !== -1)) : true;
       if ((anchors.length || diffAnchors.length) && hitPara && hitDiff) {
         usedCuratedIds.add(cn.id);
@@ -127,8 +135,22 @@
     return dir < 0 ? out.slice(-maxChars) : out.slice(0, maxChars);
   }
 
+  function collectTextWithoutTag(node, skipTag) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.nodeValue || '';
+    if (node.nodeType !== 1) return '';
+    if (node.tagName === skipTag) return '';
+    let out = '';
+    for (let c = node.firstChild; c; c = c.nextSibling) {
+      out += collectTextWithoutTag(c, skipTag);
+    }
+    return out;
+  }
+
   function extractTexts(nodes) {
     let full = '';
+    let oldText = '';
+    let newText = '';
     let diff = '';
     const delSegs = [];
     const insSegs = [];
@@ -144,6 +166,8 @@
     };
     for (const n of nodes) {
       full += n.textContent || '';
+      oldText += collectTextWithoutTag(n, 'INS');
+      newText += collectTextWithoutTag(n, 'DEL');
       if (n.nodeType === 1) {
         if (n.tagName === 'DEL' || n.tagName === 'INS') {
           recordEl(n);
@@ -154,7 +178,7 @@
     }
     const delCtx = delSegs.join(' ');
     const insCtx = insSegs.join(' ');
-    return { full, diff, editCtx: { delCtx, insCtx, window: delCtx + ' ' + insCtx } };
+    return { full, oldText, newText, diff, editCtx: { delCtx, insCtx, window: delCtx + ' ' + insCtx, oldText, newText } };
   }
 
   function extractDiffSnippet(nodes) {
