@@ -1,4 +1,4 @@
-# AI Doc Diff · 稿件对照：面向 AI 协作长文审校的单文件 HTML Diff 面板
+# 稿件对照 · AI Doc Diff：面向 AI 协作长文审校的单文件 HTML Diff 面板
 
 > **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 商业使用需授权）
 
@@ -194,4 +194,4 @@ python3 generate_diff.py \
 
 ## 支持项目
 
-如果 AI Doc Diff 对你的写作与审校有所帮助，欢迎前往 [Eunofield（晴旷之野）](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
+如果稿件对照（AI Doc Diff）对你的写作与审校有所帮助，欢迎前往 [晴旷之野（Eunofield）](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
