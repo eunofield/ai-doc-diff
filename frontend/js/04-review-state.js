@@ -859,9 +859,6 @@
     scheduleAutoSaveReview();
   });
 
-  window.addEventListener('beforeunload', (e) => {
-    if (hasUnsavedReview) {
-      e.preventDefault();
-      e.returnValue = '';
-    }
-  });
+  // Annotations are persisted synchronously to localStorage on every change,
+  // and unsaved-to-disk status is already surfaced via the save button dot
+  // and the "交给 AI" modal; omit beforeunload to avoid blocking refreshes.
