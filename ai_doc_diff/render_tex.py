@@ -291,7 +291,7 @@ def render_tex_inline(text: str, ref_map: Dict[str, str]) -> str:
     text = text.replace("\\%", "%").replace("\\&amp;", "&amp;").replace("\\_", "_")
     text = text.replace("``", "“").replace("''", "”")
     text = text.replace("---", "——").replace("--", "–")
-    text = re.sub(r"\\[,;!]", " ", text)
+    text = re.sub(r"\\[,;! ]", " ", text)
     text = re.sub(r"\\\\(?:\[[^\]]*\])?", "<br>", text)
     text = re.sub(r"[ \t]{2,}", " ", text)
 
@@ -325,7 +325,15 @@ def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
     if not m_end:
         return f'<div class="mp-fig-note">📊 {cap_html or "表格环境"}</div>'
     inner = _strip_tex_comments(table_body[colspec_end : colspec_end + m_end.start()])
-    inner = re.sub(r"\\(?:toprule|midrule|bottomrule|hline|cline\{[^}]*\}|addlinespace(?:\[[^\]]*\])?)\b", "", inner)
+    inner = re.sub(
+        r"\\(?:toprule|midrule|bottomrule|hline|cline\{[^}]*\}|cmidrule(?:\([^)]*\))?\{[^}]*\}"
+        r"|addlinespace(?:\[[^\]]*\])?|specialrule\{[^}]*\}\{[^}]*\}\{[^}]*\}"
+        r"|(?:rowcolor|cellcolor|arrayrulecolor)(?:\[[^\]]*\])?\{[^}]*\}"
+        r"|definecolor\{[^}]*\}\{[^}]*\}\{[^}]*\}"
+        r"|(?:setlength|renewcommand)\{[^}]*\}\{[^}]*\})",
+        "",
+        inner,
+    )
 
     raw_rows = [r.strip() for r in re.split(r"\\\\(?:\[[^\]]*\])?", inner) if r.strip()]
     if not raw_rows:
