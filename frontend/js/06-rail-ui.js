@@ -79,6 +79,13 @@
         }
       }
     }
+    if (card) {
+      const collapsedMod = card.closest('.is-mod-collapsed');
+      if (collapsedMod) {
+        collapsedMod.classList.remove('is-mod-collapsed');
+        if (collapsedMod.dataset.modKey) moduleCollapseOverride.set(collapsedMod.dataset.modKey, false);
+      }
+    }
     if (revealed && card) {
       highlightPair(noteId, false, null);
     }
@@ -767,14 +774,80 @@
     return true;
   }
 
-  function addSubPill(bar, key, label, cnt, color, activeKey, onSelect) {
+  function addSubPill(bar, key, label, cnt, color, activeKey, onSelect, items) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mn-sub-pill' + (activeKey === key ? ' active' : '');
+    if (items && items.length) {
+      b.dataset.noteIds = items.map(x => String(x.id)).join(',');
+    }
     const dotHtml = color !== null && color !== undefined ? `<span class="mn-thread-dot" data-color="${color}"></span>` : '';
     b.innerHTML = `${dotHtml}<span>${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
     b.addEventListener('click', () => onSelect(key));
     bar.appendChild(b);
+  }
+
+  function attachModuleCollapsible(modEl, headEl, modKey, items) {
+    const ids = items.map(x => String(x.id));
+    modEl.dataset.modKey = modKey;
+    modEl.dataset.noteIds = ids.join(',');
+    const st = computeIdsReviewStats(ids);
+    modEl.dataset.wasDone = st.allApproved ? '1' : '0';
+    const shouldCollapse = moduleCollapseOverride.has(modKey)
+      ? !!moduleCollapseOverride.get(modKey)
+      : st.allApproved;
+    if (shouldCollapse) modEl.classList.add('is-mod-collapsed');
+    headEl.classList.add('is-collapsible');
+    const caret = document.createElement('span');
+    caret.className = 'mn-mod-caret';
+    caret.setAttribute('aria-hidden', 'true');
+    caret.textContent = '▾';
+    headEl.insertBefore(caret, headEl.firstChild);
+    const badge = document.createElement('span');
+    badge.className = 'mn-mod-state-badge';
+    const actionsEl = headEl.querySelector('.mn-tg-actions, .mn-tl-stage-meta');
+    if (actionsEl) headEl.insertBefore(badge, actionsEl);
+    else headEl.appendChild(badge);
+    headEl.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, textarea')) return;
+      const nextCollapsed = !modEl.classList.contains('is-mod-collapsed');
+      modEl.classList.toggle('is-mod-collapsed', nextCollapsed);
+      moduleCollapseOverride.set(modKey, nextCollapsed);
+    });
+  }
+
+  function buildFoldToolbar(wrapEl) {
+    const bar = document.createElement('div');
+    bar.className = 'mn-fold-bar';
+    const mkBtn = (label, tip, fn) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mn-fold-btn';
+      btn.textContent = label;
+      btn.setAttribute('data-tip', tip);
+      btn.addEventListener('click', fn);
+      bar.appendChild(btn);
+    };
+    mkBtn('收起已审', '自动折叠已全部接受的模块，展开待审模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+        const isDone = el.classList.contains('is-mod-done');
+        el.classList.toggle('is-mod-collapsed', isDone);
+        if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, isDone);
+      });
+    });
+    mkBtn('全部折叠', '折叠当前列表中的全部模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+        el.classList.add('is-mod-collapsed');
+        if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, true);
+      });
+    });
+    mkBtn('全部展开', '展开当前列表中的全部模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+        el.classList.remove('is-mod-collapsed');
+        if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, false);
+      });
+    });
+    return bar;
   }
 
   function renderSearchResults() {
@@ -978,9 +1051,9 @@
           }
         };
         addSubPill(pillsBar, 'all', '全部', threadSource.length, null, activeThreadChip, onPick);
-        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick));
-        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick));
-        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick);
+        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick, g.items));
+        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick, lg.items));
+        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick, standalone);
         searchListEl.appendChild(pillsBar);
       }
 
@@ -1026,6 +1099,7 @@
           actionsWrap.appendChild(onlyBtn);
         }
         head.appendChild(actionsWrap);
+        attachModuleCollapsible(grpEl, head, `thread:${g.tid}`, g.items);
         grpEl.appendChild(head);
         if (g.summary) {
           const sumEl = document.createElement('div');
@@ -1077,6 +1151,7 @@
         });
         actionsWrap.appendChild(selectGrpBtn);
         head.appendChild(actionsWrap);
+        attachModuleCollapsible(grpEl, head, `local:${bucketKey}`, items);
         grpEl.appendChild(head);
         if (bucketSummary) {
           const sumEl = document.createElement('div');
@@ -1097,7 +1172,9 @@
       if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
         renderLocalBucketGroup('__standalone__', '其他零散修改', standalone, buildLocalBucketSummary({ kind: 'standalone', items: standalone }));
       }
+      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
       searchListEl.appendChild(wrap);
+      syncModuleBarsUI();
       return;
     }
 
@@ -1156,7 +1233,7 @@
         pillsBar.className = 'mn-sub-pills';
         const onPick = (k) => { activeTimelineKey = k; renderSearchResults(); };
         addSubPill(pillsBar, 'all', '全部', filtered.length, null, activeTimelineKey, onPick);
-        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, n.items.length, null, activeTimelineKey, onPick));
+        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, n.items.length, null, activeTimelineKey, onPick, n.items));
         const sortToggle = document.createElement('button');
         sortToggle.type = 'button';
         sortToggle.className = 'mn-tl-sort-btn';
@@ -1178,14 +1255,11 @@
         const metaParts = [`${n.items.length} 处`];
         if (singleCommitMode && n.shortTs) metaParts.push(n.shortTs);
         if (!singleCommitMode && n.hash) metaParts.push(`#${n.hash}`);
-        const headBtn = document.createElement('button');
-        headBtn.type = 'button';
-        headBtn.className = 'mn-tl-stage-head';
-        headBtn.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
-        headBtn.addEventListener('click', () => {
-          if (nodes.length >= 2) { activeTimelineKey = activeTimelineKey === n.key ? 'all' : n.key; renderSearchResults(); }
-        });
-        stageEl.appendChild(headBtn);
+        const headEl = document.createElement('div');
+        headEl.className = 'mn-tl-stage-head';
+        headEl.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
+        attachModuleCollapsible(stageEl, headEl, `tl:${n.key}`, n.items);
+        stageEl.appendChild(headEl);
         stageEl.appendChild(buildModuleActionBar(n.items, {
           scopeType: 'timeline',
           scopeLabel: n.label,
@@ -1208,7 +1282,9 @@
         }
         wrap.appendChild(stageEl);
       });
+      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
       searchListEl.appendChild(wrap);
+      syncModuleBarsUI();
     }
   }
 

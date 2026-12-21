@@ -1726,3 +1726,162 @@ article.mn-search-item {
   background: rgba(15, 23, 42, 0.55);
 }
 }
+
+/* Module fold toolbar, collapsible headers, and done/revise visual states */
+.mn-fold-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 2px 0 6px;
+}
+.mn-fold-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.mn-fold-btn:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+  background: color-mix(in srgb, var(--accent, #2563eb) 7%, var(--surface));
+}
+
+.mn-tg-head.is-collapsible,
+.mn-tl-stage-head.is-collapsible {
+  cursor: pointer;
+  user-select: none;
+}
+.mn-mod-caret {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 4px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+.is-mod-collapsed .mn-mod-caret {
+  transform: rotate(-90deg);
+}
+
+.mn-mod-state-badge {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.mn-mod-state-badge.is-done {
+  display: inline-flex;
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+}
+.mn-mod-state-badge.is-revise {
+  display: inline-flex;
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+.mn-mod-state-badge.is-partial {
+  display: inline-flex;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.mn-tg-group.is-mod-done,
+.mn-tl-stage.is-mod-done {
+  background: color-mix(in srgb, #16a34a 7%, var(--surface));
+  border-left: 3px solid #16a34a;
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+.mn-tg-group.is-mod-done > .mn-tg-head,
+.mn-tl-stage.is-mod-done > .mn-tl-stage-head {
+  background: color-mix(in srgb, #16a34a 11%, var(--surface));
+  border-color: rgba(22, 163, 74, 0.32);
+}
+.mn-tg-group.is-mod-revise,
+.mn-tl-stage.is-mod-revise {
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+  padding-left: 6px;
+}
+
+.mn-tg-group.is-mod-collapsed > :not(.mn-tg-head) {
+  display: none !important;
+}
+.mn-tl-stage.is-mod-collapsed > :not(.mn-tl-stage-head):not(.mn-tl-dot) {
+  display: none !important;
+}
+.mn-tg-group.is-mod-collapsed {
+  gap: 0;
+}
+.mn-tl-stage.is-mod-collapsed {
+  padding-bottom: 6px;
+}
+
+.mn-sub-pill.is-pill-done:not(.active) {
+  background: color-mix(in srgb, #16a34a 12%, var(--surface));
+  border-color: rgba(22, 163, 74, 0.45);
+  color: #15803d;
+}
+.mn-sub-pill.is-pill-done::before {
+  content: "✓";
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.mn-sub-pill.is-pill-revise:not(.active) {
+  border-color: rgba(217, 119, 6, 0.5);
+  color: #b45309;
+}
+
+details.file-card.is-sec-done > summary {
+  background: color-mix(in srgb, #16a34a 6%, var(--surface));
+}
+.sec-done-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  vertical-align: middle;
+}
+
+:root[data-theme="dark"] .mn-mod-state-badge.is-done,
+:root[data-theme="dark"] .mn-sub-pill.is-pill-done:not(.active),
+:root[data-theme="dark"] .sec-done-badge {
+  color: #4ade80;
+}
+:root[data-theme="dark"] .mn-mod-state-badge.is-revise,
+:root[data-theme="dark"] .mn-sub-pill.is-pill-revise:not(.active) {
+  color: #fbbf24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mn-mod-state-badge.is-done,
+  :root:not([data-theme="light"]) .mn-sub-pill.is-pill-done:not(.active),
+  :root:not([data-theme="light"]) .sec-done-badge {
+    color: #4ade80;
+  }
+  :root:not([data-theme="light"]) .mn-mod-state-badge.is-revise,
+  :root:not([data-theme="light"]) .mn-sub-pill.is-pill-revise:not(.active) {
+    color: #fbbf24;
+  }
+}

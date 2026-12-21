@@ -463,32 +463,115 @@
     syncModuleBarsUI();
   }
 
+  const moduleCollapseOverride = new Map();
+
+  function computeIdsReviewStats(ids) {
+    let approvedCnt = 0;
+    let reviseCnt = 0;
+    ids.forEach(id => {
+      const inst = INSTANCE_BY_ID.get(id);
+      if (!inst) return;
+      const rec = getNoteReview(inst);
+      if (rec.status === 'approved') approvedCnt++;
+      else if (rec.status === 'revise') reviseCnt++;
+    });
+    const total = ids.length;
+    return {
+      total,
+      approvedCnt,
+      reviseCnt,
+      allApproved: total > 0 && approvedCnt === total,
+      hasRevise: reviseCnt > 0,
+    };
+  }
+
   function syncModuleBarsUI() {
     document.querySelectorAll('.mn-mod-bar[data-note-ids]').forEach(bar => {
       const ids = String(bar.dataset.noteIds || '').split(',').filter(Boolean);
-      const total = ids.length;
-      if (!total) return;
-      let approvedCnt = 0;
-      let reviseCnt = 0;
-      ids.forEach(id => {
-        const inst = INSTANCE_BY_ID.get(id);
-        if (!inst) return;
-        const rec = getNoteReview(inst);
-        if (rec.status === 'approved') approvedCnt++;
-        else if (rec.status === 'revise') reviseCnt++;
-      });
-      const allApproved = approvedCnt === total;
+      const st = computeIdsReviewStats(ids);
+      if (!st.total) return;
       const appBtn = bar.querySelector('.mn-mod-btn-approve');
       if (appBtn) {
-        appBtn.classList.toggle('is-done', allApproved);
-        appBtn.textContent = allApproved ? '✓ 已全接受' : (bar.dataset.acceptLabel || '✓ 接受整组');
+        appBtn.classList.toggle('is-done', st.allApproved);
+        appBtn.textContent = st.allApproved ? '✓ 已全接受' : (bar.dataset.acceptLabel || '✓ 接受整组');
       }
       const prog = bar.querySelector('.mn-mod-progress');
       if (prog) {
         const parts = [];
-        if (approvedCnt > 0) parts.push(`${approvedCnt}/${total} 已接受`);
-        if (reviseCnt > 0) parts.push(`${reviseCnt} 处待修改`);
-        prog.textContent = parts.length ? parts.join(' · ') : `共 ${total} 处`;
+        if (st.approvedCnt > 0) parts.push(`${st.approvedCnt}/${st.total} 已接受`);
+        if (st.reviseCnt > 0) parts.push(`${st.reviseCnt} 处待修改`);
+        prog.textContent = parts.length ? parts.join(' · ') : `共 ${st.total} 处`;
+      }
+    });
+
+    // Sync collapsible module containers (thread groups & timeline stages)
+    document.querySelectorAll('[data-mod-key][data-note-ids]').forEach(modEl => {
+      const ids = String(modEl.dataset.noteIds || '').split(',').filter(Boolean);
+      const st = computeIdsReviewStats(ids);
+      if (!st.total) return;
+      const modKey = modEl.dataset.modKey || '';
+      const prevDone = modEl.dataset.wasDone === '1';
+      modEl.classList.toggle('is-mod-done', st.allApproved);
+      modEl.classList.toggle('is-mod-revise', !st.allApproved && st.hasRevise);
+
+      const badge = modEl.querySelector('.mn-mod-state-badge');
+      if (badge) {
+        if (st.allApproved) {
+          badge.textContent = '✓ 已审完';
+          badge.className = 'mn-mod-state-badge is-done';
+        } else if (st.hasRevise) {
+          badge.textContent = `✎ ${st.reviseCnt} 处待改`;
+          badge.className = 'mn-mod-state-badge is-revise';
+        } else if (st.approvedCnt > 0) {
+          badge.textContent = `${st.approvedCnt}/${st.total}`;
+          badge.className = 'mn-mod-state-badge is-partial';
+        } else {
+          badge.textContent = '';
+          badge.className = 'mn-mod-state-badge';
+        }
+      }
+
+      if (st.allApproved && !prevDone) {
+        if (modKey) moduleCollapseOverride.delete(modKey);
+        modEl.classList.add('is-mod-collapsed');
+      } else if (!st.allApproved && prevDone) {
+        if (modKey) moduleCollapseOverride.delete(modKey);
+        modEl.classList.remove('is-mod-collapsed');
+      }
+      modEl.dataset.wasDone = st.allApproved ? '1' : '0';
+    });
+
+    // Sync top filter sub-pills done/revise state
+    document.querySelectorAll('.mn-sub-pill[data-note-ids]').forEach(pill => {
+      const ids = String(pill.dataset.noteIds || '').split(',').filter(Boolean);
+      const st = computeIdsReviewStats(ids);
+      pill.classList.toggle('is-pill-done', st.allApproved);
+      pill.classList.toggle('is-pill-revise', !st.allApproved && st.hasRevise);
+    });
+
+    // Sync main-body section cards (details.file-card) done badge
+    const secBuckets = new Map();
+    ALL_INSTANCES.forEach(inst => {
+      if (!inst.section) return;
+      if (!secBuckets.has(inst.section)) secBuckets.set(inst.section, []);
+      secBuckets.get(inst.section).push(String(inst.id));
+    });
+    document.querySelectorAll('details.file-card[id]').forEach(card => {
+      const ids = secBuckets.get(card.id) || [];
+      const st = computeIdsReviewStats(ids);
+      card.classList.toggle('is-sec-done', st.allApproved);
+      const sumLeft = card.querySelector('summary .sum-left');
+      if (!sumLeft) return;
+      let badge = sumLeft.querySelector('.sec-done-badge');
+      if (st.allApproved) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'sec-done-badge';
+          badge.textContent = '✓ 本节已审完';
+          sumLeft.appendChild(badge);
+        }
+      } else if (badge) {
+        badge.remove();
       }
     });
   }
