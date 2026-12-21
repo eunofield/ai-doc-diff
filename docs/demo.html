@@ -562,8 +562,11 @@ body.show-math .math-preview { display: block; }
 .preview-list li { margin-bottom: 6px; }
 .table-wrap { overflow-x: auto; margin: 10px 0; }
 .preview-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.preview-table-fixed { table-layout: fixed; }
 .preview-table caption { caption-side: bottom; font-size: 12px; color: var(--muted); padding-top: 6px; text-align: left; }
-.preview-table th, .preview-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.preview-table th, .preview-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.preview-table:not(.preview-table-fixed) th:first-child,
+.preview-table:not(.preview-table-fixed) td:first-child { min-width: 120px; }
 .preview-table th { background: var(--surface-2); font-weight: 600; }
 .fn-box { display: block; margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 12.5px; color: var(--muted); }
 .cite { color: var(--muted); font-size: 0.92em; }
@@ -4438,6 +4441,165 @@ article.mn-search-item {
 }
 }
 
+/* Module fold toolbar, collapsible headers, and done/revise visual states */
+.mn-fold-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 2px 0 6px;
+}
+.mn-fold-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.mn-fold-btn:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+  background: color-mix(in srgb, var(--accent, #2563eb) 7%, var(--surface));
+}
+
+.mn-tg-head.is-collapsible,
+.mn-tl-stage-head.is-collapsible {
+  cursor: pointer;
+  user-select: none;
+}
+.mn-mod-caret {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 4px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+.is-mod-collapsed .mn-mod-caret {
+  transform: rotate(-90deg);
+}
+
+.mn-mod-state-badge {
+  display: none;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  padding: 1px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.mn-mod-state-badge.is-done {
+  display: inline-flex;
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+}
+.mn-mod-state-badge.is-revise {
+  display: inline-flex;
+  background: rgba(217, 119, 6, 0.14);
+  color: #b45309;
+  border: 1px solid rgba(217, 119, 6, 0.35);
+}
+.mn-mod-state-badge.is-partial {
+  display: inline-flex;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  font-weight: 500;
+}
+
+.mn-tg-group.is-mod-done,
+.mn-tl-stage.is-mod-done {
+  background: color-mix(in srgb, #16a34a 7%, var(--surface));
+  border-left: 3px solid #16a34a;
+  border-radius: 8px;
+  padding: 4px 6px;
+}
+.mn-tg-group.is-mod-done > .mn-tg-head,
+.mn-tl-stage.is-mod-done > .mn-tl-stage-head {
+  background: color-mix(in srgb, #16a34a 11%, var(--surface));
+  border-color: rgba(22, 163, 74, 0.32);
+}
+.mn-tg-group.is-mod-revise,
+.mn-tl-stage.is-mod-revise {
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+  padding-left: 6px;
+}
+
+.mn-tg-group.is-mod-collapsed > :not(.mn-tg-head) {
+  display: none !important;
+}
+.mn-tl-stage.is-mod-collapsed > :not(.mn-tl-stage-head):not(.mn-tl-dot) {
+  display: none !important;
+}
+.mn-tg-group.is-mod-collapsed {
+  gap: 0;
+}
+.mn-tl-stage.is-mod-collapsed {
+  padding-bottom: 6px;
+}
+
+.mn-sub-pill.is-pill-done:not(.active) {
+  background: color-mix(in srgb, #16a34a 12%, var(--surface));
+  border-color: rgba(22, 163, 74, 0.45);
+  color: #15803d;
+}
+.mn-sub-pill.is-pill-done::before {
+  content: "✓";
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.mn-sub-pill.is-pill-revise:not(.active) {
+  border-color: rgba(217, 119, 6, 0.5);
+  color: #b45309;
+}
+
+details.file-card.is-sec-done > summary {
+  background: color-mix(in srgb, #16a34a 6%, var(--surface));
+}
+.sec-done-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(22, 163, 74, 0.14);
+  color: #15803d;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+  vertical-align: middle;
+}
+
+:root[data-theme="dark"] .mn-mod-state-badge.is-done,
+:root[data-theme="dark"] .mn-sub-pill.is-pill-done:not(.active),
+:root[data-theme="dark"] .sec-done-badge {
+  color: #4ade80;
+}
+:root[data-theme="dark"] .mn-mod-state-badge.is-revise,
+:root[data-theme="dark"] .mn-sub-pill.is-pill-revise:not(.active) {
+  color: #fbbf24;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .mn-mod-state-badge.is-done,
+  :root:not([data-theme="light"]) .mn-sub-pill.is-pill-done:not(.active),
+  :root:not([data-theme="light"]) .sec-done-badge {
+    color: #4ade80;
+  }
+  :root:not([data-theme="light"]) .mn-mod-state-badge.is-revise,
+  :root:not([data-theme="light"]) .mn-sub-pill.is-pill-revise:not(.active) {
+    color: #fbbf24;
+  }
+}
+
 /* === AI Handoff Modal, Update Banner, Reduced Motion & Print Styles === */
 
   /* AI Handoff Modal & All-Accepted Nudge Banner */
@@ -6049,32 +6211,115 @@ updateProg();
     syncModuleBarsUI();
   }
 
+  const moduleCollapseOverride = new Map();
+
+  function computeIdsReviewStats(ids) {
+    let approvedCnt = 0;
+    let reviseCnt = 0;
+    ids.forEach(id => {
+      const inst = INSTANCE_BY_ID.get(id);
+      if (!inst) return;
+      const rec = getNoteReview(inst);
+      if (rec.status === 'approved') approvedCnt++;
+      else if (rec.status === 'revise') reviseCnt++;
+    });
+    const total = ids.length;
+    return {
+      total,
+      approvedCnt,
+      reviseCnt,
+      allApproved: total > 0 && approvedCnt === total,
+      hasRevise: reviseCnt > 0,
+    };
+  }
+
   function syncModuleBarsUI() {
     document.querySelectorAll('.mn-mod-bar[data-note-ids]').forEach(bar => {
       const ids = String(bar.dataset.noteIds || '').split(',').filter(Boolean);
-      const total = ids.length;
-      if (!total) return;
-      let approvedCnt = 0;
-      let reviseCnt = 0;
-      ids.forEach(id => {
-        const inst = INSTANCE_BY_ID.get(id);
-        if (!inst) return;
-        const rec = getNoteReview(inst);
-        if (rec.status === 'approved') approvedCnt++;
-        else if (rec.status === 'revise') reviseCnt++;
-      });
-      const allApproved = approvedCnt === total;
+      const st = computeIdsReviewStats(ids);
+      if (!st.total) return;
       const appBtn = bar.querySelector('.mn-mod-btn-approve');
       if (appBtn) {
-        appBtn.classList.toggle('is-done', allApproved);
-        appBtn.textContent = allApproved ? '✓ 已全接受' : (bar.dataset.acceptLabel || '✓ 接受整组');
+        appBtn.classList.toggle('is-done', st.allApproved);
+        appBtn.textContent = st.allApproved ? '✓ 已全接受' : (bar.dataset.acceptLabel || '✓ 接受整组');
       }
       const prog = bar.querySelector('.mn-mod-progress');
       if (prog) {
         const parts = [];
-        if (approvedCnt > 0) parts.push(`${approvedCnt}/${total} 已接受`);
-        if (reviseCnt > 0) parts.push(`${reviseCnt} 处待修改`);
-        prog.textContent = parts.length ? parts.join(' · ') : `共 ${total} 处`;
+        if (st.approvedCnt > 0) parts.push(`${st.approvedCnt}/${st.total} 已接受`);
+        if (st.reviseCnt > 0) parts.push(`${st.reviseCnt} 处待修改`);
+        prog.textContent = parts.length ? parts.join(' · ') : `共 ${st.total} 处`;
+      }
+    });
+
+    // Sync collapsible module containers (thread groups & timeline stages)
+    document.querySelectorAll('[data-mod-key][data-note-ids]').forEach(modEl => {
+      const ids = String(modEl.dataset.noteIds || '').split(',').filter(Boolean);
+      const st = computeIdsReviewStats(ids);
+      if (!st.total) return;
+      const modKey = modEl.dataset.modKey || '';
+      const prevDone = modEl.dataset.wasDone === '1';
+      modEl.classList.toggle('is-mod-done', st.allApproved);
+      modEl.classList.toggle('is-mod-revise', !st.allApproved && st.hasRevise);
+
+      const badge = modEl.querySelector('.mn-mod-state-badge');
+      if (badge) {
+        if (st.allApproved) {
+          badge.textContent = '✓ 已审完';
+          badge.className = 'mn-mod-state-badge is-done';
+        } else if (st.hasRevise) {
+          badge.textContent = `✎ ${st.reviseCnt} 处待改`;
+          badge.className = 'mn-mod-state-badge is-revise';
+        } else if (st.approvedCnt > 0) {
+          badge.textContent = `${st.approvedCnt}/${st.total}`;
+          badge.className = 'mn-mod-state-badge is-partial';
+        } else {
+          badge.textContent = '';
+          badge.className = 'mn-mod-state-badge';
+        }
+      }
+
+      if (st.allApproved && !prevDone) {
+        if (modKey) moduleCollapseOverride.delete(modKey);
+        modEl.classList.add('is-mod-collapsed');
+      } else if (!st.allApproved && prevDone) {
+        if (modKey) moduleCollapseOverride.delete(modKey);
+        modEl.classList.remove('is-mod-collapsed');
+      }
+      modEl.dataset.wasDone = st.allApproved ? '1' : '0';
+    });
+
+    // Sync top filter sub-pills done/revise state
+    document.querySelectorAll('.mn-sub-pill[data-note-ids]').forEach(pill => {
+      const ids = String(pill.dataset.noteIds || '').split(',').filter(Boolean);
+      const st = computeIdsReviewStats(ids);
+      pill.classList.toggle('is-pill-done', st.allApproved);
+      pill.classList.toggle('is-pill-revise', !st.allApproved && st.hasRevise);
+    });
+
+    // Sync main-body section cards (details.file-card) done badge
+    const secBuckets = new Map();
+    ALL_INSTANCES.forEach(inst => {
+      if (!inst.section) return;
+      if (!secBuckets.has(inst.section)) secBuckets.set(inst.section, []);
+      secBuckets.get(inst.section).push(String(inst.id));
+    });
+    document.querySelectorAll('details.file-card[id]').forEach(card => {
+      const ids = secBuckets.get(card.id) || [];
+      const st = computeIdsReviewStats(ids);
+      card.classList.toggle('is-sec-done', st.allApproved);
+      const sumLeft = card.querySelector('summary .sum-left');
+      if (!sumLeft) return;
+      let badge = sumLeft.querySelector('.sec-done-badge');
+      if (st.allApproved) {
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.className = 'sec-done-badge';
+          badge.textContent = '✓ 本节已审完';
+          sumLeft.appendChild(badge);
+        }
+      } else if (badge) {
+        badge.remove();
       }
     });
   }
@@ -7106,6 +7351,13 @@ updateProg();
         }
       }
     }
+    if (card) {
+      const collapsedMod = card.closest('.is-mod-collapsed');
+      if (collapsedMod) {
+        collapsedMod.classList.remove('is-mod-collapsed');
+        if (collapsedMod.dataset.modKey) moduleCollapseOverride.set(collapsedMod.dataset.modKey, false);
+      }
+    }
     if (revealed && card) {
       highlightPair(noteId, false, null);
     }
@@ -7794,14 +8046,80 @@ updateProg();
     return true;
   }
 
-  function addSubPill(bar, key, label, cnt, color, activeKey, onSelect) {
+  function addSubPill(bar, key, label, cnt, color, activeKey, onSelect, items) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'mn-sub-pill' + (activeKey === key ? ' active' : '');
+    if (items && items.length) {
+      b.dataset.noteIds = items.map(x => String(x.id)).join(',');
+    }
     const dotHtml = color !== null && color !== undefined ? `<span class="mn-thread-dot" data-color="${color}"></span>` : '';
     b.innerHTML = `${dotHtml}<span>${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
     b.addEventListener('click', () => onSelect(key));
     bar.appendChild(b);
+  }
+
+  function attachModuleCollapsible(modEl, headEl, modKey, items) {
+    const ids = items.map(x => String(x.id));
+    modEl.dataset.modKey = modKey;
+    modEl.dataset.noteIds = ids.join(',');
+    const st = computeIdsReviewStats(ids);
+    modEl.dataset.wasDone = st.allApproved ? '1' : '0';
+    const shouldCollapse = moduleCollapseOverride.has(modKey)
+      ? !!moduleCollapseOverride.get(modKey)
+      : st.allApproved;
+    if (shouldCollapse) modEl.classList.add('is-mod-collapsed');
+    headEl.classList.add('is-collapsible');
+    const caret = document.createElement('span');
+    caret.className = 'mn-mod-caret';
+    caret.setAttribute('aria-hidden', 'true');
+    caret.textContent = '▾';
+    headEl.insertBefore(caret, headEl.firstChild);
+    const badge = document.createElement('span');
+    badge.className = 'mn-mod-state-badge';
+    const actionsEl = headEl.querySelector('.mn-tg-actions, .mn-tl-stage-meta');
+    if (actionsEl) headEl.insertBefore(badge, actionsEl);
+    else headEl.appendChild(badge);
+    headEl.addEventListener('click', (e) => {
+      if (e.target.closest('button, a, input, textarea')) return;
+      const nextCollapsed = !modEl.classList.contains('is-mod-collapsed');
+      modEl.classList.toggle('is-mod-collapsed', nextCollapsed);
+      moduleCollapseOverride.set(modKey, nextCollapsed);
+    });
+  }
+
+  function buildFoldToolbar(wrapEl) {
+    const bar = document.createElement('div');
+    bar.className = 'mn-fold-bar';
+    const mkBtn = (label, tip, fn) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mn-fold-btn';
+      btn.textContent = label;
+      btn.setAttribute('data-tip', tip);
+      btn.addEventListener('click', fn);
+      bar.appendChild(btn);
+    };
+    mkBtn('收起已审', '自动折叠已全部接受的模块，展开待审模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+        const isDone = el.classList.contains('is-mod-done');
+        el.classList.toggle('is-mod-collapsed', isDone);
+        if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, isDone);
+      });
+    });
+    mkBtn('全部折叠', '折叠当前列表中的全部模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+        el.classList.add('is-mod-collapsed');
+        if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, true);
+      });
+    });
+    mkBtn('全部展开', '展开当前列表中的全部模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+        el.classList.remove('is-mod-collapsed');
+        if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, false);
+      });
+    });
+    return bar;
   }
 
   function renderSearchResults() {
@@ -8005,9 +8323,9 @@ updateProg();
           }
         };
         addSubPill(pillsBar, 'all', '全部', threadSource.length, null, activeThreadChip, onPick);
-        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick));
-        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick));
-        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick);
+        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick, g.items));
+        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick, lg.items));
+        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick, standalone);
         searchListEl.appendChild(pillsBar);
       }
 
@@ -8053,6 +8371,7 @@ updateProg();
           actionsWrap.appendChild(onlyBtn);
         }
         head.appendChild(actionsWrap);
+        attachModuleCollapsible(grpEl, head, `thread:${g.tid}`, g.items);
         grpEl.appendChild(head);
         if (g.summary) {
           const sumEl = document.createElement('div');
@@ -8104,6 +8423,7 @@ updateProg();
         });
         actionsWrap.appendChild(selectGrpBtn);
         head.appendChild(actionsWrap);
+        attachModuleCollapsible(grpEl, head, `local:${bucketKey}`, items);
         grpEl.appendChild(head);
         if (bucketSummary) {
           const sumEl = document.createElement('div');
@@ -8124,7 +8444,9 @@ updateProg();
       if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
         renderLocalBucketGroup('__standalone__', '其他零散修改', standalone, buildLocalBucketSummary({ kind: 'standalone', items: standalone }));
       }
+      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
       searchListEl.appendChild(wrap);
+      syncModuleBarsUI();
       return;
     }
 
@@ -8183,7 +8505,7 @@ updateProg();
         pillsBar.className = 'mn-sub-pills';
         const onPick = (k) => { activeTimelineKey = k; renderSearchResults(); };
         addSubPill(pillsBar, 'all', '全部', filtered.length, null, activeTimelineKey, onPick);
-        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, n.items.length, null, activeTimelineKey, onPick));
+        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, n.items.length, null, activeTimelineKey, onPick, n.items));
         const sortToggle = document.createElement('button');
         sortToggle.type = 'button';
         sortToggle.className = 'mn-tl-sort-btn';
@@ -8205,14 +8527,11 @@ updateProg();
         const metaParts = [`${n.items.length} 处`];
         if (singleCommitMode && n.shortTs) metaParts.push(n.shortTs);
         if (!singleCommitMode && n.hash) metaParts.push(`#${n.hash}`);
-        const headBtn = document.createElement('button');
-        headBtn.type = 'button';
-        headBtn.className = 'mn-tl-stage-head';
-        headBtn.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
-        headBtn.addEventListener('click', () => {
-          if (nodes.length >= 2) { activeTimelineKey = activeTimelineKey === n.key ? 'all' : n.key; renderSearchResults(); }
-        });
-        stageEl.appendChild(headBtn);
+        const headEl = document.createElement('div');
+        headEl.className = 'mn-tl-stage-head';
+        headEl.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
+        attachModuleCollapsible(stageEl, headEl, `tl:${n.key}`, n.items);
+        stageEl.appendChild(headEl);
         stageEl.appendChild(buildModuleActionBar(n.items, {
           scopeType: 'timeline',
           scopeLabel: n.label,
@@ -8235,7 +8554,9 @@ updateProg();
         }
         wrap.appendChild(stageEl);
       });
+      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
       searchListEl.appendChild(wrap);
+      syncModuleBarsUI();
     }
   }
 
