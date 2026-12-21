@@ -6770,11 +6770,62 @@ updateProg();
 
   let pinnedNoteId = null;
 
-  function scrollRightCardIntoView(noteId) {
+  function findRightCard(noteId) {
     const escId = cssEsc(noteId);
-    const card = document.querySelector(`#mn-search-list .mn-card[data-note-id="${escId}"]`)
+    return document.querySelector(`#mn-search-list .mn-card[data-note-id="${escId}"]`)
       || document.querySelector(`#mn-search-list .mn-search-item[data-note-id="${escId}"]`);
-    if (card) {
+  }
+
+  function scrollRightCardIntoView(noteId) {
+    let card = findRightCard(noteId);
+    let revealed = false;
+    if (!card) {
+      if (activeSearchView === 'thread' && (activeThreadChip !== 'all' || activeThreadId)) {
+        activeThreadChip = 'all';
+        activeThreadId = '';
+        renderSearchResults();
+        updateThreadStepperUI();
+        card = findRightCard(noteId);
+        revealed = true;
+      } else if (activeSearchView === 'timeline' && activeTimelineKey !== 'all') {
+        activeTimelineKey = 'all';
+        renderSearchResults();
+        card = findRightCard(noteId);
+        revealed = true;
+      }
+      if (!card) {
+        const hadFilter = (searchInput && searchInput.value.trim())
+          || (roundFilter && roundFilter.value !== 'all')
+          || activeTimeWindow !== 'all'
+          || activeStatusFilter !== 'all'
+          || !!activeThreadId;
+        if (hadFilter) {
+          if (searchInput) searchInput.value = '';
+          if (roundFilter) roundFilter.value = 'all';
+          activeTimeWindow = 'all';
+          activeStatusFilter = 'all';
+          activeThreadId = '';
+          activeThreadChip = 'all';
+          activeTimelineKey = 'all';
+          if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
+          syncStatusPillsUI();
+          renderSearchResults();
+          updateThreadStepperUI();
+          card = findRightCard(noteId);
+          revealed = true;
+        }
+      }
+    }
+    if (revealed && card) {
+      highlightPair(noteId, false, null);
+    }
+    if (card && searchListEl) {
+      const listRect = searchListEl.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      const delta = (cardRect.top - listRect.top) - (searchListEl.clientHeight - cardRect.height) / 2;
+      const targetTop = Math.max(0, Math.round(searchListEl.scrollTop + delta));
+      searchListEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+    } else if (card) {
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
     return card;
@@ -8147,7 +8198,7 @@ updateProg();
       return;
     }
     const blockTarget = !e.target.closest('a, button, input, textarea, select, summary, .mn-pin, .mn-inline-mark, .mn-card, .mn-search-item')
-      ? e.target.closest('.mp-math-ins[data-note-id], .mp-math-del[data-note-id], .mn-scope[data-note-id]')
+      ? e.target.closest('.mp-math-ins[data-note-id], .mp-math-del[data-note-id], .mn-scope[data-note-id], .mn-scope[data-note-ids]')
       : null;
     if (blockTarget) {
       const sel = window.getSelection ? window.getSelection().toString().trim() : '';
