@@ -4859,6 +4859,98 @@ details.file-card.is-sec-done > summary {
   }
   @media print { .ai-update-banner, .ai-ver-check-btn, .ai-feedback-link, .ai-ver-status, .mn-batch-toggle-btn, .mn-batch-cb, .mn-tg-select-btn, #mn-batch-bar, .mn-mod-bar, #ai-ready-banner, #ai-handoff-backdrop, #btn-ai-handoff, .mp-fig-diff-bar, #fig-lightbox { display: none !important; } }
 
+/* Non-blocking gentle support bar (shown only after sustained usage: >= 14 days & >= 5 opens) */
+.euno-support-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 950;
+  max-width: min(740px, calc(100vw - 24px));
+  width: max-content;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(31, 92, 72, 0.24);
+  background: rgba(248, 250, 249, 0.96);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 26px rgba(19, 32, 27, 0.12);
+  color: #13201B;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.euno-support-bar[hidden] {
+  display: none;
+}
+
+.euno-support-text {
+  flex: 1 1 260px;
+  color: #2A3B34;
+}
+
+.euno-support-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.euno-support-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(19, 32, 27, 0.14);
+  background: #FFFFFF;
+  color: #13201B;
+}
+
+.euno-support-btn:hover {
+  border-color: #1F5C48;
+  color: #1F5C48;
+}
+
+.euno-support-btn.is-primary {
+  background: #1F5C48;
+  border-color: #1F5C48;
+  color: #F7F9F8;
+}
+
+.euno-support-btn.is-primary:hover {
+  background: #164636;
+  color: #FFFFFF;
+}
+
+.euno-support-dismiss {
+  border: none;
+  background: transparent;
+  color: #5C6E66;
+  font-size: 12px;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.euno-support-dismiss:hover {
+  color: #13201B;
+  text-decoration: underline;
+}
+
+@media print {
+  .euno-support-bar {
+    display: none !important;
+  }
+}
+
 </style>
 <script>
 window.MathJax = {
@@ -10319,6 +10411,108 @@ updateProg();
       swipe.style.setProperty('--swipe', range.value + '%');
     }
   });
+})();
+
+// Gentle, non-blocking support reminder after sustained usage (>= 14 days and >= 5 opens)
+(function () {
+  "use strict";
+
+  // Never show inside embedded iframe demos
+  try {
+    if (window.self !== window.top) return;
+  } catch (_) {
+    return;
+  }
+
+  var STORAGE_KEY = "eunofield_ai_doc_diff_usage_v1";
+  var MIN_DAYS = 14;
+  var MIN_OPENS = 5;
+  var SNOOZE_DAYS = 30;
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
+  var state = null;
+  try {
+    var raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) state = JSON.parse(raw);
+  } catch (_) {
+    return;
+  }
+
+  var now = Date.now();
+  if (!state || typeof state !== "object") {
+    state = { firstSeen: now, opens: 0, dismissed: false, snoozeUntil: 0 };
+  }
+  state.opens = (Number(state.opens) || 0) + 1;
+  if (!state.firstSeen) state.firstSeen = now;
+
+  function save() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+  }
+  save();
+
+  if (state.dismissed) return;
+  if (state.snoozeUntil && now < state.snoozeUntil) return;
+  if (state.opens < MIN_OPENS) return;
+  if (now - state.firstSeen < MIN_DAYS * DAY_MS) return;
+
+  function mountBar() {
+    if (document.getElementById("euno-support-bar")) return;
+    var bar = document.createElement("aside");
+    bar.id = "euno-support-bar";
+    bar.className = "euno-support-bar";
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "支持项目");
+
+    var text = document.createElement("div");
+    text.className = "euno-support-text";
+    text.textContent =
+      "AI Doc Diff 已陪伴你完成多次文稿审校。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到 Eunofield 了解背后的愿景。";
+
+    var actions = document.createElement("div");
+    actions.className = "euno-support-actions";
+
+    var supportLink = document.createElement("a");
+    supportLink.className = "euno-support-btn is-primary";
+    supportLink.href = "https://eunofield.com";
+    supportLink.target = "_blank";
+    supportLink.rel = "noopener noreferrer";
+    supportLink.textContent = "支持与了解 Eunofield ↗";
+
+    var laterBtn = document.createElement("button");
+    laterBtn.type = "button";
+    laterBtn.className = "euno-support-dismiss";
+    laterBtn.textContent = "以后再说";
+    laterBtn.addEventListener("click", function () {
+      state.snoozeUntil = Date.now() + SNOOZE_DAYS * DAY_MS;
+      save();
+      bar.hidden = true;
+    });
+
+    var neverBtn = document.createElement("button");
+    neverBtn.type = "button";
+    neverBtn.className = "euno-support-dismiss";
+    neverBtn.textContent = "不再提示";
+    neverBtn.addEventListener("click", function () {
+      state.dismissed = true;
+      save();
+      bar.hidden = true;
+    });
+
+    actions.appendChild(supportLink);
+    actions.appendChild(laterBtn);
+    actions.appendChild(neverBtn);
+    bar.appendChild(text);
+    bar.appendChild(actions);
+    document.body.appendChild(bar);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountBar);
+  } else {
+    mountBar();
+  }
 })();
 
 </script>

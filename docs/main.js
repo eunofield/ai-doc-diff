@@ -131,7 +131,8 @@
       footer_stage: "在线体验",
       footer_demo: "全屏交互演示",
       footer_skill: "AI 使用协议 (SKILL.md)",
-      footer_version: "版本清单"
+      footer_version: "版本清单",
+      footer_support: "支持项目"
     },
     en: {
       page_title: "AI Doc Diff: Verify Every AI Edit in One Web Page",
@@ -237,7 +238,8 @@
       footer_stage: "Live Demo",
       footer_demo: "Full-Screen Demo",
       footer_skill: "AI Protocol (SKILL.md)",
-      footer_version: "Version Manifest"
+      footer_version: "Version Manifest",
+      footer_support: "Support"
     }
   };
 
