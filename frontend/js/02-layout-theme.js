@@ -32,7 +32,9 @@ function applyLayout(layout) {
   try { localStorage.setItem(LAYOUT_PREF_KEY, mode); } catch (_) {}
   if (usesSplitDom && !splitMathTypeset && window.MathJax && window.MathJax.typesetPromise) {
     splitMathTypeset = true;
-    window.MathJax.typesetPromise().catch(() => {});
+    window.MathJax.typesetPromise()
+      .then(() => { if (typeof window.__AI_DOC_DIFF_STAMP_MATH__ === 'function') window.__AI_DOC_DIFF_STAMP_MATH__(document.body); })
+      .catch(() => {});
   }
 }
 
@@ -67,7 +69,9 @@ function applyShowSource(showSource) {
   }
   try { localStorage.setItem(SHOW_SOURCE_KEY, showSource ? '1' : '0'); } catch (_) {}
   if (window.MathJax && window.MathJax.typesetPromise) {
-    window.MathJax.typesetPromise().catch(() => {});
+    window.MathJax.typesetPromise()
+      .then(() => { if (typeof window.__AI_DOC_DIFF_STAMP_MATH__ === 'function') window.__AI_DOC_DIFF_STAMP_MATH__(document.body); })
+      .catch(() => {});
   }
 }
 if (btnShowSource) {
@@ -88,7 +92,9 @@ if (btnExpandUnchanged) {
     btnExpandUnchanged.setAttribute('aria-pressed', unchangedOpen ? 'true' : 'false');
     btnExpandUnchanged.textContent = unchangedOpen ? '只看改动' : '显示全文';
     if (unchangedOpen && window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetPromise().catch(() => {});
+      window.MathJax.typesetPromise()
+        .then(() => { if (typeof window.__AI_DOC_DIFF_STAMP_MATH__ === 'function') window.__AI_DOC_DIFF_STAMP_MATH__(document.body); })
+        .catch(() => {});
     }
   });
 }

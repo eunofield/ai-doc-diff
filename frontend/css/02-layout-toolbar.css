@@ -500,9 +500,28 @@ body.margin-notes-off .card-margin-rail {
   overflow-wrap: anywhere;
 }
 mjx-container {
+  position: relative;
   max-width: 100% !important;
+  user-select: all !important;
+  -webkit-user-select: all !important;
+  cursor: text;
+}
+mjx-container[display="true"] {
   overflow-x: auto !important;
   overflow-y: hidden !important;
+}
+mjx-container > .mjx-tex-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  white-space: pre;
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 

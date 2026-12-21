@@ -656,9 +656,28 @@ body.margin-notes-off .card-margin-rail {
   overflow-wrap: anywhere;
 }
 mjx-container {
+  position: relative;
   max-width: 100% !important;
+  user-select: all !important;
+  -webkit-user-select: all !important;
+  cursor: text;
+}
+mjx-container[display="true"] {
   overflow-x: auto !important;
   overflow-y: hidden !important;
+}
+mjx-container > .mjx-tex-sel {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  white-space: pre;
+  user-select: text !important;
+  -webkit-user-select: text !important;
 }
 
 
@@ -5211,7 +5230,9 @@ function applyLayout(layout) {
   try { localStorage.setItem(LAYOUT_PREF_KEY, mode); } catch (_) {}
   if (usesSplitDom && !splitMathTypeset && window.MathJax && window.MathJax.typesetPromise) {
     splitMathTypeset = true;
-    window.MathJax.typesetPromise().catch(() => {});
+    window.MathJax.typesetPromise()
+      .then(() => { if (typeof window.__AI_DOC_DIFF_STAMP_MATH__ === 'function') window.__AI_DOC_DIFF_STAMP_MATH__(document.body); })
+      .catch(() => {});
   }
 }
 
@@ -5246,7 +5267,9 @@ function applyShowSource(showSource) {
   }
   try { localStorage.setItem(SHOW_SOURCE_KEY, showSource ? '1' : '0'); } catch (_) {}
   if (window.MathJax && window.MathJax.typesetPromise) {
-    window.MathJax.typesetPromise().catch(() => {});
+    window.MathJax.typesetPromise()
+      .then(() => { if (typeof window.__AI_DOC_DIFF_STAMP_MATH__ === 'function') window.__AI_DOC_DIFF_STAMP_MATH__(document.body); })
+      .catch(() => {});
   }
 }
 if (btnShowSource) {
@@ -5267,7 +5290,9 @@ if (btnExpandUnchanged) {
     btnExpandUnchanged.setAttribute('aria-pressed', unchangedOpen ? 'true' : 'false');
     btnExpandUnchanged.textContent = unchangedOpen ? '只看改动' : '显示全文';
     if (unchangedOpen && window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetPromise().catch(() => {});
+      window.MathJax.typesetPromise()
+        .then(() => { if (typeof window.__AI_DOC_DIFF_STAMP_MATH__ === 'function') window.__AI_DOC_DIFF_STAMP_MATH__(document.body); })
+        .catch(() => {});
     }
   });
 }
@@ -8885,18 +8910,35 @@ updateProg();
     const doc = window.MathJax && window.MathJax.startup && window.MathJax.startup.document;
     if (!doc || typeof doc.getMathItemsWithin !== 'function') return;
     try {
-      const items = doc.getMathItemsWithin(rootEl);
+      const items = doc.getMathItemsWithin(rootEl || document.body);
       for (let i = 0; i < items.length; i += 1) {
         const item = items[i];
         const el = item && item.typesetRoot;
-        if (!el || el.hasAttribute('data-raw-tex')) continue;
+        if (!el) continue;
         const tex = typeof item.math === 'string' ? item.math.trim() : '';
-        if (tex) {
+        if (!tex) continue;
+        if (!el.hasAttribute('data-raw-tex')) {
           el.setAttribute('data-raw-tex', tex);
           if (item.display) el.setAttribute('data-raw-display', '1');
         }
+        if (!el.querySelector(':scope > .mjx-tex-sel')) {
+          const selSpan = document.createElement('span');
+          selSpan.className = 'mjx-tex-sel';
+          selSpan.textContent = item.display ? `$$${tex}$$` : `$${tex}$`;
+          el.appendChild(selSpan);
+        }
       }
     } catch (_) {}
+  }
+  window.__AI_DOC_DIFF_STAMP_MATH__ = stampMathJaxSource;
+  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+    window.MathJax.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
+  } else {
+    window.addEventListener('load', () => {
+      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
+        window.MathJax.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
+      }
+    });
   }
 
   function extractCleanRenderedCopyText(frag, opts) {
