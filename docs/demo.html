@@ -8877,6 +8877,92 @@ updateProg();
       clearHighlight();
     }
   });
+
+  // Smart copy in rendered preview (.math-preview / .mn-card):
+  // restores original TeX source for MathJax formulas, strips UI pins/badges,
+  // and drops struck-through <del> text when copying mixed inline diffs.
+  function stampMathJaxSource(rootEl) {
+    const doc = window.MathJax && window.MathJax.startup && window.MathJax.startup.document;
+    if (!doc || typeof doc.getMathItemsWithin !== 'function') return;
+    try {
+      const items = doc.getMathItemsWithin(rootEl);
+      for (let i = 0; i < items.length; i += 1) {
+        const item = items[i];
+        const el = item && item.typesetRoot;
+        if (!el || el.hasAttribute('data-raw-tex')) continue;
+        const tex = typeof item.math === 'string' ? item.math.trim() : '';
+        if (tex) {
+          el.setAttribute('data-raw-tex', tex);
+          if (item.display) el.setAttribute('data-raw-display', '1');
+        }
+      }
+    } catch (_) {}
+  }
+
+  function extractCleanRenderedCopyText(frag, opts) {
+    const wrap = document.createElement('div');
+    wrap.appendChild(frag);
+    wrap.querySelectorAll('.mn-pin, .mp-block-head, .mp-chip, .mp-fold > summary, .mp-fig-toolbar, .mp-fig-controls, mjx-assistive-mml').forEach(el => el.remove());
+    if (opts && opts.stripDel) {
+      wrap.querySelectorAll('del').forEach(el => el.remove());
+    }
+    wrap.querySelectorAll('mjx-container[data-raw-tex]').forEach(el => {
+      const tex = el.getAttribute('data-raw-tex') || '';
+      const isDisplay = el.getAttribute('data-raw-display') === '1';
+      const replacement = isDisplay ? `\n$$\n${tex}\n$$\n` : `$${tex}$`;
+      el.replaceWith(document.createTextNode(replacement));
+    });
+    wrap.querySelectorAll('br').forEach(br => br.replaceWith(document.createTextNode('\n')));
+    const blockSel = 'p, li, h1, h2, h3, h4, h5, h6, blockquote, tr, .mp-para, .mp-block, .mp-math-ins, .mp-math-del';
+    const blocks = Array.from(wrap.querySelectorAll(blockSel));
+    blocks.forEach((blk, idx) => {
+      if (idx > 0 && blk.previousSibling) {
+        blk.parentNode.insertBefore(document.createTextNode('\n\n'), blk);
+      }
+    });
+    return (wrap.textContent || '')
+      .replace(/[ \t]+\n/g, '\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  document.addEventListener('copy', (e) => {
+    if (!e.clipboardData) return;
+    const tgt = e.target;
+    if (tgt && tgt.closest && tgt.closest('input, textarea, [contenteditable="true"]')) return;
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    const commonNode = range.commonAncestorContainer;
+    const commonEl = commonNode && commonNode.nodeType === 1 ? commonNode : (commonNode && commonNode.parentElement);
+    if (!commonEl || !commonEl.closest) return;
+    const renderedHost = commonEl.closest('.math-preview, .mn-card');
+    const spansPreview = !renderedHost && !!(commonEl.querySelector && commonEl.querySelector('.math-preview'));
+    if (!renderedHost && !spansPreview) return;
+
+    stampMathJaxSource(renderedHost || commonEl);
+
+    const singleMjx = commonEl.closest('mjx-container[data-raw-tex]');
+    if (singleMjx) {
+      const tex = singleMjx.getAttribute('data-raw-tex') || '';
+      if (tex) {
+        const isDisplay = singleMjx.getAttribute('data-raw-display') === '1';
+        e.clipboardData.setData('text/plain', isDisplay ? `$$\n${tex}\n$$` : `$${tex}$`);
+        e.preventDefault();
+        return;
+      }
+    }
+
+    const inUnified = !!commonEl.closest('.mp-unified');
+    const intentionallyInDel = !!commonEl.closest('del, .mp-math-del, .mp-split-old');
+    const cleaned = extractCleanRenderedCopyText(range.cloneContents(), {
+      stripDel: inUnified && !intentionallyInDel,
+    });
+    if (cleaned) {
+      e.clipboardData.setData('text/plain', cleaned);
+      e.preventDefault();
+    }
+  });
 })();
 
 /* === 09-update-checker.js: Strict SemVer & URL-allowlisted update notifier === */
