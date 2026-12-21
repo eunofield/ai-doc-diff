@@ -300,6 +300,22 @@ def render_tex_inline(text: str, ref_map: Dict[str, str]) -> str:
     return _restore_tex_math(text, math_slots).strip()
 
 
+def _build_tex_colgroup(colspec: str) -> str:
+    """Parse LaTeX p{...}/m{...}/b{...} fractional widths into an HTML <colgroup>."""
+    widths: List[float] = []
+    for m in re.finditer(r"[pmb]\{\s*([0-9]*\.?[0-9]+)\s*\\(?:text|line|column)width\s*\}", colspec):
+        val = float(m.group(1))
+        if val > 0:
+            widths.append(val)
+    if len(widths) < 2:
+        return ""
+    total = sum(widths)
+    if total <= 0:
+        return ""
+    cols = "".join(f'<col style="width:{w / total * 100:.1f}%">' for w in widths)
+    return f"<colgroup>{cols}</colgroup>"
+
+
 def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
     """Convert a LaTeX table/tabular environment into a clean HTML table."""
     cap_html = ""
@@ -320,7 +336,8 @@ def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
                 figcap = f"<figcaption>{cap_clean}</figcaption>" if cap_clean else ""
                 return f'<figure class="mp-fig-visual"><img src="{data_uri}" alt="矢量表格插图">{figcap}</figure>'
         return f'<div class="mp-fig-note">📊 {cap_html or "表格环境"}</div>'
-    _, colspec_end = _extract_braced(table_body, m_tab.end() - 1)
+    colspec, colspec_end = _extract_braced(table_body, m_tab.end() - 1)
+    colgroup_html = _build_tex_colgroup(colspec)
     m_end = re.search(r"\\end\{tabular\*?\}", table_body[colspec_end:])
     if not m_end:
         return f'<div class="mp-fig-note">📊 {cap_html or "表格环境"}</div>'
@@ -348,7 +365,8 @@ def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
 
     thead = f"<thead>{html_rows[0]}</thead>"
     tbody = f"<tbody>{''.join(html_rows[1:])}</tbody>" if len(html_rows) > 1 else ""
-    return f'<div class="table-wrap"><table class="preview-table">{cap_html}{thead}{tbody}</table></div>'
+    tbl_cls = "preview-table preview-table-fixed" if colgroup_html else "preview-table"
+    return f'<div class="table-wrap"><table class="{tbl_cls}">{colgroup_html}{cap_html}{thead}{tbody}</table></div>'
 
 
 def _render_tex_figure(fig_body: str, ref_map: Dict[str, str]) -> str:

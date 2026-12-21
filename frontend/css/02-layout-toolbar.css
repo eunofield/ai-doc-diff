@@ -406,8 +406,11 @@ body.show-math .math-preview { display: block; }
 .preview-list li { margin-bottom: 6px; }
 .table-wrap { overflow-x: auto; margin: 10px 0; }
 .preview-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.preview-table-fixed { table-layout: fixed; }
 .preview-table caption { caption-side: bottom; font-size: 12px; color: var(--muted); padding-top: 6px; text-align: left; }
-.preview-table th, .preview-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+.preview-table th, .preview-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+.preview-table:not(.preview-table-fixed) th:first-child,
+.preview-table:not(.preview-table-fixed) td:first-child { min-width: 120px; }
 .preview-table th { background: var(--surface-2); font-weight: 600; }
 .fn-box { display: block; margin-top: 6px; padding: 6px 8px; border-left: 3px solid var(--accent); background: var(--surface); font-size: 12.5px; color: var(--muted); }
 .cite { color: var(--muted); font-size: 0.92em; }
