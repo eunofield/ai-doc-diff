@@ -574,6 +574,8 @@
         badge.remove();
       }
     });
+
+    if (typeof syncStatusPillsUI === 'function') syncStatusPillsUI();
   }
 
   function buildModuleActionBar(items, opts) {

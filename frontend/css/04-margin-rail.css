@@ -1728,12 +1728,67 @@ article.mn-search-item {
 }
 
 /* Module fold toolbar, collapsible headers, and done/revise visual states */
+.mn-drawer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.mn-drawer-topbar .mn-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mn-drawer-topbar .mn-status-pill {
+  padding: 2px 7px;
+  font-size: 11.5px;
+}
+.mn-st-cnt {
+  font-size: 10.5px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+.mn-filter-toggle-btn.has-active-filter {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+  font-weight: 600;
+}
 .mn-fold-bar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 5px;
-  padding: 2px 0 6px;
+  gap: 4px;
+  padding: 0;
+}
+.mn-sub-pills-wrap {
+  margin-bottom: 6px;
+}
+.mn-sub-pills-wrap.is-pills-clamped .mn-sub-pills {
+  max-height: 58px;
+  overflow: hidden;
+  padding-bottom: 2px;
+  margin-bottom: 2px;
+  border-bottom: none;
+}
+.mn-pills-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--accent, #2563eb);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 4px 6px;
+  cursor: pointer;
+}
+.mn-pills-expand-btn:hover {
+  text-decoration: underline;
 }
 .mn-fold-btn {
   appearance: none;

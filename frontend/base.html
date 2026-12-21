@@ -80,18 +80,9 @@
           <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
           <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
         </div>
-        <div class="tb-filter-wrap">
-          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按审阅状态、修改阶段或修改批次筛选右侧旁注">筛选 ▾</button>
+        <div class="tb-filter-wrap" id="tb-range-filter-wrap">
+          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围">修订范围 ▾</button>
           <div class="mn-rail-expandable" id="mn-rail-expandable">
-            <div class="mn-field" id="mn-status-field">
-              <span class="mn-field-label">审阅状态</span>
-              <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态筛选">
-                <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true">全部</button>
-                <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">待定</button>
-                <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false">需修改</button>
-                <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false">已接受</button>
-              </div>
-            </div>
             <label class="mn-field" id="mn-stage-field">
               <span class="mn-field-label">修改阶段</span>
               <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
@@ -135,6 +126,15 @@
 </div>
 
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
+  <div class="mn-drawer-topbar" id="mn-drawer-topbar">
+    <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态查看">
+      <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true">全部<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">待审<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false">需修改<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false">已接受<span class="mn-st-cnt"></span></button>
+    </div>
+    <div class="mn-fold-bar" id="mn-fold-bar" style="display:none;"></div>
+  </div>
   <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 8px 8px 0;">
     <span id="mn-active-thread-label"></span>
     <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>

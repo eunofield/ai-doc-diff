@@ -723,6 +723,9 @@
 
   const searchDrawerEl = document.getElementById('mn-search-drawer');
   const filterToggleBtn = document.getElementById('mn-filter-toggle');
+  const rangeFilterWrapEl = document.getElementById('tb-range-filter-wrap');
+  const foldBarEl = document.getElementById('mn-fold-bar');
+  let pillsExpanded = false;
 
   function syncRailPanelGeometry() {
     const rail = Array.from(document.querySelectorAll('.card-margin-rail')).find(el => el.offsetWidth > 0);
@@ -732,13 +735,39 @@
     }
   }
 
+  function getRangeFilterBaseLabel() {
+    if (activeTimeWindow && activeTimeWindow !== 'all') {
+      const activeTimePill = timePillsWrap && timePillsWrap.querySelector(`.mn-time-pill[data-window="${cssEsc(activeTimeWindow)}"]`);
+      if (activeTimePill && activeTimePill.textContent.trim()) return activeTimePill.textContent.trim();
+    }
+    if (roundFilter && roundFilter.value && roundFilter.value !== 'all') {
+      const opt = roundFilter.options[roundFilter.selectedIndex];
+      if (opt && opt.textContent.trim()) return opt.textContent.trim().slice(0, 10);
+    }
+    return '修订范围';
+  }
+
+  function syncRangeFilterBtnUI() {
+    if (!filterToggleBtn) return;
+    const hasStageOpts = !!(roundFilter && roundFilter.options && roundFilter.options.length > 2);
+    const hasTimeOpts = !!(timePillsWrap && Array.from(timePillsWrap.querySelectorAll('.mn-time-pill[data-window]')).some(p => p.dataset.window !== 'all' && p.style.display !== 'none'));
+    if (rangeFilterWrapEl) {
+      rangeFilterWrapEl.style.display = (hasStageOpts || hasTimeOpts) ? '' : 'none';
+    }
+    const isOpen = document.body.classList.contains('mn-filters-open');
+    const isActive = (activeTimeWindow && activeTimeWindow !== 'all') || (roundFilter && roundFilter.value && roundFilter.value !== 'all');
+    filterToggleBtn.classList.toggle('has-active-filter', !!isActive);
+    const base = getRangeFilterBaseLabel();
+    filterToggleBtn.textContent = isOpen ? `${base} ▴` : `${base} ▾`;
+  }
+
   function setSearchDrawerOpen(open) {
     document.body.classList.toggle('mn-filters-open', !!open);
     if (filterToggleBtn) {
       filterToggleBtn.classList.toggle('open', !!open);
       filterToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      filterToggleBtn.textContent = open ? '筛选 ▴' : '筛选 ▾';
     }
+    syncRangeFilterBtnUI();
     requestAnimationFrame(syncRailPanelGeometry);
   }
 
@@ -758,10 +787,22 @@
 
   function syncStatusPillsUI() {
     if (!statusPillsWrap) return;
+    let total = 0, pending = 0, revise = 0, approved = 0;
+    ALL_INSTANCES.forEach(inst => {
+      total++;
+      const st = getNoteReview(inst).status;
+      if (st === 'approved') approved++;
+      else if (st === 'revise') revise++;
+      else pending++;
+    });
+    const counts = { all: total, pending, revise, approved };
     statusPillsWrap.querySelectorAll('.mn-status-pill').forEach(p => {
-      const on = (p.dataset.statusFilter || 'all') === activeStatusFilter;
+      const key = p.dataset.statusFilter || 'all';
+      const on = key === activeStatusFilter;
       p.classList.toggle('active', on);
       p.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const cntEl = p.querySelector('.mn-st-cnt');
+      if (cntEl) cntEl.textContent = counts[key] > 0 ? ` ${counts[key]}` : '';
     });
   }
 
@@ -816,9 +857,14 @@
     });
   }
 
-  function buildFoldToolbar(wrapEl) {
-    const bar = document.createElement('div');
-    bar.className = 'mn-fold-bar';
+  function updateTopFoldToolbar(wrapEl) {
+    if (!foldBarEl) return;
+    foldBarEl.innerHTML = '';
+    if (!wrapEl || wrapEl.children.length < 2) {
+      foldBarEl.style.display = 'none';
+      return;
+    }
+    foldBarEl.style.display = 'flex';
     const mkBtn = (label, tip, fn) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -826,7 +872,7 @@
       btn.textContent = label;
       btn.setAttribute('data-tip', tip);
       btn.addEventListener('click', fn);
-      bar.appendChild(btn);
+      foldBarEl.appendChild(btn);
     };
     mkBtn('收起已审', '自动折叠已全部接受的模块，展开待审模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
@@ -835,19 +881,42 @@
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, isDone);
       });
     });
-    mkBtn('全部折叠', '折叠当前列表中的全部模块', () => {
+    mkBtn('全折', '折叠当前列表中的全部模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
         el.classList.add('is-mod-collapsed');
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, true);
       });
     });
-    mkBtn('全部展开', '展开当前列表中的全部模块', () => {
+    mkBtn('全展', '展开当前列表中的全部模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
         el.classList.remove('is-mod-collapsed');
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, false);
       });
     });
-    return bar;
+  }
+
+  function appendCollapsiblePillsBar(pillsBar, totalCount, noun) {
+    if (totalCount <= 6) {
+      searchListEl.appendChild(pillsBar);
+      return;
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'mn-sub-pills-wrap' + (pillsExpanded ? '' : ' is-pills-clamped');
+    wrap.appendChild(pillsBar);
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'mn-pills-expand-btn';
+    const syncLabel = () => {
+      toggleBtn.textContent = pillsExpanded ? `收起${noun}胶囊 ▴` : `展开全部${noun} (${totalCount}) ▾`;
+    };
+    syncLabel();
+    toggleBtn.addEventListener('click', () => {
+      pillsExpanded = !pillsExpanded;
+      wrap.classList.toggle('is-pills-clamped', !pillsExpanded);
+      syncLabel();
+    });
+    wrap.appendChild(toggleBtn);
+    searchListEl.appendChild(wrap);
   }
 
   function renderSearchResults() {
@@ -919,6 +988,9 @@
     const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
     if (searchDrawerEl) searchDrawerEl.classList.toggle('show-index-list', showIndexList);
     searchListEl.innerHTML = '';
+    updateTopFoldToolbar(null);
+    syncRangeFilterBtnUI();
+    syncStatusPillsUI();
 
     if (!filtered.length) {
       searchListEl.innerHTML = '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
@@ -1054,7 +1126,7 @@
         groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick, g.items));
         sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick, lg.items));
         if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick, standalone);
-        searchListEl.appendChild(pillsBar);
+        appendCollapsiblePillsBar(pillsBar, totalBuckets, '脉络');
       }
 
       const wrap = document.createElement('div');
@@ -1172,7 +1244,7 @@
       if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
         renderLocalBucketGroup('__standalone__', '其他零散修改', standalone, buildLocalBucketSummary({ kind: 'standalone', items: standalone }));
       }
-      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
+      updateTopFoldToolbar(wrap);
       searchListEl.appendChild(wrap);
       syncModuleBarsUI();
       return;
@@ -1241,7 +1313,7 @@
         sortToggle.setAttribute('data-tip', '切换时间轴的正序与倒序');
         sortToggle.addEventListener('click', () => { timelineSortAsc = !timelineSortAsc; renderSearchResults(); });
         pillsBar.appendChild(sortToggle);
-        searchListEl.appendChild(pillsBar);
+        appendCollapsiblePillsBar(pillsBar, nodes.length, '批次');
       }
       const wrap = document.createElement('div');
       wrap.className = 'mn-tl-wrap';
@@ -1282,7 +1354,7 @@
         }
         wrap.appendChild(stageEl);
       });
-      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
+      updateTopFoldToolbar(wrap);
       searchListEl.appendChild(wrap);
       syncModuleBarsUI();
     }

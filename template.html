@@ -4442,12 +4442,67 @@ article.mn-search-item {
 }
 
 /* Module fold toolbar, collapsible headers, and done/revise visual states */
+.mn-drawer-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.mn-drawer-topbar .mn-status-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mn-drawer-topbar .mn-status-pill {
+  padding: 2px 7px;
+  font-size: 11.5px;
+}
+.mn-st-cnt {
+  font-size: 10.5px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+.mn-filter-toggle-btn.has-active-filter {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+  font-weight: 600;
+}
 .mn-fold-bar {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 5px;
-  padding: 2px 0 6px;
+  gap: 4px;
+  padding: 0;
+}
+.mn-sub-pills-wrap {
+  margin-bottom: 6px;
+}
+.mn-sub-pills-wrap.is-pills-clamped .mn-sub-pills {
+  max-height: 58px;
+  overflow: hidden;
+  padding-bottom: 2px;
+  margin-bottom: 2px;
+  border-bottom: none;
+}
+.mn-pills-expand-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  color: var(--accent, #2563eb);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 4px 6px;
+  cursor: pointer;
+}
+.mn-pills-expand-btn:hover {
+  text-decoration: underline;
 }
 .mn-fold-btn {
   appearance: none;
@@ -4832,18 +4887,9 @@ details.file-card.is-sec-done > summary {
           <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
           <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
         </div>
-        <div class="tb-filter-wrap">
-          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按审阅状态、修改阶段或修改批次筛选右侧旁注">筛选 ▾</button>
+        <div class="tb-filter-wrap" id="tb-range-filter-wrap">
+          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围">修订范围 ▾</button>
           <div class="mn-rail-expandable" id="mn-rail-expandable">
-            <div class="mn-field" id="mn-status-field">
-              <span class="mn-field-label">审阅状态</span>
-              <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态筛选">
-                <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true">全部</button>
-                <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">待定</button>
-                <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false">需修改</button>
-                <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false">已接受</button>
-              </div>
-            </div>
             <label class="mn-field" id="mn-stage-field">
               <span class="mn-field-label">修改阶段</span>
               <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
@@ -4887,6 +4933,15 @@ details.file-card.is-sec-done > summary {
 </div>
 
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
+  <div class="mn-drawer-topbar" id="mn-drawer-topbar">
+    <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态查看">
+      <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true">全部<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">待审<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false">需修改<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false">已接受<span class="mn-st-cnt"></span></button>
+    </div>
+    <div class="mn-fold-bar" id="mn-fold-bar" style="display:none;"></div>
+  </div>
   <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 8px 8px 0;">
     <span id="mn-active-thread-label"></span>
     <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>
@@ -6032,6 +6087,8 @@ updateProg();
         badge.remove();
       }
     });
+
+    if (typeof syncStatusPillsUI === 'function') syncStatusPillsUI();
   }
 
   function buildModuleActionBar(items, opts) {
@@ -7705,6 +7762,9 @@ updateProg();
 
   const searchDrawerEl = document.getElementById('mn-search-drawer');
   const filterToggleBtn = document.getElementById('mn-filter-toggle');
+  const rangeFilterWrapEl = document.getElementById('tb-range-filter-wrap');
+  const foldBarEl = document.getElementById('mn-fold-bar');
+  let pillsExpanded = false;
 
   function syncRailPanelGeometry() {
     const rail = Array.from(document.querySelectorAll('.card-margin-rail')).find(el => el.offsetWidth > 0);
@@ -7714,13 +7774,39 @@ updateProg();
     }
   }
 
+  function getRangeFilterBaseLabel() {
+    if (activeTimeWindow && activeTimeWindow !== 'all') {
+      const activeTimePill = timePillsWrap && timePillsWrap.querySelector(`.mn-time-pill[data-window="${cssEsc(activeTimeWindow)}"]`);
+      if (activeTimePill && activeTimePill.textContent.trim()) return activeTimePill.textContent.trim();
+    }
+    if (roundFilter && roundFilter.value && roundFilter.value !== 'all') {
+      const opt = roundFilter.options[roundFilter.selectedIndex];
+      if (opt && opt.textContent.trim()) return opt.textContent.trim().slice(0, 10);
+    }
+    return '修订范围';
+  }
+
+  function syncRangeFilterBtnUI() {
+    if (!filterToggleBtn) return;
+    const hasStageOpts = !!(roundFilter && roundFilter.options && roundFilter.options.length > 2);
+    const hasTimeOpts = !!(timePillsWrap && Array.from(timePillsWrap.querySelectorAll('.mn-time-pill[data-window]')).some(p => p.dataset.window !== 'all' && p.style.display !== 'none'));
+    if (rangeFilterWrapEl) {
+      rangeFilterWrapEl.style.display = (hasStageOpts || hasTimeOpts) ? '' : 'none';
+    }
+    const isOpen = document.body.classList.contains('mn-filters-open');
+    const isActive = (activeTimeWindow && activeTimeWindow !== 'all') || (roundFilter && roundFilter.value && roundFilter.value !== 'all');
+    filterToggleBtn.classList.toggle('has-active-filter', !!isActive);
+    const base = getRangeFilterBaseLabel();
+    filterToggleBtn.textContent = isOpen ? `${base} ▴` : `${base} ▾`;
+  }
+
   function setSearchDrawerOpen(open) {
     document.body.classList.toggle('mn-filters-open', !!open);
     if (filterToggleBtn) {
       filterToggleBtn.classList.toggle('open', !!open);
       filterToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      filterToggleBtn.textContent = open ? '筛选 ▴' : '筛选 ▾';
     }
+    syncRangeFilterBtnUI();
     requestAnimationFrame(syncRailPanelGeometry);
   }
 
@@ -7740,10 +7826,22 @@ updateProg();
 
   function syncStatusPillsUI() {
     if (!statusPillsWrap) return;
+    let total = 0, pending = 0, revise = 0, approved = 0;
+    ALL_INSTANCES.forEach(inst => {
+      total++;
+      const st = getNoteReview(inst).status;
+      if (st === 'approved') approved++;
+      else if (st === 'revise') revise++;
+      else pending++;
+    });
+    const counts = { all: total, pending, revise, approved };
     statusPillsWrap.querySelectorAll('.mn-status-pill').forEach(p => {
-      const on = (p.dataset.statusFilter || 'all') === activeStatusFilter;
+      const key = p.dataset.statusFilter || 'all';
+      const on = key === activeStatusFilter;
       p.classList.toggle('active', on);
       p.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const cntEl = p.querySelector('.mn-st-cnt');
+      if (cntEl) cntEl.textContent = counts[key] > 0 ? ` ${counts[key]}` : '';
     });
   }
 
@@ -7798,9 +7896,14 @@ updateProg();
     });
   }
 
-  function buildFoldToolbar(wrapEl) {
-    const bar = document.createElement('div');
-    bar.className = 'mn-fold-bar';
+  function updateTopFoldToolbar(wrapEl) {
+    if (!foldBarEl) return;
+    foldBarEl.innerHTML = '';
+    if (!wrapEl || wrapEl.children.length < 2) {
+      foldBarEl.style.display = 'none';
+      return;
+    }
+    foldBarEl.style.display = 'flex';
     const mkBtn = (label, tip, fn) => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -7808,7 +7911,7 @@ updateProg();
       btn.textContent = label;
       btn.setAttribute('data-tip', tip);
       btn.addEventListener('click', fn);
-      bar.appendChild(btn);
+      foldBarEl.appendChild(btn);
     };
     mkBtn('收起已审', '自动折叠已全部接受的模块，展开待审模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
@@ -7817,19 +7920,42 @@ updateProg();
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, isDone);
       });
     });
-    mkBtn('全部折叠', '折叠当前列表中的全部模块', () => {
+    mkBtn('全折', '折叠当前列表中的全部模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
         el.classList.add('is-mod-collapsed');
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, true);
       });
     });
-    mkBtn('全部展开', '展开当前列表中的全部模块', () => {
+    mkBtn('全展', '展开当前列表中的全部模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
         el.classList.remove('is-mod-collapsed');
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, false);
       });
     });
-    return bar;
+  }
+
+  function appendCollapsiblePillsBar(pillsBar, totalCount, noun) {
+    if (totalCount <= 6) {
+      searchListEl.appendChild(pillsBar);
+      return;
+    }
+    const wrap = document.createElement('div');
+    wrap.className = 'mn-sub-pills-wrap' + (pillsExpanded ? '' : ' is-pills-clamped');
+    wrap.appendChild(pillsBar);
+    const toggleBtn = document.createElement('button');
+    toggleBtn.type = 'button';
+    toggleBtn.className = 'mn-pills-expand-btn';
+    const syncLabel = () => {
+      toggleBtn.textContent = pillsExpanded ? `收起${noun}胶囊 ▴` : `展开全部${noun} (${totalCount}) ▾`;
+    };
+    syncLabel();
+    toggleBtn.addEventListener('click', () => {
+      pillsExpanded = !pillsExpanded;
+      wrap.classList.toggle('is-pills-clamped', !pillsExpanded);
+      syncLabel();
+    });
+    wrap.appendChild(toggleBtn);
+    searchListEl.appendChild(wrap);
   }
 
   function renderSearchResults() {
@@ -7901,6 +8027,9 @@ updateProg();
     const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
     if (searchDrawerEl) searchDrawerEl.classList.toggle('show-index-list', showIndexList);
     searchListEl.innerHTML = '';
+    updateTopFoldToolbar(null);
+    syncRangeFilterBtnUI();
+    syncStatusPillsUI();
 
     if (!filtered.length) {
       searchListEl.innerHTML = '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
@@ -8036,7 +8165,7 @@ updateProg();
         groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick, g.items));
         sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick, lg.items));
         if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick, standalone);
-        searchListEl.appendChild(pillsBar);
+        appendCollapsiblePillsBar(pillsBar, totalBuckets, '脉络');
       }
 
       const wrap = document.createElement('div');
@@ -8154,7 +8283,7 @@ updateProg();
       if (standalone.length && (activeThreadChip === 'all' || activeThreadChip === '__standalone__')) {
         renderLocalBucketGroup('__standalone__', '其他零散修改', standalone, buildLocalBucketSummary({ kind: 'standalone', items: standalone }));
       }
-      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
+      updateTopFoldToolbar(wrap);
       searchListEl.appendChild(wrap);
       syncModuleBarsUI();
       return;
@@ -8223,7 +8352,7 @@ updateProg();
         sortToggle.setAttribute('data-tip', '切换时间轴的正序与倒序');
         sortToggle.addEventListener('click', () => { timelineSortAsc = !timelineSortAsc; renderSearchResults(); });
         pillsBar.appendChild(sortToggle);
-        searchListEl.appendChild(pillsBar);
+        appendCollapsiblePillsBar(pillsBar, nodes.length, '批次');
       }
       const wrap = document.createElement('div');
       wrap.className = 'mn-tl-wrap';
@@ -8264,7 +8393,7 @@ updateProg();
         }
         wrap.appendChild(stageEl);
       });
-      if (wrap.children.length >= 2) searchListEl.appendChild(buildFoldToolbar(wrap));
+      updateTopFoldToolbar(wrap);
       searchListEl.appendChild(wrap);
       syncModuleBarsUI();
     }
