@@ -658,9 +658,14 @@ body.margin-notes-off .card-margin-rail {
 mjx-container {
   position: relative;
   max-width: 100% !important;
-  user-select: all !important;
-  -webkit-user-select: all !important;
+  user-select: text !important;
+  -webkit-user-select: text !important;
   cursor: text;
+  border-radius: 3px;
+  transition: background-color 0.08s ease;
+}
+mjx-container.mjx-is-selected {
+  background: rgba(59, 130, 246, 0.24) !important;
 }
 mjx-container[display="true"] {
   overflow-x: auto !important;
@@ -668,16 +673,20 @@ mjx-container[display="true"] {
 }
 mjx-container > .mjx-tex-sel {
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 1px;
+  inset: 0;
   overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-  white-space: pre;
+  color: transparent !important;
+  background: transparent !important;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1;
   user-select: text !important;
   -webkit-user-select: text !important;
+  cursor: text;
+}
+mjx-container > .mjx-tex-sel::selection {
+  background: transparent !important;
+  color: transparent !important;
 }
 
 
@@ -8641,15 +8650,45 @@ updateProg();
     } catch (_) {}
   }
   window.__AI_DOC_DIFF_STAMP_MATH__ = stampMathJaxSource;
-  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
-    window.MathJax.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
-  } else {
-    window.addEventListener('load', () => {
-      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
-        window.MathJax.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
-      }
+  function scheduleStampMathJax(retriesLeft) {
+    const mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
+      return;
+    }
+    if (retriesLeft > 0) {
+      setTimeout(() => scheduleStampMathJax(retriesLeft - 1), 150);
+    }
+  }
+  scheduleStampMathJax(40);
+  window.addEventListener('load', () => scheduleStampMathJax(20));
+  document.addEventListener('mousedown', (e) => {
+    const host = e.target && e.target.closest ? e.target.closest('.math-preview, .mn-card') : null;
+    if (host) stampMathJaxSource(host);
+  }, true);
+
+  function syncSelectedMathHighlight() {
+    document.querySelectorAll('mjx-container.mjx-is-selected').forEach(el => el.classList.remove('mjx-is-selected'));
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    const commonNode = range.commonAncestorContainer;
+    const commonEl = commonNode && commonNode.nodeType === 1 ? commonNode : (commonNode && commonNode.parentElement);
+    if (!commonEl || !commonEl.closest) return;
+    const singleMjx = commonEl.closest('mjx-container');
+    if (singleMjx) {
+      singleMjx.classList.add('mjx-is-selected');
+      return;
+    }
+    const host = commonEl.closest('.math-preview, .mn-card') || commonEl;
+    if (!host.querySelectorAll) return;
+    host.querySelectorAll('mjx-container').forEach(mjx => {
+      try {
+        if (range.intersectsNode(mjx)) mjx.classList.add('mjx-is-selected');
+      } catch (_) {}
     });
   }
+  document.addEventListener('selectionchange', syncSelectedMathHighlight);
 
   function extractCleanRenderedCopyText(frag, opts) {
     const wrap = document.createElement('div');

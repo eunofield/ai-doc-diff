@@ -168,15 +168,45 @@
     } catch (_) {}
   }
   window.__AI_DOC_DIFF_STAMP_MATH__ = stampMathJaxSource;
-  if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
-    window.MathJax.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
-  } else {
-    window.addEventListener('load', () => {
-      if (window.MathJax && window.MathJax.startup && window.MathJax.startup.promise) {
-        window.MathJax.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
-      }
+  function scheduleStampMathJax(retriesLeft) {
+    const mj = window.MathJax;
+    if (mj && mj.startup && mj.startup.promise) {
+      mj.startup.promise.then(() => stampMathJaxSource(document.body)).catch(() => {});
+      return;
+    }
+    if (retriesLeft > 0) {
+      setTimeout(() => scheduleStampMathJax(retriesLeft - 1), 150);
+    }
+  }
+  scheduleStampMathJax(40);
+  window.addEventListener('load', () => scheduleStampMathJax(20));
+  document.addEventListener('mousedown', (e) => {
+    const host = e.target && e.target.closest ? e.target.closest('.math-preview, .mn-card') : null;
+    if (host) stampMathJaxSource(host);
+  }, true);
+
+  function syncSelectedMathHighlight() {
+    document.querySelectorAll('mjx-container.mjx-is-selected').forEach(el => el.classList.remove('mjx-is-selected'));
+    const sel = window.getSelection ? window.getSelection() : null;
+    if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+    const range = sel.getRangeAt(0);
+    const commonNode = range.commonAncestorContainer;
+    const commonEl = commonNode && commonNode.nodeType === 1 ? commonNode : (commonNode && commonNode.parentElement);
+    if (!commonEl || !commonEl.closest) return;
+    const singleMjx = commonEl.closest('mjx-container');
+    if (singleMjx) {
+      singleMjx.classList.add('mjx-is-selected');
+      return;
+    }
+    const host = commonEl.closest('.math-preview, .mn-card') || commonEl;
+    if (!host.querySelectorAll) return;
+    host.querySelectorAll('mjx-container').forEach(mjx => {
+      try {
+        if (range.intersectsNode(mjx)) mjx.classList.add('mjx-is-selected');
+      } catch (_) {}
     });
   }
+  document.addEventListener('selectionchange', syncSelectedMathHighlight);
 
   function extractCleanRenderedCopyText(frag, opts) {
     const wrap = document.createElement('div');
