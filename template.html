@@ -4479,30 +4479,76 @@ article.mn-search-item {
   gap: 4px;
   padding: 0;
 }
-.mn-sub-pills-wrap {
-  margin-bottom: 6px;
+.mn-pills-dock {
+  flex: 0 0 auto;
+  padding: 6px 10px 7px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
 }
-.mn-sub-pills-wrap.is-pills-clamped .mn-sub-pills {
-  max-height: 58px;
-  overflow: hidden;
-  padding-bottom: 2px;
-  margin-bottom: 2px;
+.mn-pills-dock .mn-sub-pills {
+  padding: 0;
+  margin-bottom: 0;
   border-bottom: none;
 }
-.mn-pills-expand-btn {
+.mn-sub-pills-wrap {
+  margin-bottom: 0;
+}
+.mn-pills-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.mn-sub-pills-wrap.is-mode-collapsed .mn-pills-dock-head {
+  margin-bottom: 0;
+}
+.mn-pills-dock-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mn-pills-dock-actions {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: none;
-  background: transparent;
-  color: var(--accent, #2563eb);
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 4px 6px;
-  cursor: pointer;
+  flex-shrink: 0;
 }
-.mn-pills-expand-btn:hover {
-  text-decoration: underline;
+.mn-pills-dock-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.mn-pills-dock-btn:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+.mn-sub-pills-wrap.is-mode-window .mn-sub-pills {
+  max-height: 118px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 3px 2px 0;
+}
+.mn-sub-pills-wrap.is-mode-expanded .mn-sub-pills {
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 3px 2px 0;
+}
+.mn-sub-pills-wrap.is-mode-collapsed .mn-sub-pills {
+  display: none;
 }
 .mn-fold-btn {
   appearance: none;
@@ -4942,6 +4988,7 @@ details.file-card.is-sec-done > summary {
     </div>
     <div class="mn-fold-bar" id="mn-fold-bar" style="display:none;"></div>
   </div>
+  <div class="mn-pills-dock" id="mn-pills-dock" style="display:none;" role="region" aria-label="模块快捷切换"></div>
   <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 8px 8px 0;">
     <span id="mn-active-thread-label"></span>
     <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>
@@ -7608,6 +7655,7 @@ updateProg();
   if (['all', 'pending', 'revise', 'approved'].includes(_savedUiView.activeStatusFilter)) {
     activeStatusFilter = _savedUiView.activeStatusFilter;
   }
+  let pillsTrayMode = ['window', 'expanded', 'collapsed'].includes(_savedUiView.pillsTrayMode) ? _savedUiView.pillsTrayMode : 'window';
 
   function saveUiView() {
     if (!_uiViewInitialized) return;
@@ -7619,6 +7667,7 @@ updateProg();
       activeThreadId,
       activeThreadStepIdx,
       activeStatusFilter,
+      pillsTrayMode,
       roundFilter: roundFilter ? roundFilter.value : 'all',
       layout: document.body.classList.contains('layout-stack')
         ? 'stack'
@@ -7764,7 +7813,7 @@ updateProg();
   const filterToggleBtn = document.getElementById('mn-filter-toggle');
   const rangeFilterWrapEl = document.getElementById('tb-range-filter-wrap');
   const foldBarEl = document.getElementById('mn-fold-bar');
-  let pillsExpanded = false;
+  const pillsDockEl = document.getElementById('mn-pills-dock');
 
   function syncRailPanelGeometry() {
     const rail = Array.from(document.querySelectorAll('.card-margin-rail')).find(el => el.offsetWidth > 0);
@@ -7934,28 +7983,78 @@ updateProg();
     });
   }
 
+  function clearPillsDock() {
+    if (!pillsDockEl) return;
+    pillsDockEl.innerHTML = '';
+    pillsDockEl.style.display = 'none';
+  }
+
   function appendCollapsiblePillsBar(pillsBar, totalCount, noun) {
+    const host = pillsDockEl || searchListEl;
+    if (pillsDockEl) {
+      pillsDockEl.innerHTML = '';
+      pillsDockEl.style.display = '';
+    }
     if (totalCount <= 6) {
-      searchListEl.appendChild(pillsBar);
+      host.appendChild(pillsBar);
       return;
     }
     const wrap = document.createElement('div');
-    wrap.className = 'mn-sub-pills-wrap' + (pillsExpanded ? '' : ' is-pills-clamped');
-    wrap.appendChild(pillsBar);
-    const toggleBtn = document.createElement('button');
-    toggleBtn.type = 'button';
-    toggleBtn.className = 'mn-pills-expand-btn';
-    const syncLabel = () => {
-      toggleBtn.textContent = pillsExpanded ? `收起${noun}胶囊 ▴` : `展开全部${noun} (${totalCount}) ▾`;
+    const head = document.createElement('div');
+    head.className = 'mn-pills-dock-head';
+    const titleEl = document.createElement('span');
+    titleEl.className = 'mn-pills-dock-title';
+    const actionsEl = document.createElement('span');
+    actionsEl.className = 'mn-pills-dock-actions';
+    const expandBtn = document.createElement('button');
+    expandBtn.type = 'button';
+    expandBtn.className = 'mn-pills-dock-btn';
+    const foldBtn = document.createElement('button');
+    foldBtn.type = 'button';
+    foldBtn.className = 'mn-pills-dock-btn';
+
+    const syncTrayUI = () => {
+      wrap.className = 'mn-sub-pills-wrap is-mode-' + pillsTrayMode;
+      if (pillsTrayMode === 'collapsed') {
+        titleEl.textContent = `${noun}模块（${totalCount} · 已折叠）`;
+        expandBtn.textContent = '展开全部';
+        expandBtn.setAttribute('data-tip', `展开显示全部 ${totalCount} 个${noun}模块`);
+        foldBtn.textContent = '展开窗口';
+        foldBtn.setAttribute('data-tip', '恢复 3–4 行固定高度可滚动窗口');
+      } else if (pillsTrayMode === 'expanded') {
+        titleEl.textContent = `${noun}模块（${totalCount}）`;
+        expandBtn.textContent = '恢复窗口';
+        expandBtn.setAttribute('data-tip', '恢复为 3–4 行固定高度可滚动窗口');
+        foldBtn.textContent = '折叠';
+        foldBtn.setAttribute('data-tip', `收起整个${noun}模块区，留出更多旁注阅读空间`);
+      } else {
+        titleEl.textContent = `${noun}模块（${totalCount} · 可上下滑动）`;
+        expandBtn.textContent = '展开全部';
+        expandBtn.setAttribute('data-tip', `展开显示全部 ${totalCount} 个${noun}模块`);
+        foldBtn.textContent = '折叠';
+        foldBtn.setAttribute('data-tip', `收起整个${noun}模块区，留出更多旁注阅读空间`);
+      }
     };
-    syncLabel();
-    toggleBtn.addEventListener('click', () => {
-      pillsExpanded = !pillsExpanded;
-      wrap.classList.toggle('is-pills-clamped', !pillsExpanded);
-      syncLabel();
+
+    expandBtn.addEventListener('click', () => {
+      pillsTrayMode = pillsTrayMode === 'expanded' ? 'window' : 'expanded';
+      syncTrayUI();
+      saveUiView();
     });
-    wrap.appendChild(toggleBtn);
-    searchListEl.appendChild(wrap);
+    foldBtn.addEventListener('click', () => {
+      pillsTrayMode = pillsTrayMode === 'collapsed' ? 'window' : 'collapsed';
+      syncTrayUI();
+      saveUiView();
+    });
+
+    actionsEl.appendChild(expandBtn);
+    actionsEl.appendChild(foldBtn);
+    head.appendChild(titleEl);
+    head.appendChild(actionsEl);
+    wrap.appendChild(head);
+    wrap.appendChild(pillsBar);
+    syncTrayUI();
+    host.appendChild(wrap);
   }
 
   function renderSearchResults() {
@@ -8027,6 +8126,7 @@ updateProg();
     const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
     if (searchDrawerEl) searchDrawerEl.classList.toggle('show-index-list', showIndexList);
     searchListEl.innerHTML = '';
+    clearPillsDock();
     updateTopFoldToolbar(null);
     syncRangeFilterBtnUI();
     syncStatusPillsUI();

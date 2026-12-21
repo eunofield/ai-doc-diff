@@ -1765,30 +1765,76 @@ article.mn-search-item {
   gap: 4px;
   padding: 0;
 }
-.mn-sub-pills-wrap {
-  margin-bottom: 6px;
+.mn-pills-dock {
+  flex: 0 0 auto;
+  padding: 6px 10px 7px;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
 }
-.mn-sub-pills-wrap.is-pills-clamped .mn-sub-pills {
-  max-height: 58px;
-  overflow: hidden;
-  padding-bottom: 2px;
-  margin-bottom: 2px;
+.mn-pills-dock .mn-sub-pills {
+  padding: 0;
+  margin-bottom: 0;
   border-bottom: none;
 }
-.mn-pills-expand-btn {
+.mn-sub-pills-wrap {
+  margin-bottom: 0;
+}
+.mn-pills-dock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+.mn-sub-pills-wrap.is-mode-collapsed .mn-pills-dock-head {
+  margin-bottom: 0;
+}
+.mn-pills-dock-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mn-pills-dock-actions {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  border: none;
-  background: transparent;
-  color: var(--accent, #2563eb);
-  font-size: 11px;
-  font-weight: 500;
-  padding: 2px 4px 6px;
-  cursor: pointer;
+  flex-shrink: 0;
 }
-.mn-pills-expand-btn:hover {
-  text-decoration: underline;
+.mn-pills-dock-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.mn-pills-dock-btn:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+.mn-sub-pills-wrap.is-mode-window .mn-sub-pills {
+  max-height: 118px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 3px 2px 0;
+}
+.mn-sub-pills-wrap.is-mode-expanded .mn-sub-pills {
+  max-height: 45vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 2px 3px 2px 0;
+}
+.mn-sub-pills-wrap.is-mode-collapsed .mn-sub-pills {
+  display: none;
 }
 .mn-fold-btn {
   appearance: none;
