@@ -6,7 +6,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -132,6 +134,11 @@ def main() -> None:
     )
     parser.add_argument("-V", "--version", action="version", version=f"ai-doc-diff {__version__}")
     parser.add_argument(
+        "--check-env",
+        action="store_true",
+        help="检测本机运行环境（Python 版本及可选的 PDF/旧版 Word/插图渲染工具），以 JSON 输出供 AI 助手自动提醒与配置",
+    )
+    parser.add_argument(
         "--check-update",
         action="store_true",
         help="立即手动检查线上最新版本（忽略 24 小时缓存）并显示当前版本与最新版本对比",
@@ -223,6 +230,32 @@ def main() -> None:
     parser.add_argument("--template", type=Path, default=REPO_ROOT / "template.html", help="HTML 模板路径")
     parser.add_argument("-o", "--out", type=Path, help="输出 HTML 文件路径（未使用 --list-sections 时必填）")
     args = parser.parse_args()
+
+    if args.check_env:
+        py_ver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
+        py_ok = sys.version_info >= (3, 9)
+        os_name = platform.system()
+        git_bin = shutil.which("git")
+        pdftotext_bin = shutil.which("pdftotext")
+        doc_bin = shutil.which("textutil") or shutil.which("soffice") or shutil.which("libreoffice") or shutil.which("antiword")
+        fig_bin = shutil.which("pdftoppm") or shutil.which("gs") or (shutil.which("sips") if os_name == "Darwin" else None)
+        pdf_hint = "brew install poppler" if os_name == "Darwin" else ("winget install oschwartz10612.Poppler" if os_name == "Windows" else "sudo apt install poppler-utils")
+        env_report = {
+            "ok": py_ok,
+            "version": __version__,
+            "platform": os_name,
+            "required": {
+                "python": {"ok": py_ok, "version": py_ver, "min_version": "3.9"},
+            },
+            "optional": {
+                "git": {"ok": bool(git_bin), "purpose": "本地阶段存档与 --upgrade 一键升级"},
+                "pdftotext": {"ok": bool(pdftotext_bin), "purpose": "文字型 .pdf 对比（按需安装，无需提前折腾）", "install_hint": pdf_hint},
+                "legacy_doc": {"ok": bool(doc_bin), "purpose": "旧版二进制 .doc 文档转换"},
+                "figure_pdf_render": {"ok": bool(fig_bin), "purpose": "LaTeX/PDF 插图视觉对照渲染"},
+            },
+        }
+        print(json.dumps(env_report, ensure_ascii=False, indent=2))
+        sys.exit(0 if py_ok else 1)
 
     if args.check_update:
         manifest = fetch_update_manifest(current_version=__version__, timeout=4.0, force=True)

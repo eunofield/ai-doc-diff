@@ -12,10 +12,12 @@ Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or 
 Works with **any AI assistant that can read/write local files and run Python 3.9+** (including WorkBuddy, CodeBuddy, Trae, Tongyi Lingma, Wenxin Comate, Cursor, Claude Code, Codex, Antigravity, etc.). No platform-specific skill loader is required.
 
 1. Clone this repository into a standalone local tool directory (for example `~/.tools/ai-doc-diff` or `~/dev_projects/ai-doc-diff`). If GitHub is unreachable on the user's network, ask the user to download and unzip the archive locally and point to that folder. **Do not** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
-2. Verify Python 3.9+ works with zero third-party dependencies (no `pip install` needed):
+2. **Automatically check the local environment** (zero third-party Python packages / no `pip install` needed):
    ```bash
-   python3 <tool_dir>/generate_diff.py --help
+   python3 <tool_dir>/generate_diff.py --check-env
    ```
+   - **If `python3` is missing or `< 3.9`**: Explain briefly in plain language (no technical jargon) and offer to help install Python 3.9+ after user confirmation.
+   - **If optional tools are missing** (e.g., `pdftotext` for `.pdf` comparison): **Do not** interrupt first-time setup to force-install them. Simply report that core formats (Word `.docx`, Markdown, LaTeX, HTML, EPUB, RTF, TXT, etc.) are ready to use right away; only prompt and offer to install `pdftotext` on demand when the user actually compares a `.pdf` file.
 3. Optional: record `<tool_dir>` in your local rules, memory, or custom instructions so future sessions reuse it automatically.
 
 ## 2. Standard Editing & Multi-Round Review Loop

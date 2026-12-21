@@ -50,6 +50,7 @@
           <p class="hero-subtitle" data-i18n="hero_subtitle">
             把修改前后的 Word、纯文本、网页或 PDF 变成一个双击就能打开的审校网页：左边看正文改了哪里，右边看为什么要改，意见自动写回这份网页。
           </p>
+          <p class="hero-trust" data-i18n="hero_trust">免费开源（MIT）· 全程本机运行，文稿不上传 · 零第三方依赖</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#howto" data-i18n="cta_howto">30 秒交给 AI 配好 ↓</a>
           </div>
@@ -88,7 +89,7 @@
         <div class="section-head">
           <h2 class="section-title" data-i18n="howto_title">不用懂代码，把下面这段话发给你的 AI 助手就行</h2>
           <p class="section-lead" data-i18n="howto_lead">
-            只要你用的是能帮你读写电脑文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等），把下面这段话原样发给它一次，剩下的安装和配置都会自动完成。
+            只需要一个能帮你读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。把下面这段话原样发给它一次，它会自动检测本机运行环境，缺什么都会直接提醒并帮你装好。
           </p>
         </div>
 
@@ -217,7 +218,7 @@
           </div>
           <div class="format-row">
             <dt><span class="fmt-name" data-i18n="fmt_txt_t">纯文本与 PDF</span><span class="fmt-ext">.txt / .pdf</span></dt>
-            <dd data-i18n="fmt_txt_d">纯文本自动识别中文编码不乱码（很长的文章会自动分段），也支持直接对比 PDF 文字。</dd>
+            <dd data-i18n="fmt_txt_d">纯文本自动识别中文编码不乱码（很长的文章会自动分段）；文字型 PDF 同样支持对比（首次遇到时如缺少解析组件，AI 会自动提醒安装；扫描件需先文字识别）。</dd>
           </div>
         </dl>
       </div>
@@ -247,6 +248,36 @@
             </li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section id="faq" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="faq_title">常见问题</h2>
+        </div>
+        <dl class="faq-list">
+          <div class="faq-item">
+            <dt data-i18n="faq1_q">要钱吗？以后会突然收费吗？</dt>
+            <dd data-i18n="faq1_a">完全免费，代码以 MIT 协议开源在 GitHub，没有订阅制、账号注册或功能限制。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="faq2_q">我的稿件会上传到云端服务器吗？</dt>
+            <dd data-i18n="faq2_a">不会。对比和生成全部在你自己电脑上完成，产物就是一个离线单文件 HTML，默认也不会写入你的本机绝对路径。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="faq3_q">需要我自己提前安装 Python 或其他软件吗？</dt>
+            <dd data-i18n="faq3_a">不用提前折腾。首次把配置指令发给 AI 助手后，它会自动检测本机环境，缺少运行环境时直接提醒并协助你装好（macOS 与 Windows 均可）。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="faq4_q">如果没有能读写本地文件的 AI 助手，能用吗？</dt>
+            <dd data-i18n="faq4_a">日常使用最省心的方式是配合支持本机文件的 AI 助手；如果你熟悉命令行，也可以按 GitHub README 直接在终端运行脚本生成审校网页。</dd>
+          </div>
+          <div class="faq-item">
+            <dt data-i18n="faq5_q">对比 PDF 有什么限制？</dt>
+            <dd data-i18n="faq5_a">支持提取并对比文字型 PDF；如本机尚未安装解析组件，首次对比 PDF 时 AI 会自动提醒安装。纯图片扫描版 PDF 需先做文字识别（OCR）。</dd>
+          </div>
+        </dl>
       </div>
     </section>
   </main>
