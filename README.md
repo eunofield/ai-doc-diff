@@ -1,4 +1,4 @@
-# AI Doc Diff：面向 AI 协作长文审校的单文件 HTML Diff 面板
+# AI Doc Diff · 稿件对照：面向 AI 协作长文审校的单文件 HTML Diff 面板
 
 > **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 商业使用需授权）
 
