@@ -191,7 +191,7 @@
 </script>
 
 <div id="ai-ready-banner" role="status" aria-live="polite">
-  <span id="ai-ready-text">本轮已全部标记「接受」，可以复制存档指令发给 AI 助手保存阶段版本。</span>
+  <span id="ai-ready-text">本轮已全部标记「✓ 接受」，可复制指令发给 AI 助手推进对比起点，并安全归档或清理本份旧审阅文件。</span>
   <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令</button>
   <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
 </div>
@@ -230,7 +230,7 @@
               <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前适用</span></span>
               <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
             </div>
-            <p class="ai-handoff-card-desc">本轮修改全部满意时使用：让 AI 助手在本地存一份阶段存档，并设为下一轮对比起点，以后只看新改的内容。</p>
+            <p class="ai-handoff-card-desc" id="ai-handoff-checkpoint-desc">本轮修改全部点过「✓ 接受」后使用：让 AI 助手在本地存一份阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。</p>
             <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
           </div>
         </div>
@@ -251,6 +251,7 @@
             <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
             <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
             <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
+            <li><strong>未审完不换起点、不删旧件</strong>：只要还有未点「✓ 接受」的改动，下次改稿都会继续从原起点合并展示，且旧审阅文件不会被清理，确保无一处漏审。</li>
           </ol>
         </div>
       </div>

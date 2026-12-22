@@ -193,6 +193,10 @@ Most writers and researchers do not know `git` or `commit`, yet without periodic
    - Verify all intended edits are saved in the manuscript file(s).
    - Create a local **阶段存档** by staging **only the specific manuscript files edited in this round** (`git add <file1> <file2>` + `git commit -m "阶段定稿：<简短主题>"`, **never `git add -A`**, and never pushing; or save a new timestamped copy into `.review-baselines/` in non-Git mode).
    - Advance the next round's diff starting point to this new archive so subsequent review HTMLs only highlight new edits. Keep a brief note of the original starting baseline so you can still generate a cumulative full-history diff whenever the user wants to review the whole arc.
+4. **Review-Anchored Baseline & Cleanup Gate (MANDATORY)**:
+   - **Never conflate engineering commits with human review**: A local `git commit` or intermediate snapshot is only a technical savepoint—it does **not** mean the user has read or approved those changes.
+   - **Keep the baseline anchored until reviewed**: For any document whose current review HTML has not yet been reviewed and accepted by the user (unchecked, untouched, or still containing `✎ 需修改` / pending notes), **do not advance the comparison baseline**. All subsequent edits must be merged into a single cumulative diff starting from the last baseline the user *actually reviewed and accepted*. Advance the baseline only after the user explicitly confirms all notes are accepted (verified via `--read-review` or explicit confirmation).
+   - **Cleanup & archival safety rule**: Only review HTML files (and sidecar `.notes.json`) whose changes have been **explicitly reviewed and accepted by the user** may be deleted or archived. Any unreviewed or partially accepted diff file must be preserved and explicitly flagged as unreviewed (`未审阅，保留`) during cleanup checks.
 
 ### Tool Feedback & Privacy Confirmation Protocol
 Use the built-in anonymous feedback channel (`https://feedback.eunofield.com/api/v1/submit`, zero third-party deps) **only** for genuine tool defects—never for ordinary writing-style preferences or content disagreements.

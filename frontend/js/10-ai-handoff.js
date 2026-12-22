@@ -8,6 +8,7 @@
   const unsavedEl = document.getElementById('ai-handoff-unsaved');
   const saveNowBtn = document.getElementById('ai-handoff-save-btn');
   const reviseDescEl = document.getElementById('ai-handoff-revise-desc');
+  const checkpointDescEl = document.getElementById('ai-handoff-checkpoint-desc');
   const promptReviseEl = document.getElementById('ai-prompt-revise');
   const promptCheckpointEl = document.getElementById('ai-prompt-checkpoint');
   const promptInitEl = document.getElementById('ai-prompt-init');
@@ -71,15 +72,15 @@
       '请按以下要求处理：',
       '1. 读取这份审阅文件里我标记的「需修改」条目、批量修改意见与单条批注（使用 --read-review）；',
       '2. 已标记「接受」的段落保持锁定，不要回改；',
-      '3. 按批注修订文稿（' + targetFile + '）后，立即重新生成并覆盖这份审阅页面（保留已有审阅进度）。'
+      '3. 本轮尚未全部审完，请保持原对比起点不变，将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。'
     ].join('\n');
 
     const checkpointText = [
-      '本轮针对文稿（' + targetFile + '）的审阅已经全部确认定稿（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
-      '请帮我完成以下本地存档操作：',
+      '我已在本审阅页中逐条审阅针对文稿（' + targetFile + '）的全部改动，并已全部点过「✓ 接受」（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
+      '请帮我完成以下本地存档与基点推进操作：',
       '1. 将当前定稿的文稿在电脑本地保存为一个「阶段存档」（仅保存在本地，不要上传或推送到远程）；',
       '2. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容；',
-      '3. 记录一份简短的阶段说明，告诉我存档已存好即可。'
+      '3. 本份已全部审阅通过的旧审阅文件现可安全清理或归档；完成后告诉我存档已存好即可。'
     ].join('\n');
 
     const initText = [
@@ -98,12 +99,17 @@
     if (promptCheckpointEl) promptCheckpointEl.textContent = prompts.checkpointText;
     if (promptInitEl) promptInitEl.textContent = prompts.initText;
 
+    const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
+
     if (statusEl) {
       let extra = '';
-      if (stats.total > 0 && stats.revise === 0 && stats.pending > 0) {
-        extra = '<span class="ai-handoff-pending-note"> · 尚有 ' + stats.pending + ' 项待审阅，确认后再存档或提交修改</span>';
-      } else if (stats.downloadCopy) {
-        extra = '<span class="ai-handoff-pending-note"> · 上次通过下载另存副本，请向 AI 提供下载目录的新文件</span>';
+      if (allAccepted) {
+        extra = '<span class="ai-handoff-pending-note"> · 全部已通过，可推进对比起点并安全归档或清理本份旧审阅文件</span>';
+      } else if (stats.total > 0) {
+        extra = '<span class="ai-handoff-pending-note"> · 尚未全部通过，请保留原对比起点与本文件，暂不清理</span>';
+      }
+      if (stats.downloadCopy) {
+        extra += '<span class="ai-handoff-pending-note"> · 上次通过下载另存副本，请向 AI 提供下载目录的新文件</span>';
       }
       statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
     }
@@ -112,13 +118,20 @@
       if (stats.revise === 0 && stats.pending > 0) {
         reviseDescEl.textContent = '目前尚未标记「✎ 需修改」条目（仍有 ' + stats.pending + ' 项待定）。建议先审阅并标记意见，再复制本指令发给 AI 助手。';
       } else {
-        reviseDescEl.textContent = '让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并继续修改文稿。';
+        reviseDescEl.textContent = '让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并保持原对比起点继续合并更新。';
+      }
+    }
+
+    if (checkpointDescEl) {
+      if (!allAccepted && stats.total > 0) {
+        const remain = stats.pending + stats.revise;
+        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审阅或需修改，按审阅规范暂不建议推进对比起点或清理本文件；建议先全部点过「✓ 接受」后再阶段定稿。';
+      } else {
+        checkpointDescEl.textContent = '本轮改动已全部点过「✓ 接受」：让 AI 助手保存本地阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。';
       }
     }
 
     if (unsavedEl) unsavedEl.style.display = hasUnsaved() ? 'flex' : 'none';
-
-    const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
     const focusMode = forcedFocus || (allAccepted ? 'checkpoint' : 'revise');
     if (primaryWrap && moreCardsWrap && cardRevise && cardCheckpoint) {
       const primaryCard = focusMode === 'checkpoint' ? cardCheckpoint : cardRevise;
