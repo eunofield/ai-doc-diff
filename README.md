@@ -1,6 +1,6 @@
 # 稿件对照 · AI Doc Diff：面向 AI 协作长文审校的单文件 HTML Diff 面板
 
-> **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 商业使用需授权）
+> **出品方**：[晴旷之野（Eunofield）](https://eunofield.com) · **官网**：[diff.eunofield.com](https://diff.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（源码公开 · 个人非商业免费 · 严禁有偿倒卖，商业使用需授权）
 
 一个零第三方依赖的轻量级本地工具，用于审校 AI 改写、润色或结构调整后的各类文档。支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`）、LaTeX（`.tex`）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）、纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）与可选 PDF（`.pdf`）**，也支持跨格式对照（如 `.docx` 与 `.md`），输出单个可直接用浏览器打开的 HTML 审校面板。
 

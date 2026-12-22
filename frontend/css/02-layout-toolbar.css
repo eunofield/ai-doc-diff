@@ -79,6 +79,31 @@ body.sidebar-open aside {
   color: var(--muted);
   margin: 0 0 14px;
 }
+.ai-brand-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+.ai-brand-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ai-doc-footer {
+  margin: 36px auto 12px;
+  padding: 14px 4px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+}
+.ai-doc-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ai-doc-footer a:hover {
+  color: var(--accent);
+}
 .progress-box {
   background: var(--surface-2);
   border: 1px solid var(--border);

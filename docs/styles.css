@@ -262,6 +262,26 @@ html[lang="zh-Hans"] .wordmark-en::before {
   max-width: 780px;
 }
 
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+  margin-bottom: 1rem;
+  transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
+}
+
+.hero-eyebrow:hover {
+  border-color: var(--accent);
+  background: var(--bg-subtle);
+}
+
 .hero-title {
   font-family: var(--font-display);
   font-size: clamp(2.35rem, 5vw, 3.65rem);

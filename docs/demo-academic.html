@@ -235,6 +235,31 @@ body.sidebar-open aside {
   color: var(--muted);
   margin: 0 0 14px;
 }
+.ai-brand-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+.ai-brand-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ai-doc-footer {
+  margin: 36px auto 12px;
+  padding: 14px 4px 4px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+  text-align: center;
+}
+.ai-doc-footer a {
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ai-doc-footer a:hover {
+  color: var(--accent);
+}
 .progress-box {
   background: var(--surface-2);
   border: 1px solid var(--border);
@@ -4857,7 +4882,7 @@ details.file-card.is-sec-done > summary {
       transition-duration: 0.01ms !important;
     }
   }
-  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-feedback-link, .ai-ver-status, .mn-batch-toggle-btn, .mn-batch-cb, .mn-tg-select-btn, #mn-batch-bar, .mn-mod-bar, #ai-ready-banner, #ai-handoff-backdrop, #btn-ai-handoff, .mp-fig-diff-bar, #fig-lightbox { display: none !important; } }
+  @media print { .ai-update-banner, .ai-ver-check-btn, .ai-feedback-link, .ai-ver-status, .mn-batch-toggle-btn, .mn-batch-cb, .mn-tg-select-btn, #mn-batch-bar, .mn-mod-bar, #ai-ready-banner, #ai-handoff-backdrop, #btn-ai-handoff, .mp-fig-diff-bar, #fig-lightbox, .ai-doc-footer { display: none !important; } }
 
 /* Non-blocking gentle support bar (shown only after sustained usage: >= 14 days & >= 5 opens) */
 .euno-support-bar {
@@ -4976,7 +5001,7 @@ window.MathJax = {
       <h1 class="brand" style="margin:0;">学术论文审校｜城市轨道交通可达性与通勤时空弹性</h1>
       <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
     </div>
-    <p class="meta">对比范围：<code>LaTeX 公式、回归表格与跨节论证拆分对照</code><br>目标文件：<code>paper_v2.tex</code><br>变动章节：<code>5</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v1.0.0</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><a class="ai-feedback-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v=1.0.0" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议</a><span class="ai-ver-status" id="ai-ver-status"></span></p>
+    <p class="meta">对比范围：<code>LaTeX 公式、回归表格与跨节论证拆分对照</code><br>目标文件：<code>paper_v2.tex</code><br>变动章节：<code>5</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v1.0.0</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><a class="ai-feedback-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v=1.0.0" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议</a><span class="ai-ver-status" id="ai-ver-status"></span><br>出品方：<a class="ai-brand-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">晴旷之野（Eunofield）</a></p>
     <div class="progress-box">通读进度：<strong id="prog">0 / 5</strong> 节已勾选</div>
     <ul class="nav-list">
       <li><a href="#sec-abstract"><span class="nav-title">摘要 / 引言前</span><span class="badge">改</span></a></li>
@@ -5213,6 +5238,9 @@ window.MathJax = {
       </div>
     </details>
 
+    <footer class="ai-doc-footer" role="contentinfo">
+      <span>由 <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">稿件对照（AI Doc Diff）</a> v1.0.0 本地生成 · <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">晴旷之野（Eunofield）</a>出品 · 源码公开，个人非商业免费（严禁有偿倒卖）· <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">支持项目</a></span>
+    </footer>
   </main>
 </div>
 
