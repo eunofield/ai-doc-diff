@@ -163,10 +163,48 @@ body.sidebar-open aside {
 .nav-list li.nav-h1 > a {
   font-weight: 600;
 }
+.nav-list li.nav-h1.is-current-parent > a {
+  background: rgba(37, 99, 235, 0.06);
+  color: #1d4ed8;
+}
+[data-theme="dark"] .nav-list li.nav-h1.is-current-parent > a {
+  background: rgba(96, 165, 250, 0.10);
+  color: #93c5fd;
+}
+.nav-toggle-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  width: 16px;
+  height: 18px;
+  padding: 0;
+  margin-right: 2px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.nav-toggle-btn:hover {
+  color: var(--accent);
+  background: rgba(37, 99, 235, 0.10);
+}
+.nav-list .nav-title {
+  flex: 1;
+  min-width: 0;
+}
 .nav-list li.nav-h2 > a {
-  padding-left: 18px;
+  padding-left: 22px;
   font-size: 12.5px;
   color: var(--text);
+}
+.nav-list li.nav-h2.nav-collapsed {
+  display: none;
 }
 .nav-list a:hover { background: var(--surface-2); }
 .badge {
@@ -177,6 +215,15 @@ body.sidebar-open aside {
   color: var(--badge-fg);
   flex-shrink: 0;
   margin-top: 2px;
+}
+.badge.badge-sub-change {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+  font-weight: 600;
+}
+[data-theme="dark"] .badge.badge-sub-change {
+  background: rgba(96, 165, 250, 0.22);
+  color: #93c5fd;
 }
 main {
   padding: 0 24px 60px;

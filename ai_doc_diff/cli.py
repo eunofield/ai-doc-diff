@@ -30,7 +30,9 @@ from .parsers import (
     BINARY_FORMATS,
     align_sections,
     extract_md_section_levels,
+    extract_md_unnumbered_sections,
     load_document,
+    number_hierarchical_sections,
     number_quarto_sections,
     resolve_quarto_chapter_number,
     sort_multifile_by_book_order,
@@ -383,7 +385,11 @@ def main() -> None:
         sec_levels = extract_md_section_levels(new_text, fmt)
         if fmt == "md":
             chap_num = resolve_quarto_chapter_number(args.new)
-            aligned_file = number_quarto_sections(aligned_file, sec_levels, chap_num)
+            if chap_num:
+                aligned_file = number_quarto_sections(aligned_file, sec_levels, chap_num)
+            else:
+                unnum_ids = extract_md_unnumbered_sections(new_text, fmt)
+                aligned_file = number_hierarchical_sections(aligned_file, sec_levels, unnumbered_ids=unnum_ids)
         file_entries.append({
             "file_label": file_label,
             "git_file": None,
@@ -445,7 +451,13 @@ def main() -> None:
                 sec_levels = raw_levels
             if f_fmt == "md":
                 chap_num = resolve_quarto_chapter_number(args.repo.resolve() / rel_file, repo_root=args.repo)
-                aligned_file = number_quarto_sections(aligned_file, sec_levels, chap_num, short_prefix=short_prefix)
+                if chap_num:
+                    aligned_file = number_quarto_sections(aligned_file, sec_levels, chap_num, short_prefix=short_prefix)
+                else:
+                    unnum_ids = extract_md_unnumbered_sections(new_text if new_exists else old_text, f_fmt)
+                    aligned_file = number_hierarchical_sections(
+                        aligned_file, sec_levels, unnumbered_ids=unnum_ids, short_prefix=short_prefix
+                    )
             file_entries.append({
                 "file_label": rel_file,
                 "git_file": rel_file,

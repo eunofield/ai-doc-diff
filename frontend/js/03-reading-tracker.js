@@ -19,9 +19,100 @@
     const a = linkById.get(id);
     if (!a) return id;
     const t = (a.querySelector('.nav-title')?.textContent || a.textContent || '').trim();
-    const m = t.match(/^(摘要|第\s*\d+\s*节)/);
+    const m = t.match(/^(摘要|第\s*\d+\s*[章节]|附录\s*[A-Z]?|\d+(?:\.\d+)?)/);
     if (m) return m[1].replace(/\s+/g, ' ');
     return t.length > 10 ? t.slice(0, 10) + '…' : t;
+  }
+
+  // Group nav-h1 chapters with their contiguous nav-h2 subsections for accordion TOC
+  const navList = document.querySelector('.nav-list');
+  const h1Groups = [];
+  const groupBySecId = new Map();
+  if (navList) {
+    const items = Array.from(navList.children);
+    let curGroup = null;
+    items.forEach(li => {
+      if (li.classList.contains('nav-file-group')) {
+        curGroup = null;
+        return;
+      }
+      const a = li.querySelector('a[href^="#"]');
+      const sid = a ? (a.getAttribute('href') || '').slice(1) : '';
+      if (li.classList.contains('nav-h1')) {
+        const badge = a ? a.querySelector('.badge') : null;
+        curGroup = {
+          h1Li: li,
+          h1Id: sid,
+          badge,
+          origBadgeText: badge ? badge.textContent.trim() : '',
+          children: [],
+          hasChangedChild: false,
+          toggleBtn: null,
+          expanded: false,
+        };
+        h1Groups.push(curGroup);
+        if (sid) groupBySecId.set(sid, curGroup);
+      } else if (li.classList.contains('nav-h2') && curGroup) {
+        curGroup.children.push(li);
+        const childBadge = a ? a.querySelector('.badge') : null;
+        if (childBadge && childBadge.textContent.trim() === '改') {
+          curGroup.hasChangedChild = true;
+        }
+        if (sid) groupBySecId.set(sid, curGroup);
+      }
+    });
+
+    h1Groups.forEach(grp => {
+      if (!grp.children.length) return;
+      grp.h1Li.classList.add('nav-has-children');
+      const a = grp.h1Li.querySelector('a[href^="#"]');
+      if (a) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-toggle-btn';
+        btn.setAttribute('aria-label', '展开或折叠小节');
+        btn.textContent = '▸';
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          setGroupExpanded(grp, !grp.expanded);
+        });
+        a.insertBefore(btn, a.firstChild);
+        grp.toggleBtn = btn;
+      }
+    });
+  }
+
+  function setGroupExpanded(grp, expanded) {
+    if (!grp || !grp.children.length) return;
+    grp.expanded = !!expanded;
+    grp.h1Li.classList.toggle('is-expanded', grp.expanded);
+    if (grp.toggleBtn) {
+      grp.toggleBtn.textContent = grp.expanded ? '▾' : '▸';
+      grp.toggleBtn.setAttribute('aria-expanded', grp.expanded ? 'true' : 'false');
+    }
+    grp.children.forEach(li => li.classList.toggle('nav-collapsed', !grp.expanded));
+    if (grp.badge && grp.origBadgeText === '同' && grp.hasChangedChild) {
+      if (!grp.expanded) {
+        grp.badge.textContent = '含改';
+        grp.badge.classList.add('badge-sub-change');
+      } else {
+        grp.badge.textContent = grp.origBadgeText;
+        grp.badge.classList.remove('badge-sub-change');
+      }
+    }
+  }
+
+  function syncTocAccordion(activeId) {
+    if (!h1Groups.length) return;
+    const activeGroup = groupBySecId.get(activeId) || null;
+    h1Groups.forEach(grp => {
+      const isActiveGroup = grp === activeGroup;
+      if (grp.children.length) {
+        setGroupExpanded(grp, isActiveGroup);
+      }
+      grp.h1Li.classList.toggle('is-current-parent', isActiveGroup && activeId !== grp.h1Id);
+    });
   }
 
   let openState = {};
@@ -61,6 +152,7 @@
       if (isCur) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     });
+    syncTocAccordion(id);
     if (sidebarBtn) {
       sidebarBtn.textContent = '☰ 目录 · ' + shortLabelFor(id);
     }

@@ -89,9 +89,9 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
   - Content before the first heading (if non-empty) is `sec-front`; headings become `sec-1`, `sec-2`, ...
   - **Watch out**: if the document starts with `# Document Title` followed by `## 1. Intro`, then `# Document Title` is `sec-1` and `## 1. Intro` is `sec-2`!
 - **LaTeX (`.tex`, `.ltx`)**:
-  - Splits inside `\begin{document}...\end{document}` on `\section{...}` / `\section*{...}`.
+  - Splits inside `\begin{document}...\end{document}` on both `\section{...}` / `\section*{...}` (level 1, `第 N 节：...`) and `\subsection{...}` / `\subsection*{...}` (level 2, indented as `N.M ...` in the sidebar TOC).
   - Content/abstract before the first `\section` (if non-empty) is `sec-abstract`.
-  - Subsequent `\section` blocks become `sec-1`, `sec-2`, ...
+  - Subsequent `\section` and `\subsection` blocks become `sec-1`, `sec-2`, ... in reading order.
 - **Plain Text (`.txt`, `.csv`, `.log`, etc.) & Optional PDF (`.pdf`)**:
   - Automatically decodes UTF-8 (`utf-8-sig`/`utf-8`), UTF-16 BOM, and GB18030/GBK. (`.pdf` uses `pdftotext` if installed.)
   - `<= 12` paragraphs -> single `sec-1`; `> 12` paragraphs -> 10-paragraph chunks `sec-1`, `sec-2`, ...
@@ -117,7 +117,7 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 | `provenance` | **Yes for `del`/`ins`/`move`** | `string` | Explicit origin/destination (e.g. `"整段删除（不再保留）"`, `"全新撰写"`, `"已移入「二、……」"`, `"由「一、……」移入"`). |
 | `jumpToNote` | Conditional | `string` | Legacy single target note `id` for cross-section moves. **Must be bidirectional**: if A has `"jumpToNote": "B"`, then B must link back to `"A"`. |
 | `jumpToNotes` | **Yes for multi-target `move`/split/merge** | `array` | Array of target objects `[{"noteId": "B", "label": "核实移入：第 X 节 ↗"}]` (or note ID strings) enabling multi-destination verification. **Must be bidirectional**. |
-| `thread` | Recommended | `string` | Shared thematic thread ID (e.g. `"thread-structure"`) grouping related edits across sections. |
+| `thread` | Recommended | `string` | Shared thematic thread ID (e.g. `"thread-structure"`) grouping related edits across sections. **Split by logical edit unit / issue, NOT by AI session**: a single large revision session covering multiple distinct aspects (e.g., domain scope, preemption mechanism, terminology/redline cleanup) MUST be split into separate threads so the `修改脉络` view stays meaningful and scannable (never collapse an entire multi-aspect session into one thread). |
 | `threadLabel` | Recommended | `string` | Human-readable name for the thread shown in `修改脉络` view. |
 | `threadSummary` | Recommended | `string` | Cross-section synthesis explaining the overall arc of this thread. |
 

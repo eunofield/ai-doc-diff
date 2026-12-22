@@ -1011,17 +1011,61 @@ def _find_md_headings_outside_fences(text: str) -> List[Tuple[int, int, str, int
     return hits
 
 
+def _extract_tex_document_body(text: str) -> str:
+    m_doc = re.search(r"\\begin\{document\}", text)
+    m_end = re.search(r"\\end\{document\}", text)
+    return text[m_doc.end() : m_end.start()] if (m_doc and m_end) else text
+
+
+def _find_tex_headings(body: str) -> List[Tuple[int, int, str, int, bool]]:
+    """Return list of (start_idx, end_idx, title, level, is_starred) for \\section / \\subsection headings."""
+    hits: List[Tuple[int, int, str, int, bool]] = []
+    cmd_pat = re.compile(r"^[ \t]*\\(sub)?section(\*?)(?:\[[^\]]*\])?\{", re.M)
+    pos = 0
+    n = len(body)
+    while pos < n:
+        m = cmd_pat.search(body, pos)
+        if not m:
+            break
+        lvl = 2 if m.group(1) else 1
+        starred = bool(m.group(2))
+        i = m.end()
+        depth = 1
+        while i < n and depth > 0:
+            ch = body[i]
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+            i += 1
+        if depth != 0:
+            pos = m.end()
+            continue
+        title = body[m.end() : i - 1].strip()
+        m_lbl = re.match(r"(?:[ \t]*\\label\{[^}]*\})*", body[i:])
+        end_pos = i + (m_lbl.end() if m_lbl else 0)
+        hits.append((m.start(), end_pos, title, lvl, starred))
+        pos = end_pos
+    return hits
+
+
 def extract_md_section_levels(text: str, fmt: str) -> Dict[str, int]:
-    """Return {sec_id: heading_level (1 or 2)} for Markdown/Quarto documents."""
-    if fmt != "md":
-        return {}
-    hits = _find_md_headings_outside_fences(text)
-    if not hits:
-        return {}
-    levels: Dict[str, int] = {}
-    for idx, (_, _, _, lvl) in enumerate(hits):
-        levels[f"sec-{idx + 1}"] = lvl
-    return levels
+    """Return {sec_id: heading_level (1 or 2)} for Markdown/Quarto and LaTeX documents."""
+    if fmt == "md":
+        hits = _find_md_headings_outside_fences(text)
+        if not hits:
+            return {}
+        return {f"sec-{idx + 1}": lvl for idx, (_, _, _, lvl) in enumerate(hits)}
+    if fmt == "tex":
+        body = _extract_tex_document_body(text)
+        hits = _find_tex_headings(body)
+        if not hits:
+            return {}
+        return {f"sec-{idx + 1}": lvl for idx, (_, _, _, lvl, _) in enumerate(hits)}
+    return {}
 
 
 def _is_unnumbered_md_heading(raw_line: str) -> bool:
@@ -1251,6 +1295,99 @@ def sort_multifile_by_book_order(git_files: List[str], repo_root: Path) -> List[
     return result
 
 
+def extract_md_unnumbered_sections(text: str, fmt: str) -> set[str]:
+    """Return set of sec_ids whose Markdown/Quarto headings carry {.unnumbered} / {-} attributes."""
+    if fmt != "md":
+        return set()
+    unnumbered: set[str] = set()
+    in_fence = False
+    fence_char = ""
+    fence_len = 0
+    idx = 0
+    for line in text.splitlines():
+        stripped = line.rstrip("\r\n")
+        if not in_fence:
+            m_open = re.match(r"^\s*(`{3,}|~{3,})", stripped)
+            if m_open:
+                in_fence = True
+                fence_char = m_open.group(1)[0]
+                fence_len = len(m_open.group(1))
+                continue
+            if re.match(r"^(#{1,2})\s+(.+?)\s*$", stripped):
+                idx += 1
+                if _is_unnumbered_md_heading(stripped):
+                    unnumbered.add(f"sec-{idx}")
+        else:
+            if re.match(rf"^\s*{re.escape(fence_char)}{{{fence_len},}}\s*$", stripped):
+                in_fence = False
+                fence_char = ""
+                fence_len = 0
+    return unnumbered
+
+
+_ALREADY_NUMBERED_RE = re.compile(
+    r"^(?:第\s*[\d一二三四五六七八九十百]+\s*[章节节部分篇]|Chapter\s+\d+|Section\s+\d+|Part\s+\d+|附录|Appendix\b|\d+(?:\.\d+)*[\s.、:：\-]|[一二三四五六七八九十百]+[、.．]|[A-Z]\.\d+)",
+    re.I,
+)
+_FRONT_BACK_UNNUMBERED_RE = re.compile(
+    r"^(?:摘要|引言前|前言|序言|序|后记|致谢|参考文献|参考书目|附录|Abstract|Preface|Foreword|Acknowledgements?|References|Bibliography|Appendix)\b",
+    re.I,
+)
+
+
+def number_hierarchical_sections(
+    aligned: List[Tuple[str, str, str, str]],
+    sec_levels: Dict[str, int],
+    unnumbered_ids: Optional[set[str]] = None,
+    short_prefix: str = "",
+) -> List[Tuple[str, str, str, str]]:
+    """Auto-number unnumbered H1/H2 headings (e.g. 1. / 1.1) for standalone Markdown/Quarto/Word docs."""
+    if not sec_levels:
+        return aligned
+    unnum = unnumbered_ids or set()
+    h1_ids = [sid for sid, lvl in sec_levels.items() if lvl == 1 and sid not in unnum]
+    h2_ids = [sid for sid, lvl in sec_levels.items() if lvl == 2 and sid not in unnum]
+    if not h1_ids and not h2_ids:
+        return aligned
+    # Single H1 + multiple H2s: treat H1 as document title and number H2s as 1., 2., ...
+    single_doc_title = len(h1_ids) == 1 and len(h2_ids) >= 2
+
+    h1_num = 0
+    h2_num = 0
+    in_unnumbered_h1 = False
+    out: List[Tuple[str, str, str, str]] = []
+    for sid, stitle, ob, nb in aligned:
+        has_prefix = bool(short_prefix and stitle.startswith(short_prefix))
+        raw_title = stitle[len(short_prefix):] if has_prefix else stitle
+        lvl = sec_levels.get(sid, 0)
+        new_title = raw_title
+        base_sid = re.sub(r"^f\d+-", "", sid)
+        is_explicit_unnum = (sid in unnum) or (base_sid in unnum) or bool(_FRONT_BACK_UNNUMBERED_RE.match(raw_title.strip()))
+
+        if lvl == 1:
+            if single_doc_title:
+                in_unnumbered_h1 = False
+            elif is_explicit_unnum:
+                in_unnumbered_h1 = True
+            else:
+                in_unnumbered_h1 = False
+                h1_num += 1
+                h2_num = 0
+                if not _ALREADY_NUMBERED_RE.match(raw_title.strip()):
+                    new_title = f"{h1_num}. {raw_title}"
+        elif lvl == 2:
+            if not is_explicit_unnum and not in_unnumbered_h1:
+                h2_num += 1
+                if not _ALREADY_NUMBERED_RE.match(raw_title.strip()):
+                    if single_doc_title or h1_num == 0:
+                        new_title = f"{h2_num}. {raw_title}"
+                    else:
+                        new_title = f"{h1_num}.{h2_num} {raw_title}"
+        final_title = f"{short_prefix}{new_title}" if has_prefix else new_title
+        out.append((sid, final_title, ob, nb))
+    return out
+
+
 def number_quarto_sections(
     aligned: List[Tuple[str, str, str, str]],
     sec_levels: Dict[str, int],
@@ -1284,26 +1421,35 @@ def number_quarto_sections(
 def split_sections(text: str, fmt: str) -> List[Tuple[str, str, str]]:
     """Split document into (sec_id, title, body) tuples."""
     if fmt == "tex":
-        m_doc = re.search(r"\\begin\{document\}", text)
-        m_end = re.search(r"\\end\{document\}", text)
-        body = text[m_doc.end() : m_end.start()] if (m_doc and m_end) else text
-        pat = re.compile(r"^\\section\*?\{([^}]+)\}(?:\\label\{([^}]+)\})?", re.M)
-        matches = list(pat.finditer(body))
-        if not matches:
+        body = _extract_tex_document_body(text)
+        hits = _find_tex_headings(body)
+        if not hits:
             return [("sec-1", "全文", body.strip())]
         secs: List[Tuple[str, str, str]] = []
-        pre = body[: matches[0].start()].strip()
+        pre = body[: hits[0][0]].strip()
         if pre:
             m_abs = re.search(r"\\begin\{abstract\}", pre)
             if m_abs:
                 pre = pre[m_abs.start() :].strip()
             secs.append(("sec-abstract", "摘要 / 引言前", pre))
-        for idx, m in enumerate(matches):
-            start = m.end()
-            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(body)
-            title = f"第 {idx + 1} 节：{m.group(1).strip()}"
-            sec_id = f"sec-{idx + 1}"
-            secs.append((sec_id, title, body[start:end].strip()))
+        sec_num = 0
+        sub_num = 0
+        for idx, (_, h_end, h_title, lvl, starred) in enumerate(hits):
+            end = hits[idx + 1][0] if idx + 1 < len(hits) else len(body)
+            if lvl == 1:
+                if starred:
+                    title = h_title
+                else:
+                    sec_num += 1
+                    sub_num = 0
+                    title = f"第 {sec_num} 节：{h_title}"
+            else:
+                if starred or sec_num == 0:
+                    title = h_title
+                else:
+                    sub_num += 1
+                    title = f"{sec_num}.{sub_num} {h_title}"
+            secs.append((f"sec-{idx + 1}", title, body[h_end:end].strip()))
         return secs
 
     if fmt == "md":
