@@ -7409,9 +7409,111 @@ updateProg();
       || document.querySelector(`#mn-search-list .mn-search-item[data-note-id="${escId}"]`);
   }
 
-  function scrollRightCardIntoView(noteId) {
+  const GENERIC_ROUNDS_SHARED = new Set(['', 'default', '默认', '本轮修订', '局部校准', '历史存档', '局部修改']);
+  const HASH_ONLY_ROUND_RE_SHARED = /^(?:提交|历史存档|局部修改)\s*#?[0-9a-f]{7,40}$/i;
+  const COMMIT_PREFIX_RE_SHARED = /^(?:feat|fix|polish|style|refactor|clarify|docs|chore|test|perf|build|ci)(?:\([^)]*\))?!?:\s*/i;
+  function cleanCommitLabelShared(msg) { return String(msg || '').trim().replace(COMMIT_PREFIX_RE_SHARED, '').trim(); }
+  function isMeaningfulRoundShared(r) { return !!r && !GENERIC_ROUNDS_SHARED.has(r) && !HASH_ONLY_ROUND_RE_SHARED.test(r); }
+  function getLocalBucketShared(inst) {
+    const commit = String(inst.commit || '').trim();
+    const rawRound = String(inst.blockRound || inst.round || '').trim();
+    const shortTs = String(inst.shortTs || '').trim();
+    if (commit === 'WORKTREE') {
+      return { key: '__local__:WORKTREE', kind: 'worktree', label: '当前草稿（尚未提交）', shortTs, epoch: inst.epoch || Infinity };
+    }
+    if (commit && /^[0-9a-f]{7,40}$/i.test(commit)) {
+      const msgLabel = cleanCommitLabelShared(inst.commitMsg);
+      const roundLabel = isMeaningfulRoundShared(rawRound) ? rawRound : '';
+      const fallbackTitle = String(inst.title || '').trim();
+      const cleanLabel = msgLabel || roundLabel || fallbackTitle || '独立局部修改';
+      return { key: `__local__:${commit}`, kind: 'commit', label: cleanLabel, shortTs, epoch: inst.epoch || 0 };
+    }
+    if (isMeaningfulRoundShared(rawRound)) {
+      return { key: `__local__:round:${rawRound}`, kind: 'round', label: rawRound, shortTs, epoch: inst.epoch || 0 };
+    }
+    return null;
+  }
+  function getThreadBucketKeyFor(inst) {
+    if (!inst) return 'all';
+    if (inst.thread && THREAD_COLORS.has(inst.thread)) return inst.thread;
+    const bucket = getLocalBucketShared(inst);
+    return bucket ? bucket.key : '__standalone__';
+  }
+  function getTimelineBucketKeyFor(inst) {
+    if (!inst) return 'all';
+    const stageKeys = new Set();
+    ALL_INSTANCES.forEach(x => stageKeys.add(x.commit || x.blockRound || 'default'));
+    const singleCommitMode = stageKeys.size === 1 && !stageKeys.has('WORKTREE');
+    return singleCommitMode ? (inst.round || '本轮修订') : (inst.commit || inst.blockRound || 'default');
+  }
+
+  function scrollRightCardIntoView(noteId, opts) {
+    const focusModule = !!(opts && opts.focusModule);
+    const inst = INSTANCE_BY_ID.get(String(noteId));
     let card = findRightCard(noteId);
     let revealed = false;
+
+    const switchToInstModule = () => {
+      if (!inst) return false;
+      if (activeSearchView === 'thread') {
+        const targetKey = getThreadBucketKeyFor(inst);
+        if (targetKey && THREAD_META.has(targetKey)) {
+          const meta = THREAD_META.get(targetKey);
+          const idx = meta.members.findIndex(m => m.id === inst.id);
+          const wantThreadId = meta.members.length >= 2 ? targetKey : '';
+          const wantStepIdx = idx >= 0 ? idx : 0;
+          if (activeThreadChip !== targetKey || activeThreadId !== wantThreadId || (wantThreadId && activeThreadStepIdx !== wantStepIdx)) {
+            activeThreadChip = targetKey;
+            activeThreadId = wantThreadId;
+            if (wantThreadId) activeThreadStepIdx = wantStepIdx;
+            renderSearchResults();
+            updateThreadStepperUI();
+            return true;
+          }
+        } else if (targetKey && (activeThreadChip !== targetKey || activeThreadId)) {
+          activeThreadChip = targetKey;
+          activeThreadId = '';
+          renderSearchResults();
+          updateThreadStepperUI();
+          return true;
+        }
+      } else if (activeSearchView === 'timeline') {
+        const targetTlKey = getTimelineBucketKeyFor(inst);
+        if (targetTlKey && activeTimelineKey !== targetTlKey) {
+          activeTimelineKey = targetTlKey;
+          renderSearchResults();
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (focusModule || !card) {
+      if (switchToInstModule()) {
+        card = findRightCard(noteId);
+        revealed = true;
+      }
+    }
+    if (!card) {
+      const hadFilter = (searchInput && searchInput.value.trim())
+        || (roundFilter && roundFilter.value !== 'all')
+        || activeTimeWindow !== 'all'
+        || activeStatusFilter !== 'all';
+      if (hadFilter) {
+        if (searchInput) searchInput.value = '';
+        if (roundFilter) roundFilter.value = 'all';
+        activeTimeWindow = 'all';
+        activeStatusFilter = 'all';
+        if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
+        syncStatusPillsUI();
+        if (!switchToInstModule()) {
+          renderSearchResults();
+          updateThreadStepperUI();
+        }
+        card = findRightCard(noteId);
+        revealed = true;
+      }
+    }
     if (!card) {
       if (activeSearchView === 'thread' && (activeThreadChip !== 'all' || activeThreadId)) {
         activeThreadChip = 'all';
@@ -7426,34 +7528,18 @@ updateProg();
         card = findRightCard(noteId);
         revealed = true;
       }
-      if (!card) {
-        const hadFilter = (searchInput && searchInput.value.trim())
-          || (roundFilter && roundFilter.value !== 'all')
-          || activeTimeWindow !== 'all'
-          || activeStatusFilter !== 'all'
-          || !!activeThreadId;
-        if (hadFilter) {
-          if (searchInput) searchInput.value = '';
-          if (roundFilter) roundFilter.value = 'all';
-          activeTimeWindow = 'all';
-          activeStatusFilter = 'all';
-          activeThreadId = '';
-          activeThreadChip = 'all';
-          activeTimelineKey = 'all';
-          if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
-          syncStatusPillsUI();
-          renderSearchResults();
-          updateThreadStepperUI();
-          card = findRightCard(noteId);
-          revealed = true;
-        }
-      }
     }
     if (card) {
       const collapsedMod = card.closest('.is-mod-collapsed');
       if (collapsedMod) {
         collapsedMod.classList.remove('is-mod-collapsed');
         if (collapsedMod.dataset.modKey) moduleCollapseOverride.set(collapsedMod.dataset.modKey, false);
+      }
+    }
+    if (revealed) {
+      const activePill = pillsDockEl ? pillsDockEl.querySelector('.mn-sub-pill.active') : null;
+      if (activePill && activePill.scrollIntoView) {
+        activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
       }
     }
     if (revealed && card) {
@@ -9027,7 +9113,7 @@ updateProg();
       e.stopPropagation();
       const noteId = pin.dataset.noteId;
       const railShown = railVisible && window.innerWidth > 980;
-      if (railShown) { pinNote(noteId, false, pin); scrollRightCardIntoView(noteId); }
+      if (railShown) { pinNote(noteId, false, pin); scrollRightCardIntoView(noteId, { focusModule: true }); }
       else { openFloatPopFor(noteId, pin); }
       return;
     }
@@ -9040,7 +9126,7 @@ updateProg();
         const noteId = blockTarget.dataset.noteId || (blockTarget.dataset.noteIds ? blockTarget.dataset.noteIds.split(',')[0] : '');
         if (noteId) {
           const railShown = railVisible && window.innerWidth > 980;
-          if (railShown) { pinNote(noteId, false, blockTarget); scrollRightCardIntoView(noteId); }
+          if (railShown) { pinNote(noteId, false, blockTarget); scrollRightCardIntoView(noteId, { focusModule: true }); }
           else { openFloatPopFor(noteId, blockTarget); }
           return;
         }
