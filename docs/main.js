@@ -133,6 +133,21 @@
       footer_demo: "全屏交互演示",
       footer_skill: "AI 操作说明 (SKILL.md)",
       footer_version: "版本清单",
+      fv1_del: "进行了初步分析",
+      fv1_add: "做了初步分析",
+      fv1_note: "旁注：精简冗余动词",
+      fv2_pending: "待审 · 彩色高亮",
+      fv2_p_txt: "保留视线焦点",
+      fv2_done: "✓ 已接受 · 变浅灰",
+      fv2_d_txt: "自动退居背景",
+      fv3_from: "§2 原段落",
+      fv3_to: "§5 挪动目标 ↗",
+      fv3_back: "↩ 回到原处",
+      fv4_before: "修改前",
+      fv4_after: "修改后",
+      jump_demo_0: "在综合长文演示中体验 ↑",
+      jump_demo_1: "在 Word 方案演示中看图表与表格 ↑",
+      jump_demo_2: "在学术论文演示中看跨节跳转 ↑",
       footer_support: "支持项目"
     },
     en: {
@@ -241,6 +256,21 @@
       footer_demo: "Full-Screen Demo",
       footer_skill: "AI Guide (SKILL.md)",
       footer_version: "Version Manifest",
+      fv1_del: "conducted an initial review",
+      fv1_add: "reviewed the draft",
+      fv1_note: "Note: tighter verb",
+      fv2_pending: "Pending · Highlighted",
+      fv2_p_txt: "Keeps visual focus",
+      fv2_done: "✓ Approved · Faded",
+      fv2_d_txt: "Steps out of the way",
+      fv3_from: "§2 Source",
+      fv3_to: "§5 Moved to ↗",
+      fv3_back: "↩ Return",
+      fv4_before: "Before",
+      fv4_after: "After",
+      jump_demo_0: "Try in Long-Form Essay demo ↑",
+      jump_demo_1: "See tables & visuals in Word demo ↑",
+      jump_demo_2: "See cross-section jumps in LaTeX demo ↑",
       footer_support: "Support"
     }
   };
@@ -256,8 +286,9 @@
     var frame = document.getElementById("live-demo-frame");
     var openLink = document.getElementById("stage-open-link");
     var caption = document.getElementById("stage-caption");
-    if (frame && frame.getAttribute("src") !== item.src) {
-      frame.setAttribute("src", item.src);
+    var embedSrc = item.src + "?embed=1";
+    if (frame && frame.getAttribute("src") !== embedSrc) {
+      frame.setAttribute("src", embedSrc);
     }
     if (openLink) openLink.setAttribute("href", item.src);
     if (caption && COPY[currentLang] && COPY[currentLang][item.capKey]) {
@@ -471,9 +502,24 @@
     }
   }
 
+  function initDemoJumpLinks() {
+    var links = document.querySelectorAll("[data-jump-demo]");
+    for (var i = 0; i < links.length; i++) {
+      links[i].addEventListener("click", function () {
+        var idx = parseInt(this.getAttribute("data-jump-demo"), 10) || 0;
+        applyDemo(idx);
+        var stage = document.getElementById("stage");
+        if (stage && stage.scrollIntoView) {
+          stage.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+  }
+
   initHeaderScroll();
   initStageTabs();
   initScenarioTabs();
   initLang();
   initCopyButtons();
+  initDemoJumpLinks();
 })();

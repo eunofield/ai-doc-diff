@@ -4976,6 +4976,33 @@ details.file-card.is-sec-done > summary {
   }
 }
 
+
+/* Homepage iframe embed mode: keep toolbar crisp on a single row */
+body.is-embed main { padding: 0 16px 48px; }
+body.is-embed .toolbar {
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 8px 0;
+  margin-bottom: 12px;
+}
+body.is-embed .tb-group {
+  flex-wrap: nowrap;
+  gap: 5px;
+  flex-shrink: 0;
+}
+body.is-embed .btn-standalone,
+body.is-embed .mn-filter-toggle-btn {
+  padding: 4px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+body.is-embed .tb-body-search { display: none; }
+body.is-embed #btn-show-source,
+body.is-embed #btn-theme { display: none; }
+body.is-embed .mn-search-input { width: 92px; font-size: 12px; }
+@media (max-width: 980px) {
+  body.is-embed .toolbar { flex-wrap: wrap; }
+}
 </style>
 <script>
 window.MathJax = {
@@ -10544,5 +10571,6 @@ updateProg();
 })();
 
 </script>
+<script>if (window.location.search.indexOf("embed=1") !== -1) { document.body.classList.add("is-embed"); }</script>
 </body>
 </html>
