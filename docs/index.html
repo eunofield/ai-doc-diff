@@ -68,7 +68,19 @@
             </div>
             <div class="stage-bar-right">
               <span class="stage-caption" id="stage-caption" data-i18n="demo1_cap">可直接切换视图、筛选旁注、点击「✓ 接受 / ✎ 需修改」与双向跳转</span>
+              <button type="button" class="stage-tour-btn" id="stage-tour-start" data-i18n="tour_start">▶ 互动引导</button>
               <a class="stage-open-link" id="stage-open-link" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="stage_open">新窗口全屏打开 ↗</a>
+            </div>
+          </div>
+          <div class="stage-tour-bar" id="stage-tour-bar" hidden>
+            <div class="stage-tour-main">
+              <span class="stage-tour-badge" id="stage-tour-badge">1 / 5</span>
+              <span class="stage-tour-text" id="stage-tour-text"></span>
+            </div>
+            <div class="stage-tour-controls">
+              <button type="button" class="stage-tour-nav" id="stage-tour-prev" data-i18n="tour_prev">上一步</button>
+              <button type="button" class="stage-tour-nav is-primary" id="stage-tour-next" data-i18n="tour_next">下一步</button>
+              <button type="button" class="stage-tour-nav" id="stage-tour-close" data-i18n="tour_close">关闭</button>
             </div>
           </div>
           <div id="stage-panel" role="tabpanel" aria-labelledby="stage-tab-0">
@@ -162,65 +174,27 @@
           <article class="editorial-item">
             <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种查看方式随时切</h3>
             <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
-            <div class="feat-visual" aria-hidden="true">
-              <div class="fv-inline-row">
-                <span class="fv-del" data-i18n="fv1_del">进行了初步分析</span>
-                <span class="fv-add" data-i18n="fv1_add">做了初步分析</span>
-                <span class="fv-note-pill" data-i18n="fv1_note">旁注：精简冗余动词</span>
-              </div>
-            </div>
-            <button type="button" class="feat-demo-link" data-jump-demo="0" data-i18n="jump_demo_0">在综合长文演示中体验 ↑</button>
+            <button type="button" class="feat-demo-link" data-tour-step="0" data-i18n="try_step_0">在上方演示中实景体验 →</button>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat2_t">6 色荧光旁注，搜索筛选收在顶栏</h3>
             <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，支持按修改阶段、修改脉络和审阅状态筛选，搜索与筛选收在顶栏，不遮挡正文阅读。</p>
-            <div class="feat-visual" aria-hidden="true">
-              <div class="fv-state-grid">
-                <div class="fv-state-card is-pending">
-                  <span class="fv-state-tag" data-i18n="fv2_pending">待审 · 彩色高亮</span>
-                  <span data-i18n="fv2_p_txt">保留视线焦点</span>
-                </div>
-                <div class="fv-state-card is-done">
-                  <span class="fv-state-tag" data-i18n="fv2_done">✓ 已接受 · 变浅灰</span>
-                  <span data-i18n="fv2_d_txt">自动退居背景</span>
-                </div>
-              </div>
-            </div>
+            <button type="button" class="feat-demo-link" data-tour-step="1" data-i18n="try_step_1">在上方演示中点「✓ 接受」试试 →</button>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
             <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
-            <div class="feat-visual" aria-hidden="true">
-              <div class="fv-jump-row">
-                <span class="fv-chip" data-i18n="fv3_from">§2 原段落</span>
-                <span class="fv-arrow">→</span>
-                <span class="fv-chip" data-i18n="fv3_to">§5 挪动目标 ↗</span>
-                <span class="fv-arrow">·</span>
-                <span class="fv-chip" data-i18n="fv3_back">↩ 回到原处</span>
-              </div>
-            </div>
-            <button type="button" class="feat-demo-link" data-jump-demo="2" data-i18n="jump_demo_2">在学术论文演示中看跨节跳转 ↑</button>
+            <button type="button" class="feat-demo-link" data-tour-step="2" data-i18n="try_step_2">在学术论文演示中体验跨节跳转 →</button>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat4_t">插图与图表直接嵌在网页里对照</h3>
             <p data-i18n="feat4_d">文档中的本地图片与 LaTeX 矢量图会直接嵌入审校网页中，插图发生修改时自动并排展示「修改前 / 修改后」画面，无需来回切软件核对图表。</p>
-            <div class="feat-visual" aria-hidden="true">
-              <div class="fv-fig-grid">
-                <div class="fv-fig-box">
-                  <span class="fv-fig-label" data-i18n="fv4_before">修改前</span>
-                  <div class="fv-bars"><span style="height:45%"></span><span style="height:70%"></span><span style="height:55%"></span><span style="height:60%"></span></div>
-                </div>
-                <div class="fv-fig-box is-after">
-                  <span class="fv-fig-label" data-i18n="fv4_after">修改后</span>
-                  <div class="fv-bars"><span style="height:55%"></span><span style="height:82%"></span><span style="height:74%"></span><span style="height:92%"></span></div>
-                </div>
-              </div>
-            </div>
-            <button type="button" class="feat-demo-link" data-jump-demo="1" data-i18n="jump_demo_1">在 Word 方案演示中看图表与表格 ↑</button>
+            <button type="button" class="feat-demo-link" data-tour-step="3" data-i18n="try_step_3">在 Word 方案演示中看表格与批注 →</button>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat5_t">一键交给 AI 续改，自动留好阶段底稿</h3>
             <p data-i18n="feat5_d">顶栏内置「📋 交给 AI」弹窗，按当前进度只给出对应指令，没保存的批注会自动提醒；不用懂 Git，每轮定稿后也能一键让 AI 在本地留好阶段底稿，作为下一轮对比起点。</p>
+            <button type="button" class="feat-demo-link" data-tour-step="4" data-i18n="try_step_4">在上方演示中看保存与交接按钮 →</button>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat6_t">离线单文件打开，联网自动提醒新版本</h3>

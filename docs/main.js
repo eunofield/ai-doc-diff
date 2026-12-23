@@ -133,21 +133,17 @@
       footer_demo: "全屏交互演示",
       footer_skill: "AI 操作说明 (SKILL.md)",
       footer_version: "版本清单",
-      fv1_del: "进行了初步分析",
-      fv1_add: "做了初步分析",
-      fv1_note: "旁注：精简冗余动词",
-      fv2_pending: "待审 · 彩色高亮",
-      fv2_p_txt: "保留视线焦点",
-      fv2_done: "✓ 已接受 · 变浅灰",
-      fv2_d_txt: "自动退居背景",
-      fv3_from: "§2 原段落",
-      fv3_to: "§5 挪动目标 ↗",
-      fv3_back: "↩ 回到原处",
-      fv4_before: "修改前",
-      fv4_after: "修改后",
-      jump_demo_0: "在综合长文演示中体验 ↑",
-      jump_demo_1: "在 Word 方案演示中看图表与表格 ↑",
-      jump_demo_2: "在学术论文演示中看跨节跳转 ↑",
+      tour_start: "▶ 互动引导",
+      tour_active: "● 引导中",
+      tour_prev: "上一步",
+      tour_next: "下一步",
+      tour_done: "完成",
+      tour_close: "关闭",
+      try_step_0: "在上方演示中实景体验 →",
+      try_step_1: "在上方演示中点「✓ 接受」试试 →",
+      try_step_2: "在学术论文演示中体验跨节跳转 →",
+      try_step_3: "在 Word 方案演示中看表格与批注 →",
+      try_step_4: "在上方演示中看保存与交接按钮 →",
       footer_support: "支持项目"
     },
     en: {
@@ -256,21 +252,17 @@
       footer_demo: "Full-Screen Demo",
       footer_skill: "AI Guide (SKILL.md)",
       footer_version: "Version Manifest",
-      fv1_del: "conducted an initial review",
-      fv1_add: "reviewed the draft",
-      fv1_note: "Note: tighter verb",
-      fv2_pending: "Pending · Highlighted",
-      fv2_p_txt: "Keeps visual focus",
-      fv2_done: "✓ Approved · Faded",
-      fv2_d_txt: "Steps out of the way",
-      fv3_from: "§2 Source",
-      fv3_to: "§5 Moved to ↗",
-      fv3_back: "↩ Return",
-      fv4_before: "Before",
-      fv4_after: "After",
-      jump_demo_0: "Try in Long-Form Essay demo ↑",
-      jump_demo_1: "See tables & visuals in Word demo ↑",
-      jump_demo_2: "See cross-section jumps in LaTeX demo ↑",
+      tour_start: "▶ Guided Tour",
+      tour_active: "● Touring",
+      tour_prev: "Previous",
+      tour_next: "Next",
+      tour_done: "Done",
+      tour_close: "Close",
+      try_step_0: "Try this live in the demo above →",
+      try_step_1: "Try clicking Approved in the demo →",
+      try_step_2: "Try cross-section jumps in LaTeX demo →",
+      try_step_3: "See Word tables & notes in the demo →",
+      try_step_4: "Locate Save & Hand off in the demo →",
       footer_support: "Support"
     }
   };
@@ -358,6 +350,7 @@
       btns[j].setAttribute("aria-pressed", active ? "true" : "false");
     }
 
+    if (typeof renderTourBar === "function") renderTourBar();
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch (_) {}
@@ -502,16 +495,138 @@
     }
   }
 
+  var TOUR_STEPS = [
+    {
+      demoIdx: 0,
+      action: "layout",
+      zh: "已为你切到「左右分栏」视图——点上方绿框标出的「对照」按钮，可随时在行内标改、左右分栏和上下对照之间切换。",
+      en: "Switched to Side-by-Side view—click the highlighted Layout menu in the toolbar anytime to switch between Inline, Side-by-Side, and Top-Bottom."
+    },
+    {
+      demoIdx: 0,
+      action: "accept",
+      zh: "试试点击绿框标出的旁注卡片里的「✓ 接受」：正文高亮和旁注卡片会立刻同步变浅灰，让你专心看还没审的改动。",
+      en: "Try clicking Approved on the highlighted margin card: both the text highlight and card fade to light gray so your eyes stay on pending edits."
+    },
+    {
+      demoIdx: 2,
+      action: "jump",
+      zh: "已切到「学术论文 LaTeX」——点绿框卡片里的跳转按钮，可直接跳到挪动后的章节核实，看完还能一键回到原处。",
+      en: "Switched to the LaTeX paper demo—click the jump link on the highlighted card to verify moved text across sections, then jump right back."
+    },
+    {
+      demoIdx: 1,
+      action: "table",
+      zh: "已切到「Word 商业方案」——原有标题、列表与数据表格都直接保留在网页里对比，不用在 Word 和浏览器之间来回切。",
+      en: "Switched to the Word proposal demo—headings, lists, and KPI tables stay intact right inside the review page."
+    },
+    {
+      demoIdx: 0,
+      action: "handoff",
+      zh: "审完稿后点顶栏绿框标出的「💾 保存批注」写回网页，再点「📋 交给 AI」一键复制指令，就能让 AI 按你的意见继续改。",
+      en: "When finished, click Save Notes to write feedback back to this HTML, then click Hand off to AI to copy the exact next-round prompt."
+    }
+  ];
+
+  var tourActive = false;
+  var tourStep = 0;
+  var pendingTourAction = null;
+
+  function sendTourAction(action) {
+    var frame = document.getElementById("live-demo-frame");
+    if (!frame || !frame.contentWindow) return;
+    try {
+      frame.contentWindow.postMessage({ type: "ai-doc-diff-tour", step: action }, "*");
+    } catch (_) {}
+  }
+
+  function renderTourBar() {
+    var bar = document.getElementById("stage-tour-bar");
+    var badge = document.getElementById("stage-tour-badge");
+    var txt = document.getElementById("stage-tour-text");
+    var prevBtn = document.getElementById("stage-tour-prev");
+    var nextBtn = document.getElementById("stage-tour-next");
+    var startBtn = document.getElementById("stage-tour-start");
+    var dict = COPY[currentLang] || COPY.zh;
+    if (!bar) return;
+    bar.hidden = !tourActive;
+    if (startBtn) {
+      startBtn.classList.toggle("is-active", tourActive);
+      startBtn.textContent = tourActive ? dict.tour_active : dict.tour_start;
+    }
+    if (!tourActive) return;
+    var item = TOUR_STEPS[tourStep] || TOUR_STEPS[0];
+    if (badge) badge.textContent = (tourStep + 1) + " / " + TOUR_STEPS.length;
+    if (txt) txt.textContent = currentLang === "en" ? item.en : item.zh;
+    if (prevBtn) prevBtn.disabled = tourStep <= 0;
+    if (nextBtn) nextBtn.textContent = tourStep >= TOUR_STEPS.length - 1 ? dict.tour_done : dict.tour_next;
+  }
+
+  function goTourStep(stepIdx, scrollToStage) {
+    if (stepIdx < 0) stepIdx = 0;
+    if (stepIdx >= TOUR_STEPS.length) {
+      closeTour();
+      return;
+    }
+    tourActive = true;
+    tourStep = stepIdx;
+    var item = TOUR_STEPS[tourStep];
+    var frame = document.getElementById("live-demo-frame");
+    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1";
+    var needReload = frame && frame.getAttribute("src") !== targetEmbedSrc;
+    if (needReload) {
+      pendingTourAction = item.action;
+      applyDemo(item.demoIdx);
+    } else {
+      pendingTourAction = null;
+      sendTourAction(item.action);
+    }
+    renderTourBar();
+    if (scrollToStage) {
+      var stage = document.getElementById("stage");
+      if (stage && stage.scrollIntoView) {
+        stage.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
+  function closeTour() {
+    tourActive = false;
+    pendingTourAction = null;
+    sendTourAction("clear");
+    renderTourBar();
+  }
+
   function initDemoJumpLinks() {
-    var links = document.querySelectorAll("[data-jump-demo]");
+    var frame = document.getElementById("live-demo-frame");
+    if (frame) {
+      frame.addEventListener("load", function () {
+        if (pendingTourAction) {
+          var act = pendingTourAction;
+          pendingTourAction = null;
+          setTimeout(function () { sendTourAction(act); }, 220);
+        }
+      });
+    }
+    var startBtn = document.getElementById("stage-tour-start");
+    if (startBtn) {
+      startBtn.addEventListener("click", function () {
+        if (tourActive) closeTour();
+        else goTourStep(0, false);
+      });
+    }
+    var prevBtn = document.getElementById("stage-tour-prev");
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTourStep(tourStep - 1, false); });
+    var nextBtn = document.getElementById("stage-tour-next");
+    if (nextBtn) nextBtn.addEventListener("click", function () { goTourStep(tourStep + 1, false); });
+    var closeBtn = document.getElementById("stage-tour-close");
+    if (closeBtn) closeBtn.addEventListener("click", closeTour);
+
+    var links = document.querySelectorAll("[data-tour-step]");
     for (var i = 0; i < links.length; i++) {
       links[i].addEventListener("click", function () {
-        var idx = parseInt(this.getAttribute("data-jump-demo"), 10) || 0;
-        applyDemo(idx);
-        var stage = document.getElementById("stage");
-        if (stage && stage.scrollIntoView) {
-          stage.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        var stepIdx = parseInt(this.getAttribute("data-tour-step"), 10) || 0;
+        goTourStep(stepIdx, true);
       });
     }
   }

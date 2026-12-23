@@ -5003,6 +5003,18 @@ body.is-embed .mn-search-input { width: 92px; font-size: 12px; }
 @media (max-width: 980px) {
   body.is-embed .toolbar { flex-wrap: wrap; }
 }
+
+/* Interactive guided tour spotlight */
+@keyframes tourPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(31, 92, 72, 0.45), 0 0 0 6px rgba(31, 92, 72, 0.14); }
+  50% { box-shadow: 0 0 0 4px rgba(31, 92, 72, 0.72), 0 0 0 10px rgba(31, 92, 72, 0.22); }
+}
+.tour-spotlight {
+  position: relative;
+  z-index: 30;
+  border-radius: 8px;
+  animation: tourPulse 1.6s ease-in-out infinite;
+}
 </style>
 
 </head>
@@ -10542,5 +10554,59 @@ updateProg();
 
 </script>
 <script>if (window.location.search.indexOf("embed=1") !== -1) { document.body.classList.add("is-embed"); }</script>
+<script>
+(function () {
+  function clearSpotlights() {
+    document.querySelectorAll(".tour-spotlight").forEach(function (el) {
+      el.classList.remove("tour-spotlight");
+    });
+  }
+  function spotlight(el, scroll) {
+    if (!el) return;
+    el.classList.add("tour-spotlight");
+    if (scroll && el.scrollIntoView) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+  window.addEventListener("message", function (ev) {
+    var d = ev && ev.data;
+    if (!d || d.type !== "ai-doc-diff-tour") return;
+    clearSpotlights();
+    if (d.step === "clear") return;
+    if (d.step === "layout") {
+      var splitBtn = document.querySelector('#tb-layout-menu [data-layout="split"]');
+      if (splitBtn) splitBtn.click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      spotlight(document.getElementById("btn-layout-toggle"), false);
+    } else if (d.step === "accept") {
+      var uniBtn = document.querySelector('#tb-layout-menu [data-layout="unified"]');
+      if (uniBtn) uniBtn.click();
+      setTimeout(function () {
+        var card = document.querySelector(".mn-card:not(.is-accepted)") || document.querySelector(".mn-card");
+        spotlight(card, true);
+      }, 120);
+    } else if (d.step === "jump") {
+      var uniBtn2 = document.querySelector('#tb-layout-menu [data-layout="unified"]');
+      if (uniBtn2) uniBtn2.click();
+      setTimeout(function () {
+        var jmp = document.querySelector(".mn-jump-btn, .mn-jump, [class*='mn-jump'] button, a[class*='mn-jump']");
+        var target = jmp ? (jmp.closest(".mn-card") || jmp) : document.querySelector(".mn-card");
+        spotlight(target, true);
+      }, 140);
+    } else if (d.step === "table") {
+      var tbl = document.querySelector("main table, .diff-body table, table");
+      if (tbl) {
+        spotlight(tbl, true);
+      } else {
+        spotlight(document.querySelector(".mn-card"), true);
+      }
+    } else if (d.step === "handoff") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      spotlight(document.getElementById("btn-save-review"), false);
+      spotlight(document.getElementById("btn-ai-handoff"), false);
+    }
+  });
+})();
+</script>
 </body>
 </html>

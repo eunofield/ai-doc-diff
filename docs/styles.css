@@ -738,128 +738,96 @@ html[lang="zh-Hans"] .wordmark-en::before {
 }
 
 
-/* Editorial UI micro-diagrams & Demo jump links */
-.feat-visual {
-  margin-top: 1rem;
-  padding: 0.75rem 0.9rem;
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 10px;
+/* Interactive Demo Guided Tour Bar & Feature Try Links */
+.stage-tour-btn {
+  appearance: none;
+  border: 1px solid rgba(31, 92, 72, 0.35);
+  background: #EBF5F0;
+  color: var(--accent);
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  line-height: 1.5;
-  color: var(--ink);
-}
-.fv-inline-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem;
-}
-.fv-del {
-  color: #B42318;
-  background: #FDECEB;
-  text-decoration: line-through;
-  padding: 1px 5px;
-  border-radius: 4px;
-}
-.fv-add {
-  color: #14532D;
-  background: #DCFCE7;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-weight: 500;
-}
-.fv-note-pill {
-  margin-left: auto;
-  font-size: 0.75rem;
-  color: #1F5C48;
-  background: #E6F4EE;
-  border: 1px solid rgba(31, 92, 72, 0.22);
-  padding: 2px 8px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  padding: 4px 11px;
   border-radius: 999px;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.fv-state-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem;
+.stage-tour-btn:hover,
+.stage-tour-btn.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
 }
-.fv-state-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.5rem 0.65rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-.fv-state-card.is-pending {
-  border-left: 3px solid #D97706;
-}
-.fv-state-card.is-done {
-  border-left: 3px solid #CBD5E1;
-  color: #8A9490;
-  background: #F8F9F8;
-}
-.fv-state-tag {
-  font-size: 0.72rem;
-  font-weight: 600;
-}
-.fv-state-card.is-pending .fv-state-tag { color: #B45309; }
-.fv-state-card.is-done .fv-state-tag { color: #64748B; }
-.fv-jump-row {
+.stage-tour-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 1rem;
+  background: #EDF6F1;
+  border-bottom: 1px solid rgba(31, 92, 72, 0.2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--ink);
 }
-.fv-chip {
+.stage-tour-bar[hidden] { display: none; }
+.stage-tour-main {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  flex: 1 1 360px;
+}
+.stage-tour-badge {
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 9px;
-  border-radius: 6px;
-  background: var(--surface);
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.stage-tour-text {
+  color: var(--ink);
+  line-height: 1.5;
+}
+.stage-tour-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+.stage-tour-nav {
+  appearance: none;
   border: 1px solid var(--border-strong);
-  font-size: 0.76rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
   font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.stage-tour-nav:hover:not(:disabled) {
+  border-color: var(--accent);
   color: var(--accent);
 }
-.fv-arrow { color: var(--ink-muted); font-size: 0.8rem; }
-.fv-fig-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.65rem;
+.stage-tour-nav:disabled {
+  opacity: 0.42;
+  cursor: default;
 }
-.fv-fig-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.45rem 0.6rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.stage-tour-nav.is-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
 }
-.fv-fig-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-.fv-fig-box.is-after .fv-fig-label { color: var(--accent); }
-.fv-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 5px;
-  height: 28px;
-  padding-top: 2px;
-}
-.fv-bars span {
-  flex: 1;
-  border-radius: 2px 2px 0 0;
-  background: #CBD5E1;
-}
-.fv-fig-box.is-after .fv-bars span { background: #2D7A5E; }
+.stage-tour-nav.is-primary:hover { opacity: 0.9; color: #FFFFFF; }
 .feat-demo-link {
   display: inline-flex;
   align-items: center;
