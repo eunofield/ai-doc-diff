@@ -3559,12 +3559,14 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
 .mn-mod-sticky-head {
   position: sticky;
   top: 0;
-  z-index: 6;
+  z-index: 20;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding: 2px 0 6px;
+  margin: 0 -10px 4px;
+  padding: 8px 10px 8px;
   background: var(--surface, #ffffff);
+  border-bottom: 1px solid var(--border, #dbe2ea);
   box-shadow: 0 4px 10px -6px rgba(15, 23, 42, 0.14);
 }
 .mn-thread-links {
@@ -3793,6 +3795,9 @@ body.mn-filters-open .mn-rail-expandable {
   max-height: none;
   overflow-y: auto;
   background: var(--surface);
+}
+.mn-search-drawer.show-index-list .mn-search-list {
+  padding-top: 0;
 }
 .mn-rail-sec-head {
   font-size: 11px;
@@ -4752,7 +4757,9 @@ article.mn-search-item {
 }
 .is-mod-collapsed .mn-mod-sticky-head {
   position: static;
+  margin: 0;
   padding: 0;
+  border-bottom: none;
   box-shadow: none;
 }
 .mn-tg-group.is-mod-collapsed {
