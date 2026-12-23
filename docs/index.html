@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#1F5C48">
   <link rel="canonical" href="https://diff.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./styles.css?v=20261223a">
 </head>
 <body>
   <a class="skip-link" href="#stage" data-i18n="skip_link">跳至主要内容</a>
@@ -101,7 +101,7 @@
             <iframe
               id="live-demo-frame"
               class="stage-frame"
-              src="./demo.html?embed=1"
+              src="./demo.html?embed=1&v=20261223a"
               title="AI Doc Diff 交互审校演示"
               loading="eager"
               sandbox="allow-scripts allow-downloads allow-popups"
@@ -184,57 +184,31 @@
           <p class="section-lead" data-i18n="feat_lead">专为长文多轮修改设计，减少界面干扰，让你专心看稿、做决定。</p>
         </div>
 
-        <div class="feature-bands">
-          <div class="feature-band">
-            <div class="feature-band-copy">
-              <article class="feature-point">
-                <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种查看方式随时切</h3>
-                <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
-              </article>
-              <article class="feature-point">
-                <h3 data-i18n="feat2_t">6 色荧光旁注，搜索筛选收在顶栏</h3>
-                <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，支持按修改阶段、修改脉络和审阅状态筛选，搜索与筛选收在顶栏，不遮挡正文阅读。</p>
-              </article>
-            </div>
-            <figure class="feature-shot">
-              <img src="./assets/feat-diff-notes.png" alt="正文标改与右侧旁注卡片对照界面" loading="lazy" width="1120" height="560">
-              <figcaption data-i18n="shot1_cap">左看正文红删绿增，右看修改理由；点「✓ 接受」后正文与卡片同步淡灰，视线留在待审改动上。</figcaption>
-            </figure>
-          </div>
-
-          <div class="feature-band">
-            <div class="feature-band-copy">
-              <article class="feature-point">
-                <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
-                <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
-              </article>
-              <article class="feature-point">
-                <h3 data-i18n="feat4_t">表格、插图与图表直接嵌在网页里对照</h3>
-                <p data-i18n="feat4_d">文档中的 Word 表格、本地图片与 LaTeX 矢量图会直接嵌入审校网页中，单元格数据与插图变化原地前后对照，无需在多个软件间反复切换。</p>
-              </article>
-            </div>
-            <figure class="feature-shot">
-              <img src="./assets/feat-word-table.png" alt="Word 原生表格逐单元格改动与旁注对照界面" loading="lazy" width="1120" height="560">
-              <figcaption data-i18n="shot2_cap">Word 表格与排版结构原样保留，每个单元格的删改数值与右侧批注直接对应。</figcaption>
-            </figure>
-          </div>
-
-          <div class="feature-band">
-            <div class="feature-band-copy">
-              <article class="feature-point">
-                <h3 data-i18n="feat5_t">一键交给 AI 续改，自动留好阶段底稿</h3>
-                <p data-i18n="feat5_d">顶栏内置「📋 交给 AI」弹窗，按当前进度只给出对应指令，没保存的批注会自动提醒；不用懂 Git，每轮定稿后也能一键让 AI 在本地留好阶段底稿，作为下一轮对比起点。</p>
-              </article>
-              <article class="feature-point">
-                <h3 data-i18n="feat6_t">离线单文件打开，联网自动提醒新版本</h3>
-                <p data-i18n="feat6_d">整份审校页就是一个独立网页，默认不记录本机文件夹路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式显示组件；联网时侧边栏会自动提醒新版本，一键复制指令即可让 AI 助手完成升级。</p>
-              </article>
-            </div>
-            <figure class="feature-shot">
-              <img src="./assets/feat-ai-handoff.png" alt="发给 AI 助手弹窗与审阅状态汇总界面" loading="lazy" width="1120" height="560">
-              <figcaption data-i18n="shot3_cap">审完点「交给 AI」，按当前进度生成唯一指令，续改时自动锁定已接受段落。</figcaption>
-            </figure>
-          </div>
+        <div class="editorial-grid">
+          <article class="editorial-item">
+            <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种查看方式随时切</h3>
+            <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
+          </article>
+          <article class="editorial-item">
+            <h3 data-i18n="feat2_t">6 色荧光旁注，搜索筛选收在顶栏</h3>
+            <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，支持按修改阶段、修改脉络和审阅状态筛选，搜索与筛选收在顶栏，不遮挡正文阅读。</p>
+          </article>
+          <article class="editorial-item">
+            <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
+            <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
+          </article>
+          <article class="editorial-item">
+            <h3 data-i18n="feat4_t">表格、插图与图表直接嵌在网页里对照</h3>
+            <p data-i18n="feat4_d">文档中的 Word 表格、本地图片与 LaTeX 矢量图会直接嵌入审校网页中，单元格数据与插图变化原地前后对照，无需在多个软件间反复切换。</p>
+          </article>
+          <article class="editorial-item">
+            <h3 data-i18n="feat5_t">一键交给 AI 续改，自动留好阶段底稿</h3>
+            <p data-i18n="feat5_d">顶栏内置「📋 交给 AI」弹窗，按当前进度只给出对应指令，没保存的批注会自动提醒；不用懂 Git，每轮定稿后也能一键让 AI 在本地留好阶段底稿，作为下一轮对比起点。</p>
+          </article>
+          <article class="editorial-item">
+            <h3 data-i18n="feat6_t">离线单文件打开，联网自动提醒新版本</h3>
+            <p data-i18n="feat6_d">整份审校页就是一个独立网页，默认不记录本机文件夹路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式显示组件；联网时侧边栏会自动提醒新版本，一键复制指令即可让 AI 助手完成升级。</p>
+          </article>
         </div>
       </div>
     </section>
@@ -354,6 +328,6 @@
     </div>
   </footer>
 
-  <script src="./main.js"></script>
+  <script src="./main.js?v=20261223a"></script>
 </body>
 </html>

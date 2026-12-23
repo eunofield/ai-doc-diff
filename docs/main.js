@@ -147,9 +147,6 @@
       tour_prev: "上一步",
       tour_next: "下一步",
       tour_done: "完成并清除高亮",
-      shot1_cap: "左看正文红删绿增，右看修改理由；点「✓ 接受」后正文与卡片同步淡灰，视线留在待审改动上。",
-      shot2_cap: "Word 表格与排版结构原样保留，每个单元格的删改数值与右侧批注直接对应。",
-      shot3_cap: "审完点「交给 AI」，按当前进度生成唯一指令，续改时自动锁定已接受段落。",
       footer_support: "支持项目"
     },
     en: {
@@ -272,9 +269,6 @@
       tour_prev: "Previous",
       tour_next: "Next",
       tour_done: "Done",
-      shot1_cap: "See red deletions and green additions on the left with reasons on the right; approved items fade to light gray.",
-      shot2_cap: "Native Word tables stay intact with cell-level highlights paired with margin notes.",
-      shot3_cap: "Click Hand off to AI to copy the one prompt that fits your current review state, locking approved passages.",
       footer_support: "Support"
     }
   };
@@ -290,7 +284,7 @@
     var frame = document.getElementById("live-demo-frame");
     var openLink = document.getElementById("stage-open-link");
     var caption = document.getElementById("stage-caption");
-    var embedSrc = item.src + "?embed=1";
+    var embedSrc = item.src + "?embed=1&v=20261223a";
     if (frame && frame.getAttribute("src") !== embedSrc) {
       frame.setAttribute("src", embedSrc);
     }
@@ -544,11 +538,20 @@
   var tourStep = -1;
   var pendingTourAction = null;
 
-  function sendTourAction(action) {
+  function sendTourAction(action, stepIdx) {
     var frame = document.getElementById("live-demo-frame");
     if (!frame || !frame.contentWindow) return;
+    var payload = { type: "ai-doc-diff-tour", step: action, lang: currentLang };
+    if (typeof stepIdx === "number" && TOUR_STEPS[stepIdx]) {
+      var st = TOUR_STEPS[stepIdx];
+      var dict = COPY[currentLang] || COPY.zh;
+      payload.stepNum = stepIdx + 1;
+      payload.total = TOUR_STEPS.length;
+      payload.title = dict["tour_pill_" + stepIdx] || "";
+      payload.body = currentLang === "en" ? st.en : st.zh;
+    }
     try {
-      frame.contentWindow.postMessage({ type: "ai-doc-diff-tour", step: action }, "*");
+      frame.contentWindow.postMessage(payload, "*");
     } catch (_) {}
   }
 
@@ -600,14 +603,14 @@
     tourStep = stepIdx;
     var item = TOUR_STEPS[tourStep];
     var frame = document.getElementById("live-demo-frame");
-    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1";
+    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1&v=20261223a";
     var needReload = frame && frame.getAttribute("src") !== targetEmbedSrc;
     if (needReload) {
-      pendingTourAction = item.action;
+      pendingTourAction = { action: item.action, idx: tourStep };
       applyDemo(item.demoIdx);
     } else {
       pendingTourAction = null;
-      sendTourAction(item.action);
+      sendTourAction(item.action, tourStep);
     }
     renderTourBar();
   }
@@ -621,16 +624,25 @@
   }
 
   function initDemoJumpLinks() {
+    function flushPendingTour() {
+      if (!pendingTourAction) return;
+      var p = pendingTourAction;
+      pendingTourAction = null;
+      setTimeout(function () { sendTourAction(p.action, p.idx); }, 180);
+    }
     var frame = document.getElementById("live-demo-frame");
     if (frame) {
-      frame.addEventListener("load", function () {
-        if (pendingTourAction) {
-          var act = pendingTourAction;
-          pendingTourAction = null;
-          setTimeout(function () { sendTourAction(act); }, 220);
-        }
-      });
+      frame.addEventListener("load", flushPendingTour);
     }
+    window.addEventListener("message", function (ev) {
+      var d = ev && ev.data;
+      if (!d) return;
+      if (d.type === "ai-doc-diff-demo-ready") {
+        flushPendingTour();
+      } else if (d.type === "ai-doc-diff-tour-dismiss") {
+        resetTour(false);
+      }
+    });
     var toggleBtn = document.getElementById("stage-tour-toggle");
     if (toggleBtn) {
       toggleBtn.addEventListener("click", function () {
