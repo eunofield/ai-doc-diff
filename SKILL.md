@@ -27,6 +27,7 @@ Follow this end-to-end workflow for every document revision task:
 1. **Preserve a baseline before editing**:
    - If the manuscript is in a Git repository, ensure the pre-edit state is committed (or note the base commit SHA) so you can use `--repo <repo> --git-range <base>..HEAD --file <rel_path>`, OR keep a pre-edit copy (`--old` vs `--new`).
 2. **Edit the manuscript** cleanly according to the user's instructions.
+   - *Optional Pre-Edit Skeleton Diagnosis (for substantial abstract/introduction or structural rewrites)*: before rewriting, unpack the draft's argumentative skeleton (problem, gap, core claim, evidence/mechanism, scope), flag missing or vague slots once if needed, and in `notes.json` record both the concrete edit and the specific structural or stylistic rationale (`原句逻辑问题 → 改法依据`) for each card.
 3. **Inspect exact `section` IDs with `--list-sections` (Recommended for Word/HTML/EPUB/LaTeX)**:
    ```bash
    python3 <tool_dir>/generate_diff.py --old <before_file> --new <after_file> --list-sections
