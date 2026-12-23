@@ -111,8 +111,8 @@ Prefer running `--list-sections` before writing `notes.json`. Behind the scenes,
 | `title` | Yes | `string` | Concise summary of *this specific edit* (1 short line). |
 | `anchors` | Yes* | `string[]` | 1–2 short exact substrings present in the rendered paragraph (before or after edit) so the UI binds this note to the exact paragraph. (*Required unless `diffAnchors` is provided.) |
 | `diffAnchors` | No | `string[]` | Optional substrings matched strictly against the diff/changed snippet context. |
-| `action` | Yes | `string` | Concrete description of what changed in this paragraph. |
-| `reason` | Yes | `string` | Why this change was made. **Must be non-empty and unique across all notes.** |
+| `action` | Yes | `string` | Concrete, self-contained description of *original wording → revised wording* so reviewers can evaluate most edits directly from the margin note without repeatedly scanning the full body. **Never use vague boilerplate** (e.g., `局部措辞与衔接微调`). |
+| `reason` | Yes | `string` | Specific editorial or argumentative intent behind this exact change. **Must be non-empty, concrete, and unique across all notes.** |
 | `destination` | Conditional | `string` | Location status for in-place edits (e.g. `"保留原位"`). |
 | `provenance` | **Yes for `del`/`ins`/`move`** | `string` | Explicit origin/destination (e.g. `"整段删除（不再保留）"`, `"全新撰写"`, `"已移入「二、……」"`, `"由「一、……」移入"`). |
 | `jumpToNote` | Conditional | `string` | Legacy single target note `id` for cross-section moves. **Must be bidirectional**: if A has `"jumpToNote": "B"`, then B must link back to `"A"`. |
@@ -160,8 +160,10 @@ python3 tests/smoke_test.py
 ### Multi-Target Relocation Verification (`jumpToNotes`)
 - For any deletion, split, merge, or relocation affecting multiple locations, use `jumpToNotes: [{"noteId": "...", "label": "核实移入：第 X 节 ↗"}, ...]` on the card so every source and destination can be verified one by one (backward-compatible with single `jumpToNote`). `--strict` validates that all targets exist and form bidirectional links.
 
-### Auto-Regenerate After Every Completed Edit
-- During iterative human-AI collaboration, **immediately regenerate the target diff HTML after completing every edit** (passing `--prev-review <current_review.html>` to inherit review state and `--strict` to validate links), rather than waiting for the user to ask. Because the HTML persists the current view tab, filters, layout mode, right-rail scroll position, and pinned note across reloads, the user only needs to refresh their browser tab to inspect the update seamlessly.
+### Auto-Regenerate & Synchronize Footnotes/Notes After Every Edit
+- **Synchronous footnote & margin-note alignment (MANDATORY)**: Whenever editing manuscript body prose, simultaneously check all in-text footnotes/annotations as well as all entries in `<output_stem>.notes.json`. Update any footnote or margin note that still quotes superseded wording or points to broken anchors before regenerating the diff.
+- **Self-contained margin notes**: Each margin note must clearly state *original wording → revised wording → concrete intent* so reviewers can audit most changes directly from the right rail; reserve cross-section synthesis for `threadSummary` and never write vague filler like `局部措辞与衔接微调`.
+- **Immediate diff regeneration**: During iterative human-AI collaboration, **immediately regenerate the target diff HTML after completing every edit** (passing `--prev-review <current_review.html>` to inherit review state and `--strict` to validate links), rather than waiting for the user to ask. Because the HTML persists the current view tab, filters, layout mode, right-rail scroll position, and pinned note across reloads, the user only needs to refresh their browser tab to inspect the update seamlessly.
 - **Optional macOS in-place tab reload (`--reload-tab`)**: Pass `--reload-tab` when regenerating an already-open review HTML on macOS to reload matching `file://` tabs inside already-running `Google Chrome`, `Safari`, `Arc`, or `Brave Browser` via AppleScript (never launches unopened browsers, never touches other tabs, and falls back gracefully with a hint on non-macOS systems or when Automation permission is absent).
 
 ### Version Check & Safe Upgrading
