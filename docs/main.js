@@ -134,19 +134,14 @@
       footer_skill: "AI 操作说明 (SKILL.md)",
       footer_version: "版本清单",
       tour_dock_label: "▶ 互动引导",
-      tour_pill_0: "1. 切视图",
-      tour_pill_1: "2. 接受变灰",
-      tour_pill_2: "3. 跨节跳转",
-      tour_pill_3: "4. 表格对照",
-      tour_pill_4: "5. 交给 AI",
-      tour_collapse: "收起引导",
-      tour_expand: "展开引导",
-      tour_badge_idle: "5 步上手",
-      tour_intro: "点上方任意一步，下方演示页会实时高亮对应区域；也可以直接在下面自由操作。",
-      tour_start_step: "开始第 1 步",
+      tour_pill_0: "1. 切换对比视图",
+      tour_pill_1: "2. 标记「接受」",
+      tour_pill_2: "3. 跳转到挪动位置",
+      tour_pill_3: "4. 直接对照表格",
+      tour_pill_4: "5. 保存批注并发给 AI",
       tour_prev: "上一步",
       tour_next: "下一步",
-      tour_done: "完成并清除高亮",
+      tour_done: "完成引导",
       footer_support: "支持项目"
     },
     en: {
@@ -256,19 +251,14 @@
       footer_skill: "AI Guide (SKILL.md)",
       footer_version: "Version Manifest",
       tour_dock_label: "▶ Guided Tour",
-      tour_pill_0: "1. Views",
-      tour_pill_1: "2. Approve",
-      tour_pill_2: "3. Jump",
-      tour_pill_3: "4. Tables",
-      tour_pill_4: "5. Hand off",
-      tour_collapse: "Hide Guide",
-      tour_expand: "Show Guide",
-      tour_badge_idle: "5-Step Guide",
-      tour_intro: "Click any step above to highlight that feature live in the demo below—or explore freely.",
-      tour_start_step: "Start Step 1",
+      tour_pill_0: "1. Switch view",
+      tour_pill_1: "2. Mark as accepted",
+      tour_pill_2: "3. Jump to moved text",
+      tour_pill_3: "4. Compare tables",
+      tour_pill_4: "5. Save & send to AI",
       tour_prev: "Previous",
       tour_next: "Next",
-      tour_done: "Done",
+      tour_done: "Finish",
       footer_support: "Support"
     }
   };
@@ -284,7 +274,7 @@
     var frame = document.getElementById("live-demo-frame");
     var openLink = document.getElementById("stage-open-link");
     var caption = document.getElementById("stage-caption");
-    var embedSrc = item.src + "?embed=1&v=20261223a";
+    var embedSrc = item.src + "?embed=1&v=20261223b";
     if (frame && frame.getAttribute("src") !== embedSrc) {
       frame.setAttribute("src", embedSrc);
     }
@@ -505,36 +495,35 @@
     {
       demoIdx: 0,
       action: "layout",
-      zh: "已为你切到「左右分栏」视图——点上方绿框标出的「对照」按钮，可随时在行内标改、左右分栏和上下对照之间切换。",
-      en: "Switched to Side-by-Side view—click the highlighted Layout menu in the toolbar anytime to switch between Inline, Side-by-Side, and Top-Bottom."
+      zh: "点闪烁光点标出的「对照」按钮，可在行内标改、左右分栏和上下对照三种版式间切换。现在已为你打开左右分栏。",
+      en: "Click the pulsing \"Compare\" button to switch between inline, side-by-side, and stacked views. Side-by-side is open now."
     },
     {
       demoIdx: 0,
       action: "accept",
-      zh: "试试点击绿框标出的旁注卡片里的「✓ 接受」：正文高亮和旁注卡片会立刻同步变浅灰，让你专心看还没审的改动。",
-      en: "Try clicking Approved on the highlighted margin card: both the text highlight and card fade to light gray so your eyes stay on pending edits."
+      zh: "点这条旁注里的「✓ 接受」，正文里对应的高亮和这张卡片会一起变浅灰，方便你只盯住还没审的改动。",
+      en: "Click \"✓ Accept\" on this margin note. Both the text highlight and the card fade to light gray so unread edits stand out."
     },
     {
       demoIdx: 2,
       action: "jump",
-      zh: "已切到「学术论文 LaTeX」——点绿框卡片里的跳转按钮，可直接跳到挪动后的章节核实，看完还能一键回到原处。",
-      en: "Switched to the LaTeX paper demo—click the jump link on the highlighted card to verify moved text across sections, then jump right back."
+      zh: "这篇论文有段落被整段挪动。点旁注里的跳转按钮，可直接跳到新位置核对原文，看完还能一键回到原处。",
+      en: "A passage in this paper was moved to another section. Click the jump button to check the new spot, then return in one click."
     },
     {
       demoIdx: 1,
       action: "table",
-      zh: "已切到「Word 商业方案」——原有标题、列表与数据表格都直接保留在网页里对比，不用在 Word 和浏览器之间来回切。",
-      en: "Switched to the Word proposal demo—headings, lists, and KPI tables stay intact right inside the review page."
+      zh: "Word 文档里的标题、列表和数据表格都会保留原样并在网页里直接对照，不用在 Word 和浏览器之间来回切换。",
+      en: "Headings, lists, and data tables from Word stay intact for side-by-side comparison, so you do not have to switch back and forth."
     },
     {
       demoIdx: 0,
       action: "handoff",
-      zh: "审完稿后点顶栏绿框标出的「💾 保存批注」写回网页，再点「📋 交给 AI」一键复制指令，就能让 AI 按你的意见继续改。",
-      en: "When finished, click Save Notes to write feedback back to this HTML, then click Hand off to AI to copy the exact next-round prompt."
+      zh: "审完后，先点「💾 保存批注」把意见存进当前网页，再点「📋 交给 AI」复制整理好的修改清单，粘贴回 AI 对话框就能让它按你的意见继续改。",
+      en: "When you finish reviewing, click \"💾 Save notes\" to store your comments in this file, then click \"📋 Hand off to AI\" to copy a structured list you can paste back into your AI chat."
     }
   ];
 
-  var tourExpanded = true;
   var tourStep = -1;
   var pendingTourAction = null;
 
@@ -549,6 +538,10 @@
       payload.total = TOUR_STEPS.length;
       payload.title = dict["tour_pill_" + stepIdx] || "";
       payload.body = currentLang === "en" ? st.en : st.zh;
+      payload.prevLabel = dict.tour_prev;
+      payload.nextLabel = stepIdx >= TOUR_STEPS.length - 1 ? dict.tour_done : dict.tour_next;
+      payload.isFirst = stepIdx <= 0;
+      payload.isLast = stepIdx >= TOUR_STEPS.length - 1;
     }
     try {
       frame.contentWindow.postMessage(payload, "*");
@@ -556,54 +549,25 @@
   }
 
   function renderTourBar() {
-    var dock = document.getElementById("stage-tour-dock");
-    var detail = document.getElementById("stage-tour-detail");
-    var toggleBtn = document.getElementById("stage-tour-toggle");
-    var badge = document.getElementById("stage-tour-badge");
-    var txt = document.getElementById("stage-tour-text");
-    var prevBtn = document.getElementById("stage-tour-prev");
-    var nextBtn = document.getElementById("stage-tour-next");
     var pills = document.querySelectorAll(".tour-step-pill");
-    var dict = COPY[currentLang] || COPY.zh;
-    if (!dock || !detail) return;
-
-    dock.classList.toggle("is-collapsed", !tourExpanded);
-    detail.hidden = !tourExpanded;
-    if (toggleBtn) {
-      toggleBtn.setAttribute("aria-expanded", tourExpanded ? "true" : "false");
-      toggleBtn.textContent = tourExpanded ? dict.tour_collapse : dict.tour_expand;
-    }
-
     for (var i = 0; i < pills.length; i++) {
       var pIdx = parseInt(pills[i].getAttribute("data-tour-step"), 10);
       pills[i].classList.toggle("is-active", pIdx === tourStep);
     }
-
-    if (tourStep < 0) {
-      if (badge) badge.textContent = dict.tour_badge_idle;
-      if (txt) txt.textContent = dict.tour_intro;
-      if (prevBtn) prevBtn.disabled = true;
-      if (nextBtn) nextBtn.textContent = dict.tour_start_step;
-      return;
+    if (tourStep >= 0 && TOUR_STEPS[tourStep] && !pendingTourAction) {
+      sendTourAction(TOUR_STEPS[tourStep].action, tourStep);
     }
-
-    var item = TOUR_STEPS[tourStep] || TOUR_STEPS[0];
-    if (badge) badge.textContent = (tourStep + 1) + " / " + TOUR_STEPS.length;
-    if (txt) txt.textContent = currentLang === "en" ? item.en : item.zh;
-    if (prevBtn) prevBtn.disabled = tourStep <= 0;
-    if (nextBtn) nextBtn.textContent = tourStep >= TOUR_STEPS.length - 1 ? dict.tour_done : dict.tour_next;
   }
 
   function goTourStep(stepIdx) {
     if (stepIdx < 0 || stepIdx >= TOUR_STEPS.length) {
-      resetTour(false);
+      resetTour();
       return;
     }
-    tourExpanded = true;
     tourStep = stepIdx;
     var item = TOUR_STEPS[tourStep];
     var frame = document.getElementById("live-demo-frame");
-    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1&v=20261223a";
+    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1&v=20261223b";
     var needReload = frame && frame.getAttribute("src") !== targetEmbedSrc;
     if (needReload) {
       pendingTourAction = { action: item.action, idx: tourStep };
@@ -612,15 +576,21 @@
       pendingTourAction = null;
       sendTourAction(item.action, tourStep);
     }
-    renderTourBar();
+    var pills = document.querySelectorAll(".tour-step-pill");
+    for (var i = 0; i < pills.length; i++) {
+      var pIdx = parseInt(pills[i].getAttribute("data-tour-step"), 10);
+      pills[i].classList.toggle("is-active", pIdx === tourStep);
+    }
   }
 
-  function resetTour(collapse) {
+  function resetTour() {
     tourStep = -1;
-    if (collapse) tourExpanded = false;
     pendingTourAction = null;
     sendTourAction("clear");
-    renderTourBar();
+    var pills = document.querySelectorAll(".tour-step-pill");
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].classList.remove("is-active");
+    }
   }
 
   function initDemoJumpLinks() {
@@ -640,29 +610,13 @@
       if (d.type === "ai-doc-diff-demo-ready") {
         flushPendingTour();
       } else if (d.type === "ai-doc-diff-tour-dismiss") {
-        resetTour(false);
+        resetTour();
+      } else if (d.type === "ai-doc-diff-tour-nav") {
+        if (d.dir === "prev") goTourStep(tourStep - 1);
+        else if (d.dir === "next") goTourStep(tourStep + 1);
+        else resetTour();
       }
     });
-    var toggleBtn = document.getElementById("stage-tour-toggle");
-    if (toggleBtn) {
-      toggleBtn.addEventListener("click", function () {
-        if (tourExpanded) {
-          resetTour(true);
-        } else {
-          tourExpanded = true;
-          renderTourBar();
-        }
-      });
-    }
-    var prevBtn = document.getElementById("stage-tour-prev");
-    if (prevBtn) prevBtn.addEventListener("click", function () { goTourStep(tourStep - 1); });
-    var nextBtn = document.getElementById("stage-tour-next");
-    if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        if (tourStep < 0) goTourStep(0);
-        else goTourStep(tourStep + 1);
-      });
-    }
 
     var pills = document.querySelectorAll(".tour-step-pill");
     for (var i = 0; i < pills.length; i++) {

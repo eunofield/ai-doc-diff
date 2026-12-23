@@ -319,10 +319,48 @@ body.sidebar-open aside {
 .nav-list li.nav-h1 > a {
   font-weight: 600;
 }
+.nav-list li.nav-h1.is-current-parent > a {
+  background: rgba(37, 99, 235, 0.06);
+  color: #1d4ed8;
+}
+[data-theme="dark"] .nav-list li.nav-h1.is-current-parent > a {
+  background: rgba(96, 165, 250, 0.10);
+  color: #93c5fd;
+}
+.nav-toggle-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+  width: 16px;
+  height: 18px;
+  padding: 0;
+  margin-right: 2px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+.nav-toggle-btn:hover {
+  color: var(--accent);
+  background: rgba(37, 99, 235, 0.10);
+}
+.nav-list .nav-title {
+  flex: 1;
+  min-width: 0;
+}
 .nav-list li.nav-h2 > a {
-  padding-left: 18px;
+  padding-left: 22px;
   font-size: 12.5px;
   color: var(--text);
+}
+.nav-list li.nav-h2.nav-collapsed {
+  display: none;
 }
 .nav-list a:hover { background: var(--surface-2); }
 .badge {
@@ -333,6 +371,15 @@ body.sidebar-open aside {
   color: var(--badge-fg);
   flex-shrink: 0;
   margin-top: 2px;
+}
+.badge.badge-sub-change {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+  font-weight: 600;
+}
+[data-theme="dark"] .badge.badge-sub-change {
+  background: rgba(96, 165, 250, 0.22);
+  color: #93c5fd;
 }
 main {
   padding: 0 24px 60px;
@@ -3489,6 +3536,37 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   border-radius: 5px;
   padding: 6px 8px;
 }
+.mn-tg-summary.is-clamped .mn-tg-summary-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mn-tg-summary-toggle {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent, #2563eb);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mn-tg-summary-toggle:hover {
+  text-decoration: underline;
+}
+.mn-mod-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 0 6px;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 4px 10px -6px rgba(15, 23, 42, 0.14);
+}
 .mn-thread-links {
   display: flex;
   flex-wrap: wrap;
@@ -3871,7 +3949,7 @@ body.mn-filters-open .mn-rail-expandable {
 .mn-stepper-info:hover {
   text-decoration: underline;
 }
-.mn-tg-group.is-active-thread > .mn-tg-head {
+.mn-tg-group.is-active-thread .mn-tg-head {
   border-color: var(--mn-c, var(--accent));
   background: rgba(37, 99, 235, 0.10);
 }
@@ -4648,8 +4726,12 @@ article.mn-search-item {
   border-radius: 8px;
   padding: 4px 6px;
 }
-.mn-tg-group.is-mod-done > .mn-tg-head,
-.mn-tl-stage.is-mod-done > .mn-tl-stage-head {
+.mn-tg-group.is-mod-done .mn-mod-sticky-head,
+.mn-tl-stage.is-mod-done .mn-mod-sticky-head {
+  background: color-mix(in srgb, #16a34a 7%, var(--surface));
+}
+.mn-tg-group.is-mod-done .mn-tg-head,
+.mn-tl-stage.is-mod-done .mn-tl-stage-head {
   background: color-mix(in srgb, #16a34a 11%, var(--surface));
   border-color: rgba(22, 163, 74, 0.32);
 }
@@ -4660,11 +4742,18 @@ article.mn-search-item {
   padding-left: 6px;
 }
 
-.mn-tg-group.is-mod-collapsed > :not(.mn-tg-head) {
+.mn-tg-group.is-mod-collapsed > :not(.mn-mod-sticky-head),
+.mn-tg-group.is-mod-collapsed .mn-mod-sticky-head > :not(.mn-tg-head) {
   display: none !important;
 }
-.mn-tl-stage.is-mod-collapsed > :not(.mn-tl-stage-head):not(.mn-tl-dot) {
+.mn-tl-stage.is-mod-collapsed > :not(.mn-mod-sticky-head):not(.mn-tl-dot),
+.mn-tl-stage.is-mod-collapsed .mn-mod-sticky-head > :not(.mn-tl-stage-head) {
   display: none !important;
+}
+.is-mod-collapsed .mn-mod-sticky-head {
+  position: static;
+  padding: 0;
+  box-shadow: none;
 }
 .mn-tg-group.is-mod-collapsed {
   gap: 0;
@@ -4977,38 +5066,14 @@ details.file-card.is-sec-done > summary {
 }
 
 
-/* Homepage iframe embed mode: keep toolbar crisp on a single row */
-body.is-embed main { padding: 0 16px 48px; }
-body.is-embed .toolbar {
-  flex-wrap: nowrap;
-  gap: 6px;
-  padding: 8px 0;
-  margin-bottom: 12px;
-}
-body.is-embed .tb-group {
-  flex-wrap: nowrap;
-  gap: 5px;
-  flex-shrink: 0;
-}
-body.is-embed .btn-standalone,
-body.is-embed .mn-filter-toggle-btn {
-  padding: 4px 8px;
-  font-size: 12px;
-  white-space: nowrap;
-}
-body.is-embed .tb-body-search { display: none; }
-body.is-embed #btn-show-source,
-body.is-embed #btn-theme { display: none; }
-body.is-embed .mn-search-input { width: 92px; font-size: 12px; }
-@media (max-width: 980px) {
-  body.is-embed .toolbar { flex-wrap: wrap; }
-}
-
-/* Interactive guided tour spotlight */
-/* Tour spotlight & floating callout */
 @keyframes tourPulse {
-  0%, 100% { box-shadow: 0 0 0 3px rgba(31, 92, 72, 0.9), 0 0 0 8px rgba(31, 92, 72, 0.25); }
-  50% { box-shadow: 0 0 0 4px rgba(31, 92, 72, 1), 0 0 0 13px rgba(31, 92, 72, 0.12); }
+  0%, 100% { box-shadow: 0 0 0 2px rgba(31, 92, 72, 0.85), 0 0 0 7px rgba(31, 92, 72, 0.14); }
+  50%      { box-shadow: 0 0 0 3px rgba(31, 92, 72, 1), 0 0 0 11px rgba(31, 92, 72, 0.08); }
+}
+@keyframes tourBeaconPulse {
+  0%   { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 139, 0.85); }
+  70%  { transform: translate(-50%, -50%) scale(1.08); box-shadow: 0 0 0 12px rgba(34, 197, 139, 0); }
+  100% { transform: translate(-50%, -50%) scale(0.95); box-shadow: 0 0 0 0 rgba(34, 197, 139, 0); }
 }
 .tour-spotlight {
   position: relative;
@@ -5016,35 +5081,43 @@ body.is-embed .mn-search-input { width: 92px; font-size: 12px; }
   border-radius: 8px;
   outline: 2px solid #1F5C48;
   outline-offset: 2px;
-  animation: tourPulse 1.5s ease-in-out infinite;
+  animation: tourPulse 1.8s ease-in-out infinite;
+}
+.tour-beacon {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: #22C58B;
+  border: 2px solid #FFFFFF;
+  pointer-events: none;
+  z-index: 10002;
+  animation: tourBeaconPulse 1.4s ease-out infinite;
 }
 .tour-callout {
   position: fixed;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  z-index: 9999;
-  width: min(640px, calc(100vw - 28px));
+  top: 16px;
+  left: 16px;
+  z-index: 10001;
+  width: min(370px, calc(100vw - 24px));
   background: #13201B;
   color: #F7FAF8;
   border: 1.5px solid #2A7B5F;
   border-radius: 12px;
-  padding: 12px 16px;
-  box-shadow: 0 18px 44px rgba(19, 32, 27, 0.34);
+  padding: 13px 15px 12px;
+  box-shadow: 0 18px 44px rgba(19, 32, 27, 0.36);
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
   font-size: 13.5px;
   line-height: 1.55;
+  transition: top 0.18s ease-out, left 0.18s ease-out;
 }
-.tour-callout-main { flex: 1; min-width: 0; }
 .tour-callout-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 4px;
 }
 .tour-callout-badge {
   display: inline-flex;
@@ -5055,25 +5128,65 @@ body.is-embed .mn-search-input { width: 92px; font-size: 12px; }
   color: #FFFFFF;
   font-size: 11.5px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 .tour-callout-title {
   font-weight: 700;
   color: #FFFFFF;
   font-size: 13.5px;
+  flex: 1;
+  min-width: 0;
 }
-.tour-callout-body { color: #DCE6E1; font-size: 13px; }
 .tour-callout-close {
   appearance: none;
   border: 1px solid rgba(255,255,255,0.22);
   background: transparent;
   color: #DCE6E1;
   border-radius: 6px;
-  padding: 2px 8px;
+  padding: 1px 7px;
   font-size: 12px;
   cursor: pointer;
   flex-shrink: 0;
 }
 .tour-callout-close:hover { background: rgba(255,255,255,0.14); color: #FFFFFF; }
+.tour-callout-body { color: #DCE6E1; font-size: 13px; }
+.tour-callout-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255,255,255,0.12);
+}
+.tour-callout-nav {
+  appearance: none;
+  border: 1px solid rgba(255,255,255,0.24);
+  background: rgba(255,255,255,0.06);
+  color: #F7FAF8;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.tour-callout-nav:hover:not(:disabled) {
+  background: rgba(255,255,255,0.16);
+}
+.tour-callout-nav:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+.tour-callout-nav.is-primary {
+  background: #2A7B5F;
+  border-color: #2A7B5F;
+  color: #FFFFFF;
+}
+.tour-callout-nav.is-primary:hover {
+  background: #339170;
+  border-color: #339170;
+}
 </style>
 <script>
 window.MathJax = {
@@ -5965,9 +6078,100 @@ updateProg();
     const a = linkById.get(id);
     if (!a) return id;
     const t = (a.querySelector('.nav-title')?.textContent || a.textContent || '').trim();
-    const m = t.match(/^(摘要|第\s*\d+\s*节)/);
+    const m = t.match(/^(摘要|第\s*\d+\s*[章节]|附录\s*[A-Z]?|\d+(?:\.\d+)?)/);
     if (m) return m[1].replace(/\s+/g, ' ');
     return t.length > 10 ? t.slice(0, 10) + '…' : t;
+  }
+
+  // Group nav-h1 chapters with their contiguous nav-h2 subsections for accordion TOC
+  const navList = document.querySelector('.nav-list');
+  const h1Groups = [];
+  const groupBySecId = new Map();
+  if (navList) {
+    const items = Array.from(navList.children);
+    let curGroup = null;
+    items.forEach(li => {
+      if (li.classList.contains('nav-file-group')) {
+        curGroup = null;
+        return;
+      }
+      const a = li.querySelector('a[href^="#"]');
+      const sid = a ? (a.getAttribute('href') || '').slice(1) : '';
+      if (li.classList.contains('nav-h1')) {
+        const badge = a ? a.querySelector('.badge') : null;
+        curGroup = {
+          h1Li: li,
+          h1Id: sid,
+          badge,
+          origBadgeText: badge ? badge.textContent.trim() : '',
+          children: [],
+          hasChangedChild: false,
+          toggleBtn: null,
+          expanded: false,
+        };
+        h1Groups.push(curGroup);
+        if (sid) groupBySecId.set(sid, curGroup);
+      } else if (li.classList.contains('nav-h2') && curGroup) {
+        curGroup.children.push(li);
+        const childBadge = a ? a.querySelector('.badge') : null;
+        if (childBadge && childBadge.textContent.trim() === '改') {
+          curGroup.hasChangedChild = true;
+        }
+        if (sid) groupBySecId.set(sid, curGroup);
+      }
+    });
+
+    h1Groups.forEach(grp => {
+      if (!grp.children.length) return;
+      grp.h1Li.classList.add('nav-has-children');
+      const a = grp.h1Li.querySelector('a[href^="#"]');
+      if (a) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'nav-toggle-btn';
+        btn.setAttribute('aria-label', '展开或折叠小节');
+        btn.textContent = '▸';
+        btn.addEventListener('click', e => {
+          e.preventDefault();
+          e.stopPropagation();
+          setGroupExpanded(grp, !grp.expanded);
+        });
+        a.insertBefore(btn, a.firstChild);
+        grp.toggleBtn = btn;
+      }
+    });
+  }
+
+  function setGroupExpanded(grp, expanded) {
+    if (!grp || !grp.children.length) return;
+    grp.expanded = !!expanded;
+    grp.h1Li.classList.toggle('is-expanded', grp.expanded);
+    if (grp.toggleBtn) {
+      grp.toggleBtn.textContent = grp.expanded ? '▾' : '▸';
+      grp.toggleBtn.setAttribute('aria-expanded', grp.expanded ? 'true' : 'false');
+    }
+    grp.children.forEach(li => li.classList.toggle('nav-collapsed', !grp.expanded));
+    if (grp.badge && grp.origBadgeText === '同' && grp.hasChangedChild) {
+      if (!grp.expanded) {
+        grp.badge.textContent = '含改';
+        grp.badge.classList.add('badge-sub-change');
+      } else {
+        grp.badge.textContent = grp.origBadgeText;
+        grp.badge.classList.remove('badge-sub-change');
+      }
+    }
+  }
+
+  function syncTocAccordion(activeId) {
+    if (!h1Groups.length) return;
+    const activeGroup = groupBySecId.get(activeId) || null;
+    h1Groups.forEach(grp => {
+      const isActiveGroup = grp === activeGroup;
+      if (grp.children.length) {
+        setGroupExpanded(grp, isActiveGroup);
+      }
+      grp.h1Li.classList.toggle('is-current-parent', isActiveGroup && activeId !== grp.h1Id);
+    });
   }
 
   let openState = {};
@@ -6007,6 +6211,7 @@ updateProg();
       if (isCur) a.setAttribute('aria-current', 'location');
       else a.removeAttribute('aria-current');
     });
+    syncTocAccordion(id);
     if (sidebarBtn) {
       sidebarBtn.textContent = '☰ 目录 · ' + shortLabelFor(id);
     }
@@ -7051,10 +7256,14 @@ updateProg();
     const delCtx = (editCtx && editCtx.delCtx) ? editCtx.delCtx : diffText;
     const insCtx = (editCtx && editCtx.insCtx) ? editCtx.insCtx : diffText;
     const winCtx = (editCtx && editCtx.window) ? editCtx.window : diffText;
+    const oldText = (editCtx && editCtx.oldText) ? editCtx.oldText : '';
+    const newText = (editCtx && editCtx.newText) ? editCtx.newText : '';
     for (const cn of curatedForSec) {
       const anchors = Array.isArray(cn.anchors) ? cn.anchors : (cn.anchor ? [cn.anchor] : []);
       const diffAnchors = Array.isArray(cn.diffAnchors) ? cn.diffAnchors : [];
-      const hitPara = anchors.length ? anchors.some(a => a && paraText.indexOf(a) !== -1) : true;
+      const hitPara = anchors.length
+        ? anchors.some(a => a && (paraText.indexOf(a) !== -1 || newText.indexOf(a) !== -1 || oldText.indexOf(a) !== -1))
+        : true;
       const hitDiff = diffAnchors.length ? diffAnchors.some(a => a && (diffText.indexOf(a) !== -1 || winCtx.indexOf(a) !== -1)) : true;
       if ((anchors.length || diffAnchors.length) && hitPara && hitDiff) {
         usedCuratedIds.add(cn.id);
@@ -7095,11 +7304,15 @@ updateProg();
 
   function classifyBlockAll(secId, paraText, diffText, curatedForSec, usedCuratedIds, editCtx) {
     const winCtx = (editCtx && editCtx.window) ? editCtx.window : diffText;
+    const oldText = (editCtx && editCtx.oldText) ? editCtx.oldText : '';
+    const newText = (editCtx && editCtx.newText) ? editCtx.newText : '';
     const matched = [];
     for (const cn of curatedForSec) {
       const anchors = Array.isArray(cn.anchors) ? cn.anchors : (cn.anchor ? [cn.anchor] : []);
       const diffAnchors = Array.isArray(cn.diffAnchors) ? cn.diffAnchors : [];
-      const hitPara = anchors.length ? anchors.some(a => a && paraText.indexOf(a) !== -1) : true;
+      const hitPara = anchors.length
+        ? anchors.some(a => a && (paraText.indexOf(a) !== -1 || newText.indexOf(a) !== -1 || oldText.indexOf(a) !== -1))
+        : true;
       const hitDiff = diffAnchors.length ? diffAnchors.some(a => a && (diffText.indexOf(a) !== -1 || winCtx.indexOf(a) !== -1)) : true;
       if ((anchors.length || diffAnchors.length) && hitPara && hitDiff) {
         usedCuratedIds.add(cn.id);
@@ -7175,8 +7388,22 @@ updateProg();
     return dir < 0 ? out.slice(-maxChars) : out.slice(0, maxChars);
   }
 
+  function collectTextWithoutTag(node, skipTag) {
+    if (!node) return '';
+    if (node.nodeType === 3) return node.nodeValue || '';
+    if (node.nodeType !== 1) return '';
+    if (node.tagName === skipTag) return '';
+    let out = '';
+    for (let c = node.firstChild; c; c = c.nextSibling) {
+      out += collectTextWithoutTag(c, skipTag);
+    }
+    return out;
+  }
+
   function extractTexts(nodes) {
     let full = '';
+    let oldText = '';
+    let newText = '';
     let diff = '';
     const delSegs = [];
     const insSegs = [];
@@ -7192,6 +7419,8 @@ updateProg();
     };
     for (const n of nodes) {
       full += n.textContent || '';
+      oldText += collectTextWithoutTag(n, 'INS');
+      newText += collectTextWithoutTag(n, 'DEL');
       if (n.nodeType === 1) {
         if (n.tagName === 'DEL' || n.tagName === 'INS') {
           recordEl(n);
@@ -7202,7 +7431,7 @@ updateProg();
     }
     const delCtx = delSegs.join(' ');
     const insCtx = insSegs.join(' ');
-    return { full, diff, editCtx: { delCtx, insCtx, window: delCtx + ' ' + insCtx } };
+    return { full, oldText, newText, diff, editCtx: { delCtx, insCtx, window: delCtx + ' ' + insCtx, oldText, newText } };
   }
 
   function extractDiffSnippet(nodes) {
@@ -7663,9 +7892,111 @@ updateProg();
       || document.querySelector(`#mn-search-list .mn-search-item[data-note-id="${escId}"]`);
   }
 
-  function scrollRightCardIntoView(noteId) {
+  const GENERIC_ROUNDS_SHARED = new Set(['', 'default', '默认', '本轮修订', '局部校准', '历史存档', '局部修改']);
+  const HASH_ONLY_ROUND_RE_SHARED = /^(?:提交|历史存档|局部修改)\s*#?[0-9a-f]{7,40}$/i;
+  const COMMIT_PREFIX_RE_SHARED = /^(?:feat|fix|polish|style|refactor|clarify|docs|chore|test|perf|build|ci)(?:\([^)]*\))?!?:\s*/i;
+  function cleanCommitLabelShared(msg) { return String(msg || '').trim().replace(COMMIT_PREFIX_RE_SHARED, '').trim(); }
+  function isMeaningfulRoundShared(r) { return !!r && !GENERIC_ROUNDS_SHARED.has(r) && !HASH_ONLY_ROUND_RE_SHARED.test(r); }
+  function getLocalBucketShared(inst) {
+    const commit = String(inst.commit || '').trim();
+    const rawRound = String(inst.blockRound || inst.round || '').trim();
+    const shortTs = String(inst.shortTs || '').trim();
+    if (commit === 'WORKTREE') {
+      return { key: '__local__:WORKTREE', kind: 'worktree', label: '当前草稿（尚未提交）', shortTs, epoch: inst.epoch || Infinity };
+    }
+    if (commit && /^[0-9a-f]{7,40}$/i.test(commit)) {
+      const msgLabel = cleanCommitLabelShared(inst.commitMsg);
+      const roundLabel = isMeaningfulRoundShared(rawRound) ? rawRound : '';
+      const fallbackTitle = String(inst.title || '').trim();
+      const cleanLabel = msgLabel || roundLabel || fallbackTitle || '独立局部修改';
+      return { key: `__local__:${commit}`, kind: 'commit', label: cleanLabel, shortTs, epoch: inst.epoch || 0 };
+    }
+    if (isMeaningfulRoundShared(rawRound)) {
+      return { key: `__local__:round:${rawRound}`, kind: 'round', label: rawRound, shortTs, epoch: inst.epoch || 0 };
+    }
+    return null;
+  }
+  function getThreadBucketKeyFor(inst) {
+    if (!inst) return 'all';
+    if (inst.thread && THREAD_COLORS.has(inst.thread)) return inst.thread;
+    const bucket = getLocalBucketShared(inst);
+    return bucket ? bucket.key : '__standalone__';
+  }
+  function getTimelineBucketKeyFor(inst) {
+    if (!inst) return 'all';
+    const stageKeys = new Set();
+    ALL_INSTANCES.forEach(x => stageKeys.add(x.commit || x.blockRound || 'default'));
+    const singleCommitMode = stageKeys.size === 1 && !stageKeys.has('WORKTREE');
+    return singleCommitMode ? (inst.round || '本轮修订') : (inst.commit || inst.blockRound || 'default');
+  }
+
+  function scrollRightCardIntoView(noteId, opts) {
+    const focusModule = !!(opts && opts.focusModule);
+    const inst = INSTANCE_BY_ID.get(String(noteId));
     let card = findRightCard(noteId);
     let revealed = false;
+
+    const switchToInstModule = () => {
+      if (!inst) return false;
+      if (activeSearchView === 'thread') {
+        const targetKey = getThreadBucketKeyFor(inst);
+        if (targetKey && THREAD_META.has(targetKey)) {
+          const meta = THREAD_META.get(targetKey);
+          const idx = meta.members.findIndex(m => m.id === inst.id);
+          const wantThreadId = meta.members.length >= 2 ? targetKey : '';
+          const wantStepIdx = idx >= 0 ? idx : 0;
+          if (activeThreadChip !== targetKey || activeThreadId !== wantThreadId || (wantThreadId && activeThreadStepIdx !== wantStepIdx)) {
+            activeThreadChip = targetKey;
+            activeThreadId = wantThreadId;
+            if (wantThreadId) activeThreadStepIdx = wantStepIdx;
+            renderSearchResults();
+            updateThreadStepperUI();
+            return true;
+          }
+        } else if (targetKey && (activeThreadChip !== targetKey || activeThreadId)) {
+          activeThreadChip = targetKey;
+          activeThreadId = '';
+          renderSearchResults();
+          updateThreadStepperUI();
+          return true;
+        }
+      } else if (activeSearchView === 'timeline') {
+        const targetTlKey = getTimelineBucketKeyFor(inst);
+        if (targetTlKey && activeTimelineKey !== targetTlKey) {
+          activeTimelineKey = targetTlKey;
+          renderSearchResults();
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (focusModule || !card) {
+      if (switchToInstModule()) {
+        card = findRightCard(noteId);
+        revealed = true;
+      }
+    }
+    if (!card) {
+      const hadFilter = (searchInput && searchInput.value.trim())
+        || (roundFilter && roundFilter.value !== 'all')
+        || activeTimeWindow !== 'all'
+        || activeStatusFilter !== 'all';
+      if (hadFilter) {
+        if (searchInput) searchInput.value = '';
+        if (roundFilter) roundFilter.value = 'all';
+        activeTimeWindow = 'all';
+        activeStatusFilter = 'all';
+        if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
+        syncStatusPillsUI();
+        if (!switchToInstModule()) {
+          renderSearchResults();
+          updateThreadStepperUI();
+        }
+        card = findRightCard(noteId);
+        revealed = true;
+      }
+    }
     if (!card) {
       if (activeSearchView === 'thread' && (activeThreadChip !== 'all' || activeThreadId)) {
         activeThreadChip = 'all';
@@ -7680,34 +8011,18 @@ updateProg();
         card = findRightCard(noteId);
         revealed = true;
       }
-      if (!card) {
-        const hadFilter = (searchInput && searchInput.value.trim())
-          || (roundFilter && roundFilter.value !== 'all')
-          || activeTimeWindow !== 'all'
-          || activeStatusFilter !== 'all'
-          || !!activeThreadId;
-        if (hadFilter) {
-          if (searchInput) searchInput.value = '';
-          if (roundFilter) roundFilter.value = 'all';
-          activeTimeWindow = 'all';
-          activeStatusFilter = 'all';
-          activeThreadId = '';
-          activeThreadChip = 'all';
-          activeTimelineKey = 'all';
-          if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
-          syncStatusPillsUI();
-          renderSearchResults();
-          updateThreadStepperUI();
-          card = findRightCard(noteId);
-          revealed = true;
-        }
-      }
     }
     if (card) {
       const collapsedMod = card.closest('.is-mod-collapsed');
       if (collapsedMod) {
         collapsedMod.classList.remove('is-mod-collapsed');
         if (collapsedMod.dataset.modKey) moduleCollapseOverride.set(collapsedMod.dataset.modKey, false);
+      }
+    }
+    if (revealed) {
+      const activePill = pillsDockEl ? pillsDockEl.querySelector('.mn-sub-pill.active') : null;
+      if (activePill && activePill.scrollIntoView) {
+        activePill.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
       }
     }
     if (revealed && card) {
@@ -8618,14 +8933,14 @@ updateProg();
 
     if (searchClear) searchClear.classList.toggle('visible', !!q);
 
-    const baseFilter = (inst, ignoreThread) => {
+    const baseFilter = (inst, ignoreThread, ignoreStatus) => {
       if (!ignoreThread && activeThreadId && inst.thread !== activeThreadId) return false;
       if (rKey !== 'all') {
         const k = inst.commit || inst.blockRound || inst.round || 'default';
         if (k !== rKey) return false;
       }
       if (!matchesTimeWindow(inst)) return false;
-      if (!matchesStatusFilter(inst)) return false;
+      if (!ignoreStatus && !matchesStatusFilter(inst)) return false;
       if (q) {
         const terms = q.split(/\s+/).filter(Boolean);
         if (!terms.every(t => inst.searchText.indexOf(t) !== -1)) return false;
@@ -8633,7 +8948,15 @@ updateProg();
       return true;
     };
 
-    let filtered = ALL_INSTANCES.filter(inst => baseFilter(inst, false));
+    const threadSourceAll = ALL_INSTANCES.filter(inst => baseFilter(inst, true, false));
+    let filtered = ALL_INSTANCES.filter(inst => baseFilter(inst, false, false));
+    // When switching status/search filter while focused on a thread with 0 matches,
+    // fall back to all matching threads instead of stranding the user on an empty screen.
+    if (activeSearchView === 'thread' && activeThreadId && !filtered.length && threadSourceAll.length > 0) {
+      activeThreadId = '';
+      activeThreadChip = 'all';
+      filtered = threadSourceAll.slice();
+    }
     if (sortMode === 'time-desc') {
       filtered.sort((a, b) => (b.epoch - a.epoch) || (a.docOrder - b.docOrder));
     } else if (sortMode === 'time-asc') {
@@ -8643,8 +8966,13 @@ updateProg();
     }
 
     const isFiltered = !!q || rKey !== 'all' || activeTimeWindow !== 'all' || activeStatusFilter !== 'all' || !!activeThreadId;
+    const statusFilterLabel = activeStatusFilter === 'pending' ? '待审'
+      : (activeStatusFilter === 'revise' ? '需修改'
+      : (activeStatusFilter === 'approved' ? '已接受' : ''));
+    const fmtPillCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `${curCnt}/${fullCnt}` : String(curCnt);
+    const fmtMetaCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `（${statusFilterLabel} ${curCnt}/${fullCnt} 处）` : `（${curCnt}处）`;
     if (activeThreadBar) {
-      if (activeThreadId) {
+      if (activeThreadId && activeSearchView !== 'thread') {
         const sample = ALL_INSTANCES.find(x => x.thread === activeThreadId);
         const tColor = THREAD_COLORS.has(activeThreadId) ? THREAD_COLORS.get(activeThreadId) : 0;
         if (activeThreadLabelEl) {
@@ -8705,7 +9033,12 @@ updateProg();
     updateThreadStepperUI();
 
     if (activeSearchView === 'thread') {
-      const threadSource = ALL_INSTANCES.filter(inst => baseFilter(inst, true));
+      const threadSource = threadSourceAll;
+      const fullBucketCounts = new Map();
+      ALL_INSTANCES.filter(inst => baseFilter(inst, true, true)).forEach(inst => {
+        const bk = getThreadBucketKeyFor(inst);
+        fullBucketCounts.set(bk, (fullBucketCounts.get(bk) || 0) + 1);
+      });
       const groupMap = new Map();
       const localGroupMap = new Map();
       const standalone = [];
@@ -8800,23 +9133,55 @@ updateProg();
           }
         };
         addSubPill(pillsBar, 'all', '全部', threadSource.length, null, activeThreadChip, onPick);
-        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick, g.items));
-        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick, lg.items));
-        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick, standalone);
+        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, fmtPillCnt(g.items.length, fullBucketCounts.get(g.tid) || g.items.length), g.color, activeThreadChip, onPick, g.items));
+        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, fmtPillCnt(lg.items.length, fullBucketCounts.get(lg.key) || lg.items.length), null, activeThreadChip, onPick, lg.items));
+        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', fmtPillCnt(standalone.length, fullBucketCounts.get('__standalone__') || standalone.length), null, activeThreadChip, onPick, standalone);
         appendCollapsiblePillsBar(pillsBar, totalBuckets, '脉络');
       }
 
+      const buildCollapsibleSummary = (text, color) => {
+        const sumEl = document.createElement('div');
+        sumEl.className = 'mn-tg-summary';
+        if (color !== null && color !== undefined) sumEl.dataset.color = String(color);
+        const txtEl = document.createElement('div');
+        txtEl.className = 'mn-tg-summary-text';
+        txtEl.textContent = text;
+        sumEl.appendChild(txtEl);
+        if (String(text).length > 48) {
+          sumEl.classList.add('is-clamped');
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'mn-tg-summary-toggle';
+          toggle.textContent = '展开全文 ▾';
+          toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const clamped = sumEl.classList.toggle('is-clamped');
+            toggle.textContent = clamped ? '展开全文 ▾' : '收起介绍 ▴';
+          });
+          sumEl.appendChild(toggle);
+        }
+        return sumEl;
+      };
+      const buildStickyModHeader = (headEl, sumEl, barEl) => {
+        const sticky = document.createElement('div');
+        sticky.className = 'mn-mod-sticky-head';
+        sticky.appendChild(headEl);
+        if (sumEl) sticky.appendChild(sumEl);
+        if (barEl) sticky.appendChild(barEl);
+        return sticky;
+      };
       const wrap = document.createElement('div');
       wrap.className = 'mn-tg-wrap';
       groupMap.forEach(g => {
         if (activeThreadChip !== 'all' && activeThreadChip !== g.tid) return;
         const isCur = activeThreadId === g.tid;
+        const fullCnt = fullBucketCounts.get(g.tid) || g.items.length;
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group' + (isCur ? ' is-active-thread' : '');
         grpEl.dataset.color = String(g.color);
         const head = document.createElement('div');
         head.className = 'mn-tg-head';
-        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(g.label)}"><span class="mn-thread-dot" data-color="${g.color}"></span>${escapeHtml(g.label)}<span class="mn-tg-meta">（${g.items.length}处）</span></span>`;
+        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(g.label)}"><span class="mn-thread-dot" data-color="${g.color}"></span>${escapeHtml(g.label)}<span class="mn-tg-meta">${fmtMetaCnt(g.items.length, fullCnt)}</span></span>`;
         const actionsWrap = document.createElement('span');
         actionsWrap.className = 'mn-tg-actions';
         const selectGrpBtn = document.createElement('button');
@@ -8849,17 +9214,11 @@ updateProg();
         }
         head.appendChild(actionsWrap);
         attachModuleCollapsible(grpEl, head, `thread:${g.tid}`, g.items);
-        grpEl.appendChild(head);
-        if (g.summary) {
-          const sumEl = document.createElement('div');
-          sumEl.className = 'mn-tg-summary';
-          sumEl.dataset.color = String(g.color);
-          sumEl.textContent = g.summary;
-          grpEl.appendChild(sumEl);
-        }
-        grpEl.appendChild(buildModuleActionBar(g.items, {
+        const sumEl = g.summary ? buildCollapsibleSummary(g.summary, g.color) : null;
+        const modBar = buildModuleActionBar(g.items, {
           scopeType: 'thread', scopeLabel: g.label, acceptLabel: '✓ 接受本脉络', reviseLabel: '✎ 本脉络需修改',
-        }));
+        });
+        grpEl.appendChild(buildStickyModHeader(head, sumEl, modBar));
         g.items.forEach((inst, idxInThread) => {
           const card = createCompactIndexCard(inst);
           if (g.items.length >= 2) {
@@ -8876,11 +9235,12 @@ updateProg();
         wrap.appendChild(grpEl);
       });
       const renderLocalBucketGroup = (bucketKey, bucketLabel, items, bucketSummary) => {
+        const fullCnt = fullBucketCounts.get(bucketKey) || items.length;
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group';
         const head = document.createElement('div');
         head.className = 'mn-tg-head';
-        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(bucketLabel)}">${escapeHtml(bucketLabel)}<span class="mn-tg-meta">（${items.length}处）</span></span>`;
+        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(bucketLabel)}">${escapeHtml(bucketLabel)}<span class="mn-tg-meta">${fmtMetaCnt(items.length, fullCnt)}</span></span>`;
         const actionsWrap = document.createElement('span');
         actionsWrap.className = 'mn-tg-actions';
         const selectGrpBtn = document.createElement('button');
@@ -8901,16 +9261,11 @@ updateProg();
         actionsWrap.appendChild(selectGrpBtn);
         head.appendChild(actionsWrap);
         attachModuleCollapsible(grpEl, head, `local:${bucketKey}`, items);
-        grpEl.appendChild(head);
-        if (bucketSummary) {
-          const sumEl = document.createElement('div');
-          sumEl.className = 'mn-tg-summary';
-          sumEl.textContent = bucketSummary;
-          grpEl.appendChild(sumEl);
-        }
-        grpEl.appendChild(buildModuleActionBar(items, {
+        const sumEl = bucketSummary ? buildCollapsibleSummary(bucketSummary, null) : null;
+        const modBar = buildModuleActionBar(items, {
           scopeType: 'standalone', scopeLabel: bucketLabel, acceptLabel: '✓ 接受本组', reviseLabel: '✎ 本组需修改',
-        }));
+        });
+        grpEl.appendChild(buildStickyModHeader(head, sumEl, modBar));
         items.forEach(inst => grpEl.appendChild(createCompactIndexCard(inst)));
         wrap.appendChild(grpEl);
       };
@@ -8975,6 +9330,11 @@ updateProg();
         });
       }
 
+      const fullTlCounts = new Map();
+      ALL_INSTANCES.filter(inst => baseFilter(inst, true, true)).forEach(inst => {
+        const tk = singleCommitMode ? (inst.round || '本轮修订') : (inst.commit || inst.blockRound || 'default');
+        fullTlCounts.set(tk, (fullTlCounts.get(tk) || 0) + 1);
+      });
       const validKeys = new Set(['all', ...nodes.map(n => n.key)]);
       if (!validKeys.has(activeTimelineKey)) activeTimelineKey = 'all';
       if (nodes.length >= 2) {
@@ -8982,7 +9342,7 @@ updateProg();
         pillsBar.className = 'mn-sub-pills';
         const onPick = (k) => { activeTimelineKey = k; renderSearchResults(); };
         addSubPill(pillsBar, 'all', '全部', filtered.length, null, activeTimelineKey, onPick);
-        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, n.items.length, null, activeTimelineKey, onPick, n.items));
+        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, fmtPillCnt(n.items.length, fullTlCounts.get(n.key) || n.items.length), null, activeTimelineKey, onPick, n.items));
         const sortToggle = document.createElement('button');
         sortToggle.type = 'button';
         sortToggle.className = 'mn-tl-sort-btn';
@@ -8996,25 +9356,29 @@ updateProg();
       wrap.className = 'mn-tl-wrap';
       nodes.forEach(n => {
         if (activeTimelineKey !== 'all' && activeTimelineKey !== n.key) return;
+        const fullCnt = fullTlCounts.get(n.key) || n.items.length;
         const stageEl = document.createElement('div');
         stageEl.className = 'mn-tl-stage';
         const dot = document.createElement('span');
         dot.className = 'mn-tl-dot';
         stageEl.appendChild(dot);
-        const metaParts = [`${n.items.length} 处`];
+        const metaParts = [(statusFilterLabel && fullCnt > n.items.length) ? `${statusFilterLabel} ${n.items.length}/${fullCnt} 处` : `${n.items.length} 处`];
         if (singleCommitMode && n.shortTs) metaParts.push(n.shortTs);
         if (!singleCommitMode && n.hash) metaParts.push(`#${n.hash}`);
         const headEl = document.createElement('div');
         headEl.className = 'mn-tl-stage-head';
         headEl.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
         attachModuleCollapsible(stageEl, headEl, `tl:${n.key}`, n.items);
-        stageEl.appendChild(headEl);
-        stageEl.appendChild(buildModuleActionBar(n.items, {
+        const tlSticky = document.createElement('div');
+        tlSticky.className = 'mn-mod-sticky-head';
+        tlSticky.appendChild(headEl);
+        tlSticky.appendChild(buildModuleActionBar(n.items, {
           scopeType: 'timeline',
           scopeLabel: n.label,
           acceptLabel: singleCommitMode ? '✓ 接受本轮' : '✓ 接受本批',
           reviseLabel: singleCommitMode ? '✎ 本轮需修改' : '✎ 本批需修改',
         }));
+        stageEl.appendChild(tlSticky);
         if (n.subRounds && n.subRounds.size > 1) {
           n.subRounds.forEach((items, rName) => {
             const grp = document.createElement('div');
@@ -9187,7 +9551,7 @@ updateProg();
       renderSearchResults();
     });
   }
-  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; renderSearchResults(); });
+  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
   if (searchResetBtn) {
     searchResetBtn.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
@@ -9195,6 +9559,7 @@ updateProg();
       activeTimeWindow = 'all';
       activeStatusFilter = 'all';
       activeThreadId = '';
+      activeThreadChip = 'all';
       if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
       syncStatusPillsUI();
       renderSearchResults();
@@ -9226,8 +9591,9 @@ updateProg();
   }
   if (stepperExitBtn) {
     stepperExitBtn.addEventListener('click', () => {
-      activeSearchView = 'list';
-      syncMnViewToggleUI();
+      if (activeSearchView === 'thread') {
+        activeThreadChip = 'all';
+      }
       enterThreadAt('', 0, false);
     });
   }
@@ -9281,7 +9647,7 @@ updateProg();
       e.stopPropagation();
       const noteId = pin.dataset.noteId;
       const railShown = railVisible && window.innerWidth > 980;
-      if (railShown) { pinNote(noteId, false, pin); scrollRightCardIntoView(noteId); }
+      if (railShown) { pinNote(noteId, false, pin); scrollRightCardIntoView(noteId, { focusModule: true }); }
       else { openFloatPopFor(noteId, pin); }
       return;
     }
@@ -9294,7 +9660,7 @@ updateProg();
         const noteId = blockTarget.dataset.noteId || (blockTarget.dataset.noteIds ? blockTarget.dataset.noteIds.split(',')[0] : '');
         if (noteId) {
           const railShown = railVisible && window.innerWidth > 980;
-          if (railShown) { pinNote(noteId, false, blockTarget); scrollRightCardIntoView(noteId); }
+          if (railShown) { pinNote(noteId, false, blockTarget); scrollRightCardIntoView(noteId, { focusModule: true }); }
           else { openFloatPopFor(noteId, blockTarget); }
           return;
         }
@@ -10121,6 +10487,7 @@ updateProg();
   const unsavedEl = document.getElementById('ai-handoff-unsaved');
   const saveNowBtn = document.getElementById('ai-handoff-save-btn');
   const reviseDescEl = document.getElementById('ai-handoff-revise-desc');
+  const checkpointDescEl = document.getElementById('ai-handoff-checkpoint-desc');
   const promptReviseEl = document.getElementById('ai-prompt-revise');
   const promptCheckpointEl = document.getElementById('ai-prompt-checkpoint');
   const promptInitEl = document.getElementById('ai-prompt-init');
@@ -10184,15 +10551,15 @@ updateProg();
       '请按以下要求处理：',
       '1. 读取这份审阅文件里我标记的「需修改」条目、批量修改意见与单条批注（使用 --read-review）；',
       '2. 已标记「接受」的段落保持锁定，不要回改；',
-      '3. 按批注修订文稿（' + targetFile + '）后，立即重新生成并覆盖这份审阅页面（保留已有审阅进度）。'
+      '3. 本轮尚未全部审完，请保持原对比起点不变，将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。'
     ].join('\n');
 
     const checkpointText = [
-      '本轮针对文稿（' + targetFile + '）的审阅已经全部确认定稿（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
-      '请帮我完成以下本地存档操作：',
+      '我已在本审阅页中逐条审阅针对文稿（' + targetFile + '）的全部改动，并已全部点过「✓ 接受」（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
+      '请帮我完成以下本地存档与基点推进操作：',
       '1. 将当前定稿的文稿在电脑本地保存为一个「阶段存档」（仅保存在本地，不要上传或推送到远程）；',
       '2. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容；',
-      '3. 记录一份简短的阶段说明，告诉我存档已存好即可。'
+      '3. 本份已全部审阅通过的旧审阅文件现可安全清理或归档；完成后告诉我存档已存好即可。'
     ].join('\n');
 
     const initText = [
@@ -10211,12 +10578,17 @@ updateProg();
     if (promptCheckpointEl) promptCheckpointEl.textContent = prompts.checkpointText;
     if (promptInitEl) promptInitEl.textContent = prompts.initText;
 
+    const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
+
     if (statusEl) {
       let extra = '';
-      if (stats.total > 0 && stats.revise === 0 && stats.pending > 0) {
-        extra = '<span class="ai-handoff-pending-note"> · 尚有 ' + stats.pending + ' 项待审阅，确认后再存档或提交修改</span>';
-      } else if (stats.downloadCopy) {
-        extra = '<span class="ai-handoff-pending-note"> · 上次通过下载另存副本，请向 AI 提供下载目录的新文件</span>';
+      if (allAccepted) {
+        extra = '<span class="ai-handoff-pending-note"> · 全部已通过，可推进对比起点并安全归档或清理本份旧审阅文件</span>';
+      } else if (stats.total > 0) {
+        extra = '<span class="ai-handoff-pending-note"> · 尚未全部通过，请保留原对比起点与本文件，暂不清理</span>';
+      }
+      if (stats.downloadCopy) {
+        extra += '<span class="ai-handoff-pending-note"> · 上次通过下载另存副本，请向 AI 提供下载目录的新文件</span>';
       }
       statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
     }
@@ -10225,13 +10597,20 @@ updateProg();
       if (stats.revise === 0 && stats.pending > 0) {
         reviseDescEl.textContent = '目前尚未标记「✎ 需修改」条目（仍有 ' + stats.pending + ' 项待定）。建议先审阅并标记意见，再复制本指令发给 AI 助手。';
       } else {
-        reviseDescEl.textContent = '让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并继续修改文稿。';
+        reviseDescEl.textContent = '让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并保持原对比起点继续合并更新。';
+      }
+    }
+
+    if (checkpointDescEl) {
+      if (!allAccepted && stats.total > 0) {
+        const remain = stats.pending + stats.revise;
+        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审阅或需修改，按审阅规范暂不建议推进对比起点或清理本文件；建议先全部点过「✓ 接受」后再阶段定稿。';
+      } else {
+        checkpointDescEl.textContent = '本轮改动已全部点过「✓ 接受」：让 AI 助手保存本地阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。';
       }
     }
 
     if (unsavedEl) unsavedEl.style.display = hasUnsaved() ? 'flex' : 'none';
-
-    const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
     const focusMode = forcedFocus || (allAccepted ? 'checkpoint' : 'revise');
     if (primaryWrap && moreCardsWrap && cardRevise && cardCheckpoint) {
       const primaryCard = focusMode === 'checkpoint' ? cardCheckpoint : cardRevise;
@@ -10646,9 +11025,18 @@ updateProg();
 <script>
 (function () {
   var calloutEl = null;
+  var beaconEl = null;
+  var activeAnchor = null;
+  var activeBeaconTarget = null;
+  var rafId = 0;
+
   function removeCallout() {
     if (calloutEl && calloutEl.parentNode) calloutEl.parentNode.removeChild(calloutEl);
     calloutEl = null;
+    if (beaconEl && beaconEl.parentNode) beaconEl.parentNode.removeChild(beaconEl);
+    beaconEl = null;
+    activeAnchor = null;
+    activeBeaconTarget = null;
   }
   function closeHandoffIfOpen() {
     var bd = document.getElementById("ai-handoff-backdrop");
@@ -10662,14 +11050,77 @@ updateProg();
     for (var i = 0; i < els.length; i++) els[i].classList.remove("tour-spotlight");
     removeCallout();
   }
-  function showCallout(d) {
+  function placeElements() {
+    if (!calloutEl || !activeAnchor) return;
+    var rect = activeAnchor.getBoundingClientRect();
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var popW = calloutEl.offsetWidth || 350;
+    var popH = calloutEl.offsetHeight || 150;
+    var gap = 12;
+    var pad = 12;
+    var top, left;
+
+    if (rect.left > vw * 0.52 && rect.left - popW - gap >= pad) {
+      left = rect.left - popW - gap;
+      top = rect.top + (rect.height - popH) / 2;
+    } else if (rect.bottom + gap + popH <= vh - pad) {
+      top = rect.bottom + gap;
+      left = rect.left + rect.width / 2 - popW / 2;
+    } else if (rect.top - gap - popH >= pad) {
+      top = rect.top - gap - popH;
+      left = rect.left + rect.width / 2 - popW / 2;
+    } else if (rect.right + gap + popW <= vw - pad) {
+      left = rect.right + gap;
+      top = rect.top + (rect.height - popH) / 2;
+    } else {
+      top = vh - popH - pad;
+      left = (vw - popW) / 2;
+    }
+
+    left = Math.max(pad, Math.min(left, vw - popW - pad));
+    top = Math.max(pad, Math.min(top, vh - popH - pad));
+    calloutEl.style.left = Math.round(left) + "px";
+    calloutEl.style.top = Math.round(top) + "px";
+
+    if (beaconEl && activeBeaconTarget) {
+      var br = activeBeaconTarget.getBoundingClientRect();
+      var bx = Math.max(8, Math.min(br.right - 2, vw - 8));
+      var by = Math.max(8, Math.min(br.top + 2, vh - 8));
+      beaconEl.style.left = Math.round(bx) + "px";
+      beaconEl.style.top = Math.round(by) + "px";
+      beaconEl.style.display = (br.bottom < 0 || br.top > vh) ? "none" : "block";
+    }
+  }
+  function schedulePlace() {
+    if (rafId || !calloutEl) return;
+    rafId = requestAnimationFrame(function () {
+      rafId = 0;
+      placeElements();
+    });
+  }
+  window.addEventListener("scroll", schedulePlace, true);
+  window.addEventListener("resize", schedulePlace);
+
+  function showCallout(d, anchorEl, beaconTarget) {
     removeCallout();
     if (!d || !d.body) return;
+    activeAnchor = anchorEl || document.body;
+    activeBeaconTarget = beaconTarget || anchorEl || null;
+
+    if (activeBeaconTarget) {
+      var dot = document.createElement("div");
+      dot.className = "tour-beacon";
+      dot.setAttribute("aria-hidden", "true");
+      document.body.appendChild(dot);
+      beaconEl = dot;
+    }
+
     var el = document.createElement("div");
     el.className = "tour-callout";
-    el.setAttribute("role", "status");
-    var main = document.createElement("div");
-    main.className = "tour-callout-main";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-live", "polite");
+
     var head = document.createElement("div");
     head.className = "tour-callout-head";
     if (d.stepNum && d.total) {
@@ -10684,26 +11135,53 @@ updateProg();
       ttl.textContent = d.title;
       head.appendChild(ttl);
     }
-    var body = document.createElement("div");
-    body.className = "tour-callout-body";
-    body.textContent = d.body;
-    main.appendChild(head);
-    main.appendChild(body);
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "tour-callout-close";
-    btn.textContent = "✕";
-    btn.setAttribute("aria-label", "Close");
-    btn.addEventListener("click", function () {
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "tour-callout-close";
+    closeBtn.textContent = "✕";
+    closeBtn.setAttribute("aria-label", "Close");
+    closeBtn.addEventListener("click", function () {
       clearSpotlights();
       closeHandoffIfOpen();
       try { window.parent.postMessage({ type: "ai-doc-diff-tour-dismiss" }, "*"); } catch (_) {}
     });
-    el.appendChild(main);
-    el.appendChild(btn);
+    head.appendChild(closeBtn);
+
+    var body = document.createElement("div");
+    body.className = "tour-callout-body";
+    body.textContent = d.body;
+
+    var foot = document.createElement("div");
+    foot.className = "tour-callout-foot";
+    var prevBtn = document.createElement("button");
+    prevBtn.type = "button";
+    prevBtn.className = "tour-callout-nav";
+    prevBtn.textContent = d.prevLabel || "上一步";
+    prevBtn.disabled = !!d.isFirst;
+    prevBtn.addEventListener("click", function () {
+      try { window.parent.postMessage({ type: "ai-doc-diff-tour-nav", dir: "prev" }, "*"); } catch (_) {}
+    });
+    var nextBtn = document.createElement("button");
+    nextBtn.type = "button";
+    nextBtn.className = "tour-callout-nav is-primary";
+    nextBtn.textContent = d.nextLabel || (d.isLast ? "完成引导" : "下一步");
+    nextBtn.addEventListener("click", function () {
+      try { window.parent.postMessage({ type: "ai-doc-diff-tour-nav", dir: d.isLast ? "done" : "next" }, "*"); } catch (_) {}
+    });
+    foot.appendChild(prevBtn);
+    foot.appendChild(nextBtn);
+
+    el.appendChild(head);
+    el.appendChild(body);
+    el.appendChild(foot);
     document.body.appendChild(el);
     calloutEl = el;
+
+    placeElements();
+    setTimeout(placeElements, 220);
+    setTimeout(placeElements, 480);
   }
+
   function spotlight(el, doScroll) {
     if (!el) return;
     el.classList.add("tour-spotlight");
@@ -10711,6 +11189,7 @@ updateProg();
       el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }
+
   window.addEventListener("message", function (ev) {
     var d = ev && ev.data;
     if (!d || d.type !== "ai-doc-diff-tour") return;
@@ -10719,47 +11198,49 @@ updateProg();
       closeHandoffIfOpen();
       return;
     }
-    if (d.step !== "handoff") {
-      closeHandoffIfOpen();
-    }
+    closeHandoffIfOpen();
+
     if (d.step === "layout") {
       var splitBtn = document.querySelector('#tb-layout-menu [data-layout="split"]');
       if (splitBtn) splitBtn.click();
       window.scrollTo({ top: 0, behavior: "smooth" });
-      spotlight(document.getElementById("btn-layout-toggle"), false);
-      showCallout(d);
+      var layoutBtn = document.getElementById("btn-layout-toggle");
+      spotlight(layoutBtn, false);
+      showCallout(d, layoutBtn, layoutBtn);
     } else if (d.step === "accept") {
       var uniBtn = document.querySelector('#tb-layout-menu [data-layout="unified"]');
       if (uniBtn) uniBtn.click();
       setTimeout(function () {
-        var card = document.querySelector(".mn-card:not(.is-accepted)") || document.querySelector(".mn-card");
+        var card = document.querySelector(".mn-card:not(.is-approved):not(.is-accepted)") || document.querySelector(".mn-card");
+        var accBtn = card ? (card.querySelector(".mn-act-approve") || card) : null;
         spotlight(card, true);
-        showCallout(d);
-      }, 140);
+        showCallout(d, accBtn || card, accBtn || card);
+      }, 150);
     } else if (d.step === "jump") {
       var uniBtn2 = document.querySelector('#tb-layout-menu [data-layout="unified"]');
       if (uniBtn2) uniBtn2.click();
       setTimeout(function () {
-        var jmp = document.querySelector(".mn-jump-btn, .mn-jump, [class*='mn-jump'] button, a[class*='mn-jump']");
-        var target = jmp ? (jmp.closest(".mn-card") || jmp) : document.querySelector(".mn-card");
-        spotlight(target, true);
-        showCallout(d);
-      }, 150);
+        var jmp = document.querySelector(".mn-jump, .mn-jump-btn, [class*='mn-jump'] button, a[class*='mn-jump']");
+        var card = jmp ? (jmp.closest(".mn-card") || jmp) : document.querySelector(".mn-card");
+        spotlight(card, true);
+        showCallout(d, jmp || card, jmp || card);
+      }, 160);
     } else if (d.step === "table") {
       var uniBtn3 = document.querySelector('#tb-layout-menu [data-layout="unified"]');
       if (uniBtn3) uniBtn3.click();
       setTimeout(function () {
         var tbl = document.querySelector("main table, .diff-body table, table");
-        spotlight(tbl || document.querySelector(".mn-card"), true);
-        showCallout(d);
-      }, 150);
+        var target = tbl || document.querySelector(".mn-card");
+        spotlight(target, true);
+        showCallout(d, target, target);
+      }, 160);
     } else if (d.step === "handoff") {
       window.scrollTo({ top: 0, behavior: "smooth" });
+      var saveBtn = document.getElementById("btn-save-review");
       var hBtn = document.getElementById("btn-ai-handoff");
-      if (hBtn) hBtn.click();
-      spotlight(document.getElementById("btn-save-review"), false);
+      spotlight(saveBtn, false);
       spotlight(hBtn, false);
-      showCallout(d);
+      showCallout(d, hBtn || saveBtn, hBtn || saveBtn);
     }
   });
   function notifyReady() {

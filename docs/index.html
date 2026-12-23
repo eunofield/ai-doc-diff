@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#1F5C48">
   <link rel="canonical" href="https://diff.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261223a">
+  <link rel="stylesheet" href="./styles.css?v=20261223b">
 </head>
 <body>
   <a class="skip-link" href="#stage" data-i18n="skip_link">跳至主要内容</a>
@@ -64,22 +64,11 @@
             <div class="tour-dock-head">
               <span class="tour-dock-label" data-i18n="tour_dock_label">▶ 互动引导</span>
               <div class="tour-step-pills" role="group" aria-label="互动引导步骤">
-                <button type="button" class="tour-step-pill" data-tour-step="0" data-i18n="tour_pill_0">1. 切视图</button>
-                <button type="button" class="tour-step-pill" data-tour-step="1" data-i18n="tour_pill_1">2. 接受变灰</button>
-                <button type="button" class="tour-step-pill" data-tour-step="2" data-i18n="tour_pill_2">3. 跨节跳转</button>
-                <button type="button" class="tour-step-pill" data-tour-step="3" data-i18n="tour_pill_3">4. 表格对照</button>
-                <button type="button" class="tour-step-pill" data-tour-step="4" data-i18n="tour_pill_4">5. 交给 AI</button>
-              </div>
-              <button type="button" class="tour-dock-toggle" id="stage-tour-toggle" aria-expanded="true" data-i18n="tour_collapse">收起引导</button>
-            </div>
-            <div class="tour-dock-detail" id="stage-tour-detail">
-              <div class="stage-tour-main">
-                <span class="stage-tour-badge" id="stage-tour-badge" data-i18n="tour_badge_idle">5 步上手</span>
-                <span class="stage-tour-text" id="stage-tour-text" data-i18n="tour_intro">点上方任意一步，下方演示页会实时高亮对应区域；也可以直接在下面自由操作。</span>
-              </div>
-              <div class="stage-tour-controls">
-                <button type="button" class="stage-tour-nav" id="stage-tour-prev" disabled data-i18n="tour_prev">上一步</button>
-                <button type="button" class="stage-tour-nav is-primary" id="stage-tour-next" data-i18n="tour_start_step">开始第 1 步</button>
+                <button type="button" class="tour-step-pill" data-tour-step="0" data-i18n="tour_pill_0">1. 切换对比视图</button>
+                <button type="button" class="tour-step-pill" data-tour-step="1" data-i18n="tour_pill_1">2. 标记「接受」</button>
+                <button type="button" class="tour-step-pill" data-tour-step="2" data-i18n="tour_pill_2">3. 跳转到挪动位置</button>
+                <button type="button" class="tour-step-pill" data-tour-step="3" data-i18n="tour_pill_3">4. 直接对照表格</button>
+                <button type="button" class="tour-step-pill" data-tour-step="4" data-i18n="tour_pill_4">5. 保存批注并发给 AI</button>
               </div>
             </div>
           </div>
@@ -101,7 +90,7 @@
             <iframe
               id="live-demo-frame"
               class="stage-frame"
-              src="./demo.html?embed=1&v=20261223a"
+              src="./demo.html?embed=1&v=20261223b"
               title="AI Doc Diff 交互审校演示"
               loading="eager"
               sandbox="allow-scripts allow-downloads allow-popups"
@@ -328,6 +317,6 @@
     </div>
   </footer>
 
-  <script src="./main.js?v=20261223a"></script>
+  <script src="./main.js?v=20261223b"></script>
 </body>
 </html>

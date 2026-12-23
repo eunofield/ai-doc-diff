@@ -406,11 +406,6 @@ html[lang="zh-Hans"] .wordmark-en::before {
   gap: 0.5rem 0.65rem;
   padding: 0.6rem 0.9rem;
   background: #EDF6F1;
-  border-bottom: 1px solid rgba(31, 92, 72, 0.14);
-}
-
-.stage-tour-dock.is-collapsed .tour-dock-head {
-  border-bottom-color: transparent;
 }
 
 .tour-dock-label {
@@ -455,38 +450,6 @@ html[lang="zh-Hans"] .wordmark-en::before {
   color: #FFFFFF;
 }
 
-.tour-dock-toggle {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  color: var(--ink-muted);
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  padding: 4px 6px;
-  cursor: pointer;
-  white-space: nowrap;
-  margin-left: auto;
-}
-
-.tour-dock-toggle:hover {
-  color: var(--accent);
-}
-
-.tour-dock-detail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem 1rem;
-  padding: 0.65rem 0.9rem;
-  background: var(--surface);
-  font-size: var(--text-sm);
-}
-
-.tour-dock-detail[hidden] {
-  display: none;
-}
 
 .stage-open-ext {
   flex-shrink: 0;
@@ -884,64 +847,6 @@ html[lang="zh-Hans"] .wordmark-en::before {
   max-width: 52ch;
 }
 
-/* Interactive Guided Tour Controls */
-.stage-tour-main {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  min-width: 0;
-  flex: 1 1 360px;
-}
-.stage-tour-badge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #FFFFFF;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.stage-tour-text {
-  color: var(--ink);
-  line-height: 1.5;
-}
-.stage-tour-controls {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  flex-shrink: 0;
-}
-.stage-tour-nav {
-  appearance: none;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--ink);
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 4px 11px;
-  border-radius: 7px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-.stage-tour-nav:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.stage-tour-nav:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-.stage-tour-nav.is-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
-}
-.stage-tour-nav.is-primary:hover { opacity: 0.9; color: #FFFFFF; }
 
 /* Formats: crisp typographic ledger */
 .format-list {
