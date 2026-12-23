@@ -358,14 +358,141 @@ html[lang="zh-Hans"] .wordmark-en::before {
   background: var(--accent-hover);
 }
 
+.btn-outline {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid rgba(31, 92, 72, 0.35);
+  box-shadow: 0 2px 8px rgba(19, 32, 27, 0.04);
+}
+
+.btn-outline:hover {
+  background: #EBF5F0;
+  border-color: var(--accent);
+}
+
 /* Live Interactive Demo Stage */
 .stage-wrap {
   width: 100%;
   max-width: var(--stage-max);
-  margin: clamp(2rem, 4vw, 2.75rem) auto 0;
+  margin: clamp(1.75rem, 3.5vw, 2.5rem) auto 0;
   padding-left: clamp(0.75rem, 2.5vw, 2rem);
   padding-right: clamp(0.75rem, 2.5vw, 2rem);
   scroll-margin-top: 80px;
+}
+
+/* External Controls Bar above Demo Frame */
+.stage-outside-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.stage-tour-dock {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid rgba(31, 92, 72, 0.24);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(19, 32, 27, 0.05);
+  overflow: hidden;
+}
+
+.tour-dock-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
+  padding: 0.6rem 0.9rem;
+  background: #EDF6F1;
+  border-bottom: 1px solid rgba(31, 92, 72, 0.14);
+}
+
+.stage-tour-dock.is-collapsed .tour-dock-head {
+  border-bottom-color: transparent;
+}
+
+.tour-dock-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  margin-right: 0.15rem;
+}
+
+.tour-step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  flex: 1 1 auto;
+}
+
+.tour-step-pill {
+  appearance: none;
+  border: 1px solid rgba(31, 92, 72, 0.24);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tour-step-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.tour-step-pill.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+.tour-dock-toggle {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 4px 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.tour-dock-toggle:hover {
+  color: var(--accent);
+}
+
+.tour-dock-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+
+.tour-dock-detail[hidden] {
+  display: none;
+}
+
+.stage-open-ext {
+  flex-shrink: 0;
+  padding: 0.68rem 1.2rem;
+  white-space: nowrap;
+  align-self: flex-start;
 }
 
 .stage-shell {
@@ -723,76 +850,67 @@ html[lang="zh-Hans"] .wordmark-en::before {
   border-bottom-color: var(--accent);
 }
 
-/* Features: hairline-divided editorial 2x3 grid */
-.editorial-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Features: 3 bands pairing concise copy with real in-place UI previews */
+.feature-bands {
+  display: flex;
+  flex-direction: column;
   border-top: 1px solid var(--border);
 }
 
-.editorial-item {
-  padding: 1.75rem 0;
+.feature-band {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: clamp(1.5rem, 3.5vw, 2.75rem);
+  align-items: center;
+  padding: clamp(2rem, 3.8vw, 2.85rem) 0;
   border-bottom: 1px solid var(--border);
 }
 
-.editorial-item:nth-child(odd) {
-  padding-right: 2.25rem;
-  border-right: 1px solid var(--border);
+.feature-band-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
-.editorial-item:nth-child(even) {
-  padding-left: 2.25rem;
-}
-
-.editorial-item h3 {
-  margin: 0 0 0.5rem;
+.feature-point h3 {
+  margin: 0 0 0.45rem;
   font-size: var(--text-body);
   font-weight: 700;
+  color: var(--ink);
 }
 
-.editorial-item p {
+.feature-point p {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--ink-muted);
-  max-width: 52ch;
+  line-height: 1.7;
 }
 
+.feature-shot {
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 12px 32px rgba(19, 32, 27, 0.08);
+}
 
-/* Interactive Demo Guided Tour Bar & Feature Try Links */
-.stage-tour-btn {
-  appearance: none;
-  border: 1px solid rgba(31, 92, 72, 0.35);
-  background: #EBF5F0;
-  color: var(--accent);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  padding: 4px 11px;
-  border-radius: 999px;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+.feature-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--border);
 }
-.stage-tour-btn:hover,
-.stage-tour-btn.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #FFFFFF;
+
+.feature-shot figcaption {
+  padding: 0.65rem 0.95rem;
+  font-size: 0.8125rem;
+  color: var(--ink-muted);
+  background: var(--bg);
+  line-height: 1.5;
 }
-.stage-tour-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem 1rem;
-  padding: 0.65rem 1rem;
-  background: #EDF6F1;
-  border-bottom: 1px solid rgba(31, 92, 72, 0.2);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  color: var(--ink);
-}
-.stage-tour-bar[hidden] { display: none; }
+
+/* Interactive Guided Tour Controls */
 .stage-tour-main {
   display: flex;
   align-items: center;
@@ -804,12 +922,13 @@ html[lang="zh-Hans"] .wordmark-en::before {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  padding: 2px 9px;
   border-radius: 999px;
   background: var(--accent);
   color: #FFFFFF;
   font-size: 0.75rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 .stage-tour-text {
   color: var(--ink);
@@ -829,9 +948,10 @@ html[lang="zh-Hans"] .wordmark-en::before {
   font-family: var(--font-sans);
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 4px 10px;
+  padding: 4px 11px;
   border-radius: 7px;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .stage-tour-nav:hover:not(:disabled) {
@@ -848,22 +968,6 @@ html[lang="zh-Hans"] .wordmark-en::before {
   color: #FFFFFF;
 }
 .stage-tour-nav.is-primary:hover { opacity: 0.9; color: #FFFFFF; }
-.feat-demo-link {
-  display: inline-flex;
-  align-items: center;
-  margin-top: 0.75rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-family: var(--font-sans);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--accent);
-  cursor: pointer;
-  border-bottom: 1px solid rgba(31, 92, 72, 0.3);
-  transition: border-color 0.15s ease, opacity 0.15s ease;
-}
-.feat-demo-link:hover { border-bottom-color: var(--accent); opacity: 0.85; }
 
 /* Formats: crisp typographic ledger */
 .format-list {
@@ -990,9 +1094,18 @@ html[lang="zh-Hans"] .wordmark-en::before {
 }
 
 @media (max-width: 900px) {
+  .stage-outside-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stage-open-ext {
+    align-self: flex-start;
+  }
+
   .loop-grid,
   .handoff-band,
-  .editorial-grid,
+  .feature-band,
   .faq-list {
     grid-template-columns: 1fr;
   }

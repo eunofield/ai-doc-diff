@@ -59,6 +59,33 @@
       </div>
 
       <div class="stage-wrap" id="stage">
+        <div class="stage-outside-bar">
+          <div class="stage-tour-dock" id="stage-tour-dock">
+            <div class="tour-dock-head">
+              <span class="tour-dock-label" data-i18n="tour_dock_label">▶ 互动引导</span>
+              <div class="tour-step-pills" role="group" aria-label="互动引导步骤">
+                <button type="button" class="tour-step-pill" data-tour-step="0" data-i18n="tour_pill_0">1. 切视图</button>
+                <button type="button" class="tour-step-pill" data-tour-step="1" data-i18n="tour_pill_1">2. 接受变灰</button>
+                <button type="button" class="tour-step-pill" data-tour-step="2" data-i18n="tour_pill_2">3. 跨节跳转</button>
+                <button type="button" class="tour-step-pill" data-tour-step="3" data-i18n="tour_pill_3">4. 表格对照</button>
+                <button type="button" class="tour-step-pill" data-tour-step="4" data-i18n="tour_pill_4">5. 交给 AI</button>
+              </div>
+              <button type="button" class="tour-dock-toggle" id="stage-tour-toggle" aria-expanded="true" data-i18n="tour_collapse">收起引导</button>
+            </div>
+            <div class="tour-dock-detail" id="stage-tour-detail">
+              <div class="stage-tour-main">
+                <span class="stage-tour-badge" id="stage-tour-badge" data-i18n="tour_badge_idle">5 步上手</span>
+                <span class="stage-tour-text" id="stage-tour-text" data-i18n="tour_intro">点上方任意一步，下方演示页会实时高亮对应区域；也可以直接在下面自由操作。</span>
+              </div>
+              <div class="stage-tour-controls">
+                <button type="button" class="stage-tour-nav" id="stage-tour-prev" disabled data-i18n="tour_prev">上一步</button>
+                <button type="button" class="stage-tour-nav is-primary" id="stage-tour-next" data-i18n="tour_start_step">开始第 1 步</button>
+              </div>
+            </div>
+          </div>
+          <a class="btn btn-outline stage-open-ext" id="stage-open-link" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="stage_open">新窗口全屏打开 ↗</a>
+        </div>
+
         <div class="stage-shell" role="region" aria-label="在线交互审校演示">
           <div class="stage-bar">
             <div class="stage-tabs" role="tablist" aria-label="演示场景">
@@ -68,19 +95,6 @@
             </div>
             <div class="stage-bar-right">
               <span class="stage-caption" id="stage-caption" data-i18n="demo1_cap">可直接切换视图、筛选旁注、点击「✓ 接受 / ✎ 需修改」与双向跳转</span>
-              <button type="button" class="stage-tour-btn" id="stage-tour-start" data-i18n="tour_start">▶ 互动引导</button>
-              <a class="stage-open-link" id="stage-open-link" href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="stage_open">新窗口全屏打开 ↗</a>
-            </div>
-          </div>
-          <div class="stage-tour-bar" id="stage-tour-bar" hidden>
-            <div class="stage-tour-main">
-              <span class="stage-tour-badge" id="stage-tour-badge">1 / 5</span>
-              <span class="stage-tour-text" id="stage-tour-text"></span>
-            </div>
-            <div class="stage-tour-controls">
-              <button type="button" class="stage-tour-nav" id="stage-tour-prev" data-i18n="tour_prev">上一步</button>
-              <button type="button" class="stage-tour-nav is-primary" id="stage-tour-next" data-i18n="tour_next">下一步</button>
-              <button type="button" class="stage-tour-nav" id="stage-tour-close" data-i18n="tour_close">关闭</button>
             </div>
           </div>
           <div id="stage-panel" role="tabpanel" aria-labelledby="stage-tab-0">
@@ -170,36 +184,57 @@
           <p class="section-lead" data-i18n="feat_lead">专为长文多轮修改设计，减少界面干扰，让你专心看稿、做决定。</p>
         </div>
 
-        <div class="editorial-grid">
-          <article class="editorial-item">
-            <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种查看方式随时切</h3>
-            <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
-            <button type="button" class="feat-demo-link" data-tour-step="0" data-i18n="try_step_0">在上方演示中实景体验 →</button>
-          </article>
-          <article class="editorial-item">
-            <h3 data-i18n="feat2_t">6 色荧光旁注，搜索筛选收在顶栏</h3>
-            <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，支持按修改阶段、修改脉络和审阅状态筛选，搜索与筛选收在顶栏，不遮挡正文阅读。</p>
-            <button type="button" class="feat-demo-link" data-tour-step="1" data-i18n="try_step_1">在上方演示中点「✓ 接受」试试 →</button>
-          </article>
-          <article class="editorial-item">
-            <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
-            <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
-            <button type="button" class="feat-demo-link" data-tour-step="2" data-i18n="try_step_2">在学术论文演示中体验跨节跳转 →</button>
-          </article>
-          <article class="editorial-item">
-            <h3 data-i18n="feat4_t">插图与图表直接嵌在网页里对照</h3>
-            <p data-i18n="feat4_d">文档中的本地图片与 LaTeX 矢量图会直接嵌入审校网页中，插图发生修改时自动并排展示「修改前 / 修改后」画面，无需来回切软件核对图表。</p>
-            <button type="button" class="feat-demo-link" data-tour-step="3" data-i18n="try_step_3">在 Word 方案演示中看表格与批注 →</button>
-          </article>
-          <article class="editorial-item">
-            <h3 data-i18n="feat5_t">一键交给 AI 续改，自动留好阶段底稿</h3>
-            <p data-i18n="feat5_d">顶栏内置「📋 交给 AI」弹窗，按当前进度只给出对应指令，没保存的批注会自动提醒；不用懂 Git，每轮定稿后也能一键让 AI 在本地留好阶段底稿，作为下一轮对比起点。</p>
-            <button type="button" class="feat-demo-link" data-tour-step="4" data-i18n="try_step_4">在上方演示中看保存与交接按钮 →</button>
-          </article>
-          <article class="editorial-item">
-            <h3 data-i18n="feat6_t">离线单文件打开，联网自动提醒新版本</h3>
-            <p data-i18n="feat6_d">整份审校页就是一个独立网页，默认不记录本机文件夹路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式显示组件；联网时侧边栏会自动提醒新版本，一键复制指令即可让 AI 助手完成升级。</p>
-          </article>
+        <div class="feature-bands">
+          <div class="feature-band">
+            <div class="feature-band-copy">
+              <article class="feature-point">
+                <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种查看方式随时切</h3>
+                <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
+              </article>
+              <article class="feature-point">
+                <h3 data-i18n="feat2_t">6 色荧光旁注，搜索筛选收在顶栏</h3>
+                <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，支持按修改阶段、修改脉络和审阅状态筛选，搜索与筛选收在顶栏，不遮挡正文阅读。</p>
+              </article>
+            </div>
+            <figure class="feature-shot">
+              <img src="./assets/feat-diff-notes.png" alt="正文标改与右侧旁注卡片对照界面" loading="lazy" width="1120" height="560">
+              <figcaption data-i18n="shot1_cap">左看正文红删绿增，右看修改理由；点「✓ 接受」后正文与卡片同步淡灰，视线留在待审改动上。</figcaption>
+            </figure>
+          </div>
+
+          <div class="feature-band">
+            <div class="feature-band-copy">
+              <article class="feature-point">
+                <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
+                <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
+              </article>
+              <article class="feature-point">
+                <h3 data-i18n="feat4_t">表格、插图与图表直接嵌在网页里对照</h3>
+                <p data-i18n="feat4_d">文档中的 Word 表格、本地图片与 LaTeX 矢量图会直接嵌入审校网页中，单元格数据与插图变化原地前后对照，无需在多个软件间反复切换。</p>
+              </article>
+            </div>
+            <figure class="feature-shot">
+              <img src="./assets/feat-word-table.png" alt="Word 原生表格逐单元格改动与旁注对照界面" loading="lazy" width="1120" height="560">
+              <figcaption data-i18n="shot2_cap">Word 表格与排版结构原样保留，每个单元格的删改数值与右侧批注直接对应。</figcaption>
+            </figure>
+          </div>
+
+          <div class="feature-band">
+            <div class="feature-band-copy">
+              <article class="feature-point">
+                <h3 data-i18n="feat5_t">一键交给 AI 续改，自动留好阶段底稿</h3>
+                <p data-i18n="feat5_d">顶栏内置「📋 交给 AI」弹窗，按当前进度只给出对应指令，没保存的批注会自动提醒；不用懂 Git，每轮定稿后也能一键让 AI 在本地留好阶段底稿，作为下一轮对比起点。</p>
+              </article>
+              <article class="feature-point">
+                <h3 data-i18n="feat6_t">离线单文件打开，联网自动提醒新版本</h3>
+                <p data-i18n="feat6_d">整份审校页就是一个独立网页，默认不记录本机文件夹路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式显示组件；联网时侧边栏会自动提醒新版本，一键复制指令即可让 AI 助手完成升级。</p>
+              </article>
+            </div>
+            <figure class="feature-shot">
+              <img src="./assets/feat-ai-handoff.png" alt="发给 AI 助手弹窗与审阅状态汇总界面" loading="lazy" width="1120" height="560">
+              <figcaption data-i18n="shot3_cap">审完点「交给 AI」，按当前进度生成唯一指令，续改时自动锁定已接受段落。</figcaption>
+            </figure>
+          </div>
         </div>
       </div>
     </section>

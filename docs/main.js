@@ -87,8 +87,8 @@
       feat2_d: "6 种清晰的荧光色把正文改动和右侧理由一一对应，支持按修改阶段、修改脉络和审阅状态筛选，搜索与筛选收在顶栏，不遮挡正文阅读。",
       feat3_t: "整段删掉或挪到别处，点一下就能核实",
       feat3_d: "如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。",
-      feat4_t: "插图与图表直接嵌在网页里对照",
-      feat4_d: "文档中的本地图片与 LaTeX 矢量图会直接嵌入审校网页中，插图发生修改时自动并排展示「修改前 / 修改后」画面，无需来回切软件核对图表。",
+      feat4_t: "表格、插图与图表直接嵌在网页里对照",
+      feat4_d: "文档中的 Word 表格、本地图片与 LaTeX 矢量图会直接嵌入审校网页中，单元格数据与插图变化原地前后对照，无需在多个软件间反复切换。",
       feat5_t: "一键交给 AI 续改，自动留好阶段底稿",
       feat5_d: "顶栏内置「📋 交给 AI」弹窗，按当前进度只给出对应指令，没保存的批注会自动提醒；不用懂 Git，每轮定稿后也能一键让 AI 在本地留好阶段底稿，作为下一轮对比起点。",
       feat6_t: "离线单文件打开，联网自动提醒新版本",
@@ -133,17 +133,23 @@
       footer_demo: "全屏交互演示",
       footer_skill: "AI 操作说明 (SKILL.md)",
       footer_version: "版本清单",
-      tour_start: "▶ 互动引导",
-      tour_active: "● 引导中",
+      tour_dock_label: "▶ 互动引导",
+      tour_pill_0: "1. 切视图",
+      tour_pill_1: "2. 接受变灰",
+      tour_pill_2: "3. 跨节跳转",
+      tour_pill_3: "4. 表格对照",
+      tour_pill_4: "5. 交给 AI",
+      tour_collapse: "收起引导",
+      tour_expand: "展开引导",
+      tour_badge_idle: "5 步上手",
+      tour_intro: "点上方任意一步，下方演示页会实时高亮对应区域；也可以直接在下面自由操作。",
+      tour_start_step: "开始第 1 步",
       tour_prev: "上一步",
       tour_next: "下一步",
-      tour_done: "完成",
-      tour_close: "关闭",
-      try_step_0: "在上方演示中实景体验 →",
-      try_step_1: "在上方演示中点「✓ 接受」试试 →",
-      try_step_2: "在学术论文演示中体验跨节跳转 →",
-      try_step_3: "在 Word 方案演示中看表格与批注 →",
-      try_step_4: "在上方演示中看保存与交接按钮 →",
+      tour_done: "完成并清除高亮",
+      shot1_cap: "左看正文红删绿增，右看修改理由；点「✓ 接受」后正文与卡片同步淡灰，视线留在待审改动上。",
+      shot2_cap: "Word 表格与排版结构原样保留，每个单元格的删改数值与右侧批注直接对应。",
+      shot3_cap: "审完点「交给 AI」，按当前进度生成唯一指令，续改时自动锁定已接受段落。",
       footer_support: "支持项目"
     },
     en: {
@@ -206,8 +212,8 @@
       feat2_d: "Six distinct highlight colors pair body edits with margin reasons. Search and filters by stage, theme, or review status stay neatly tucked in the top bar.",
       feat3_t: "Verify deleted or moved paragraphs in one click",
       feat3_d: "Whole-paragraph deletions, additions, and cross-section moves state where they came from or went. Click once to jump and verify, then jump right back.",
-      feat4_t: "Compare images and figures side by side in the page",
-      feat4_d: "Local images and LaTeX vector diagrams render directly inside the review HTML, showing before-and-after figures side by side whenever a graphic changes.",
+      feat4_t: "Compare tables, images, and figures right in the page",
+      feat4_d: "Word tables, local images, and LaTeX vector diagrams render directly inside the review HTML so cell changes and figures stay side by side without switching apps.",
       feat5_t: "One-click AI handoff & local draft checkpoints",
       feat5_d: "The top-bar Hand off to AI modal surfaces only the one prompt you need right now, catches unsaved notes, and lets your AI save local checkpoints without learning Git.",
       feat6_t: "Single offline file with automatic update notices",
@@ -252,17 +258,23 @@
       footer_demo: "Full-Screen Demo",
       footer_skill: "AI Guide (SKILL.md)",
       footer_version: "Version Manifest",
-      tour_start: "▶ Guided Tour",
-      tour_active: "● Touring",
+      tour_dock_label: "▶ Guided Tour",
+      tour_pill_0: "1. Views",
+      tour_pill_1: "2. Approve",
+      tour_pill_2: "3. Jump",
+      tour_pill_3: "4. Tables",
+      tour_pill_4: "5. Hand off",
+      tour_collapse: "Hide Guide",
+      tour_expand: "Show Guide",
+      tour_badge_idle: "5-Step Guide",
+      tour_intro: "Click any step above to highlight that feature live in the demo below—or explore freely.",
+      tour_start_step: "Start Step 1",
       tour_prev: "Previous",
       tour_next: "Next",
       tour_done: "Done",
-      tour_close: "Close",
-      try_step_0: "Try this live in the demo above →",
-      try_step_1: "Try clicking Approved in the demo →",
-      try_step_2: "Try cross-section jumps in LaTeX demo →",
-      try_step_3: "See Word tables & notes in the demo →",
-      try_step_4: "Locate Save & Hand off in the demo →",
+      shot1_cap: "See red deletions and green additions on the left with reasons on the right; approved items fade to light gray.",
+      shot2_cap: "Native Word tables stay intact with cell-level highlights paired with margin notes.",
+      shot3_cap: "Click Hand off to AI to copy the one prompt that fits your current review state, locking approved passages.",
       footer_support: "Support"
     }
   };
@@ -528,8 +540,8 @@
     }
   ];
 
-  var tourActive = false;
-  var tourStep = 0;
+  var tourExpanded = true;
+  var tourStep = -1;
   var pendingTourAction = null;
 
   function sendTourAction(action) {
@@ -541,20 +553,37 @@
   }
 
   function renderTourBar() {
-    var bar = document.getElementById("stage-tour-bar");
+    var dock = document.getElementById("stage-tour-dock");
+    var detail = document.getElementById("stage-tour-detail");
+    var toggleBtn = document.getElementById("stage-tour-toggle");
     var badge = document.getElementById("stage-tour-badge");
     var txt = document.getElementById("stage-tour-text");
     var prevBtn = document.getElementById("stage-tour-prev");
     var nextBtn = document.getElementById("stage-tour-next");
-    var startBtn = document.getElementById("stage-tour-start");
+    var pills = document.querySelectorAll(".tour-step-pill");
     var dict = COPY[currentLang] || COPY.zh;
-    if (!bar) return;
-    bar.hidden = !tourActive;
-    if (startBtn) {
-      startBtn.classList.toggle("is-active", tourActive);
-      startBtn.textContent = tourActive ? dict.tour_active : dict.tour_start;
+    if (!dock || !detail) return;
+
+    dock.classList.toggle("is-collapsed", !tourExpanded);
+    detail.hidden = !tourExpanded;
+    if (toggleBtn) {
+      toggleBtn.setAttribute("aria-expanded", tourExpanded ? "true" : "false");
+      toggleBtn.textContent = tourExpanded ? dict.tour_collapse : dict.tour_expand;
     }
-    if (!tourActive) return;
+
+    for (var i = 0; i < pills.length; i++) {
+      var pIdx = parseInt(pills[i].getAttribute("data-tour-step"), 10);
+      pills[i].classList.toggle("is-active", pIdx === tourStep);
+    }
+
+    if (tourStep < 0) {
+      if (badge) badge.textContent = dict.tour_badge_idle;
+      if (txt) txt.textContent = dict.tour_intro;
+      if (prevBtn) prevBtn.disabled = true;
+      if (nextBtn) nextBtn.textContent = dict.tour_start_step;
+      return;
+    }
+
     var item = TOUR_STEPS[tourStep] || TOUR_STEPS[0];
     if (badge) badge.textContent = (tourStep + 1) + " / " + TOUR_STEPS.length;
     if (txt) txt.textContent = currentLang === "en" ? item.en : item.zh;
@@ -562,13 +591,12 @@
     if (nextBtn) nextBtn.textContent = tourStep >= TOUR_STEPS.length - 1 ? dict.tour_done : dict.tour_next;
   }
 
-  function goTourStep(stepIdx, scrollToStage) {
-    if (stepIdx < 0) stepIdx = 0;
-    if (stepIdx >= TOUR_STEPS.length) {
-      closeTour();
+  function goTourStep(stepIdx) {
+    if (stepIdx < 0 || stepIdx >= TOUR_STEPS.length) {
+      resetTour(false);
       return;
     }
-    tourActive = true;
+    tourExpanded = true;
     tourStep = stepIdx;
     var item = TOUR_STEPS[tourStep];
     var frame = document.getElementById("live-demo-frame");
@@ -582,16 +610,11 @@
       sendTourAction(item.action);
     }
     renderTourBar();
-    if (scrollToStage) {
-      var stage = document.getElementById("stage");
-      if (stage && stage.scrollIntoView) {
-        stage.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
   }
 
-  function closeTour() {
-    tourActive = false;
+  function resetTour(collapse) {
+    tourStep = -1;
+    if (collapse) tourExpanded = false;
     pendingTourAction = null;
     sendTourAction("clear");
     renderTourBar();
@@ -608,27 +631,35 @@
         }
       });
     }
-    var startBtn = document.getElementById("stage-tour-start");
-    if (startBtn) {
-      startBtn.addEventListener("click", function () {
-        if (tourActive) closeTour();
-        else goTourStep(0, false);
+    var toggleBtn = document.getElementById("stage-tour-toggle");
+    if (toggleBtn) {
+      toggleBtn.addEventListener("click", function () {
+        if (tourExpanded) {
+          resetTour(true);
+        } else {
+          tourExpanded = true;
+          renderTourBar();
+        }
       });
     }
     var prevBtn = document.getElementById("stage-tour-prev");
-    if (prevBtn) prevBtn.addEventListener("click", function () { goTourStep(tourStep - 1, false); });
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTourStep(tourStep - 1); });
     var nextBtn = document.getElementById("stage-tour-next");
-    if (nextBtn) nextBtn.addEventListener("click", function () { goTourStep(tourStep + 1, false); });
-    var closeBtn = document.getElementById("stage-tour-close");
-    if (closeBtn) closeBtn.addEventListener("click", closeTour);
-
-    var links = document.querySelectorAll("[data-tour-step]");
-    for (var i = 0; i < links.length; i++) {
-      links[i].addEventListener("click", function () {
-        var stepIdx = parseInt(this.getAttribute("data-tour-step"), 10) || 0;
-        goTourStep(stepIdx, true);
+    if (nextBtn) {
+      nextBtn.addEventListener("click", function () {
+        if (tourStep < 0) goTourStep(0);
+        else goTourStep(tourStep + 1);
       });
     }
+
+    var pills = document.querySelectorAll(".tour-step-pill");
+    for (var i = 0; i < pills.length; i++) {
+      pills[i].addEventListener("click", function () {
+        var stepIdx = parseInt(this.getAttribute("data-tour-step"), 10) || 0;
+        goTourStep(stepIdx);
+      });
+    }
+    renderTourBar();
   }
 
   initHeaderScroll();
