@@ -3536,6 +3536,37 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   border-radius: 5px;
   padding: 6px 8px;
 }
+.mn-tg-summary.is-clamped .mn-tg-summary-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mn-tg-summary-toggle {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent, #2563eb);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mn-tg-summary-toggle:hover {
+  text-decoration: underline;
+}
+.mn-mod-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 0 6px;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 4px 10px -6px rgba(15, 23, 42, 0.14);
+}
 .mn-thread-links {
   display: flex;
   flex-wrap: wrap;
@@ -3918,7 +3949,7 @@ body.mn-filters-open .mn-rail-expandable {
 .mn-stepper-info:hover {
   text-decoration: underline;
 }
-.mn-tg-group.is-active-thread > .mn-tg-head {
+.mn-tg-group.is-active-thread .mn-tg-head {
   border-color: var(--mn-c, var(--accent));
   background: rgba(37, 99, 235, 0.10);
 }
@@ -4695,8 +4726,12 @@ article.mn-search-item {
   border-radius: 8px;
   padding: 4px 6px;
 }
-.mn-tg-group.is-mod-done > .mn-tg-head,
-.mn-tl-stage.is-mod-done > .mn-tl-stage-head {
+.mn-tg-group.is-mod-done .mn-mod-sticky-head,
+.mn-tl-stage.is-mod-done .mn-mod-sticky-head {
+  background: color-mix(in srgb, #16a34a 7%, var(--surface));
+}
+.mn-tg-group.is-mod-done .mn-tg-head,
+.mn-tl-stage.is-mod-done .mn-tl-stage-head {
   background: color-mix(in srgb, #16a34a 11%, var(--surface));
   border-color: rgba(22, 163, 74, 0.32);
 }
@@ -4707,11 +4742,18 @@ article.mn-search-item {
   padding-left: 6px;
 }
 
-.mn-tg-group.is-mod-collapsed > :not(.mn-tg-head) {
+.mn-tg-group.is-mod-collapsed > :not(.mn-mod-sticky-head),
+.mn-tg-group.is-mod-collapsed .mn-mod-sticky-head > :not(.mn-tg-head) {
   display: none !important;
 }
-.mn-tl-stage.is-mod-collapsed > :not(.mn-tl-stage-head):not(.mn-tl-dot) {
+.mn-tl-stage.is-mod-collapsed > :not(.mn-mod-sticky-head):not(.mn-tl-dot),
+.mn-tl-stage.is-mod-collapsed .mn-mod-sticky-head > :not(.mn-tl-stage-head) {
   display: none !important;
+}
+.is-mod-collapsed .mn-mod-sticky-head {
+  position: static;
+  padding: 0;
+  box-shadow: none;
 }
 .mn-tg-group.is-mod-collapsed {
   gap: 0;
@@ -8656,6 +8698,37 @@ updateProg();
         appendCollapsiblePillsBar(pillsBar, totalBuckets, '脉络');
       }
 
+      const buildCollapsibleSummary = (text, color) => {
+        const sumEl = document.createElement('div');
+        sumEl.className = 'mn-tg-summary';
+        if (color !== null && color !== undefined) sumEl.dataset.color = String(color);
+        const txtEl = document.createElement('div');
+        txtEl.className = 'mn-tg-summary-text';
+        txtEl.textContent = text;
+        sumEl.appendChild(txtEl);
+        if (String(text).length > 48) {
+          sumEl.classList.add('is-clamped');
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'mn-tg-summary-toggle';
+          toggle.textContent = '展开全文 ▾';
+          toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const clamped = sumEl.classList.toggle('is-clamped');
+            toggle.textContent = clamped ? '展开全文 ▾' : '收起介绍 ▴';
+          });
+          sumEl.appendChild(toggle);
+        }
+        return sumEl;
+      };
+      const buildStickyModHeader = (headEl, sumEl, barEl) => {
+        const sticky = document.createElement('div');
+        sticky.className = 'mn-mod-sticky-head';
+        sticky.appendChild(headEl);
+        if (sumEl) sticky.appendChild(sumEl);
+        if (barEl) sticky.appendChild(barEl);
+        return sticky;
+      };
       const wrap = document.createElement('div');
       wrap.className = 'mn-tg-wrap';
       groupMap.forEach(g => {
@@ -8700,17 +8773,11 @@ updateProg();
         }
         head.appendChild(actionsWrap);
         attachModuleCollapsible(grpEl, head, `thread:${g.tid}`, g.items);
-        grpEl.appendChild(head);
-        if (g.summary) {
-          const sumEl = document.createElement('div');
-          sumEl.className = 'mn-tg-summary';
-          sumEl.dataset.color = String(g.color);
-          sumEl.textContent = g.summary;
-          grpEl.appendChild(sumEl);
-        }
-        grpEl.appendChild(buildModuleActionBar(g.items, {
+        const sumEl = g.summary ? buildCollapsibleSummary(g.summary, g.color) : null;
+        const modBar = buildModuleActionBar(g.items, {
           scopeType: 'thread', scopeLabel: g.label, acceptLabel: '✓ 接受本脉络', reviseLabel: '✎ 本脉络需修改',
-        }));
+        });
+        grpEl.appendChild(buildStickyModHeader(head, sumEl, modBar));
         g.items.forEach((inst, idxInThread) => {
           const card = createCompactIndexCard(inst);
           if (g.items.length >= 2) {
@@ -8753,16 +8820,11 @@ updateProg();
         actionsWrap.appendChild(selectGrpBtn);
         head.appendChild(actionsWrap);
         attachModuleCollapsible(grpEl, head, `local:${bucketKey}`, items);
-        grpEl.appendChild(head);
-        if (bucketSummary) {
-          const sumEl = document.createElement('div');
-          sumEl.className = 'mn-tg-summary';
-          sumEl.textContent = bucketSummary;
-          grpEl.appendChild(sumEl);
-        }
-        grpEl.appendChild(buildModuleActionBar(items, {
+        const sumEl = bucketSummary ? buildCollapsibleSummary(bucketSummary, null) : null;
+        const modBar = buildModuleActionBar(items, {
           scopeType: 'standalone', scopeLabel: bucketLabel, acceptLabel: '✓ 接受本组', reviseLabel: '✎ 本组需修改',
-        }));
+        });
+        grpEl.appendChild(buildStickyModHeader(head, sumEl, modBar));
         items.forEach(inst => grpEl.appendChild(createCompactIndexCard(inst)));
         wrap.appendChild(grpEl);
       };
@@ -8866,13 +8928,16 @@ updateProg();
         headEl.className = 'mn-tl-stage-head';
         headEl.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
         attachModuleCollapsible(stageEl, headEl, `tl:${n.key}`, n.items);
-        stageEl.appendChild(headEl);
-        stageEl.appendChild(buildModuleActionBar(n.items, {
+        const tlSticky = document.createElement('div');
+        tlSticky.className = 'mn-mod-sticky-head';
+        tlSticky.appendChild(headEl);
+        tlSticky.appendChild(buildModuleActionBar(n.items, {
           scopeType: 'timeline',
           scopeLabel: n.label,
           acceptLabel: singleCommitMode ? '✓ 接受本轮' : '✓ 接受本批',
           reviseLabel: singleCommitMode ? '✎ 本轮需修改' : '✎ 本批需修改',
         }));
+        stageEl.appendChild(tlSticky);
         if (n.subRounds && n.subRounds.size > 1) {
           n.subRounds.forEach((items, rName) => {
             const grp = document.createElement('div');

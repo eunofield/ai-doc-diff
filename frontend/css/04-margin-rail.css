@@ -750,6 +750,37 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
   border-radius: 5px;
   padding: 6px 8px;
 }
+.mn-tg-summary.is-clamped .mn-tg-summary-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mn-tg-summary-toggle {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent, #2563eb);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mn-tg-summary-toggle:hover {
+  text-decoration: underline;
+}
+.mn-mod-sticky-head {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 2px 0 6px;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 4px 10px -6px rgba(15, 23, 42, 0.14);
+}
 .mn-thread-links {
   display: flex;
   flex-wrap: wrap;
@@ -1132,7 +1163,7 @@ body.mn-filters-open .mn-rail-expandable {
 .mn-stepper-info:hover {
   text-decoration: underline;
 }
-.mn-tg-group.is-active-thread > .mn-tg-head {
+.mn-tg-group.is-active-thread .mn-tg-head {
   border-color: var(--mn-c, var(--accent));
   background: rgba(37, 99, 235, 0.10);
 }
@@ -1909,8 +1940,12 @@ article.mn-search-item {
   border-radius: 8px;
   padding: 4px 6px;
 }
-.mn-tg-group.is-mod-done > .mn-tg-head,
-.mn-tl-stage.is-mod-done > .mn-tl-stage-head {
+.mn-tg-group.is-mod-done .mn-mod-sticky-head,
+.mn-tl-stage.is-mod-done .mn-mod-sticky-head {
+  background: color-mix(in srgb, #16a34a 7%, var(--surface));
+}
+.mn-tg-group.is-mod-done .mn-tg-head,
+.mn-tl-stage.is-mod-done .mn-tl-stage-head {
   background: color-mix(in srgb, #16a34a 11%, var(--surface));
   border-color: rgba(22, 163, 74, 0.32);
 }
@@ -1921,11 +1956,18 @@ article.mn-search-item {
   padding-left: 6px;
 }
 
-.mn-tg-group.is-mod-collapsed > :not(.mn-tg-head) {
+.mn-tg-group.is-mod-collapsed > :not(.mn-mod-sticky-head),
+.mn-tg-group.is-mod-collapsed .mn-mod-sticky-head > :not(.mn-tg-head) {
   display: none !important;
 }
-.mn-tl-stage.is-mod-collapsed > :not(.mn-tl-stage-head):not(.mn-tl-dot) {
+.mn-tl-stage.is-mod-collapsed > :not(.mn-mod-sticky-head):not(.mn-tl-dot),
+.mn-tl-stage.is-mod-collapsed .mn-mod-sticky-head > :not(.mn-tl-stage-head) {
   display: none !important;
+}
+.is-mod-collapsed .mn-mod-sticky-head {
+  position: static;
+  padding: 0;
+  box-shadow: none;
 }
 .mn-tg-group.is-mod-collapsed {
   gap: 0;

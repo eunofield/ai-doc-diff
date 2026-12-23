@@ -1286,6 +1286,37 @@
         appendCollapsiblePillsBar(pillsBar, totalBuckets, '脉络');
       }
 
+      const buildCollapsibleSummary = (text, color) => {
+        const sumEl = document.createElement('div');
+        sumEl.className = 'mn-tg-summary';
+        if (color !== null && color !== undefined) sumEl.dataset.color = String(color);
+        const txtEl = document.createElement('div');
+        txtEl.className = 'mn-tg-summary-text';
+        txtEl.textContent = text;
+        sumEl.appendChild(txtEl);
+        if (String(text).length > 48) {
+          sumEl.classList.add('is-clamped');
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'mn-tg-summary-toggle';
+          toggle.textContent = '展开全文 ▾';
+          toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const clamped = sumEl.classList.toggle('is-clamped');
+            toggle.textContent = clamped ? '展开全文 ▾' : '收起介绍 ▴';
+          });
+          sumEl.appendChild(toggle);
+        }
+        return sumEl;
+      };
+      const buildStickyModHeader = (headEl, sumEl, barEl) => {
+        const sticky = document.createElement('div');
+        sticky.className = 'mn-mod-sticky-head';
+        sticky.appendChild(headEl);
+        if (sumEl) sticky.appendChild(sumEl);
+        if (barEl) sticky.appendChild(barEl);
+        return sticky;
+      };
       const wrap = document.createElement('div');
       wrap.className = 'mn-tg-wrap';
       groupMap.forEach(g => {
@@ -1330,17 +1361,11 @@
         }
         head.appendChild(actionsWrap);
         attachModuleCollapsible(grpEl, head, `thread:${g.tid}`, g.items);
-        grpEl.appendChild(head);
-        if (g.summary) {
-          const sumEl = document.createElement('div');
-          sumEl.className = 'mn-tg-summary';
-          sumEl.dataset.color = String(g.color);
-          sumEl.textContent = g.summary;
-          grpEl.appendChild(sumEl);
-        }
-        grpEl.appendChild(buildModuleActionBar(g.items, {
+        const sumEl = g.summary ? buildCollapsibleSummary(g.summary, g.color) : null;
+        const modBar = buildModuleActionBar(g.items, {
           scopeType: 'thread', scopeLabel: g.label, acceptLabel: '✓ 接受本脉络', reviseLabel: '✎ 本脉络需修改',
-        }));
+        });
+        grpEl.appendChild(buildStickyModHeader(head, sumEl, modBar));
         g.items.forEach((inst, idxInThread) => {
           const card = createCompactIndexCard(inst);
           if (g.items.length >= 2) {
@@ -1383,16 +1408,11 @@
         actionsWrap.appendChild(selectGrpBtn);
         head.appendChild(actionsWrap);
         attachModuleCollapsible(grpEl, head, `local:${bucketKey}`, items);
-        grpEl.appendChild(head);
-        if (bucketSummary) {
-          const sumEl = document.createElement('div');
-          sumEl.className = 'mn-tg-summary';
-          sumEl.textContent = bucketSummary;
-          grpEl.appendChild(sumEl);
-        }
-        grpEl.appendChild(buildModuleActionBar(items, {
+        const sumEl = bucketSummary ? buildCollapsibleSummary(bucketSummary, null) : null;
+        const modBar = buildModuleActionBar(items, {
           scopeType: 'standalone', scopeLabel: bucketLabel, acceptLabel: '✓ 接受本组', reviseLabel: '✎ 本组需修改',
-        }));
+        });
+        grpEl.appendChild(buildStickyModHeader(head, sumEl, modBar));
         items.forEach(inst => grpEl.appendChild(createCompactIndexCard(inst)));
         wrap.appendChild(grpEl);
       };
@@ -1496,13 +1516,16 @@
         headEl.className = 'mn-tl-stage-head';
         headEl.innerHTML = `<span class="mn-tl-stage-title">${escapeHtml(n.label)}</span><span class="mn-tl-stage-meta">${escapeHtml(metaParts.join(' · '))}</span>`;
         attachModuleCollapsible(stageEl, headEl, `tl:${n.key}`, n.items);
-        stageEl.appendChild(headEl);
-        stageEl.appendChild(buildModuleActionBar(n.items, {
+        const tlSticky = document.createElement('div');
+        tlSticky.className = 'mn-mod-sticky-head';
+        tlSticky.appendChild(headEl);
+        tlSticky.appendChild(buildModuleActionBar(n.items, {
           scopeType: 'timeline',
           scopeLabel: n.label,
           acceptLabel: singleCommitMode ? '✓ 接受本轮' : '✓ 接受本批',
           reviseLabel: singleCommitMode ? '✎ 本轮需修改' : '✎ 本批需修改',
         }));
+        stageEl.appendChild(tlSticky);
         if (n.subRounds && n.subRounds.size > 1) {
           n.subRounds.forEach((items, rName) => {
             const grp = document.createElement('div');
