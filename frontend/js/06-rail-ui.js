@@ -1080,14 +1080,14 @@
 
     if (searchClear) searchClear.classList.toggle('visible', !!q);
 
-    const baseFilter = (inst, ignoreThread) => {
+    const baseFilter = (inst, ignoreThread, ignoreStatus) => {
       if (!ignoreThread && activeThreadId && inst.thread !== activeThreadId) return false;
       if (rKey !== 'all') {
         const k = inst.commit || inst.blockRound || inst.round || 'default';
         if (k !== rKey) return false;
       }
       if (!matchesTimeWindow(inst)) return false;
-      if (!matchesStatusFilter(inst)) return false;
+      if (!ignoreStatus && !matchesStatusFilter(inst)) return false;
       if (q) {
         const terms = q.split(/\s+/).filter(Boolean);
         if (!terms.every(t => inst.searchText.indexOf(t) !== -1)) return false;
@@ -1095,7 +1095,15 @@
       return true;
     };
 
-    let filtered = ALL_INSTANCES.filter(inst => baseFilter(inst, false));
+    const threadSourceAll = ALL_INSTANCES.filter(inst => baseFilter(inst, true, false));
+    let filtered = ALL_INSTANCES.filter(inst => baseFilter(inst, false, false));
+    // When switching status/search filter while focused on a thread with 0 matches,
+    // fall back to all matching threads instead of stranding the user on an empty screen.
+    if (activeSearchView === 'thread' && activeThreadId && !filtered.length && threadSourceAll.length > 0) {
+      activeThreadId = '';
+      activeThreadChip = 'all';
+      filtered = threadSourceAll.slice();
+    }
     if (sortMode === 'time-desc') {
       filtered.sort((a, b) => (b.epoch - a.epoch) || (a.docOrder - b.docOrder));
     } else if (sortMode === 'time-asc') {
@@ -1105,8 +1113,13 @@
     }
 
     const isFiltered = !!q || rKey !== 'all' || activeTimeWindow !== 'all' || activeStatusFilter !== 'all' || !!activeThreadId;
+    const statusFilterLabel = activeStatusFilter === 'pending' ? '待审'
+      : (activeStatusFilter === 'revise' ? '需修改'
+      : (activeStatusFilter === 'approved' ? '已接受' : ''));
+    const fmtPillCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `${curCnt}/${fullCnt}` : String(curCnt);
+    const fmtMetaCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `（${statusFilterLabel} ${curCnt}/${fullCnt} 处）` : `（${curCnt}处）`;
     if (activeThreadBar) {
-      if (activeThreadId) {
+      if (activeThreadId && activeSearchView !== 'thread') {
         const sample = ALL_INSTANCES.find(x => x.thread === activeThreadId);
         const tColor = THREAD_COLORS.has(activeThreadId) ? THREAD_COLORS.get(activeThreadId) : 0;
         if (activeThreadLabelEl) {
@@ -1167,7 +1180,12 @@
     updateThreadStepperUI();
 
     if (activeSearchView === 'thread') {
-      const threadSource = ALL_INSTANCES.filter(inst => baseFilter(inst, true));
+      const threadSource = threadSourceAll;
+      const fullBucketCounts = new Map();
+      ALL_INSTANCES.filter(inst => baseFilter(inst, true, true)).forEach(inst => {
+        const bk = getThreadBucketKeyFor(inst);
+        fullBucketCounts.set(bk, (fullBucketCounts.get(bk) || 0) + 1);
+      });
       const groupMap = new Map();
       const localGroupMap = new Map();
       const standalone = [];
@@ -1262,9 +1280,9 @@
           }
         };
         addSubPill(pillsBar, 'all', '全部', threadSource.length, null, activeThreadChip, onPick);
-        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, g.items.length, g.color, activeThreadChip, onPick, g.items));
-        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, lg.items.length, null, activeThreadChip, onPick, lg.items));
-        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', standalone.length, null, activeThreadChip, onPick, standalone);
+        groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, fmtPillCnt(g.items.length, fullBucketCounts.get(g.tid) || g.items.length), g.color, activeThreadChip, onPick, g.items));
+        sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, fmtPillCnt(lg.items.length, fullBucketCounts.get(lg.key) || lg.items.length), null, activeThreadChip, onPick, lg.items));
+        if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', fmtPillCnt(standalone.length, fullBucketCounts.get('__standalone__') || standalone.length), null, activeThreadChip, onPick, standalone);
         appendCollapsiblePillsBar(pillsBar, totalBuckets, '脉络');
       }
 
@@ -1273,12 +1291,13 @@
       groupMap.forEach(g => {
         if (activeThreadChip !== 'all' && activeThreadChip !== g.tid) return;
         const isCur = activeThreadId === g.tid;
+        const fullCnt = fullBucketCounts.get(g.tid) || g.items.length;
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group' + (isCur ? ' is-active-thread' : '');
         grpEl.dataset.color = String(g.color);
         const head = document.createElement('div');
         head.className = 'mn-tg-head';
-        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(g.label)}"><span class="mn-thread-dot" data-color="${g.color}"></span>${escapeHtml(g.label)}<span class="mn-tg-meta">（${g.items.length}处）</span></span>`;
+        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(g.label)}"><span class="mn-thread-dot" data-color="${g.color}"></span>${escapeHtml(g.label)}<span class="mn-tg-meta">${fmtMetaCnt(g.items.length, fullCnt)}</span></span>`;
         const actionsWrap = document.createElement('span');
         actionsWrap.className = 'mn-tg-actions';
         const selectGrpBtn = document.createElement('button');
@@ -1338,11 +1357,12 @@
         wrap.appendChild(grpEl);
       });
       const renderLocalBucketGroup = (bucketKey, bucketLabel, items, bucketSummary) => {
+        const fullCnt = fullBucketCounts.get(bucketKey) || items.length;
         const grpEl = document.createElement('div');
         grpEl.className = 'mn-tg-group';
         const head = document.createElement('div');
         head.className = 'mn-tg-head';
-        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(bucketLabel)}">${escapeHtml(bucketLabel)}<span class="mn-tg-meta">（${items.length}处）</span></span>`;
+        head.innerHTML = `<span class="mn-tg-title" title="${escapeHtml(bucketLabel)}">${escapeHtml(bucketLabel)}<span class="mn-tg-meta">${fmtMetaCnt(items.length, fullCnt)}</span></span>`;
         const actionsWrap = document.createElement('span');
         actionsWrap.className = 'mn-tg-actions';
         const selectGrpBtn = document.createElement('button');
@@ -1437,6 +1457,11 @@
         });
       }
 
+      const fullTlCounts = new Map();
+      ALL_INSTANCES.filter(inst => baseFilter(inst, true, true)).forEach(inst => {
+        const tk = singleCommitMode ? (inst.round || '本轮修订') : (inst.commit || inst.blockRound || 'default');
+        fullTlCounts.set(tk, (fullTlCounts.get(tk) || 0) + 1);
+      });
       const validKeys = new Set(['all', ...nodes.map(n => n.key)]);
       if (!validKeys.has(activeTimelineKey)) activeTimelineKey = 'all';
       if (nodes.length >= 2) {
@@ -1444,7 +1469,7 @@
         pillsBar.className = 'mn-sub-pills';
         const onPick = (k) => { activeTimelineKey = k; renderSearchResults(); };
         addSubPill(pillsBar, 'all', '全部', filtered.length, null, activeTimelineKey, onPick);
-        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, n.items.length, null, activeTimelineKey, onPick, n.items));
+        nodes.forEach(n => addSubPill(pillsBar, n.key, n.label, fmtPillCnt(n.items.length, fullTlCounts.get(n.key) || n.items.length), null, activeTimelineKey, onPick, n.items));
         const sortToggle = document.createElement('button');
         sortToggle.type = 'button';
         sortToggle.className = 'mn-tl-sort-btn';
@@ -1458,12 +1483,13 @@
       wrap.className = 'mn-tl-wrap';
       nodes.forEach(n => {
         if (activeTimelineKey !== 'all' && activeTimelineKey !== n.key) return;
+        const fullCnt = fullTlCounts.get(n.key) || n.items.length;
         const stageEl = document.createElement('div');
         stageEl.className = 'mn-tl-stage';
         const dot = document.createElement('span');
         dot.className = 'mn-tl-dot';
         stageEl.appendChild(dot);
-        const metaParts = [`${n.items.length} 处`];
+        const metaParts = [(statusFilterLabel && fullCnt > n.items.length) ? `${statusFilterLabel} ${n.items.length}/${fullCnt} 处` : `${n.items.length} 处`];
         if (singleCommitMode && n.shortTs) metaParts.push(n.shortTs);
         if (!singleCommitMode && n.hash) metaParts.push(`#${n.hash}`);
         const headEl = document.createElement('div');
@@ -1649,7 +1675,7 @@
       renderSearchResults();
     });
   }
-  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; renderSearchResults(); });
+  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
   if (searchResetBtn) {
     searchResetBtn.addEventListener('click', () => {
       if (searchInput) searchInput.value = '';
@@ -1657,6 +1683,7 @@
       activeTimeWindow = 'all';
       activeStatusFilter = 'all';
       activeThreadId = '';
+      activeThreadChip = 'all';
       if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
       syncStatusPillsUI();
       renderSearchResults();
@@ -1688,8 +1715,9 @@
   }
   if (stepperExitBtn) {
     stepperExitBtn.addEventListener('click', () => {
-      activeSearchView = 'list';
-      syncMnViewToggleUI();
+      if (activeSearchView === 'thread') {
+        activeThreadChip = 'all';
+      }
       enterThreadAt('', 0, false);
     });
   }
