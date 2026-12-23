@@ -242,6 +242,26 @@ html[lang="zh-Hans"] .wordmark-en::before {
   border-color: var(--accent);
 }
 
+.nav-support {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(31, 92, 72, 0.35);
+  background: #EBF5F0;
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.16s var(--ease-out), border-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.nav-support:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #FFFFFF;
+}
+
 /* Centered hero + wide live interactive stage */
 .hero {
   padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.75rem, 5vw, 4.25rem);
