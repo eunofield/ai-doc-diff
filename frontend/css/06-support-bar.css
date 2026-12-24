@@ -13,12 +13,12 @@
   gap: 10px 14px;
   padding: 10px 16px;
   border-radius: 10px;
-  border: 1px solid rgba(31, 92, 72, 0.24);
-  background: rgba(248, 250, 249, 0.96);
+  border: 1px solid rgba(23, 69, 54, 0.24);
+  background: rgba(248, 248, 245, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 26px rgba(19, 32, 27, 0.12);
-  color: #13201B;
+  box-shadow: 0 8px 26px rgba(20, 33, 28, 0.12);
+  color: #14211C;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
   font-size: 13px;
   line-height: 1.5;
@@ -30,7 +30,7 @@
 
 .euno-support-text {
   flex: 1 1 260px;
-  color: #2A3B34;
+  color: #14211C;
 }
 
 .euno-support-actions {
@@ -49,38 +49,38 @@
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(19, 32, 27, 0.14);
+  border: 1px solid rgba(20, 33, 28, 0.14);
   background: #FFFFFF;
-  color: #13201B;
+  color: #14211C;
 }
 
 .euno-support-btn:hover {
-  border-color: #1F5C48;
-  color: #1F5C48;
+  border-color: #1E5643;
+  color: #1E5643;
 }
 
 .euno-support-btn.is-primary {
-  background: #1F5C48;
-  border-color: #1F5C48;
-  color: #F7F9F8;
+  background: #1E5643;
+  border-color: #1E5643;
+  color: #F8F8F5;
 }
 
 .euno-support-btn.is-primary:hover {
-  background: #164636;
+  background: #174536;
   color: #FFFFFF;
 }
 
 .euno-support-dismiss {
   border: none;
   background: transparent;
-  color: #5C6E66;
+  color: #52605A;
   font-size: 12px;
   padding: 4px 6px;
   cursor: pointer;
 }
 
 .euno-support-dismiss:hover {
-  color: #13201B;
+  color: #14211C;
   text-decoration: underline;
 }
 

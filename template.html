@@ -4995,12 +4995,12 @@ details.file-card.is-sec-done > summary {
   gap: 10px 14px;
   padding: 10px 16px;
   border-radius: 10px;
-  border: 1px solid rgba(31, 92, 72, 0.24);
-  background: rgba(248, 250, 249, 0.96);
+  border: 1px solid rgba(23, 69, 54, 0.24);
+  background: rgba(248, 248, 245, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 26px rgba(19, 32, 27, 0.12);
-  color: #13201B;
+  box-shadow: 0 8px 26px rgba(20, 33, 28, 0.12);
+  color: #14211C;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
   font-size: 13px;
   line-height: 1.5;
@@ -5012,7 +5012,7 @@ details.file-card.is-sec-done > summary {
 
 .euno-support-text {
   flex: 1 1 260px;
-  color: #2A3B34;
+  color: #14211C;
 }
 
 .euno-support-actions {
@@ -5031,38 +5031,38 @@ details.file-card.is-sec-done > summary {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(19, 32, 27, 0.14);
+  border: 1px solid rgba(20, 33, 28, 0.14);
   background: #FFFFFF;
-  color: #13201B;
+  color: #14211C;
 }
 
 .euno-support-btn:hover {
-  border-color: #1F5C48;
-  color: #1F5C48;
+  border-color: #1E5643;
+  color: #1E5643;
 }
 
 .euno-support-btn.is-primary {
-  background: #1F5C48;
-  border-color: #1F5C48;
-  color: #F7F9F8;
+  background: #1E5643;
+  border-color: #1E5643;
+  color: #F8F8F5;
 }
 
 .euno-support-btn.is-primary:hover {
-  background: #164636;
+  background: #174536;
   color: #FFFFFF;
 }
 
 .euno-support-dismiss {
   border: none;
   background: transparent;
-  color: #5C6E66;
+  color: #52605A;
   font-size: 12px;
   padding: 4px 6px;
   cursor: pointer;
 }
 
 .euno-support-dismiss:hover {
-  color: #13201B;
+  color: #14211C;
   text-decoration: underline;
 }
 
@@ -5084,7 +5084,7 @@ details.file-card.is-sec-done > summary {
       <h1 class="brand" style="margin:0;">{{TITLE}}</h1>
       <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
     </div>
-    <p class="meta">对比范围：<code>{{SUBTITLE}}</code><br>目标文件：<code>{{FILE_LABEL}}</code><br>变动章节：<code>{{CHANGED_COUNT}}</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v{{APP_VERSION}}</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><a class="ai-feedback-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v={{APP_VERSION}}" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议</a><span class="ai-ver-status" id="ai-ver-status"></span><br>出品方：<a class="ai-brand-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">晴旷之野 · Eunofield</a> · <a class="ai-brand-link" href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">项目主页</a> · <a class="ai-brand-link" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">赞赏支持 ↗</a></p>
+    <p class="meta">对比范围：<code>{{SUBTITLE}}</code><br>目标文件：<code>{{FILE_LABEL}}</code><br>变动章节：<code>{{CHANGED_COUNT}}</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v{{APP_VERSION}}</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><a class="ai-feedback-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v={{APP_VERSION}}" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议</a><span class="ai-ver-status" id="ai-ver-status"></span><br>出品方：<a class="ai-brand-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野</a> · <a class="ai-brand-link" href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">项目主页</a> · <a class="ai-brand-link" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">赞赏支持 ↗</a></p>
     <div class="progress-box">通读进度：<strong id="prog">0 / {{TOTAL_COUNT}}</strong> 节已勾选</div>
     <ul class="nav-list">
 {{NAV_ITEMS}}
@@ -5189,7 +5189,7 @@ details.file-card.is-sec-done > summary {
 
 {{MAIN_CONTENT}}
     <footer class="ai-doc-footer" role="contentinfo">
-      <span>由 <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">稿件对照（AI Doc Diff）</a> v{{APP_VERSION}} 本地生成 · <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">晴旷之野（Eunofield）</a>出品 · 源码公开，个人非商业免费（严禁有偿倒卖）· <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">支持项目</a></span>
+      <span>由 <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">稿件对照（AI Doc Diff）</a> v{{APP_VERSION}} 本地生成 · <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield 晴旷之野</a>出品 · 源码公开，个人非商业免费（严禁有偿倒卖）· <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">支持项目</a></span>
     </footer>
   </main>
 </div>
@@ -10539,7 +10539,7 @@ updateProg();
     var text = document.createElement("div");
     text.className = "euno-support-text";
     text.textContent =
-      "稿件对照（AI Doc Diff）已陪伴你完成多次文稿审校。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到晴旷之野（Eunofield）了解背后的愿景。";
+      "稿件对照（AI Doc Diff）已陪伴你完成多次文稿审校。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到 Eunofield 晴旷之野了解背后的愿景。";
 
     var actions = document.createElement("div");
     actions.className = "euno-support-actions";
@@ -10549,7 +10549,7 @@ updateProg();
     supportLink.href = "https://eunofield.com/support";
     supportLink.target = "_blank";
     supportLink.rel = "noopener noreferrer";
-    supportLink.textContent = "支持与了解晴旷之野 ↗";
+    supportLink.textContent = "支持与了解 Eunofield 晴旷之野 ↗";
 
     var laterBtn = document.createElement("button");
     laterBtn.type = "button";

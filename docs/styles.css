@@ -1,14 +1,14 @@
 :root {
-  --bg: #F7F9F8;
-  --bg-subtle: #EDF2EF;
+  --bg: #F8F8F5;
+  --bg-subtle: #EFEFE9;
   --surface: #FFFFFF;
-  --ink: #13201B;
-  --ink-muted: #465951;
-  --accent: #1F5C48;
-  --accent-hover: #164636;
-  --border: rgba(19, 32, 27, 0.12);
-  --border-strong: rgba(19, 32, 27, 0.22);
-  --header-bg: rgba(247, 249, 248, 0.92);
+  --ink: #14211C;
+  --ink-muted: #52605A;
+  --accent: #1E5643;
+  --accent-hover: #174536;
+  --border: rgba(20, 33, 28, 0.12);
+  --border-strong: rgba(20, 33, 28, 0.22);
+  --header-bg: rgba(248, 248, 245, 0.92);
 
   /* Strict 2-font editorial pairing */
   --font-display: "Iowan Old Style", "Palatino Linotype", "Songti SC", "STSong", Georgia, serif;
@@ -247,7 +247,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   align-items: center;
   padding: 5px 12px;
   border-radius: 999px;
-  border: 1px solid rgba(31, 92, 72, 0.35);
+  border: 1px solid rgba(23, 69, 54, 0.35);
   background: #EBF5F0;
   color: var(--accent);
   font-size: var(--text-sm);
@@ -266,7 +266,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .hero {
   padding: clamp(2.5rem, 6vw, 4.5rem) 0 clamp(2.75rem, 5vw, 4.25rem);
   background:
-    radial-gradient(960px 420px at 50% 0%, rgba(31, 92, 72, 0.09), transparent 72%),
+    radial-gradient(960px 420px at 50% 0%, rgba(23, 69, 54, 0.09), transparent 72%),
     linear-gradient(180deg, var(--bg) 0%, var(--bg-subtle) 100%);
   border-bottom: 1px solid var(--border);
 }
@@ -361,7 +361,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .btn-outline {
   background: var(--surface);
   color: var(--accent);
-  border: 1px solid rgba(31, 92, 72, 0.35);
+  border: 1px solid rgba(23, 69, 54, 0.35);
   box-shadow: 0 2px 8px rgba(19, 32, 27, 0.04);
 }
 
@@ -393,7 +393,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   flex: 1 1 auto;
   min-width: 0;
   background: var(--surface);
-  border: 1px solid rgba(31, 92, 72, 0.24);
+  border: 1px solid rgba(23, 69, 54, 0.24);
   border-radius: 12px;
   box-shadow: 0 4px 16px rgba(19, 32, 27, 0.05);
   overflow: hidden;
@@ -426,7 +426,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 
 .tour-step-pill {
   appearance: none;
-  border: 1px solid rgba(31, 92, 72, 0.24);
+  border: 1px solid rgba(23, 69, 54, 0.24);
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
@@ -531,7 +531,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   font-weight: 600;
   color: var(--accent);
   white-space: nowrap;
-  border-bottom: 1px solid rgba(31, 92, 72, 0.35);
+  border-bottom: 1px solid rgba(23, 69, 54, 0.35);
   padding-bottom: 1px;
   transition: border-color 0.16s var(--ease-out);
 }
@@ -804,7 +804,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .dev-note-line a {
   color: var(--accent);
   font-weight: 600;
-  border-bottom: 1px solid rgba(31, 92, 72, 0.35);
+  border-bottom: 1px solid rgba(23, 69, 54, 0.35);
   padding-bottom: 1px;
   transition: border-color 0.16s var(--ease-out);
 }
