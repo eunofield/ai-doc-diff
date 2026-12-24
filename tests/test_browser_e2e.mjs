@@ -479,7 +479,7 @@ async function main() {
     await homeTab.cdp.eval(`document.querySelector('.lang-option[data-lang="zh"]').click();`);
     await homeTab.cdp.eval(`document.querySelector('.stage-tab[data-demo-idx="1"]').click();`);
     const src1 = await homeTab.cdp.eval('document.getElementById("live-demo-frame").getAttribute("src")');
-    assert(src1 === './demo-business.html', `Expected ./demo-business.html, got ${src1}`);
+    assert(src1 === './demo-business.html' || src1.startsWith('./demo-business.html?embed=1'), `Expected ./demo-business.html (optionally with ?embed=1), got ${src1}`);
     await new Promise((r) => setTimeout(r, 350));
     assert(homeTab.cdp.exceptions.length === 0, `Homepage threw exceptions: ${homeTab.cdp.exceptions.join(' | ')}`);
     const homeErrs = realConsoleErrors(homeTab.cdp.consoleErrors);

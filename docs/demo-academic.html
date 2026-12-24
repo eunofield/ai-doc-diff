@@ -4996,11 +4996,11 @@ details.file-card.is-sec-done > summary {
   padding: 10px 16px;
   border-radius: 10px;
   border: 1px solid rgba(23, 69, 54, 0.24);
-  background: rgba(248, 250, 249, 0.96);
+  background: rgba(248, 248, 245, 0.96);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 8px 26px rgba(19, 32, 27, 0.12);
-  color: #13201B;
+  box-shadow: 0 8px 26px rgba(20, 33, 28, 0.12);
+  color: #14211C;
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
   font-size: 13px;
   line-height: 1.5;
@@ -5012,7 +5012,7 @@ details.file-card.is-sec-done > summary {
 
 .euno-support-text {
   flex: 1 1 260px;
-  color: #2A3B34;
+  color: #14211C;
 }
 
 .euno-support-actions {
@@ -5031,9 +5031,9 @@ details.file-card.is-sec-done > summary {
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  border: 1px solid rgba(19, 32, 27, 0.14);
+  border: 1px solid rgba(20, 33, 28, 0.14);
   background: #FFFFFF;
-  color: #13201B;
+  color: #14211C;
 }
 
 .euno-support-btn:hover {
@@ -5044,25 +5044,25 @@ details.file-card.is-sec-done > summary {
 .euno-support-btn.is-primary {
   background: #1E5643;
   border-color: #1E5643;
-  color: #F7F9F8;
+  color: #F8F8F5;
 }
 
 .euno-support-btn.is-primary:hover {
-  background: #164636;
+  background: #174536;
   color: #FFFFFF;
 }
 
 .euno-support-dismiss {
   border: none;
   background: transparent;
-  color: #5C6E66;
+  color: #52605A;
   font-size: 12px;
   padding: 4px 6px;
   cursor: pointer;
 }
 
 .euno-support-dismiss:hover {
-  color: #13201B;
+  color: #14211C;
   text-decoration: underline;
 }
 
@@ -5071,6 +5071,7 @@ details.file-card.is-sec-done > summary {
     display: none !important;
   }
 }
+
 
 
 @keyframes tourPulse {
@@ -5107,12 +5108,12 @@ details.file-card.is-sec-done > summary {
   left: 16px;
   z-index: 10001;
   width: min(370px, calc(100vw - 24px));
-  background: #13201B;
-  color: #F7FAF8;
-  border: 1.5px solid #2A7B5F;
+  background: #14211C;
+  color: #F8F8F5;
+  border: 1.5px solid #7BC0A6;
   border-radius: 12px;
   padding: 13px 15px 12px;
-  box-shadow: 0 18px 44px rgba(19, 32, 27, 0.36);
+  box-shadow: 0 18px 44px rgba(20, 33, 28, 0.36);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -5131,8 +5132,8 @@ details.file-card.is-sec-done > summary {
   align-items: center;
   padding: 1px 8px;
   border-radius: 999px;
-  background: #2A7B5F;
-  color: #FFFFFF;
+  background: #1E5643;
+  color: #F8F8F5;
   font-size: 11.5px;
   font-weight: 700;
   flex-shrink: 0;
@@ -5170,7 +5171,7 @@ details.file-card.is-sec-done > summary {
   appearance: none;
   border: 1px solid rgba(255,255,255,0.24);
   background: rgba(255,255,255,0.06);
-  color: #F7FAF8;
+  color: #F8F8F5;
   font-family: inherit;
   font-size: 12.5px;
   font-weight: 600;
@@ -5186,13 +5187,13 @@ details.file-card.is-sec-done > summary {
   cursor: default;
 }
 .tour-callout-nav.is-primary {
-  background: #2A7B5F;
-  border-color: #2A7B5F;
-  color: #FFFFFF;
+  background: #1E5643;
+  border-color: #1E5643;
+  color: #F8F8F5;
 }
 .tour-callout-nav.is-primary:hover {
-  background: #339170;
-  border-color: #339170;
+  background: #174536;
+  border-color: #174536;
 }
 </style>
 <script>
@@ -5528,6 +5529,23 @@ window.MathJax = {
     "threadSummary": "将混在引言的识别边界与稳健性检验拆分归位、补齐双向固定效应，并清理不可比工具变量与重叠样本。"
   },
   {
+    "id": "acad-s1-panel",
+    "section": "sec-1",
+    "round": "口径校准",
+    "kind": "method",
+    "title": "引言首段明确采用季度连续轨迹面板弥补横截面缺口",
+    "anchors": [
+      "季度连续轨迹面板",
+      "弥补这一识别缺口"
+    ],
+    "action": "在引言首段末尾补写“本文借助季度连续轨迹面板弥补这一识别缺口”，点明本文面板数据切入点",
+    "destination": "保留原位",
+    "reason": "原引言首段仅指出既有横截面文献不足，补上一句过渡后可直接引出下文准自然实验的数据优势。",
+    "thread": "thread-ident",
+    "threadLabel": "识别策略与样本口径校准",
+    "threadSummary": "将混在引言的识别边界与稳健性检验拆分归位、补齐双向固定效应，并清理不可比工具变量与重叠样本。"
+  },
+  {
     "id": "acad-s1-move-out",
     "section": "sec-1",
     "round": "结构顺排",
@@ -5583,7 +5601,12 @@ window.MathJax = {
     "kind": "method",
     "title": "将基准方程升级为个体固定效应与城市—年份交互趋势",
     "anchors": [
-      "个体固定效应"
+      "个体固定效应",
+      "基准设定如下",
+      "\\lambda_t",
+      "\\gamma_{c,t}",
+      "个体居住偏好",
+      "季度固定效应"
     ],
     "action": "在式 (1) 中将单纯季度固定效应 \\lambda_t 替换为个体固定效应 \\mu_i 与城市—年份交互固定效应 \\gamma_{c,t}",
     "destination": "保留原位",
@@ -5638,7 +5661,9 @@ window.MathJax = {
     "title": "同步更新严格样本口径下的基准回归系数与拟合优度",
     "anchors": [
       "44,680",
-      "-4.36"
+      "-4.36",
+      "严格样本口径",
+      "时间弹性"
     ],
     "action": "表 1 样本观测值由 48,200 调整为 44,680，通勤耗时系数由 -4.82 更新为 -4.36***，出发离散度系数由 6.15** 更新为 5.48***，R^2 同步上升至 0.684 / 0.619",
     "destination": "保留原位",
@@ -5699,7 +5724,7 @@ window.MathJax = {
 </script>
 
 <div id="ai-ready-banner" role="status" aria-live="polite">
-  <span id="ai-ready-text">本轮已全部标记「接受」，可以复制存档指令发给 AI 助手保存阶段版本。</span>
+  <span id="ai-ready-text">本轮已全部标记「✓ 接受」，可复制指令发给 AI 助手推进对比起点，并安全归档或清理本份旧审阅文件。</span>
   <button type="button" class="ai-ready-act" id="ai-ready-copy-btn">复制存档指令</button>
   <button type="button" class="ai-ready-close" id="ai-ready-close" aria-label="关闭提醒">✕</button>
 </div>
@@ -5738,7 +5763,7 @@ window.MathJax = {
               <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前适用</span></span>
               <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
             </div>
-            <p class="ai-handoff-card-desc">本轮修改全部满意时使用：让 AI 助手在本地存一份阶段存档，并设为下一轮对比起点，以后只看新改的内容。</p>
+            <p class="ai-handoff-card-desc" id="ai-handoff-checkpoint-desc">本轮修改全部点过「✓ 接受」后使用：让 AI 助手在本地存一份阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。</p>
             <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
           </div>
         </div>
@@ -5759,6 +5784,7 @@ window.MathJax = {
             <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
             <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
             <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
+            <li><strong>未审完不换起点、不删旧件</strong>：只要还有未点「✓ 接受」的改动，下次改稿都会继续从原起点合并展示，且旧审阅文件不会被清理，确保无一处漏审。</li>
           </ol>
         </div>
       </div>
@@ -10980,7 +11006,7 @@ updateProg();
     var text = document.createElement("div");
     text.className = "euno-support-text";
     text.textContent =
-      "稿件对照（AI Doc Diff）已陪伴你完成多次文稿审校。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到Eunofield 晴旷之野了解背后的愿景。";
+      "稿件对照（AI Doc Diff）已陪伴你完成多次文稿审校。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到 Eunofield 晴旷之野了解背后的愿景。";
 
     var actions = document.createElement("div");
     actions.className = "euno-support-actions";
@@ -10990,7 +11016,7 @@ updateProg();
     supportLink.href = "https://eunofield.com/support";
     supportLink.target = "_blank";
     supportLink.rel = "noopener noreferrer";
-    supportLink.textContent = "支持与了解晴旷之野 ↗";
+    supportLink.textContent = "支持与了解 Eunofield 晴旷之野 ↗";
 
     var laterBtn = document.createElement("button");
     laterBtn.type = "button";
@@ -11028,8 +11054,8 @@ updateProg();
 })();
 
 </script>
-<script>if (window.location.search.indexOf("embed=1") !== -1) { document.body.classList.add("is-embed"); }</script>
 <script>
+if (window.location.search.indexOf("embed=1") !== -1) { document.body.classList.add("is-embed"); }
 (function () {
   var calloutEl = null;
   var beaconEl = null;
