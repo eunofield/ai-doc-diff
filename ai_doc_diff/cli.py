@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from .audit import audit_note_coverage, audit_notes_and_rules
+from .bibtex_ops import build_cite_display_map, build_tex_bibliography_section, extract_bib_files
 from .diff_engine import build_card, esc
 from .feedback import (
     DEFAULT_FEEDBACK_ENDPOINT,
@@ -29,6 +30,7 @@ from .git_ops import build_git_blame_map, load_git_bytes, reload_browser_tab
 from .parsers import (
     BINARY_FORMATS,
     align_sections,
+    decode_text_bytes,
     extract_md_section_levels,
     extract_md_unnumbered_sections,
     load_document,
@@ -130,6 +132,40 @@ def build_mathjax_scripts_html(enabled: bool) -> str:
     )
 
 
+def _load_local_bib_texts(
+    tex_text: str,
+    tex_path: Optional[Path],
+    explicit_bibs: Optional[List[Path]] = None,
+) -> List[str]:
+    texts: List[str] = []
+    if explicit_bibs:
+        for bp in explicit_bibs:
+            if bp and bp.is_file():
+                texts.append(decode_text_bytes(bp.read_bytes()))
+        return texts
+    if not tex_path:
+        return texts
+    base_dir = tex_path.resolve().parent
+    for bib_name in extract_bib_files(tex_text):
+        cand = base_dir / bib_name
+        if cand.is_file():
+            texts.append(decode_text_bytes(cand.read_bytes()))
+    return texts
+
+
+def _load_git_bib_texts(tex_text: str, repo: Path, git_ref: str, rel_file: str) -> List[str]:
+    texts: List[str] = []
+    parent = Path(rel_file).parent
+    for bib_name in extract_bib_files(tex_text):
+        bib_rel = (parent / bib_name).as_posix() if str(parent) not in {"", "."} else bib_name
+        try:
+            raw = load_git_bytes(repo, git_ref, bib_rel)
+            texts.append(decode_text_bytes(raw))
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+    return texts
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="AI Doc Diff（Eunofield · 晴旷之野出品）— 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板",
@@ -207,6 +243,8 @@ def main() -> None:
     )
     parser.add_argument("--old", type=Path, help="修改前文件路径（支持 .docx / .doc / .odt / .rtf / .html / .epub / .md / .qmd / .tex / .rst / .adoc / .org / .txt / .pdf）")
     parser.add_argument("--new", type=Path, help="修改后文件路径")
+    parser.add_argument("--old-bib", type=Path, action="append", help="可选：修改前对应的 .bib 文献库文件（默认自动按 \\bibliography{...} 从同目录探测）")
+    parser.add_argument("--new-bib", type=Path, action="append", help="可选：修改后对应的 .bib 文献库文件（默认自动按 \\bibliography{...} 从同目录探测）")
     parser.add_argument("--repo", type=Path, help="Git 仓库路径（与 --git-range 和 --file 搭配使用）")
     parser.add_argument("--git-range", help="Git 对比区间，如 HEAD~1..HEAD 或 old_sha..new_sha")
     parser.add_argument("--file", action="append", dest="git_files", help="Git 仓库内相对文件路径（可重复传入多个 --file 合并至同一审阅面板）")
@@ -390,6 +428,16 @@ def main() -> None:
             else:
                 unnum_ids = extract_md_unnumbered_sections(new_text, fmt)
                 aligned_file = number_hierarchical_sections(aligned_file, sec_levels, unnumbered_ids=unnum_ids)
+        cite_map: Dict[str, Tuple[str, str]] = {}
+        if fmt == "tex":
+            old_bibs = _load_local_bib_texts(old_text, args.old, args.old_bib)
+            new_bibs = _load_local_bib_texts(new_text, args.new, args.new_bib)
+            cite_map = build_cite_display_map(old_bibs + new_bibs)
+            bib_sec = build_tex_bibliography_section(old_text, new_text, old_bibs, new_bibs)
+            if bib_sec:
+                bib_heading, old_bib_body, new_bib_body = bib_sec
+                aligned_file.append(("sec-references", bib_heading, old_bib_body, new_bib_body))
+                sec_levels["sec-references"] = 1
         file_entries.append({
             "file_label": file_label,
             "git_file": None,
@@ -401,6 +449,7 @@ def main() -> None:
             "new_text": new_text,
             "aligned": aligned_file,
             "sec_levels": sec_levels,
+            "cite_map": cite_map,
             "fig_base_dir": args.new.resolve().parent,
         })
     elif args.repo and args.git_range and args.git_files:
@@ -458,6 +507,17 @@ def main() -> None:
                     aligned_file = number_hierarchical_sections(
                         aligned_file, sec_levels, unnumbered_ids=unnum_ids, short_prefix=short_prefix
                     )
+            f_cite_map: Dict[str, Tuple[str, str]] = {}
+            if f_fmt == "tex":
+                old_bibs = _load_git_bib_texts(old_text, args.repo, old_ref, rel_file) if old_exists else []
+                new_bibs = _load_git_bib_texts(new_text, args.repo, new_ref, rel_file) if new_exists else []
+                f_cite_map = build_cite_display_map(old_bibs + new_bibs)
+                bib_sec = build_tex_bibliography_section(old_text, new_text, old_bibs, new_bibs)
+                if bib_sec:
+                    bib_heading, old_bib_body, new_bib_body = bib_sec
+                    bib_sid = f"f{f_idx + 1}-sec-references" if (multi_file and f_idx > 0) else "sec-references"
+                    aligned_file.append((bib_sid, f"{short_prefix}{bib_heading}", old_bib_body, new_bib_body))
+                    sec_levels[bib_sid] = 1
             file_entries.append({
                 "file_label": rel_file,
                 "git_file": rel_file,
@@ -469,6 +529,7 @@ def main() -> None:
                 "new_text": new_text,
                 "aligned": aligned_file,
                 "sec_levels": sec_levels,
+                "cite_map": f_cite_map,
                 "fig_base_dir": (args.repo.resolve() / rel_file).parent,
             })
         if multi_file:
@@ -621,10 +682,11 @@ def main() -> None:
             allow_external_images=args.allow_external_images,
             repo_root=args.repo.resolve() if args.repo else None,
         )
+        f_cite_map_arg = entry.get("cite_map") or None
         for sid, stitle, ob, nb in entry["aligned"]:  # type: ignore[union-attr]
             card_title = stitle[len(short_prefix):] if (is_multi_file and f_idx > 0 and stitle.startswith(short_prefix)) else stitle
             card_chunks.append(
-                build_card(sid, card_title, f_lbl, ob, nb, f_fmt, ref_map=f_ref_map, blame_ctx=f_blame_ctx)
+                build_card(sid, card_title, f_lbl, ob, nb, f_fmt, ref_map=f_ref_map, blame_ctx=f_blame_ctx, cite_map=f_cite_map_arg)
             )
     cards_html = "\n".join(card_chunks)
     if notes or rules:

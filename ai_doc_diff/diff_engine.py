@@ -15,8 +15,8 @@ from .render_tex import _strip_tex_comments, render_tex_block
 
 TOKEN_RE = re.compile(
     r"(\$\$[\s\S]*?\$\$|\$[^$\n]+\$|\\\([^)]+\\\)|\\\[[\s\S]*?\\\]"
-    r"|\\[A-Za-z]+\*?|[A-Za-z0-9_]+(?:['’-][A-Za-z0-9_]+)*"
-    r"|[\u4e00-\u9fff\u3400-\u4dbf]|[^\s\w\u4e00-\u9fff]|\s+)"
+    r"|\\[A-Za-z]+\*?|[A-Za-z0-9_\u00c0-\u024f]+(?:['’-][A-Za-z0-9_\u00c0-\u024f]+)*"
+    r"|[\u4e00-\u9fff\u3400-\u4dbf]|[^\s\w\u4e00-\u9fff]|\s+|.)"
 )
 
 RENDERED_TOKEN_RE = re.compile(
@@ -24,10 +24,10 @@ RENDERED_TOKEN_RE = re.compile(
     r'|\$\$[\s\S]*?\$\$'
     r'|(?<!\\)\$[^$\n]+?\$'
     r'|<[^>]+>'
-    r'|[A-Za-z0-9_]+(?:[\'’-][A-Za-z0-9_]+)*'
+    r'|[A-Za-z0-9_\u00c0-\u024f]+(?:[\'’-][A-Za-z0-9_\u00c0-\u024f]+)*'
     r'|[\u4e00-\u9fff\u3400-\u4dbf]'
     r'|[^\s\w\u4e00-\u9fff<>]'
-    r'|\s+)'
+    r'|\s+|.)'
 )
 
 _STRUCTURAL_DEL_TAGS = {"tr", "li"}
@@ -302,9 +302,14 @@ def build_source_split_html(old_body: str, new_body: str) -> str:
     return f'<div class="split-source-grid">{"".join(rows)}</div>'
 
 
-def render_block(block: str, fmt: str, ref_map: Dict[str, str]) -> str:
+def render_block(
+    block: str,
+    fmt: str,
+    ref_map: Dict[str, str],
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> str:
     if fmt == "tex":
-        return render_tex_block(block, ref_map)
+        return render_tex_block(block, ref_map, cite_map=cite_map)
     if fmt == "md":
         return render_md_block(block)
     s = esc(block.strip()).replace("\n", "<br>")
@@ -572,6 +577,7 @@ def render_targeted_preview(
     fmt: str,
     ref_map: Optional[Dict[str, str]] = None,
     blame_ctx: Optional[Dict[str, object]] = None,
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
 ) -> str:
     rmap = ref_map or {}
     b_new_text = str(blame_ctx["new_text"]) if blame_ctx else ""
@@ -643,11 +649,11 @@ def render_targeted_preview(
         if tag in ("delete", "replace"):
             for oi in range(i1, i2):
                 unmatched_old.append(oi)
-                old_rendered_cache[oi] = render_block(old_blocks[oi], fmt, rmap)
+                old_rendered_cache[oi] = render_block(old_blocks[oi], fmt, rmap, cite_map=cite_map)
         if tag in ("insert", "replace"):
             for nj in range(j1, j2):
                 unmatched_new.append(nj)
-                new_rendered_cache[nj] = render_block(new_blocks[nj], fmt, rmap)
+                new_rendered_cache[nj] = render_block(new_blocks[nj], fmt, rmap, cite_map=cite_map)
 
     old_plain = {oi: _plain_text(old_rendered_cache[oi]) for oi in unmatched_old}
     new_plain = {nj: _plain_text(new_rendered_cache[nj]) for nj in unmatched_new}
@@ -760,7 +766,7 @@ def render_targeted_preview(
             unchanged = new_blocks[j1:j2]
             if not unchanged:
                 continue
-            body = "".join(render_block(b, fmt, rmap) for b in unchanged)
+            body = "".join(render_block(b, fmt, rmap, cite_map=cite_map) for b in unchanged)
             fold_html = (
                 f'<details class="mp-fold">'
                 f"<summary>展开 {len(unchanged)} 段未改动原文</summary>"
@@ -808,6 +814,7 @@ def build_card(
     fmt: str,
     ref_map: Optional[Dict[str, str]] = None,
     blame_ctx: Optional[Dict[str, object]] = None,
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
 ) -> str:
     changed = old_body != new_body
     pill = '<span class="pill">有改动</span>' if changed else '<span class="pill pill-same">无改动</span>'
@@ -815,7 +822,7 @@ def build_card(
     compact_html = build_word_diff(old_body, new_body, compact=True)
     full_html = build_word_diff(old_body, new_body, compact=False)
     split_source_html = build_source_split_html(old_body, new_body)
-    preview_html = render_targeted_preview(old_body, new_body, fmt, ref_map=ref_map, blame_ctx=blame_ctx)
+    preview_html = render_targeted_preview(old_body, new_body, fmt, ref_map=ref_map, blame_ctx=blame_ctx, cite_map=cite_map)
 
     return (
         f'    <details class="file-card" id="{esc(sec_id)}" data-has-moves="0" open>\n'

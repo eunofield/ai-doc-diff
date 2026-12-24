@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import html
 import re
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from .figures import _compile_tex_graphic_to_data_uri, _embed_image_file_to_data_uri
 
@@ -125,9 +125,14 @@ def _replace_cmd_balanced(
     return "".join(out)
 
 
-def _format_single_cite_key(key: str) -> Tuple[str, str]:
-    """Convert BibTeX key like Laplace_1814_... or hallTwoConcepts2004 -> (Author, Year)."""
+def _format_single_cite_key(
+    key: str,
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> Tuple[str, str]:
+    """Resolve BibTeX key via cite_map when available, else parse key heuristically -> (Author, Year)."""
     k = key.strip()
+    if cite_map and k in cite_map:
+        return cite_map[k]
     m_under = re.match(r"^([A-Za-z\-]+)[_-](\d{4}[a-z]?)", k)
     if m_under:
         author = m_under.group(1)
@@ -145,9 +150,14 @@ def _format_single_cite_key(key: str) -> Tuple[str, str]:
     return k, ""
 
 
-def _format_citation(cmd: str, opts: List[str], keys_raw: str) -> str:
+def _format_citation(
+    cmd: str,
+    opts: List[str],
+    keys_raw: str,
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> str:
     keys = [k.strip() for k in keys_raw.split(",") if k.strip()]
-    pairs = [_format_single_cite_key(k) for k in keys]
+    pairs = [_format_single_cite_key(k, cite_map) for k in keys]
     pre = opts[0] if len(opts) == 2 else ""
     post = opts[1] if len(opts) == 2 else (opts[0] if len(opts) == 1 else "")
 
@@ -224,7 +234,11 @@ def _restore_tex_math(html_text: str, slots: List[Tuple[str, str]]) -> str:
     return re.sub(r"@@TEXMATH_([DI])_(\d+)@@", _repl, html_text)
 
 
-def render_tex_inline(text: str, ref_map: Dict[str, str]) -> str:
+def render_tex_inline(
+    text: str,
+    ref_map: Dict[str, str],
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> str:
     """Convert inline LaTeX prose (with math and \\texttt protected) into clean HTML."""
     text = _strip_tex_comments(text)
     text, math_slots = _protect_tex_math(text)
@@ -253,7 +267,7 @@ def render_tex_inline(text: str, ref_map: Dict[str, str]) -> str:
     text = _replace_cmd_balanced(
         text,
         ("citet", "citep", "citealt", "citealp", "cite"),
-        lambda cmd, opts, inner: _format_citation(cmd, opts, html.unescape(inner)),
+        lambda cmd, opts, inner: _format_citation(cmd, opts, html.unescape(inner), cite_map=cite_map),
     )
 
     # Resolve \ref and \eqref
@@ -316,7 +330,11 @@ def _build_tex_colgroup(colspec: str) -> str:
     return f"<colgroup>{cols}</colgroup>"
 
 
-def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
+def _render_tex_table(
+    table_body: str,
+    ref_map: Dict[str, str],
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> str:
     """Convert a LaTeX table/tabular environment into a clean HTML table."""
     cap_html = ""
     m_cap = re.search(r"\\caption\{", table_body)
@@ -325,7 +343,7 @@ def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
         m_lbl = re.search(r"\\label\{([^}]+)\}", table_body)
         tab_num = ref_map.get(m_lbl.group(1).strip(), "") if m_lbl else ""
         prefix = f"表 {tab_num}：" if tab_num else "表："
-        cap_html = f"<caption>{prefix}{render_tex_inline(cap_inner, ref_map)}</caption>"
+        cap_html = f"<caption>{prefix}{render_tex_inline(cap_inner, ref_map, cite_map=cite_map)}</caption>"
 
     m_tab = re.search(r"\\begin\{tabular\*?\}(?:\{[^}]*\})?\{", table_body)
     if not m_tab:
@@ -360,7 +378,7 @@ def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
     for r_idx, row in enumerate(raw_rows):
         cells = re.split(r"(?<!\\)&", row)
         tag = "th" if r_idx == 0 else "td"
-        tds = "".join(f"<{tag}>{render_tex_inline(c.strip(), ref_map)}</{tag}>" for c in cells)
+        tds = "".join(f"<{tag}>{render_tex_inline(c.strip(), ref_map, cite_map=cite_map)}</{tag}>" for c in cells)
         html_rows.append(f"<tr>{tds}</tr>")
 
     thead = f"<thead>{html_rows[0]}</thead>"
@@ -369,12 +387,16 @@ def _render_tex_table(table_body: str, ref_map: Dict[str, str]) -> str:
     return f'<div class="table-wrap"><table class="{tbl_cls}">{colgroup_html}{cap_html}{thead}{tbody}</table></div>'
 
 
-def _render_tex_figure(fig_body: str, ref_map: Dict[str, str]) -> str:
+def _render_tex_figure(
+    fig_body: str,
+    ref_map: Dict[str, str],
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> str:
     cap_txt = ""
     m_cap = re.search(r"\\caption\{", fig_body)
     if m_cap:
         cap_inner, _ = _extract_braced(fig_body, m_cap.end() - 1)
-        cap_txt = render_tex_inline(cap_inner, ref_map)
+        cap_txt = render_tex_inline(cap_inner, ref_map, cite_map=cite_map)
     m_lbl = re.search(r"\\label\{([^}]+)\}", fig_body)
     fig_num = ref_map.get(m_lbl.group(1).strip(), "") if m_lbl else ""
     label = f"图 {fig_num}" if fig_num else "插图"
@@ -399,17 +421,26 @@ def _render_tex_figure(fig_body: str, ref_map: Dict[str, str]) -> str:
     return f'<div class="mp-fig-note"><strong>{label}</strong><span class="mp-fig-hint">（矢量插图见正式编译 PDF）</span></div>'
 
 
-def _render_tex_list(env: str, list_body: str, ref_map: Dict[str, str]) -> str:
+def _render_tex_list(
+    env: str,
+    list_body: str,
+    ref_map: Dict[str, str],
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> str:
     body = _strip_tex_comments(list_body)
     body = re.sub(r"^\s*\[[^\]]*\]", "", body)
     body = re.sub(r"\\setlength\{[^}]*\}\{[^}]*\}", "", body)
     items = re.split(r"\\item(?:\[[^\]]*\])?\s*", body)
     tag = "ol" if env == "enumerate" else "ul"
-    lis = [f"<li>{render_tex_inline(it.strip(), ref_map)}</li>" for it in items if it.strip()]
+    lis = [f"<li>{render_tex_inline(it.strip(), ref_map, cite_map=cite_map)}</li>" for it in items if it.strip()]
     return f'<{tag} class="preview-list">{"".join(lis)}</{tag}>'
 
 
-def render_tex_block(block: str, ref_map: Dict[str, str]) -> str:
+def render_tex_block(
+    block: str,
+    ref_map: Dict[str, str],
+    cite_map: Optional[Dict[str, Tuple[str, str]]] = None,
+) -> str:
     """Render a full LaTeX block (paragraph, list, table, figure, quote, or equation) to HTML."""
     s = block.strip()
     s = re.sub(r"^\\begin\{abstract\}\s*", "", s)
@@ -420,7 +451,7 @@ def render_tex_block(block: str, ref_map: Dict[str, str]) -> str:
 
     m_tab = re.fullmatch(r"\\begin\{table\*?\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{table\*?\}", s)
     if m_tab:
-        return _render_tex_table(m_tab.group(1), ref_map)
+        return _render_tex_table(m_tab.group(1), ref_map, cite_map=cite_map)
 
     m_fig = re.fullmatch(
         r"\\begin\{(figure\*?|tikzpicture|pgfpicture|circuitikz)\}(?:\[[^\]]*\])?([\s\S]*?)\\end\{\1\}",
@@ -429,12 +460,12 @@ def render_tex_block(block: str, ref_map: Dict[str, str]) -> str:
     if m_fig:
         env_name = m_fig.group(1)
         if env_name in {"tikzpicture", "pgfpicture", "circuitikz"}:
-            return _render_tex_figure(s, ref_map)
-        return _render_tex_figure(m_fig.group(2), ref_map)
+            return _render_tex_figure(s, ref_map, cite_map=cite_map)
+        return _render_tex_figure(m_fig.group(2), ref_map, cite_map=cite_map)
 
     m_quote = re.fullmatch(r"\\begin\{quote\}([\s\S]*?)\\end\{quote\}", s)
     if m_quote:
-        return f'<blockquote class="mp-quote">{render_tex_inline(m_quote.group(1), ref_map)}</blockquote>'
+        return f'<blockquote class="mp-quote">{render_tex_inline(m_quote.group(1), ref_map, cite_map=cite_map)}</blockquote>'
 
     list_re = re.compile(r"\\begin\{(itemize|enumerate)\}([\s\S]*?)\\end\{\1\}")
     if list_re.search(s):
@@ -443,15 +474,15 @@ def render_tex_block(block: str, ref_map: Dict[str, str]) -> str:
         for m in list_re.finditer(s):
             before = s[pos : m.start()].strip()
             if before:
-                parts.append(f"<p>{render_tex_inline(before, ref_map)}</p>")
-            parts.append(_render_tex_list(m.group(1), m.group(2), ref_map))
+                parts.append(f"<p>{render_tex_inline(before, ref_map, cite_map=cite_map)}</p>")
+            parts.append(_render_tex_list(m.group(1), m.group(2), ref_map, cite_map=cite_map))
             pos = m.end()
         after = s[pos:].strip()
         if after:
-            parts.append(f"<p>{render_tex_inline(after, ref_map)}</p>")
+            parts.append(f"<p>{render_tex_inline(after, ref_map, cite_map=cite_map)}</p>")
         return "".join(parts)
 
-    rendered = render_tex_inline(s, ref_map)
+    rendered = render_tex_inline(s, ref_map, cite_map=cite_map)
     if not rendered:
         return ""
     if rendered.startswith(("<h3 ", "<h4 ", "<div ", "<ul ", "<ol ", "<blockquote ")):
