@@ -834,7 +834,6 @@ def build_card(
         f"        </div>\n"
         f'        <div class="sum-right" onclick="event.stopPropagation()">\n'
         f'          <span class="file-path">{esc(file_label)}</span>\n'
-        f'          <label class="viewed-label"><input type="checkbox" class="viewed-cb" data-id="{esc(sec_id)}"> 已审阅</label>\n'
         f"        </div>\n"
         f"      </summary>\n"
         f'      <div class="card-body">\n'

@@ -58,19 +58,59 @@
     }
     return { total: 0, approved: 0, revise: 0, pending: 0, downloadCopy: false };
   }
-  function hasUnsaved() {
-    return typeof window.__AI_DOC_DIFF_HAS_UNSAVED__ === 'function' && !!window.__AI_DOC_DIFF_HAS_UNSAVED__();
+  function getReviewExport() {
+    if (typeof window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__ === 'function') {
+      return window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__();
+    }
+    return { total: 0, approved: 0, revise: 0, pending: 0, reviseItems: [], approvedItems: [], pendingItems: [] };
+  }
+
+  function formatReviseSummaryLines(exp) {
+    const items = (exp && Array.isArray(exp.reviseItems)) ? exp.reviseItems : [];
+    if (!items.length) return [];
+    const lines = ['', '【本轮「需修改」清单（共 ' + items.length + ' 项）】'];
+    const batchBuckets = new Map();
+    const singles = [];
+    items.forEach(it => {
+      if (it.batchGroup) {
+        if (!batchBuckets.has(it.batchGroup)) batchBuckets.set(it.batchGroup, []);
+        batchBuckets.get(it.batchGroup).push(it);
+      } else {
+        singles.push(it);
+      }
+    });
+    batchBuckets.forEach(grp => {
+      if (grp.length >= 2 && grp[0].comment && grp.every(x => x.comment === grp[0].comment)) {
+        const label = grp[0].scopeLabel ? ('「' + grp[0].scopeLabel + '」整组') : ('批量 ' + grp.length + ' 项');
+        const refs = grp.map(x => '#' + x.num + ' ' + x.title).join('；');
+        lines.push('- [' + label + '] ' + grp[0].comment);
+        lines.push('  涉及条目：' + refs);
+      } else {
+        grp.forEach(x => singles.push(x));
+      }
+    });
+    singles.forEach(it => {
+      const sec = it.secTitle ? ('（' + it.secTitle + '）') : '';
+      const commentPart = it.comment ? ('：' + it.comment.replace(/\n+/g, ' / ')) : '（已标需修改，暂未填写文字意见）';
+      lines.push('- #' + it.num + ' ' + it.title + sec + commentPart);
+    });
+    return lines;
   }
 
   function buildPrompts(stats) {
     const reviewPath = getReviewPathLabel();
     const targetFile = getTargetFileLabel();
+    const exp = getReviewExport();
+    const progressLine = '审阅进度：已接受 ' + stats.approved + ' 项 · 需修改 ' + stats.revise + ' 项 · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）';
+    const reviseLines = formatReviseSummaryLines(exp);
     const reviseText = [
-      '我已经在审阅页面中完成了本轮批注，请读取以下审阅文件并继续下一轮修改：',
-      reviewPath,
+      '我已经在审阅页面中完成了本轮批注，请针对文稿（' + targetFile + '）继续下一轮修改：',
+      progressLine,
+      '审阅文件参考路径：' + reviewPath,
+      ...reviseLines,
       '',
       '请按以下要求处理：',
-      '1. 读取这份审阅文件里我标记的「需修改」条目、批量修改意见与单条批注（使用 --read-review）；',
+      '1. 按上面列出的「需修改」条目与修改意见逐项修改文稿（以上清单已包含全部最新批注，无需再等待我另存 HTML 文件）；',
       '2. 已标记「接受」的段落保持锁定，不要回改；',
       '3. 本轮尚未全部审完，请保持原对比起点不变，将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。'
     ].join('\n');
@@ -106,32 +146,29 @@
       if (allAccepted) {
         extra = '<span class="ai-handoff-pending-note"> · 全部已通过，可推进对比起点并安全归档或清理本份旧审阅文件</span>';
       } else if (stats.total > 0) {
-        extra = '<span class="ai-handoff-pending-note"> · 尚未全部通过，请保留原对比起点与本文件，暂不清理</span>';
+        extra = '<span class="ai-handoff-pending-note"> · 批注已自动保存在本机浏览器，下方指令已附带完整修改清单，直接复制即可</span>';
       }
-      if (stats.downloadCopy) {
-        extra += '<span class="ai-handoff-pending-note"> · 上次通过下载另存副本，请向 AI 提供下载目录的新文件</span>';
-      }
-      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
+      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
     }
 
     if (reviseDescEl) {
       if (stats.revise === 0 && stats.pending > 0) {
-        reviseDescEl.textContent = '目前尚未标记「✎ 需修改」条目（仍有 ' + stats.pending + ' 项待定）。建议先审阅并标记意见，再复制本指令发给 AI 助手。';
+        reviseDescEl.textContent = '目前尚未标记「✎ 需修改」条目（仍有 ' + stats.pending + ' 项未审）。建议先审阅并标记意见，再复制本指令发给 AI 助手。';
       } else {
-        reviseDescEl.textContent = '让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并保持原对比起点继续合并更新。';
+        reviseDescEl.textContent = '已自动附带你的全部「✎ 需修改」清单与审阅进度，直接复制发给 AI 助手即可，无需先导出文件。';
       }
     }
 
     if (checkpointDescEl) {
       if (!allAccepted && stats.total > 0) {
         const remain = stats.pending + stats.revise;
-        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审阅或需修改，按审阅规范暂不建议推进对比起点或清理本文件；建议先全部点过「✓ 接受」后再阶段定稿。';
+        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审或需修改，按审阅规范暂不建议推进对比起点或清理本文件；建议先全部点过「✓ 接受」后再阶段定稿。';
       } else {
         checkpointDescEl.textContent = '本轮改动已全部点过「✓ 接受」：让 AI 助手保存本地阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。';
       }
     }
 
-    if (unsavedEl) unsavedEl.style.display = hasUnsaved() ? 'flex' : 'none';
+    if (unsavedEl) unsavedEl.style.display = 'none';
     const focusMode = forcedFocus || (allAccepted ? 'checkpoint' : 'revise');
     if (primaryWrap && moreCardsWrap && cardRevise && cardCheckpoint) {
       const primaryCard = focusMode === 'checkpoint' ? cardCheckpoint : cardRevise;

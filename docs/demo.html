@@ -8,7 +8,7 @@
 /* === Design Tokens, Base Reset & Theme Variables === */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --bg: #f6f7f9;
   --surface: #ffffff;
   --surface-2: #f1f3f6;
@@ -23,37 +23,21 @@
   --badge-bg: #e5edff;
   --badge-fg: #1e429f;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0f141b;
-    --surface: #161d26;
-    --surface-2: #1d2633;
-    --border: #2c3747;
-    --text: #e6edf5;
-    --muted: #9aa7b8;
-    --accent: #60a5fa;
-    --del-bg: rgba(239, 68, 68, 0.22);
-    --del-fg: #fca5a5;
-    --ins-bg: rgba(16, 185, 129, 0.22);
-    --ins-fg: #6ee7b7;
-    --badge-bg: #1e3a5f;
-    --badge-fg: #93c5fd;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0f141b;
-  --surface: #161d26;
-  --surface-2: #1d2633;
-  --border: #2c3747;
-  --text: #e6edf5;
-  --muted: #9aa7b8;
-  --accent: #60a5fa;
-  --del-bg: rgba(239, 68, 68, 0.22);
-  --del-fg: #fca5a5;
-  --ins-bg: rgba(16, 185, 129, 0.22);
-  --ins-fg: #6ee7b7;
-  --badge-bg: #1e3a5f;
-  --badge-fg: #93c5fd;
+:root[data-theme="eyecare"] {
+  color-scheme: light;
+  --bg: #efe9dc;
+  --surface: #f7f3e8;
+  --surface-2: #eae2d1;
+  --border: #d6cbb5;
+  --text: #2c261e;
+  --muted: #6b6152;
+  --accent: #174536;
+  --del-bg: #f6ded9;
+  --del-fg: #96281b;
+  --ins-bg: #d9edd9;
+  --ins-fg: #1b5e3a;
+  --badge-bg: #e2ebe5;
+  --badge-fg: #174536;
 }
 * { box-sizing: border-box; }
 body {
@@ -67,7 +51,7 @@ body {
   --sidebar-w: 268px;
 }
 
-/* === 跨段迁移追踪与针对性公式渲染预览样式（支持浅/深双主题） === */
+/* === 跨段迁移追踪与针对性公式渲染预览样式（支持浅色 / 暖纸护眼双主题） === */
 :root {
   --move-bg: #eef2ff;
   --move-bg-hover: #e0e7ff;
@@ -81,33 +65,18 @@ body {
   --move-mod-fg: #92400e;
   --drawer-backdrop: rgba(15, 23, 42, 0.45);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --move-bg: rgba(99, 102, 241, 0.14);
-    --move-bg-hover: rgba(99, 102, 241, 0.24);
-    --move-border: #818cf8;
-    --move-fg: #c7d2fe;
-    --move-pill-bg: rgba(99, 102, 241, 0.28);
-    --move-pill-fg: #e0e7ff;
-    --move-exact-bg: rgba(34, 197, 94, 0.22);
-    --move-exact-fg: #86efac;
-    --move-mod-bg: rgba(245, 158, 11, 0.22);
-    --move-mod-fg: #fcd34d;
-    --drawer-backdrop: rgba(0, 0, 0, 0.65);
-  }
-}
-:root[data-theme="dark"] {
-  --move-bg: rgba(99, 102, 241, 0.14);
-  --move-bg-hover: rgba(99, 102, 241, 0.24);
-  --move-border: #818cf8;
-  --move-fg: #c7d2fe;
-  --move-pill-bg: rgba(99, 102, 241, 0.28);
-  --move-pill-fg: #e0e7ff;
-  --move-exact-bg: rgba(34, 197, 94, 0.22);
-  --move-exact-fg: #86efac;
-  --move-mod-bg: rgba(245, 158, 11, 0.22);
-  --move-mod-fg: #fcd34d;
-  --drawer-backdrop: rgba(0, 0, 0, 0.65);
+:root[data-theme="eyecare"] {
+  --move-bg: #ebe5d5;
+  --move-bg-hover: #e2dac6;
+  --move-border: #556b5b;
+  --move-fg: #264032;
+  --move-pill-bg: #e1e8e0;
+  --move-pill-fg: #1f4534;
+  --move-exact-bg: #d7ead8;
+  --move-exact-fg: #1b5e3a;
+  --move-mod-bg: #f3e3bd;
+  --move-mod-fg: #7c4d12;
+  --drawer-backdrop: rgba(44, 38, 30, 0.42);
 }
 
 .pill-move { background: var(--move-pill-bg) !important; color: var(--move-pill-fg) !important; }
@@ -131,27 +100,15 @@ html {
   --mn-c5: #9333ea; --mn-bg5: rgba(196, 128, 255, 0.30); --mn-bg5-hi: rgba(196, 128, 255, 0.48);
   --mn-approved-c: #94a3b8; --mn-approved-bg: rgba(148, 163, 184, 0.14); --mn-approved-bg-hi: rgba(148, 163, 184, 0.25); --mn-approved-del: #94a3b8;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --mn-del-line: #f87171;
-    --mn-c0: #fde047; --mn-bg0: rgba(254, 240, 138, 0.24); --mn-bg0-hi: rgba(254, 240, 138, 0.40);
-    --mn-c1: #38d6ff; --mn-bg1: rgba(56, 214, 255, 0.25);  --mn-bg1-hi: rgba(56, 214, 255, 0.42);
-    --mn-c2: #ff66b8; --mn-bg2: rgba(255, 102, 184, 0.25); --mn-bg2-hi: rgba(255, 102, 184, 0.42);
-    --mn-c3: #4af56e; --mn-bg3: rgba(74, 245, 110, 0.24);  --mn-bg3-hi: rgba(74, 245, 110, 0.40);
-    --mn-c4: #ffa226; --mn-bg4: rgba(255, 162, 38, 0.26);  --mn-bg4-hi: rgba(255, 162, 38, 0.42);
-    --mn-c5: #c480ff; --mn-bg5: rgba(196, 128, 255, 0.26); --mn-bg5-hi: rgba(196, 128, 255, 0.42);
-    --mn-approved-c: #64748b; --mn-approved-bg: rgba(148, 163, 184, 0.13); --mn-approved-bg-hi: rgba(148, 163, 184, 0.24); --mn-approved-del: #64748b;
-  }
-}
-[data-theme="dark"] {
-  --mn-del-line: #f87171;
-  --mn-c0: #fde047; --mn-bg0: rgba(254, 240, 138, 0.24); --mn-bg0-hi: rgba(254, 240, 138, 0.40);
-  --mn-c1: #38d6ff; --mn-bg1: rgba(56, 214, 255, 0.25);  --mn-bg1-hi: rgba(56, 214, 255, 0.42);
-  --mn-c2: #ff66b8; --mn-bg2: rgba(255, 102, 184, 0.25); --mn-bg2-hi: rgba(255, 102, 184, 0.42);
-  --mn-c3: #4af56e; --mn-bg3: rgba(74, 245, 110, 0.24);  --mn-bg3-hi: rgba(74, 245, 110, 0.40);
-  --mn-c4: #ffa226; --mn-bg4: rgba(255, 162, 38, 0.26);  --mn-bg4-hi: rgba(255, 162, 38, 0.42);
-  --mn-c5: #c480ff; --mn-bg5: rgba(196, 128, 255, 0.26); --mn-bg5-hi: rgba(196, 128, 255, 0.42);
-  --mn-approved-c: #64748b; --mn-approved-bg: rgba(148, 163, 184, 0.13); --mn-approved-bg-hi: rgba(148, 163, 184, 0.24); --mn-approved-del: #64748b;
+:root[data-theme="eyecare"] {
+  --mn-del-line: #b93829;
+  --mn-c0: #b8860b; --mn-bg0: rgba(238, 207, 74, 0.42);  --mn-bg0-hi: rgba(238, 207, 74, 0.66);
+  --mn-c1: #0e7bb5; --mn-bg1: rgba(96, 188, 224, 0.28);  --mn-bg1-hi: rgba(96, 188, 224, 0.46);
+  --mn-c2: #c93879; --mn-bg2: rgba(235, 128, 178, 0.26); --mn-bg2-hi: rgba(235, 128, 178, 0.44);
+  --mn-c3: #1e8e4e; --mn-bg3: rgba(102, 204, 134, 0.28); --mn-bg3-hi: rgba(102, 204, 134, 0.46);
+  --mn-c4: #d46214; --mn-bg4: rgba(242, 164, 84, 0.30);  --mn-bg4-hi: rgba(242, 164, 84, 0.48);
+  --mn-c5: #7e3fc2; --mn-bg5: rgba(186, 138, 232, 0.26); --mn-bg5-hi: rgba(186, 138, 232, 0.44);
+  --mn-approved-c: #8c8273; --mn-approved-bg: rgba(140, 130, 115, 0.14); --mn-approved-bg-hi: rgba(140, 130, 115, 0.24); --mn-approved-del: #8c8273;
 }
 
 /* === App Layout, Collapsible Sidebar & Fixed Top Toolbar === */
@@ -159,7 +116,12 @@ html {
 .layout {
   display: block;
   min-height: 100vh;
-  transition: padding-left 0.2s ease;
+  transition: padding-left 0.2s ease, padding-right 0.2s ease;
+}
+@media (min-width: 981px) {
+  body.margin-notes-on .layout {
+    padding-right: calc(var(--mn-rail-w, 340px) + 28px);
+  }
 }
 .sidebar-backdrop {
   display: none;
@@ -260,13 +222,272 @@ body.sidebar-open aside {
 .ai-doc-footer a:hover {
   color: var(--accent);
 }
+/* === Document Editorial Masthead (Top of Main) === */
+.doc-masthead {
+  margin: 0 0 18px;
+  padding: 2px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.doc-masthead-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.doc-masthead-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.doc-masthead-doc,
+.doc-masthead-tool {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 6px;
+}
+.doc-masthead-meta code {
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--surface-2);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.doc-meta-sep {
+  color: var(--border);
+  user-select: none;
+}
+/* === Toolbar Top-Left Brand + About Popover & Dynamic Support === */
+.tb-brand-trigger {
+  appearance: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  height: 34px;
+  padding: 2px 9px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+  white-space: nowrap;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tb-brand-trigger:hover,
+.tb-brand-trigger.active {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+.tb-brand-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tb-brand-name {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.tb-brand-caret {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tb-brand-trigger.active .tb-brand-caret {
+  transform: rotate(180deg);
+  color: var(--accent);
+}
+.tb-brand-sub {
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--muted);
+}
+@media (max-width: 980px) {
+  .tb-brand-trigger {
+    height: 32px;
+  }
+  .tb-brand-sub {
+    display: none;
+  }
+}
+.tb-brand-trigger.has-update::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ea580c;
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+.toolbar .btn-tb-support {
+  text-decoration: none;
+  color: var(--accent);
+  background: transparent;
+  border-color: var(--border);
+  box-shadow: none;
+}
+.toolbar .btn-tb-support:hover {
+  background: var(--surface-2);
+  border-color: var(--accent);
+}
+body.support-folded .toolbar .btn-tb-support {
+  display: none;
+}
+@media (max-width: 1279px) {
+  .toolbar .btn-tb-support {
+    display: none;
+  }
+}
+.tb-about-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 965;
+  width: 264px;
+  max-width: calc(100vw - 16px);
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+  text-align: left;
+}
+.tb-about-menu.tb-about-menu-left {
+  left: 0;
+  right: auto;
+}
+[data-theme="dark"] .tb-about-menu {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+.tb-about-wrap.is-open .tb-about-menu {
+  display: block;
+}
+.tb-about-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.tb-about-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.tb-about-ver {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--surface-2);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.tb-about-ver-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.tb-about-ver-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+.tb-about-ver-row .ai-ver-check-btn {
+  margin-left: 0;
+  font-size: 12.5px;
+}
+.tb-about-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+.tb-about-link {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tb-about-link:hover {
+  background: var(--surface-2);
+  color: var(--accent);
+}
+.tb-about-link.is-support {
+  color: var(--accent);
+  font-weight: 600;
+}
+.tb-about-foot {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media print {
+  .tb-about-wrap,
+  .btn-tb-support,
+  .tb-brand-wordmark {
+    display: none !important;
+  }
+}
 .progress-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 8px 10px;
+  padding: 7px 10px;
   font-size: 12px;
   margin-bottom: 14px;
+}
+.aside-fold-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.aside-fold-btn:hover {
+  color: var(--text);
+  border-color: var(--accent);
 }
 .nav-list {
   list-style: none;
@@ -703,10 +924,10 @@ body.clean-read .mn-scope .cite del.mn-inline-mark {
   box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
 }
 
-/* Lock widths across every section & allow sticky inside .file-card */
+/* Lock widths across every section & keep right margin rail flush to viewport edge */
 main {
   width: 100% !important;
-  max-width: 1500px !important;
+  max-width: 1180px !important;
   box-sizing: border-box !important;
   margin: 0 auto !important;
   padding: 74px 24px 70px !important;
@@ -717,7 +938,7 @@ body.margin-notes-off main {
 details.file-card {
   width: 100%;
   box-sizing: border-box;
-  overflow: visible !important; /* CRITICAL: allows sticky right rail */
+  overflow: visible !important;
   scroll-margin-top: 84px;
 }
 details.file-card > summary {
@@ -727,10 +948,7 @@ details.file-card:not([open]) > summary {
   border-radius: 10px;
 }
 body.margin-notes-on .card-body {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) var(--mn-rail-w) !important;
-  gap: var(--mn-gap) !important;
-  align-items: stretch !important;
+  display: block !important;
 }
 body.margin-notes-off .card-body {
   display: block !important;
@@ -912,72 +1130,61 @@ body.margin-notes-off .tb-rail-tabs {
   background: #3b82f6;
   border-color: #3b82f6;
 }
-/* 一级状态提示：保存批注（未开启时琥珀暖提醒，开启后翠绿安心态，固定宽度不位移） */
+/* 导出副本：与常规二级按钮保持一致的安静样式，仅在开启自动写回后呈翠绿安心态 */
 #btn-save-review {
-  min-width: 112px;
+  min-width: 78px;
   text-align: center;
-  background: #fffbeb;
-  border-color: #f59e0b;
-  color: #b45309;
-  font-weight: 600;
-}
-#btn-save-review:hover {
-  background: #fef3c7;
-  border-color: #d97706;
 }
 #btn-save-review.is-autosave-on {
   background: #ecfdf5;
   border-color: #10b981;
   color: #047857;
+  font-weight: 600;
 }
 #btn-save-review.is-autosave-on:hover {
   background: #d1fae5;
   border-color: #059669;
-}
-[data-theme="dark"] #btn-save-review {
-  background: rgba(245, 158, 11, 0.16);
-  border-color: rgba(245, 158, 11, 0.55);
-  color: #fcd34d;
 }
 [data-theme="dark"] #btn-save-review.is-autosave-on {
   background: rgba(16, 185, 129, 0.18);
   border-color: rgba(16, 185, 129, 0.55);
   color: #6ee7b7;
 }
-/* 状态高亮按钮（旁注开启、原始文本开启）：更饱满的晴空蓝底 + 蓝边，与常规浅天蓝清晰区分 */
-#btn-margin-notes {
-  min-width: 78px;
+/* 状态高亮按钮（旁注开启、源码开启、护眼开启）：更饱满的晴空蓝底 + 蓝边，与常规浅天蓝清晰区分 */
+#btn-margin-notes,
+#btn-theme {
+  min-width: 58px;
 }
 #btn-margin-notes.active,
-#btn-show-source.active {
+#btn-show-source.active,
+#btn-theme.active {
   background: #cfe2ff;
   color: #1d4ed8;
   border-color: #4f86f7;
   font-weight: 600;
 }
 #btn-margin-notes.active:hover,
-#btn-show-source.active:hover {
+#btn-show-source.active:hover,
+#btn-theme.active:hover {
   background: #bdd7ff;
   border-color: #2563eb;
 }
 [data-theme="dark"] #btn-margin-notes.active,
-[data-theme="dark"] #btn-show-source.active {
+[data-theme="dark"] #btn-show-source.active,
+[data-theme="dark"] #btn-theme.active {
   background: #24406e;
   color: #93c5fd;
   border-color: #60a5fa;
   font-weight: 600;
 }
 [data-theme="dark"] #btn-margin-notes.active:hover,
-[data-theme="dark"] #btn-show-source.active:hover {
+[data-theme="dark"] #btn-show-source.active:hover,
+[data-theme="dark"] #btn-theme.active:hover {
   background: #2c4e85;
   border-color: #93c5fd;
 }
-#btn-expand-unchanged,
-#btn-toggle-sections {
+#btn-expand-unchanged {
   min-width: 78px;
-}
-#btn-theme {
-  min-width: 76px;
 }
 .tb-source-wrap {
   position: relative;
@@ -1082,11 +1289,6 @@ body.margin-notes-off .tb-rail-tabs {
     min-width: 0;
     gap: 6px;
   }
-  #btn-sidebar {
-    max-width: 132px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
 }
 /* MacBook Air / 常规笔记本（1201px–1439px）：保持 13px 清晰字号与 32px 等高，收紧外边距整行单排 */
 @media (max-width: 1439px) and (min-width: 981px) {
@@ -1187,7 +1389,7 @@ body.margin-notes-off .tb-rail-tabs {
     font-size: 12.5px;
   }
 }
-/* 手机窄屏（<= 640px）：保持 13px 易读字号与 32px 触控高度，自然换行 */
+/* 手机窄屏（<= 640px）：紧凑双排工具栏、弹层视口贴合与正文舒适间距 */
 @media (max-width: 640px) {
   html, body {
     overflow-x: hidden;
@@ -1200,25 +1402,81 @@ body.margin-notes-off .tb-rail-tabs {
   .toolbar .tb-group {
     justify-content: flex-start;
     gap: 4px;
+    width: 100%;
+  }
+  .toolbar .tb-actions {
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
   }
   .toolbar .btn,
   .toolbar .btn-standalone {
-    height: 32px;
-    padding: 0 9px;
-    font-size: 13px;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12.5px;
+  }
+  .tb-brand-trigger {
+    height: 30px;
+    padding: 0 7px;
+  }
+  .tb-brand-name {
+    font-size: 12.5px;
+  }
+  #btn-save-review,
+  #btn-layout-toggle,
+  #btn-expand-unchanged,
+  #btn-margin-notes,
+  #btn-theme {
+    min-width: 0;
   }
   .toolbar .tb-body-search {
-    flex: 1 1 130px;
+    flex: 1 1 110px;
     min-width: 0;
+    height: 30px;
   }
   .toolbar .body-search-input {
     width: 100%;
-    min-width: 72px;
-    font-size: 13px;
+    min-width: 64px;
+    height: 26px;
+    font-size: 12.5px;
+  }
+  .toolbar .tb-about-menu,
+  .toolbar .tb-layout-menu,
+  .toolbar .tb-body-search .search-dropdown {
+    position: fixed;
+    top: var(--mn-sticky-top, 88px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+    min-width: 0;
+    max-width: none;
   }
   main {
-    padding-left: 10px !important;
-    padding-right: 10px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+    padding-bottom: 84px !important;
+  }
+  .doc-masthead {
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+  }
+  .doc-masthead-title {
+    font-size: 17px;
+  }
+  .doc-masthead-meta {
+    font-size: 12px;
+    gap: 4px 10px;
+  }
+  .file-card > summary {
+    padding: 10px 12px;
+  }
+  .file-card h2 {
+    font-size: 14px;
+  }
+  .card-body {
+    padding: 10px 12px;
+  }
+  .table-wrap {
+    -webkit-overflow-scrolling: touch;
   }
   .diff-split {
     grid-template-columns: 1fr !important;
@@ -1228,7 +1486,7 @@ body.margin-notes-off .tb-rail-tabs {
     right: 8px;
     transform: none;
     max-width: none;
-    font-size: 13px;
+    font-size: 12.5px;
     padding: 8px 10px;
   }
   #ai-handoff-modal {
@@ -1633,69 +1891,40 @@ mark.body-search-kw-active {
     color: #ffffff;
   }
 
-/* System dark-mode parity for [data-theme="dark"] rules */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .nav-list a.is-current {
-  border-left-color: #60a5fa;
-  background: rgba(96, 165, 250, 0.18);
-  color: #93c5fd;
+/* Warm-paper eye-care mode overrides for toolbar controls */
+[data-theme="eyecare"] .toolbar .btn-standalone,
+[data-theme="eyecare"] .toolbar .mn-filter-toggle-btn {
+  background: #f5f0e3;
+  border-color: #cbbda3;
+  color: #2c261e;
+  box-shadow: 0 1px 2px rgba(44, 38, 30, 0.06);
 }
-  :root:not([data-theme="light"]) .toolbar {
-  box-shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+[data-theme="eyecare"] .toolbar .btn-standalone:hover,
+[data-theme="eyecare"] .toolbar .mn-filter-toggle-btn:hover {
+  background: #ebe3d0;
+  border-color: #a8997e;
 }
-  :root:not([data-theme="light"]) .ui-tip-pop {
-  color: #0f172a;
-  background: rgba(241, 245, 249, 0.96);
-  border-color: rgba(15, 23, 42, 0.14);
+[data-theme="eyecare"] #btn-ai-handoff {
+  background: #174536;
+  border-color: #174536;
+  color: #f8f8f5;
 }
-  :root:not([data-theme="light"]) .toolbar .btn-standalone,
-:root:not([data-theme="light"]) .toolbar .mn-filter-toggle-btn,
-:root:not([data-theme="light"]) .toolbar .mn-batch-toggle-btn {
-  background: #1e2f4d;
-  border-color: #3b598a;
-  color: #dbeafe;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
+[data-theme="eyecare"] #btn-ai-handoff:hover {
+  background: #1f5c48;
+  border-color: #1f5c48;
 }
-  :root:not([data-theme="light"]) .toolbar .btn-standalone:hover,
-:root:not([data-theme="light"]) .toolbar .mn-filter-toggle-btn:hover,
-:root:not([data-theme="light"]) .toolbar .mn-batch-toggle-btn:hover {
-  background: #273e66;
-  border-color: #5479b5;
-}
-  :root:not([data-theme="light"]) #btn-ai-handoff {
-  background: #2563eb;
-  border-color: #2563eb;
-  color: #ffffff;
-}
-  :root:not([data-theme="light"]) #btn-ai-handoff:hover {
-  background: #3b82f6;
-  border-color: #3b82f6;
-}
-  :root:not([data-theme="light"]) #btn-save-review {
-  background: rgba(245, 158, 11, 0.16);
-  border-color: rgba(245, 158, 11, 0.55);
-  color: #fcd34d;
-}
-  :root:not([data-theme="light"]) #btn-save-review.is-autosave-on {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(16, 185, 129, 0.55);
-  color: #6ee7b7;
-}
-  :root:not([data-theme="light"]) #btn-margin-notes.active,
-:root:not([data-theme="light"]) #btn-show-source.active {
-  background: #24406e;
-  color: #93c5fd;
-  border-color: #60a5fa;
+[data-theme="eyecare"] #btn-margin-notes.active,
+[data-theme="eyecare"] #btn-show-source.active,
+[data-theme="eyecare"] #btn-theme.active {
+  background: #dce8e1;
+  color: #174536;
+  border-color: #2d6b54;
   font-weight: 600;
 }
-  :root:not([data-theme="light"]) #btn-margin-notes.active:hover,
-:root:not([data-theme="light"]) #btn-show-source.active:hover {
-  background: #2c4e85;
-  border-color: #93c5fd;
-}
-  :root:not([data-theme="light"]) .tb-layout-menu {
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-}
+[data-theme="eyecare"] .nav-list a.is-current {
+  border-left-color: #174536;
+  background: rgba(23, 69, 54, 0.10);
+  color: #174536;
 }
 
 /* === Diff Views (Unified / Split / Stack), Code Blocks, Figures & Approved Wash === */
@@ -3681,16 +3910,15 @@ body.clean-read .mp-math-diff-block.mn-filtered-out {
 }
 @media (min-width: 981px) {
   body.margin-notes-on .card-margin-rail {
-    visibility: hidden !important;
-    pointer-events: none !important;
+    display: none !important;
   }
 }
 .mn-search-drawer {
   position: fixed !important;
   top: var(--mn-sticky-top, 64px) !important;
   bottom: 14px !important;
-  right: auto !important;
-  left: var(--mn-rail-left, calc(100vw - 360px)) !important;
+  right: 14px !important;
+  left: auto !important;
   width: var(--mn-rail-w, 340px) !important;
   max-width: var(--mn-rail-w, 340px) !important;
   max-height: none !important;
@@ -4467,20 +4695,7 @@ body.mn-stepper-open #mn-jump-return {
   background: rgba(217, 119, 6, 0.20);
   border-color: rgba(251, 191, 36, 0.40);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .mn-batch-btn-approve,
-  :root:not([data-theme="light"]) .mn-mod-btn-approve:not(.is-done) {
-    color: #86efac;
-    background: rgba(22, 163, 74, 0.20);
-    border-color: rgba(74, 222, 128, 0.40);
-  }
-  :root:not([data-theme="light"]) .mn-batch-btn-revise,
-  :root:not([data-theme="light"]) .mn-mod-btn-revise {
-    color: #fcd34d;
-    background: rgba(217, 119, 6, 0.20);
-    border-color: rgba(251, 191, 36, 0.40);
-  }
-}
+
 
 /* Ensure card-level keyboard focus is visible and semantic */
 article.mn-card,
@@ -4507,6 +4722,42 @@ article.mn-search-item {
 }
 
 /* Mobile/tablet slide-over access to margin drawer (search, filters, views, batch & module actions) */
+.mn-drawer-mobile-close {
+  display: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+}
+.mn-drawer-mobile-close:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.mn-search-empty-reset {
+  margin-top: 10px;
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--accent);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.mn-search-empty-reset:hover {
+  border-color: var(--accent);
+}
 @media (max-width: 980px) {
   body.mn-mobile-drawer-open #mn-search-drawer {
     display: flex !important;
@@ -4515,29 +4766,70 @@ article.mn-search-item {
     right: 0 !important;
     bottom: 0 !important;
     left: auto !important;
-    width: min(360px, 94vw) !important;
+    width: min(380px, 94vw) !important;
     max-width: 94vw !important;
     z-index: 952 !important;
-    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.22);
-    border-radius: 10px 0 0 0;
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.24) !important;
+    border-radius: 10px 0 0 0 !important;
   }
-  body.mn-mobile-drawer-open .tb-rail-tabs {
-    display: flex !important;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding-top: 4px;
-    border-top: 1px dashed var(--border);
+  .mn-drawer-mobile-close {
+    display: inline-flex;
   }
-  body.mn-mobile-drawer-open .tb-rail-tabs .tb-mn-search {
-    flex: 1 1 140px;
-    min-width: 0;
-  }
-  body.mn-mobile-drawer-open .tb-rail-tabs .mn-search-input {
-    width: 100%;
+  .mn-drawer-controls .search-dropdown,
+  .mn-drawer-controls .mn-rail-expandable,
+  .mn-drawer-controls .tb-layout-menu {
+    max-width: calc(94vw - 20px);
   }
 }
 
-/* Mobile clamp for popover */
+/* Mobile clamp for popover, drawer controls & floating bottom bars */
+@media (max-width: 640px) {
+  .mn-drawer-controls {
+    flex-wrap: wrap;
+    padding: 7px 8px;
+  }
+  .mn-drawer-controls .tb-mn-search {
+    flex: 1 1 140px;
+  }
+  .mn-thread-stepper {
+    left: 8px;
+    right: 8px;
+    bottom: 10px;
+    transform: translateY(20px);
+    max-width: none;
+    border-radius: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 10px;
+  }
+  .mn-thread-stepper.visible {
+    transform: translateY(0);
+  }
+  .mn-stepper-info {
+    max-width: 64vw;
+    font-size: 12px;
+  }
+  .mn-jump-return {
+    left: 8px;
+    right: 8px;
+    bottom: 12px;
+    transform: translateY(16px);
+    justify-content: center;
+    flex-wrap: wrap;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+  .mn-jump-return.visible {
+    transform: translateY(0);
+  }
+  .mn-save-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 14px;
+    text-align: center;
+  }
+}
 @media (max-width: 420px) {
   .mn-float-pop {
     left: 8px !important;
@@ -4546,30 +4838,76 @@ article.mn-search-item {
     max-width: none !important;
   }
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .mn-dock-mode-btn {
-  background: rgba(15, 23, 42, 0.55);
+/* In-rail header controls: search, range filter & sort view inside right margin rail */
+.mn-drawer-controls {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 10px 7px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  flex-shrink: 0;
 }
-  :root:not([data-theme="light"]) .mn-round {
-  background: rgba(15, 23, 42, 0.55);
+.mn-drawer-controls .tb-mn-search {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: var(--surface);
 }
-  :root:not([data-theme="light"]) .mn-act-btn {
-  background: rgba(15, 23, 42, 0.45);
+.mn-drawer-controls .mn-search-input-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
 }
-  :root:not([data-theme="light"]) .mn-status-pill.is-revise {
-  color: #fbbf24;
+.mn-drawer-controls .mn-search-input {
+  width: 100%;
+  min-width: 56px;
+  height: 24px;
+  font-size: 12px;
 }
-  :root:not([data-theme="light"]) #btn-save-review.has-unsaved {
-  border-color: #f59e0b;
-  color: #fbbf24;
+.mn-drawer-controls .search-dropdown {
+  left: auto;
+  right: 0;
+  width: 318px;
+  max-width: calc(var(--mn-rail-w, 340px) - 20px);
 }
-  :root:not([data-theme="light"]) .mn-act-btn.has-memo { color: #93c5fd; }
-  :root:not([data-theme="light"]) .mn-memo-input {
-  background: rgba(15, 23, 42, 0.65);
+.mn-drawer-controls .mn-filter-toggle-btn,
+.mn-drawer-controls .mn-view-trigger {
+  appearance: none;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-  :root:not([data-theme="light"]) .mn-snippet {
-  background: rgba(15, 23, 42, 0.55);
+.mn-drawer-controls .mn-filter-toggle-btn:hover,
+.mn-drawer-controls .mn-view-trigger:hover,
+.mn-drawer-controls .mn-view-trigger.active {
+  border-color: var(--accent);
+  color: var(--accent);
 }
+.mn-drawer-controls .mn-rail-expandable {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: 264px;
+  max-width: calc(var(--mn-rail-w, 340px) - 20px);
+}
+.mn-drawer-controls .tb-layout-menu {
+  left: 0;
+  right: auto;
+  min-width: 224px;
+  max-width: calc(var(--mn-rail-w, 340px) - 20px);
 }
 
 /* Module fold toolbar, collapsible headers, and done/revise visual states */
@@ -4832,17 +5170,6 @@ details.file-card.is-sec-done > summary {
 :root[data-theme="dark"] .mn-mod-state-badge.is-revise,
 :root[data-theme="dark"] .mn-sub-pill.is-pill-revise:not(.active) {
   color: #fbbf24;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .mn-mod-state-badge.is-done,
-  :root:not([data-theme="light"]) .mn-sub-pill.is-pill-done:not(.active),
-  :root:not([data-theme="light"]) .sec-done-badge {
-    color: #4ade80;
-  }
-  :root:not([data-theme="light"]) .mn-mod-state-badge.is-revise,
-  :root:not([data-theme="light"]) .mn-sub-pill.is-pill-revise:not(.active) {
-    color: #fbbf24;
-  }
 }
 
 /* === AI Handoff Modal, Update Banner, Reduced Motion & Print Styles === */
@@ -5227,11 +5554,10 @@ details.file-card.is-sec-done > summary {
 <div class="layout">
   <aside id="sidebar-drawer" aria-label="章节目录与审阅进度">
     <div class="aside-top">
-      <h1 class="brand" style="margin:0;">示例审校｜城市公共图书馆与数字阅读</h1>
+      <h2 class="brand" style="margin:0;">示例审校｜城市公共图书馆与数字阅读</h2>
       <button type="button" class="aside-close" id="btn-sidebar-close">收起 ✕</button>
     </div>
-    <p class="meta">对比范围：<code>示例 Markdown 改稿（含跨节拆分跳转与已接受浅灰继承）</code><br>目标文件：<code>sample_new.md</code><br>变动章节：<code>3</code> 个（未改动段落已自动折叠）<br>工具版本：<code>v1.0.0</code><button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn">检查更新</button><a class="ai-feedback-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v=1.0.0" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议</a><span class="ai-ver-status" id="ai-ver-status"></span><br>出品方：<a class="ai-brand-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野</a> · <a class="ai-brand-link" href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">项目主页</a> · <a class="ai-brand-link" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">赞赏支持 ↗</a></p>
-    <div class="progress-box">通读进度：<strong id="prog">0 / 4</strong> 节已勾选</div>
+    <div class="progress-box"><span>审阅进度：<strong id="prog">0 / 0</strong> 处</span><button type="button" class="aside-fold-btn" id="btn-toggle-sections" data-tip="一键收起或展开全文所有章节">全部收起</button></div>
     <ul class="nav-list">
       <li class="nav-h1"><a href="#sec-1"><span class="nav-title">城市公共图书馆与数字阅读</span><span class="badge">同</span></a></li>
       <li class="nav-h2"><a href="#sec-2"><span class="nav-title">一、数字时代阅读环境的变迁</span><span class="badge">改</span></a></li>
@@ -5242,6 +5568,26 @@ details.file-card.is-sec-done > summary {
   <main>
     <div class="toolbar">
       <div class="tb-group">
+        <div class="tb-layout-wrap tb-about-wrap" id="tb-about-wrap">
+          <button type="button" class="tb-brand-trigger" id="btn-about-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="AI Doc Diff — 关于、检查更新与支持项目" data-tip="点击查看当前版本、检查更新、项目主页与反馈建议">
+            <span class="tb-brand-top"><span class="tb-brand-name">AI Doc Diff</span><span class="tb-brand-caret" aria-hidden="true">▾</span></span>
+            <span class="tb-brand-sub">Eunofield · 晴旷之野</span>
+          </button>
+          <div class="tb-about-menu tb-about-menu-left" id="tb-about-menu" role="dialog" aria-label="关于工具与支持项目">
+            <div class="tb-about-ver-row">
+              <span class="tb-about-ver-label">当前版本 <code class="tb-about-ver">v1.0.0</code></span>
+              <button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn" data-ver-check>检查更新</button>
+              <span class="ai-ver-status" id="ai-ver-status" data-ver-status></span>
+            </div>
+            <div class="tb-about-links">
+              <a class="tb-about-link" href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">项目主页 ↗</a>
+              <a class="tb-about-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v=1.0.0" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议 ↗</a>
+              <a class="tb-about-link is-support" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer" data-support-link>赞赏支持 ↗</a>
+              <a class="tb-about-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野 ↗</a>
+            </div>
+            <p class="tb-about-foot">纯本地运行 · 个人与学术非商用免费</p>
+          </div>
+        </div>
         <button type="button" class="btn-standalone" id="btn-sidebar" aria-expanded="false" aria-controls="sidebar-drawer" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
         <div class="tb-layout-wrap" id="tb-layout-wrap">
@@ -5262,12 +5608,11 @@ details.file-card.is-sec-done > summary {
           </div>
         </div>
         <button type="button" class="btn-standalone" id="btn-expand-unchanged" aria-pressed="false" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">显示全文</button>
-        <button type="button" class="btn-standalone" id="btn-toggle-sections" data-tip="一键收起或展开全文所有章节">全部收起</button>
         <span class="tb-source-wrap">
-          <button type="button" class="btn-standalone" id="btn-show-source" aria-pressed="false" data-tip="查看未排版的原始文档内容（平时保持关闭即可）">原始文本</button>
-          <div class="btn-group source-only-ctrl" role="group" aria-label="原始文本显示范围">
-            <button type="button" class="btn active" data-mode="compact" data-tip="只显示改动处附近几行原始文本">只看改动附近</button>
-            <button type="button" class="btn" data-mode="full" data-tip="显示改动所在的整段原始文本">看整段原文</button>
+          <button type="button" class="btn-standalone" id="btn-show-source" aria-pressed="false" data-tip="查看带排版标记（如 Markdown / LaTeX）的底层源码，平时保持关闭即可">源码</button>
+          <div class="btn-group source-only-ctrl" role="group" aria-label="源码显示范围">
+            <button type="button" class="btn active" data-mode="compact" data-tip="只显示改动处附近几行源码">只看改动附近</button>
+            <button type="button" class="btn" data-mode="full" data-tip="显示改动所在的整段源码">看整段源码</button>
           </div>
         </span>
         <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
@@ -5280,61 +5625,29 @@ details.file-card.is-sec-done > summary {
           </span>
           <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
         </div>
-        <button type="button" class="btn-standalone active" id="btn-margin-notes" aria-pressed="true" data-tip="显示或隐藏右侧旁注栏">隐藏旁注</button>
-        <button type="button" class="btn-standalone" id="btn-save-review" data-tip="点击后在弹出的窗口中选中当前这份审阅文件，即可开启自动保存：之后每次点「接受」或写修改意见都会自动存回本文件，关掉浏览器也不会丢，AI 助手也能直接读取">💾 保存批注</button>
-        <button type="button" class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制发给 AI 助手的「继续修改」或「阶段存档」指令">📋 交给 AI</button>
-        <button type="button" class="btn-standalone" id="btn-theme" data-tip="切换浅色 / 深色背景" aria-label="切换浅色 / 深色背景">🌙 夜间</button>
       </div>
-      <div class="tb-group tb-rail-tabs">
-        <div class="tb-mn-search" role="search" aria-label="旁注搜索" data-tip="在右侧旁注理由、标题与轮次中检索">
-          <div class="mn-search-input-wrap">
-            <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜旁注…" autocomplete="off" aria-controls="mn-search-dropdown" aria-expanded="false">
-            <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空旁注搜索">✕</button>
-          </div>
-          <span class="mn-rail-count-pill" id="mn-search-count" data-tip="当前筛选条件下显示的旁注总数">0 条</span>
-          <button type="button" class="mn-search-reset" id="mn-search-reset" style="display:none;">重置</button>
-          <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
-        </div>
-        <div class="tb-filter-wrap" id="tb-range-filter-wrap">
-          <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围">修订范围 ▾</button>
-          <div class="mn-rail-expandable" id="mn-rail-expandable">
-            <label class="mn-field" id="mn-stage-field">
-              <span class="mn-field-label">修改阶段</span>
-              <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
-                <option value="all">全部修改阶段</option>
-              </select>
-            </label>
-            <div class="mn-field" id="mn-time-field">
-              <span class="mn-field-label">修改批次</span>
-              <div class="mn-time-pills" id="mn-time-pills" role="group" aria-label="按修改批次筛选">
-                <button type="button" class="mn-time-pill active" data-window="all">全部</button>
-                <button type="button" class="mn-time-pill" id="mn-pill-worktree" data-window="worktree" data-tip="只看刚刚修改、尚未归档的最新草稿" style="display:none;">最新草稿</button>
-                <button type="button" class="mn-time-pill" id="mn-pill-latest-round" data-window="latest-round" data-tip="只看最近一次修订的改动" style="display:none;">最近一轮</button>
-                <button type="button" class="mn-time-pill" id="mn-pill-latest-day" data-window="latest-day" data-tip="仅看文档最后修改日期 24 小时内的改动" style="display:none;">最后修改日</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="tb-layout-wrap" id="tb-mn-view-wrap">
-          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排列方式：按章节、按脉络或按时间">按章节 ▾</button>
-          <div class="tb-layout-menu tb-menu-right" id="mn-view-toggle" role="menu" aria-label="旁注组织方式">
-            <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
-              <span class="tb-layout-opt-name">文章顺序</span>
-              <span class="tb-layout-opt-desc">按文章章节先后逐条查看全部旁注</span>
-            </button>
-            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="thread">
-              <span class="tb-layout-opt-name">修改脉络</span>
-              <span class="tb-layout-opt-desc">把围绕同一主题的多处修改归为一组集中看</span>
-            </button>
-            <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="timeline">
-              <span class="tb-layout-opt-name">修改时间</span>
-              <span class="tb-layout-opt-desc">按修改轮次与时间先后回看每次改动</span>
-            </button>
-          </div>
-        </div>
-        <button type="button" class="mn-batch-toggle-btn" id="mn-batch-toggle" aria-pressed="false" data-tip="开启多选后，可勾选多张卡片一次接受，或统一填写修改意见">☑ 多选</button>
+      <div class="tb-group tb-actions">
+        <button type="button" class="btn-standalone" id="btn-save-review" data-tip="批注已自动保存在本机浏览器，发给 AI 直接点「AI 交接指令」即可；仅在需要把带批注的文件发给他人或归档时点这里导出副本">导出副本</button>
+        <button type="button" class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件">AI 交接指令</button>
+        <span class="tb-sep" aria-hidden="true"></span>
+        <button type="button" class="btn-standalone active" id="btn-margin-notes" aria-pressed="true" data-tip="显示或隐藏右侧旁注栏">旁注</button>
+        <button type="button" class="btn-standalone" id="btn-theme" aria-pressed="false" data-tip="开启或关闭暖纸护眼背景，降低长时间审稿刺眼感" aria-label="开启或关闭暖纸护眼模式">护眼</button>
+        <a class="btn-standalone btn-tb-support" id="btn-tb-support" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer" data-support-link data-tip="自愿支持本项目持续维护（点击后将自动收进左上角 AI Doc Diff 菜单）">赞赏支持</a>
       </div>
     </div>
+
+    <header class="doc-masthead" aria-label="文档信息">
+      <h1 class="doc-masthead-title">示例审校｜城市公共图书馆与数字阅读</h1>
+      <div class="doc-masthead-meta">
+        <div class="doc-masthead-doc">
+          <span>对比范围：<code>示例 Markdown 改稿（含跨节拆分跳转与已接受浅灰继承）</code></span>
+          <span class="doc-meta-sep" aria-hidden="true">·</span>
+          <span>目标文件：<code>sample_new.md</code></span>
+          <span class="doc-meta-sep" aria-hidden="true">·</span>
+          <span>变动章节：<code>3</code> 个（未改动段落已自动折叠）</span>
+        </div>
+      </div>
+    </header>
 
     <details class="file-card" id="sec-1" data-has-moves="0" open>
       <summary>
@@ -5345,7 +5658,6 @@ details.file-card.is-sec-done > summary {
         </div>
         <div class="sum-right" onclick="event.stopPropagation()">
           <span class="file-path">sample_new.md</span>
-          <label class="viewed-label"><input type="checkbox" class="viewed-cb" data-id="sec-1"> 已审阅</label>
         </div>
       </summary>
       <div class="card-body">
@@ -5371,7 +5683,6 @@ details.file-card.is-sec-done > summary {
         </div>
         <div class="sum-right" onclick="event.stopPropagation()">
           <span class="file-path">sample_new.md</span>
-          <label class="viewed-label"><input type="checkbox" class="viewed-cb" data-id="sec-2"> 已审阅</label>
         </div>
       </summary>
       <div class="card-body">
@@ -5397,7 +5708,6 @@ details.file-card.is-sec-done > summary {
         </div>
         <div class="sum-right" onclick="event.stopPropagation()">
           <span class="file-path">sample_new.md</span>
-          <label class="viewed-label"><input type="checkbox" class="viewed-cb" data-id="sec-3"> 已审阅</label>
         </div>
       </summary>
       <div class="card-body">
@@ -5423,7 +5733,6 @@ details.file-card.is-sec-done > summary {
         </div>
         <div class="sum-right" onclick="event.stopPropagation()">
           <span class="file-path">sample_new.md</span>
-          <label class="viewed-label"><input type="checkbox" class="viewed-cb" data-id="sec-4"> 已审阅</label>
         </div>
       </summary>
       <div class="card-body">
@@ -5441,16 +5750,64 @@ details.file-card.is-sec-done > summary {
     </details>
 
     <footer class="ai-doc-footer" role="contentinfo">
-      <span>由 <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">稿件对照（AI Doc Diff）</a> v1.0.0 本地生成 · <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield 晴旷之野</a>出品 · 源码公开，个人非商业免费（严禁有偿倒卖）· <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">支持项目</a></span>
+      <span>© <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野</a> · 由 <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">AI Doc Diff</a> v1.0.0 本地生成 · 个人与学术非商用免费（禁止商用与倒卖）· <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">支持项目</a></span>
     </footer>
   </main>
 </div>
 
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
+  <div class="mn-drawer-controls" id="mn-drawer-controls">
+    <div class="tb-layout-wrap" id="tb-mn-view-wrap">
+      <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排序方式：按章节、按脉络或按时间">排序：按章节 ▾</button>
+      <div class="tb-layout-menu" id="mn-view-toggle" role="menu" aria-label="旁注排序方式">
+        <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
+          <span class="tb-layout-opt-name">按章节</span>
+          <span class="tb-layout-opt-desc">按文章章节先后逐条查看全部旁注</span>
+        </button>
+        <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="thread">
+          <span class="tb-layout-opt-name">按脉络</span>
+          <span class="tb-layout-opt-desc">把围绕同一主题的多处修改归为一组集中看</span>
+        </button>
+        <button type="button" class="tb-layout-opt mn-view-btn" role="menuitemradio" aria-checked="false" data-view="timeline">
+          <span class="tb-layout-opt-name">按时间</span>
+          <span class="tb-layout-opt-desc">按修改轮次与时间先后回看每次改动</span>
+        </button>
+      </div>
+    </div>
+    <div class="tb-filter-wrap" id="tb-range-filter-wrap">
+      <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围">修订范围 ▾</button>
+      <div class="mn-rail-expandable" id="mn-rail-expandable">
+        <label class="mn-field" id="mn-stage-field">
+          <span class="mn-field-label">修改阶段</span>
+          <select class="mn-search-select" id="mn-round-filter" aria-label="按修改阶段筛选">
+            <option value="all">全部修改阶段</option>
+          </select>
+        </label>
+        <div class="mn-field" id="mn-time-field">
+          <span class="mn-field-label">修改批次</span>
+          <div class="mn-time-pills" id="mn-time-pills" role="group" aria-label="按修改批次筛选">
+            <button type="button" class="mn-time-pill active" data-window="all">全部</button>
+            <button type="button" class="mn-time-pill" id="mn-pill-worktree" data-window="worktree" data-tip="只看刚刚修改、尚未归档的最新草稿" style="display:none;">最新草稿</button>
+            <button type="button" class="mn-time-pill" id="mn-pill-latest-round" data-window="latest-round" data-tip="只看最近一次修订的改动" style="display:none;">最近一轮</button>
+            <button type="button" class="mn-time-pill" id="mn-pill-latest-day" data-window="latest-day" data-tip="仅看文档最后修改日期 24 小时内的改动" style="display:none;">最后修改日</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="tb-mn-search" role="search" aria-label="旁注搜索" data-tip="在右侧旁注理由、标题与轮次中检索">
+      <div class="mn-search-input-wrap">
+        <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜旁注…" autocomplete="off" aria-controls="mn-search-dropdown" aria-expanded="false">
+        <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空旁注搜索">✕</button>
+      </div>
+      <span class="mn-rail-count-pill" id="mn-search-count" data-tip="当前筛选条件下显示的旁注总数">0 条</span>
+      <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
+    </div>
+    <button type="button" class="mn-drawer-mobile-close" id="btn-mn-mobile-close" aria-label="收起旁注面板">✕</button>
+  </div>
   <div class="mn-drawer-topbar" id="mn-drawer-topbar">
     <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态查看">
       <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true">全部<span class="mn-st-cnt"></span></button>
-      <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">待审<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">未审<span class="mn-st-cnt"></span></button>
       <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false">需修改<span class="mn-st-cnt"></span></button>
       <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false">已接受<span class="mn-st-cnt"></span></button>
     </div>
@@ -5702,8 +6059,8 @@ details.file-card.is-sec-done > summary {
   <div id="ai-handoff-modal">
     <div class="ai-handoff-head">
       <div>
-        <h2 class="ai-handoff-title" id="ai-handoff-title">发给 AI 助手</h2>
-        <p class="ai-handoff-sub" id="ai-handoff-sub">已根据当前审阅进度生成指令，粘贴发给 AI 助手即可。</p>
+        <h2 class="ai-handoff-title" id="ai-handoff-title">与 AI 协作的交接指令</h2>
+        <p class="ai-handoff-sub" id="ai-handoff-sub">已根据当前审阅进度生成指令，复制粘贴发给 AI 助手即可。</p>
       </div>
       <button type="button" class="ai-handoff-close" id="ai-handoff-close">关闭 ✕</button>
     </div>
@@ -5717,7 +6074,7 @@ details.file-card.is-sec-done > summary {
       <div class="ai-handoff-card" id="ai-handoff-card-revise">
         <div class="ai-handoff-card-top">
           <span class="ai-handoff-card-title">继续下一轮修改 <span class="ai-handoff-badge">当前适用</span></span>
-          <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-revise">📋 一键复制</button>
+          <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-revise">一键复制</button>
         </div>
         <p class="ai-handoff-card-desc" id="ai-handoff-revise-desc">让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并继续修改文稿。</p>
         <pre class="ai-handoff-prompt" id="ai-prompt-revise"></pre>
@@ -5730,7 +6087,7 @@ details.file-card.is-sec-done > summary {
           <div class="ai-handoff-card" id="ai-handoff-card-checkpoint">
             <div class="ai-handoff-card-top">
               <span class="ai-handoff-card-title">阶段定稿 · 本地存档并设为下一轮对比起点 <span class="ai-handoff-badge">当前适用</span></span>
-              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">📋 一键复制</button>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-checkpoint">一键复制</button>
             </div>
             <p class="ai-handoff-card-desc" id="ai-handoff-checkpoint-desc">本轮修改全部点过「✓ 接受」后使用：让 AI 助手在本地存一份阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。</p>
             <pre class="ai-handoff-prompt" id="ai-prompt-checkpoint"></pre>
@@ -5741,7 +6098,7 @@ details.file-card.is-sec-done > summary {
           <div class="ai-handoff-card" id="ai-handoff-card-init">
             <div class="ai-handoff-card-top">
               <span class="ai-handoff-card-title">首次开启本地版本存档</span>
-              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">📋 一键复制</button>
+              <button type="button" class="ai-handoff-copy-btn" data-copy-target="ai-prompt-init">一键复制</button>
             </div>
             <p class="ai-handoff-card-desc">如果你是第一次在这个文稿文件夹里使用本工具，可先发这条指令让 AI 助手帮你自动设置好本地存档（全程保存在本地，不会上传任何内容）。</p>
             <pre class="ai-handoff-prompt" id="ai-prompt-init"></pre>
@@ -5750,7 +6107,7 @@ details.file-card.is-sec-done > summary {
         <div class="ai-handoff-guide">
           <strong>三步看懂「阶段存档」与「对比起点」：</strong>
           <ol>
-            <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；点顶部「💾 保存批注」后，批注会自动存回本文件。</li>
+            <li><strong>边审边改</strong>：对满意的改动点「✓ 接受」，不满意的点「✎ 需修改」并写意见；批注会自动保存在本机浏览器，审完直接点「AI 交接指令」复制发给 AI 即可。</li>
             <li><strong>阶段存档</strong>：一轮审阅全部确认后，复制「阶段定稿」指令发给 AI 助手，它会在你的电脑本地存一份可随时恢复的阶段版本。</li>
             <li><strong>轻装下一轮</strong>：下次再改稿时，审阅页会从这份存档重新对比，不再重复显示早已定稿的旧改动。</li>
             <li><strong>未审完不换起点、不删旧件</strong>：只要还有未点「✓ 接受」的改动，下次改稿都会继续从原起点合并展示，且旧审阅文件不会被清理，确保无一处漏审。</li>
@@ -5875,12 +6232,50 @@ function applyLayout(layout) {
 if (layoutToggleBtn) {
   layoutToggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    setAboutMenuOpen(false, false);
     setLayoutMenuOpen(!(layoutWrap && layoutWrap.classList.contains('is-open')), false);
+  });
+}
+const aboutWrap = document.getElementById('tb-about-wrap');
+const aboutToggleBtn = document.getElementById('btn-about-toggle');
+function setAboutMenuOpen(open, restoreFocus) {
+  if (!aboutWrap || !aboutToggleBtn) return;
+  aboutWrap.classList.toggle('is-open', !!open);
+  aboutToggleBtn.classList.toggle('active', !!open);
+  aboutToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open && restoreFocus) aboutToggleBtn.focus();
+}
+if (aboutToggleBtn) {
+  aboutToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setLayoutMenuOpen(false, false);
+    setAboutMenuOpen(!(aboutWrap && aboutWrap.classList.contains('is-open')), false);
   });
 }
 document.addEventListener('click', (e) => {
   if (layoutWrap && layoutWrap.classList.contains('is-open') && !e.target.closest('#tb-layout-wrap')) {
     setLayoutMenuOpen(false, false);
+  }
+  if (aboutWrap && aboutWrap.classList.contains('is-open') && !e.target.closest('#tb-about-wrap')) {
+    setAboutMenuOpen(false, false);
+  }
+});
+const SUPPORT_FOLDED_KEY = 'ai_doc_diff_support_folded_v1';
+try {
+  if (localStorage.getItem(SUPPORT_FOLDED_KEY) === '1') {
+    document.body.classList.add('support-folded');
+  }
+} catch (_) {}
+document.querySelectorAll('[data-support-link]').forEach(link => {
+  link.addEventListener('click', () => {
+    try { localStorage.setItem(SUPPORT_FOLDED_KEY, '1'); } catch (_) {}
+    setTimeout(() => { document.body.classList.add('support-folded'); }, 180);
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && aboutWrap && aboutWrap.classList.contains('is-open')) {
+    setAboutMenuOpen(false, true);
   }
 });
 layoutBtns.forEach(b => b.addEventListener('click', () => applyLayout(b.dataset.layout)));
@@ -5955,30 +6350,31 @@ if (btnToggleSections) {
 
 const THEME_PREF_KEY = 'ai_doc_diff_theme_v1';
 const btnTheme = document.getElementById('btn-theme');
-function isDarkThemeActive() {
-  const attr = document.documentElement.getAttribute('data-theme');
-  if (attr === 'dark') return true;
-  if (attr === 'light') return false;
-  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+function isEyecareThemeActive() {
+  return document.documentElement.getAttribute('data-theme') === 'eyecare';
 }
 function syncThemeBtn() {
   if (!btnTheme) return;
-  const dark = isDarkThemeActive();
-  btnTheme.textContent = dark ? '☀️ 日间' : '🌙 夜间';
-  btnTheme.setAttribute('data-tip', dark ? '切换到浅色背景' : '切换到深色背景');
-  btnTheme.setAttribute('aria-label', dark ? '切换到浅色背景' : '切换到深色背景');
+  const eyecare = isEyecareThemeActive();
+  btnTheme.textContent = '护眼';
+  btnTheme.classList.toggle('active', eyecare);
+  btnTheme.setAttribute('aria-pressed', eyecare ? 'true' : 'false');
+  btnTheme.setAttribute('data-tip', eyecare ? '点击关闭护眼模式，恢复默认浅色背景' : '切换到暖纸护眼背景，降低长时间审稿刺眼感');
+  btnTheme.setAttribute('aria-label', eyecare ? '关闭护眼模式' : '开启暖纸护眼模式');
   btnTheme.removeAttribute('title');
 }
 try {
   const savedTheme = localStorage.getItem(THEME_PREF_KEY);
-  if (savedTheme === 'dark' || savedTheme === 'light') {
-    document.documentElement.setAttribute('data-theme', savedTheme);
+  if (savedTheme === 'eyecare' || savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'eyecare');
+  } else if (savedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
   }
 } catch (_) {}
 syncThemeBtn();
 if (btnTheme) {
   btnTheme.addEventListener('click', () => {
-    const next = isDarkThemeActive() ? 'light' : 'dark';
+    const next = isEyecareThemeActive() ? 'light' : 'eyecare';
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem(THEME_PREF_KEY, next); } catch (_) {}
     syncThemeBtn();
@@ -6037,7 +6433,7 @@ const saved = (() => {
 const cbs = document.querySelectorAll('.viewed-cb');
 const prog = document.getElementById('prog');
 function updateProg() {
-  if (!prog) return;
+  if (!prog || !cbs.length) return;
   const done = [...cbs].filter(c => c.checked).length;
   prog.textContent = `${done} / ${cbs.length}`;
 }
@@ -6215,7 +6611,9 @@ updateProg();
     });
     syncTocAccordion(id);
     if (sidebarBtn) {
-      sidebarBtn.textContent = '☰ 目录 · ' + shortLabelFor(id);
+      const a = linkById.get(id);
+      const fullTitle = a ? (a.querySelector('.nav-title')?.textContent || a.textContent || '').trim() : '';
+      sidebarBtn.setAttribute('data-tip', fullTitle ? ('打开或收起左侧章节目录（当前：' + fullTitle + '）') : '打开或收起左侧章节目录与审阅进度');
     }
   }
 
@@ -6345,10 +6743,12 @@ updateProg();
   }
 
   const PREF_KEY = 'ai_doc_diff_notes_visible_v2';
-  let railVisible = true;
-  try {
-    if (localStorage.getItem(PREF_KEY) === '0') railVisible = false;
-  } catch (_) {}
+  let railVisible = window.innerWidth > 980;
+  if (window.innerWidth > 980) {
+    try {
+      if (localStorage.getItem(PREF_KEY) === '0') railVisible = false;
+    } catch (_) {}
+  }
 
   function applyRailVisibility() {
     const isNarrow = window.innerWidth <= 980;
@@ -6359,19 +6759,41 @@ updateProg();
     if (btn) {
       btn.classList.toggle('active', railVisible);
       btn.setAttribute('aria-pressed', railVisible ? 'true' : 'false');
-      btn.textContent = railVisible ? '隐藏旁注' : '显示旁注';
+      btn.textContent = '旁注';
     }
     syncToolbarOffset();
   }
+
+  function closeMobileRail() {
+    if (window.innerWidth <= 980 && railVisible) {
+      railVisible = false;
+      applyRailVisibility();
+    }
+  }
+  window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__ = closeMobileRail;
 
   const btnToggle = document.getElementById('btn-margin-notes');
   if (btnToggle) {
     btnToggle.addEventListener('click', () => {
       railVisible = !railVisible;
-      try { localStorage.setItem(PREF_KEY, railVisible ? '1' : '0'); } catch (_) {}
+      if (window.innerWidth > 980) {
+        try { localStorage.setItem(PREF_KEY, railVisible ? '1' : '0'); } catch (_) {}
+      }
       applyRailVisibility();
     });
   }
+  const btnMobileClose = document.getElementById('btn-mn-mobile-close');
+  if (btnMobileClose) {
+    btnMobileClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeMobileRail();
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 980 && railVisible && !e.target.closest('#mn-search-drawer, #btn-margin-notes')) {
+      closeMobileRail();
+    }
+  });
   window.addEventListener('resize', () => {
     if (window.innerWidth > 980 && document.body.classList.contains('mn-mobile-drawer-open')) {
       document.body.classList.remove('mn-mobile-drawer-open');
@@ -6503,13 +6925,13 @@ updateProg();
     }
     const btn = document.getElementById('btn-save-review');
     if (!btn) return;
-    btn.classList.toggle('has-unsaved', hasUnsavedReview && !reviewFileHandle);
+    btn.classList.remove('has-unsaved');
     btn.classList.toggle('is-autosave-on', !!reviewFileHandle);
     if (reviewFileHandle) {
       btn.textContent = isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 自动保存中');
       return;
     }
-    btn.textContent = hasUnsavedReview ? '💾 保存批注 ●' : '💾 保存批注';
+    btn.textContent = '导出副本';
   }
 
   function scheduleAutoSaveReview() {
@@ -6879,6 +7301,16 @@ updateProg();
         badge.remove();
       }
     });
+
+    // Sync sidebar overall review progress from note review states
+    const progEl = document.getElementById('prog');
+    if (progEl) {
+      let approvedAll = 0;
+      ALL_INSTANCES.forEach(inst => {
+        if (getNoteReview(inst).status === 'approved') approvedAll += 1;
+      });
+      progEl.textContent = `${approvedAll} / ${ALL_INSTANCES.length}`;
+    }
 
     if (typeof syncStatusPillsUI === 'function') syncStatusPillsUI();
   }
@@ -8451,9 +8883,12 @@ updateProg();
   function jumpToNoteInstance(inst) {
     const secEl = document.getElementById(inst.section);
     if (secEl && secEl.tagName === 'DETAILS' && !secEl.open) secEl.open = true;
+    if (window.innerWidth <= 980 && typeof window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__ === 'function') {
+      window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__();
+    }
     requestAnimationFrame(() => {
       pinNote(inst.id, true, null);
-      scrollRightCardIntoView(inst.id);
+      if (window.innerWidth > 980) scrollRightCardIntoView(inst.id);
     });
   }
 
@@ -8467,7 +8902,6 @@ updateProg();
   const pillLatestRound = document.getElementById('mn-pill-latest-round');
   const pillLatestDay = document.getElementById('mn-pill-latest-day');
   const searchCountEl = document.getElementById('mn-search-count');
-  const searchResetBtn = document.getElementById('mn-search-reset');
   const searchListEl = document.getElementById('mn-search-list');
   const viewToggleWrap = document.getElementById('mn-view-toggle');
   const activeThreadBar = document.getElementById('mn-active-thread-bar');
@@ -8817,7 +9251,7 @@ updateProg();
       btn.addEventListener('click', fn);
       foldBarEl.appendChild(btn);
     };
-    mkBtn('收起已审', '自动折叠已全部接受的模块，展开待审模块', () => {
+    mkBtn('收起已审', '自动折叠已全部接受的模块，展开未审模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
         const isDone = el.classList.contains('is-mod-done');
         el.classList.toggle('is-mod-collapsed', isDone);
@@ -8968,7 +9402,7 @@ updateProg();
     }
 
     const isFiltered = !!q || rKey !== 'all' || activeTimeWindow !== 'all' || activeStatusFilter !== 'all' || !!activeThreadId;
-    const statusFilterLabel = activeStatusFilter === 'pending' ? '待审'
+    const statusFilterLabel = activeStatusFilter === 'pending' ? '未审'
       : (activeStatusFilter === 'revise' ? '需修改'
       : (activeStatusFilter === 'approved' ? '已接受' : ''));
     const fmtPillCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `${curCnt}/${fullCnt}` : String(curCnt);
@@ -8989,8 +9423,6 @@ updateProg();
       searchCountEl.textContent = isFiltered ? `${filtered.length}/${ALL_INSTANCES.length} 条` : `${ALL_INSTANCES.length} 条`;
       searchCountEl.classList.toggle('is-filtered', isFiltered);
     }
-    if (searchResetBtn) searchResetBtn.style.display = isFiltered ? '' : 'none';
-
     const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
     if (searchDrawerEl) searchDrawerEl.classList.toggle('show-index-list', showIndexList);
     searchListEl.innerHTML = '';
@@ -9000,7 +9432,11 @@ updateProg();
     syncStatusPillsUI();
 
     if (!filtered.length) {
-      searchListEl.innerHTML = '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
+      searchListEl.innerHTML = isFiltered
+        ? '<div class="mn-search-empty"><div>没有符合当前筛选条件的修改旁注</div><button type="button" class="mn-search-empty-reset" id="mn-empty-reset-btn">恢复显示全部</button></div>'
+        : '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
+      const emptyReset = searchListEl.querySelector('#mn-empty-reset-btn');
+      if (emptyReset) emptyReset.addEventListener('click', resetAllNoteFilters);
       syncFilterToDocument(filtered, isFiltered);
       updateThreadStepperUI();
       return;
@@ -9512,7 +9948,7 @@ updateProg();
     });
   }
 
-  const MN_VIEW_LABELS = { list: '按章节', thread: '按脉络', timeline: '按时间' };
+  const MN_VIEW_LABELS = { list: '排序：按章节', thread: '排序：按脉络', timeline: '排序：按时间' };
   const mnViewDropdownWrap = document.getElementById('tb-mn-view-wrap');
   const mnViewToggleBtn = document.getElementById('btn-mn-view-toggle');
   function setMnViewMenuOpen(open, restoreFocus) {
@@ -9520,7 +9956,7 @@ updateProg();
     mnViewDropdownWrap.classList.toggle('is-open', !!open);
     mnViewToggleBtn.classList.toggle('active', !!open);
     mnViewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '按章节') + (open ? ' ▴' : ' ▾');
+    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '排序：按章节') + (open ? ' ▴' : ' ▾');
     if (!open && restoreFocus) mnViewToggleBtn.focus();
   }
   function syncMnViewToggleUI() {
@@ -9553,20 +9989,18 @@ updateProg();
       renderSearchResults();
     });
   }
-  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
-  if (searchResetBtn) {
-    searchResetBtn.addEventListener('click', () => {
-      if (searchInput) searchInput.value = '';
-      if (roundFilter) roundFilter.value = 'all';
-      activeTimeWindow = 'all';
-      activeStatusFilter = 'all';
-      activeThreadId = '';
-      activeThreadChip = 'all';
-      if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
-      syncStatusPillsUI();
-      renderSearchResults();
-    });
+  function resetAllNoteFilters() {
+    if (searchInput) searchInput.value = '';
+    if (roundFilter) roundFilter.value = 'all';
+    activeTimeWindow = 'all';
+    activeStatusFilter = 'all';
+    activeThreadId = '';
+    activeThreadChip = 'all';
+    if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
+    syncStatusPillsUI();
+    renderSearchResults();
   }
+  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
 
   if (stepperPrevBtn) stepperPrevBtn.addEventListener('click', () => { if (activeThreadId && activeThreadStepIdx > 0) enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true); });
   if (stepperNextBtn) {
@@ -9743,6 +10177,37 @@ updateProg();
       else if (r.status === 'revise') revise += 1;
     });
     return { total, approved, revise, pending: Math.max(0, total - approved - revise), downloadCopy: lastSaveWasDownloadCopy };
+  };
+  window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__ = function () {
+    const ordered = ALL_INSTANCES.slice().sort((a, b) => a.docOrder - b.docOrder);
+    const reviseItems = [];
+    const approvedItems = [];
+    const pendingItems = [];
+    ordered.forEach(inst => {
+      const r = getNoteReview(inst);
+      const base = {
+        key: getReviewKey(inst),
+        num: inst.num,
+        title: inst.title || '',
+        section: inst.section || '',
+        secTitle: inst.secTitle || inst.section || '',
+        comment: (r.comment || '').trim(),
+        batchGroup: r.batchGroup || '',
+        scopeLabel: r.scopeLabel || '',
+      };
+      if (r.status === 'revise') reviseItems.push(base);
+      else if (r.status === 'approved') approvedItems.push(base);
+      else pendingItems.push(base);
+    });
+    return {
+      total: ordered.length,
+      approved: approvedItems.length,
+      revise: reviseItems.length,
+      pending: pendingItems.length,
+      reviseItems,
+      approvedItems,
+      pendingItems,
+    };
   };
   window.__AI_DOC_DIFF_HAS_UNSAVED__ = function () { return !!hasUnsavedReview; };
   window.__AI_DOC_DIFF_SAVE_NOW__ = function () { return saveReviewHtml(); };
@@ -10278,9 +10743,21 @@ updateProg();
   ];
   const SEMVER_STRICT_RE = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
   const ttlMs = Number(cfg.ttlMs) || 86400000;
-  const checkBtn = document.getElementById('ai-ver-check-btn');
-  const statusEl = document.getElementById('ai-ver-status');
+  const checkBtns = Array.from(document.querySelectorAll('[data-ver-check], #ai-ver-check-btn'));
+  const statusEls = Array.from(document.querySelectorAll('[data-ver-status], #ai-ver-status'));
+  const aboutToggle = document.getElementById('btn-about-toggle');
   let latestInfo = null;
+
+  function setStatus(msg) {
+    statusEls.forEach(el => { el.textContent = msg; });
+  }
+  function markHasUpdate(rawVer) {
+    checkBtns.forEach(btn => {
+      btn.textContent = '有新版本 v' + rawVer;
+      btn.classList.add('has-update');
+    });
+    if (aboutToggle) aboutToggle.classList.add('has-update');
+  }
 
   function safeGet(key) {
     try { return window.localStorage.getItem(key); } catch (_) { return null; }
@@ -10326,22 +10803,19 @@ updateProg();
   function renderBanner(info, manual) {
     const rawVer = String(info.version || '').trim().replace(/^v/i, '');
     if (!rawVer || !SEMVER_STRICT_RE.test(rawVer)) {
-      if (manual && statusEl) statusEl.textContent = '版本数据异常';
+      if (manual) setStatus('版本数据异常');
       return;
     }
     const safeUrl = sanitizeReleaseUrl(info.releaseUrl);
     latestInfo = Object.assign({}, info, { version: rawVer, releaseUrl: safeUrl });
 
     if (!isNewer(rawVer, cfg.currentVersion)) {
-      if (manual && statusEl) statusEl.textContent = '已是最新 ✓';
+      if (manual) setStatus('已是最新 ✓');
       return;
     }
 
-    if (checkBtn) {
-      checkBtn.textContent = '有新版本 v' + rawVer;
-      checkBtn.classList.add('has-update');
-    }
-    if (statusEl) statusEl.textContent = '';
+    markHasUpdate(rawVer);
+    setStatus('');
 
     if (!manual && safeGet(SKIP_KEY) === rawVer) return;
     const existing = document.getElementById('ai-update-banner');
@@ -10427,10 +10901,10 @@ updateProg();
 
   function runCheck(manual) {
     if (typeof window.fetch !== 'function') {
-      if (manual && statusEl) statusEl.textContent = '当前浏览器不支持检查';
+      if (manual) setStatus('当前浏览器不支持检查');
       return;
     }
-    if (manual && statusEl) statusEl.textContent = '检查中…';
+    if (manual) setStatus('检查中…');
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), manual ? 4000 : 2500) : null;
 
@@ -10444,7 +10918,7 @@ updateProg();
       .then((data) => {
         if (timer) clearTimeout(timer);
         if (!data || !data.version || !SEMVER_STRICT_RE.test(String(data.version).trim())) {
-          if (manual && statusEl) statusEl.textContent = '未获取到有效版本信息';
+          if (manual) setStatus('未获取到有效版本信息');
           return;
         }
         safeSet(CACHE_KEY, JSON.stringify({ checkedAt: Date.now(), data }));
@@ -10452,16 +10926,16 @@ updateProg();
       })
       .catch(() => {
         if (timer) clearTimeout(timer);
-        if (manual && statusEl) statusEl.textContent = '离线或网络超时';
+        if (manual) setStatus('离线或网络超时');
       });
   }
 
-  if (checkBtn) {
-    checkBtn.addEventListener('click', () => {
+  checkBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
       if (latestInfo && isNewer(latestInfo.version, cfg.currentVersion)) renderBanner(latestInfo, true);
       else runCheck(true);
     });
-  }
+  });
 
   if (!cfg.enabled || safeGet(DISABLE_KEY) === '1') return;
 
@@ -10539,19 +11013,59 @@ updateProg();
     }
     return { total: 0, approved: 0, revise: 0, pending: 0, downloadCopy: false };
   }
-  function hasUnsaved() {
-    return typeof window.__AI_DOC_DIFF_HAS_UNSAVED__ === 'function' && !!window.__AI_DOC_DIFF_HAS_UNSAVED__();
+  function getReviewExport() {
+    if (typeof window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__ === 'function') {
+      return window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__();
+    }
+    return { total: 0, approved: 0, revise: 0, pending: 0, reviseItems: [], approvedItems: [], pendingItems: [] };
+  }
+
+  function formatReviseSummaryLines(exp) {
+    const items = (exp && Array.isArray(exp.reviseItems)) ? exp.reviseItems : [];
+    if (!items.length) return [];
+    const lines = ['', '【本轮「需修改」清单（共 ' + items.length + ' 项）】'];
+    const batchBuckets = new Map();
+    const singles = [];
+    items.forEach(it => {
+      if (it.batchGroup) {
+        if (!batchBuckets.has(it.batchGroup)) batchBuckets.set(it.batchGroup, []);
+        batchBuckets.get(it.batchGroup).push(it);
+      } else {
+        singles.push(it);
+      }
+    });
+    batchBuckets.forEach(grp => {
+      if (grp.length >= 2 && grp[0].comment && grp.every(x => x.comment === grp[0].comment)) {
+        const label = grp[0].scopeLabel ? ('「' + grp[0].scopeLabel + '」整组') : ('批量 ' + grp.length + ' 项');
+        const refs = grp.map(x => '#' + x.num + ' ' + x.title).join('；');
+        lines.push('- [' + label + '] ' + grp[0].comment);
+        lines.push('  涉及条目：' + refs);
+      } else {
+        grp.forEach(x => singles.push(x));
+      }
+    });
+    singles.forEach(it => {
+      const sec = it.secTitle ? ('（' + it.secTitle + '）') : '';
+      const commentPart = it.comment ? ('：' + it.comment.replace(/\n+/g, ' / ')) : '（已标需修改，暂未填写文字意见）';
+      lines.push('- #' + it.num + ' ' + it.title + sec + commentPart);
+    });
+    return lines;
   }
 
   function buildPrompts(stats) {
     const reviewPath = getReviewPathLabel();
     const targetFile = getTargetFileLabel();
+    const exp = getReviewExport();
+    const progressLine = '审阅进度：已接受 ' + stats.approved + ' 项 · 需修改 ' + stats.revise + ' 项 · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）';
+    const reviseLines = formatReviseSummaryLines(exp);
     const reviseText = [
-      '我已经在审阅页面中完成了本轮批注，请读取以下审阅文件并继续下一轮修改：',
-      reviewPath,
+      '我已经在审阅页面中完成了本轮批注，请针对文稿（' + targetFile + '）继续下一轮修改：',
+      progressLine,
+      '审阅文件参考路径：' + reviewPath,
+      ...reviseLines,
       '',
       '请按以下要求处理：',
-      '1. 读取这份审阅文件里我标记的「需修改」条目、批量修改意见与单条批注（使用 --read-review）；',
+      '1. 按上面列出的「需修改」条目与修改意见逐项修改文稿（以上清单已包含全部最新批注，无需再等待我另存 HTML 文件）；',
       '2. 已标记「接受」的段落保持锁定，不要回改；',
       '3. 本轮尚未全部审完，请保持原对比起点不变，将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。'
     ].join('\n');
@@ -10587,32 +11101,29 @@ updateProg();
       if (allAccepted) {
         extra = '<span class="ai-handoff-pending-note"> · 全部已通过，可推进对比起点并安全归档或清理本份旧审阅文件</span>';
       } else if (stats.total > 0) {
-        extra = '<span class="ai-handoff-pending-note"> · 尚未全部通过，请保留原对比起点与本文件，暂不清理</span>';
+        extra = '<span class="ai-handoff-pending-note"> · 批注已自动保存在本机浏览器，下方指令已附带完整修改清单，直接复制即可</span>';
       }
-      if (stats.downloadCopy) {
-        extra += '<span class="ai-handoff-pending-note"> · 上次通过下载另存副本，请向 AI 提供下载目录的新文件</span>';
-      }
-      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 待定 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
+      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
     }
 
     if (reviseDescEl) {
       if (stats.revise === 0 && stats.pending > 0) {
-        reviseDescEl.textContent = '目前尚未标记「✎ 需修改」条目（仍有 ' + stats.pending + ' 项待定）。建议先审阅并标记意见，再复制本指令发给 AI 助手。';
+        reviseDescEl.textContent = '目前尚未标记「✎ 需修改」条目（仍有 ' + stats.pending + ' 项未审）。建议先审阅并标记意见，再复制本指令发给 AI 助手。';
       } else {
-        reviseDescEl.textContent = '让 AI 助手读取你的全部「✎ 需修改」批注、保留已接受段落不动，并保持原对比起点继续合并更新。';
+        reviseDescEl.textContent = '已自动附带你的全部「✎ 需修改」清单与审阅进度，直接复制发给 AI 助手即可，无需先导出文件。';
       }
     }
 
     if (checkpointDescEl) {
       if (!allAccepted && stats.total > 0) {
         const remain = stats.pending + stats.revise;
-        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审阅或需修改，按审阅规范暂不建议推进对比起点或清理本文件；建议先全部点过「✓ 接受」后再阶段定稿。';
+        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审或需修改，按审阅规范暂不建议推进对比起点或清理本文件；建议先全部点过「✓ 接受」后再阶段定稿。';
       } else {
         checkpointDescEl.textContent = '本轮改动已全部点过「✓ 接受」：让 AI 助手保存本地阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。';
       }
     }
 
-    if (unsavedEl) unsavedEl.style.display = hasUnsaved() ? 'flex' : 'none';
+    if (unsavedEl) unsavedEl.style.display = 'none';
     const focusMode = forcedFocus || (allAccepted ? 'checkpoint' : 'revise');
     if (primaryWrap && moreCardsWrap && cardRevise && cardCheckpoint) {
       const primaryCard = focusMode === 'checkpoint' ? cardCheckpoint : cardRevise;
@@ -10959,6 +11470,9 @@ updateProg();
   }
   save();
 
+  try {
+    if (window.localStorage.getItem("ai_doc_diff_support_folded_v1") === "1") return;
+  } catch (_) {}
   if (state.dismissed) return;
   if (state.snoozeUntil && now < state.snoozeUntil) return;
   if (state.opens < MIN_OPENS) return;

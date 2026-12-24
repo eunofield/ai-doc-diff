@@ -13,9 +13,21 @@
   ];
   const SEMVER_STRICT_RE = /^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
   const ttlMs = Number(cfg.ttlMs) || 86400000;
-  const checkBtn = document.getElementById('ai-ver-check-btn');
-  const statusEl = document.getElementById('ai-ver-status');
+  const checkBtns = Array.from(document.querySelectorAll('[data-ver-check], #ai-ver-check-btn'));
+  const statusEls = Array.from(document.querySelectorAll('[data-ver-status], #ai-ver-status'));
+  const aboutToggle = document.getElementById('btn-about-toggle');
   let latestInfo = null;
+
+  function setStatus(msg) {
+    statusEls.forEach(el => { el.textContent = msg; });
+  }
+  function markHasUpdate(rawVer) {
+    checkBtns.forEach(btn => {
+      btn.textContent = '有新版本 v' + rawVer;
+      btn.classList.add('has-update');
+    });
+    if (aboutToggle) aboutToggle.classList.add('has-update');
+  }
 
   function safeGet(key) {
     try { return window.localStorage.getItem(key); } catch (_) { return null; }
@@ -61,22 +73,19 @@
   function renderBanner(info, manual) {
     const rawVer = String(info.version || '').trim().replace(/^v/i, '');
     if (!rawVer || !SEMVER_STRICT_RE.test(rawVer)) {
-      if (manual && statusEl) statusEl.textContent = '版本数据异常';
+      if (manual) setStatus('版本数据异常');
       return;
     }
     const safeUrl = sanitizeReleaseUrl(info.releaseUrl);
     latestInfo = Object.assign({}, info, { version: rawVer, releaseUrl: safeUrl });
 
     if (!isNewer(rawVer, cfg.currentVersion)) {
-      if (manual && statusEl) statusEl.textContent = '已是最新 ✓';
+      if (manual) setStatus('已是最新 ✓');
       return;
     }
 
-    if (checkBtn) {
-      checkBtn.textContent = '有新版本 v' + rawVer;
-      checkBtn.classList.add('has-update');
-    }
-    if (statusEl) statusEl.textContent = '';
+    markHasUpdate(rawVer);
+    setStatus('');
 
     if (!manual && safeGet(SKIP_KEY) === rawVer) return;
     const existing = document.getElementById('ai-update-banner');
@@ -162,10 +171,10 @@
 
   function runCheck(manual) {
     if (typeof window.fetch !== 'function') {
-      if (manual && statusEl) statusEl.textContent = '当前浏览器不支持检查';
+      if (manual) setStatus('当前浏览器不支持检查');
       return;
     }
-    if (manual && statusEl) statusEl.textContent = '检查中…';
+    if (manual) setStatus('检查中…');
     const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), manual ? 4000 : 2500) : null;
 
@@ -179,7 +188,7 @@
       .then((data) => {
         if (timer) clearTimeout(timer);
         if (!data || !data.version || !SEMVER_STRICT_RE.test(String(data.version).trim())) {
-          if (manual && statusEl) statusEl.textContent = '未获取到有效版本信息';
+          if (manual) setStatus('未获取到有效版本信息');
           return;
         }
         safeSet(CACHE_KEY, JSON.stringify({ checkedAt: Date.now(), data }));
@@ -187,16 +196,16 @@
       })
       .catch(() => {
         if (timer) clearTimeout(timer);
-        if (manual && statusEl) statusEl.textContent = '离线或网络超时';
+        if (manual) setStatus('离线或网络超时');
       });
   }
 
-  if (checkBtn) {
-    checkBtn.addEventListener('click', () => {
+  checkBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
       if (latestInfo && isNewer(latestInfo.version, cfg.currentVersion)) renderBanner(latestInfo, true);
       else runCheck(true);
     });
-  }
+  });
 
   if (!cfg.enabled || safeGet(DISABLE_KEY) === '1') return;
 

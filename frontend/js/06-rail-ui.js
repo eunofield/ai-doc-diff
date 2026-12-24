@@ -596,9 +596,12 @@
   function jumpToNoteInstance(inst) {
     const secEl = document.getElementById(inst.section);
     if (secEl && secEl.tagName === 'DETAILS' && !secEl.open) secEl.open = true;
+    if (window.innerWidth <= 980 && typeof window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__ === 'function') {
+      window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__();
+    }
     requestAnimationFrame(() => {
       pinNote(inst.id, true, null);
-      scrollRightCardIntoView(inst.id);
+      if (window.innerWidth > 980) scrollRightCardIntoView(inst.id);
     });
   }
 
@@ -612,7 +615,6 @@
   const pillLatestRound = document.getElementById('mn-pill-latest-round');
   const pillLatestDay = document.getElementById('mn-pill-latest-day');
   const searchCountEl = document.getElementById('mn-search-count');
-  const searchResetBtn = document.getElementById('mn-search-reset');
   const searchListEl = document.getElementById('mn-search-list');
   const viewToggleWrap = document.getElementById('mn-view-toggle');
   const activeThreadBar = document.getElementById('mn-active-thread-bar');
@@ -962,7 +964,7 @@
       btn.addEventListener('click', fn);
       foldBarEl.appendChild(btn);
     };
-    mkBtn('收起已审', '自动折叠已全部接受的模块，展开待审模块', () => {
+    mkBtn('收起已审', '自动折叠已全部接受的模块，展开未审模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
         const isDone = el.classList.contains('is-mod-done');
         el.classList.toggle('is-mod-collapsed', isDone);
@@ -1113,7 +1115,7 @@
     }
 
     const isFiltered = !!q || rKey !== 'all' || activeTimeWindow !== 'all' || activeStatusFilter !== 'all' || !!activeThreadId;
-    const statusFilterLabel = activeStatusFilter === 'pending' ? '待审'
+    const statusFilterLabel = activeStatusFilter === 'pending' ? '未审'
       : (activeStatusFilter === 'revise' ? '需修改'
       : (activeStatusFilter === 'approved' ? '已接受' : ''));
     const fmtPillCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `${curCnt}/${fullCnt}` : String(curCnt);
@@ -1134,8 +1136,6 @@
       searchCountEl.textContent = isFiltered ? `${filtered.length}/${ALL_INSTANCES.length} 条` : `${ALL_INSTANCES.length} 条`;
       searchCountEl.classList.toggle('is-filtered', isFiltered);
     }
-    if (searchResetBtn) searchResetBtn.style.display = isFiltered ? '' : 'none';
-
     const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
     if (searchDrawerEl) searchDrawerEl.classList.toggle('show-index-list', showIndexList);
     searchListEl.innerHTML = '';
@@ -1145,7 +1145,11 @@
     syncStatusPillsUI();
 
     if (!filtered.length) {
-      searchListEl.innerHTML = '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
+      searchListEl.innerHTML = isFiltered
+        ? '<div class="mn-search-empty"><div>没有符合当前筛选条件的修改旁注</div><button type="button" class="mn-search-empty-reset" id="mn-empty-reset-btn">恢复显示全部</button></div>'
+        : '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
+      const emptyReset = searchListEl.querySelector('#mn-empty-reset-btn');
+      if (emptyReset) emptyReset.addEventListener('click', resetAllNoteFilters);
       syncFilterToDocument(filtered, isFiltered);
       updateThreadStepperUI();
       return;
@@ -1657,7 +1661,7 @@
     });
   }
 
-  const MN_VIEW_LABELS = { list: '按章节', thread: '按脉络', timeline: '按时间' };
+  const MN_VIEW_LABELS = { list: '排序：按章节', thread: '排序：按脉络', timeline: '排序：按时间' };
   const mnViewDropdownWrap = document.getElementById('tb-mn-view-wrap');
   const mnViewToggleBtn = document.getElementById('btn-mn-view-toggle');
   function setMnViewMenuOpen(open, restoreFocus) {
@@ -1665,7 +1669,7 @@
     mnViewDropdownWrap.classList.toggle('is-open', !!open);
     mnViewToggleBtn.classList.toggle('active', !!open);
     mnViewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '按章节') + (open ? ' ▴' : ' ▾');
+    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '排序：按章节') + (open ? ' ▴' : ' ▾');
     if (!open && restoreFocus) mnViewToggleBtn.focus();
   }
   function syncMnViewToggleUI() {
@@ -1698,20 +1702,18 @@
       renderSearchResults();
     });
   }
-  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
-  if (searchResetBtn) {
-    searchResetBtn.addEventListener('click', () => {
-      if (searchInput) searchInput.value = '';
-      if (roundFilter) roundFilter.value = 'all';
-      activeTimeWindow = 'all';
-      activeStatusFilter = 'all';
-      activeThreadId = '';
-      activeThreadChip = 'all';
-      if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
-      syncStatusPillsUI();
-      renderSearchResults();
-    });
+  function resetAllNoteFilters() {
+    if (searchInput) searchInput.value = '';
+    if (roundFilter) roundFilter.value = 'all';
+    activeTimeWindow = 'all';
+    activeStatusFilter = 'all';
+    activeThreadId = '';
+    activeThreadChip = 'all';
+    if (timePillsWrap) timePillsWrap.querySelectorAll('.mn-time-pill').forEach(p => p.classList.toggle('active', p.dataset.window === 'all'));
+    syncStatusPillsUI();
+    renderSearchResults();
   }
+  if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
 
   if (stepperPrevBtn) stepperPrevBtn.addEventListener('click', () => { if (activeThreadId && activeThreadStepIdx > 0) enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true); });
   if (stepperNextBtn) {
@@ -1888,6 +1890,37 @@
       else if (r.status === 'revise') revise += 1;
     });
     return { total, approved, revise, pending: Math.max(0, total - approved - revise), downloadCopy: lastSaveWasDownloadCopy };
+  };
+  window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__ = function () {
+    const ordered = ALL_INSTANCES.slice().sort((a, b) => a.docOrder - b.docOrder);
+    const reviseItems = [];
+    const approvedItems = [];
+    const pendingItems = [];
+    ordered.forEach(inst => {
+      const r = getNoteReview(inst);
+      const base = {
+        key: getReviewKey(inst),
+        num: inst.num,
+        title: inst.title || '',
+        section: inst.section || '',
+        secTitle: inst.secTitle || inst.section || '',
+        comment: (r.comment || '').trim(),
+        batchGroup: r.batchGroup || '',
+        scopeLabel: r.scopeLabel || '',
+      };
+      if (r.status === 'revise') reviseItems.push(base);
+      else if (r.status === 'approved') approvedItems.push(base);
+      else pendingItems.push(base);
+    });
+    return {
+      total: ordered.length,
+      approved: approvedItems.length,
+      revise: reviseItems.length,
+      pending: pendingItems.length,
+      reviseItems,
+      approvedItems,
+      pendingItems,
+    };
   };
   window.__AI_DOC_DIFF_HAS_UNSAVED__ = function () { return !!hasUnsavedReview; };
   window.__AI_DOC_DIFF_SAVE_NOW__ = function () { return saveReviewHtml(); };

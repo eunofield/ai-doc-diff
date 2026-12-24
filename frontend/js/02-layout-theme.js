@@ -41,12 +41,50 @@ function applyLayout(layout) {
 if (layoutToggleBtn) {
   layoutToggleBtn.addEventListener('click', (e) => {
     e.stopPropagation();
+    setAboutMenuOpen(false, false);
     setLayoutMenuOpen(!(layoutWrap && layoutWrap.classList.contains('is-open')), false);
+  });
+}
+const aboutWrap = document.getElementById('tb-about-wrap');
+const aboutToggleBtn = document.getElementById('btn-about-toggle');
+function setAboutMenuOpen(open, restoreFocus) {
+  if (!aboutWrap || !aboutToggleBtn) return;
+  aboutWrap.classList.toggle('is-open', !!open);
+  aboutToggleBtn.classList.toggle('active', !!open);
+  aboutToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open && restoreFocus) aboutToggleBtn.focus();
+}
+if (aboutToggleBtn) {
+  aboutToggleBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setLayoutMenuOpen(false, false);
+    setAboutMenuOpen(!(aboutWrap && aboutWrap.classList.contains('is-open')), false);
   });
 }
 document.addEventListener('click', (e) => {
   if (layoutWrap && layoutWrap.classList.contains('is-open') && !e.target.closest('#tb-layout-wrap')) {
     setLayoutMenuOpen(false, false);
+  }
+  if (aboutWrap && aboutWrap.classList.contains('is-open') && !e.target.closest('#tb-about-wrap')) {
+    setAboutMenuOpen(false, false);
+  }
+});
+const SUPPORT_FOLDED_KEY = 'ai_doc_diff_support_folded_v1';
+try {
+  if (localStorage.getItem(SUPPORT_FOLDED_KEY) === '1') {
+    document.body.classList.add('support-folded');
+  }
+} catch (_) {}
+document.querySelectorAll('[data-support-link]').forEach(link => {
+  link.addEventListener('click', () => {
+    try { localStorage.setItem(SUPPORT_FOLDED_KEY, '1'); } catch (_) {}
+    setTimeout(() => { document.body.classList.add('support-folded'); }, 180);
+  });
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && aboutWrap && aboutWrap.classList.contains('is-open')) {
+    setAboutMenuOpen(false, true);
   }
 });
 layoutBtns.forEach(b => b.addEventListener('click', () => applyLayout(b.dataset.layout)));
@@ -121,30 +159,31 @@ if (btnToggleSections) {
 
 const THEME_PREF_KEY = 'ai_doc_diff_theme_v1';
 const btnTheme = document.getElementById('btn-theme');
-function isDarkThemeActive() {
-  const attr = document.documentElement.getAttribute('data-theme');
-  if (attr === 'dark') return true;
-  if (attr === 'light') return false;
-  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+function isEyecareThemeActive() {
+  return document.documentElement.getAttribute('data-theme') === 'eyecare';
 }
 function syncThemeBtn() {
   if (!btnTheme) return;
-  const dark = isDarkThemeActive();
-  btnTheme.textContent = dark ? '☀️ 日间' : '🌙 夜间';
-  btnTheme.setAttribute('data-tip', dark ? '切换到浅色背景' : '切换到深色背景');
-  btnTheme.setAttribute('aria-label', dark ? '切换到浅色背景' : '切换到深色背景');
+  const eyecare = isEyecareThemeActive();
+  btnTheme.textContent = '护眼';
+  btnTheme.classList.toggle('active', eyecare);
+  btnTheme.setAttribute('aria-pressed', eyecare ? 'true' : 'false');
+  btnTheme.setAttribute('data-tip', eyecare ? '点击关闭护眼模式，恢复默认浅色背景' : '切换到暖纸护眼背景，降低长时间审稿刺眼感');
+  btnTheme.setAttribute('aria-label', eyecare ? '关闭护眼模式' : '开启暖纸护眼模式');
   btnTheme.removeAttribute('title');
 }
 try {
   const savedTheme = localStorage.getItem(THEME_PREF_KEY);
-  if (savedTheme === 'dark' || savedTheme === 'light') {
-    document.documentElement.setAttribute('data-theme', savedTheme);
+  if (savedTheme === 'eyecare' || savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'eyecare');
+  } else if (savedTheme === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
   }
 } catch (_) {}
 syncThemeBtn();
 if (btnTheme) {
   btnTheme.addEventListener('click', () => {
-    const next = isDarkThemeActive() ? 'light' : 'dark';
+    const next = isEyecareThemeActive() ? 'light' : 'eyecare';
     document.documentElement.setAttribute('data-theme', next);
     try { localStorage.setItem(THEME_PREF_KEY, next); } catch (_) {}
     syncThemeBtn();
@@ -203,7 +242,7 @@ const saved = (() => {
 const cbs = document.querySelectorAll('.viewed-cb');
 const prog = document.getElementById('prog');
 function updateProg() {
-  if (!prog) return;
+  if (!prog || !cbs.length) return;
   const done = [...cbs].filter(c => c.checked).length;
   prog.textContent = `${done} / ${cbs.length}`;
 }

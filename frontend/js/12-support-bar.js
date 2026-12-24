@@ -37,6 +37,9 @@
   }
   save();
 
+  try {
+    if (window.localStorage.getItem("ai_doc_diff_support_folded_v1") === "1") return;
+  } catch (_) {}
   if (state.dismissed) return;
   if (state.snoozeUntil && now < state.snoozeUntil) return;
   if (state.opens < MIN_OPENS) return;

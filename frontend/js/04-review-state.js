@@ -40,10 +40,12 @@
   }
 
   const PREF_KEY = 'ai_doc_diff_notes_visible_v2';
-  let railVisible = true;
-  try {
-    if (localStorage.getItem(PREF_KEY) === '0') railVisible = false;
-  } catch (_) {}
+  let railVisible = window.innerWidth > 980;
+  if (window.innerWidth > 980) {
+    try {
+      if (localStorage.getItem(PREF_KEY) === '0') railVisible = false;
+    } catch (_) {}
+  }
 
   function applyRailVisibility() {
     const isNarrow = window.innerWidth <= 980;
@@ -54,19 +56,41 @@
     if (btn) {
       btn.classList.toggle('active', railVisible);
       btn.setAttribute('aria-pressed', railVisible ? 'true' : 'false');
-      btn.textContent = railVisible ? '隐藏旁注' : '显示旁注';
+      btn.textContent = '旁注';
     }
     syncToolbarOffset();
   }
+
+  function closeMobileRail() {
+    if (window.innerWidth <= 980 && railVisible) {
+      railVisible = false;
+      applyRailVisibility();
+    }
+  }
+  window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__ = closeMobileRail;
 
   const btnToggle = document.getElementById('btn-margin-notes');
   if (btnToggle) {
     btnToggle.addEventListener('click', () => {
       railVisible = !railVisible;
-      try { localStorage.setItem(PREF_KEY, railVisible ? '1' : '0'); } catch (_) {}
+      if (window.innerWidth > 980) {
+        try { localStorage.setItem(PREF_KEY, railVisible ? '1' : '0'); } catch (_) {}
+      }
       applyRailVisibility();
     });
   }
+  const btnMobileClose = document.getElementById('btn-mn-mobile-close');
+  if (btnMobileClose) {
+    btnMobileClose.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeMobileRail();
+    });
+  }
+  document.addEventListener('click', (e) => {
+    if (window.innerWidth <= 980 && railVisible && !e.target.closest('#mn-search-drawer, #btn-margin-notes')) {
+      closeMobileRail();
+    }
+  });
   window.addEventListener('resize', () => {
     if (window.innerWidth > 980 && document.body.classList.contains('mn-mobile-drawer-open')) {
       document.body.classList.remove('mn-mobile-drawer-open');
@@ -198,13 +222,13 @@
     }
     const btn = document.getElementById('btn-save-review');
     if (!btn) return;
-    btn.classList.toggle('has-unsaved', hasUnsavedReview && !reviewFileHandle);
+    btn.classList.remove('has-unsaved');
     btn.classList.toggle('is-autosave-on', !!reviewFileHandle);
     if (reviewFileHandle) {
       btn.textContent = isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 自动保存中');
       return;
     }
-    btn.textContent = hasUnsavedReview ? '💾 保存批注 ●' : '💾 保存批注';
+    btn.textContent = '导出副本';
   }
 
   function scheduleAutoSaveReview() {
@@ -574,6 +598,16 @@
         badge.remove();
       }
     });
+
+    // Sync sidebar overall review progress from note review states
+    const progEl = document.getElementById('prog');
+    if (progEl) {
+      let approvedAll = 0;
+      ALL_INSTANCES.forEach(inst => {
+        if (getNoteReview(inst).status === 'approved') approvedAll += 1;
+      });
+      progEl.textContent = `${approvedAll} / ${ALL_INSTANCES.length}`;
+    }
 
     if (typeof syncStatusPillsUI === 'function') syncStatusPillsUI();
   }

@@ -154,7 +154,9 @@
     });
     syncTocAccordion(id);
     if (sidebarBtn) {
-      sidebarBtn.textContent = '☰ 目录 · ' + shortLabelFor(id);
+      const a = linkById.get(id);
+      const fullTitle = a ? (a.querySelector('.nav-title')?.textContent || a.textContent || '').trim() : '';
+      sidebarBtn.setAttribute('data-tip', fullTitle ? ('打开或收起左侧章节目录（当前：' + fullTitle + '）') : '打开或收起左侧章节目录与审阅进度');
     }
   }
 
