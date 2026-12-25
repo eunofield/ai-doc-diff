@@ -294,7 +294,6 @@
 
   function reconcileStaleApprovedNotes() {
     let invalidatedCount = 0;
-    let backfilled = false;
     ALL_INSTANCES.forEach(inst => {
       const key = getReviewKey(inst);
       const rec = reviewState.notes[key];
@@ -302,7 +301,6 @@
       const curHash = computeInstanceContentHash(inst);
       if (!rec.contentHash) {
         rec.contentHash = curHash;
-        backfilled = true;
         return;
       }
       if (rec.contentHash !== curHash) {
@@ -320,8 +318,6 @@
       persistReviewToLocal();
       hasUnsavedReview = true;
       showSaveToast(`检测到 ${invalidatedCount} 处已接受内容有新改动，已自动恢复待重审`);
-    } else if (backfilled) {
-      persistReviewToLocal();
     }
     return invalidatedCount;
   }

@@ -199,16 +199,16 @@
       '<div class="ef-qr-blurb" data-ss="blurb"></div>' +
       "</div>" +
       '<div data-pane="support">' +
-      '<h3 class="ef-qr-sec-title" data-ss="starTitle" style="margin-bottom:6px"></h3>' +
+      '<h3 class="ef-qr-sec-title" data-ss="starTitle"></h3>' +
       '<p class="ef-qr-sub" data-ss="starDesc"></p>' +
       '<div class="ef-qr-star-row">' +
       '<a class="ef-qr-star-btn" data-no-qr="1" data-ss="starBtn" href="' + GITHUB_URL + '" target="_blank" rel="noopener noreferrer"></a>' +
       "</div>" +
-      '<p class="ef-qr-star-hint" data-ss="starHint" style="margin:6px 0 0;display:block"></p>' +
+      '<p class="ef-qr-star-hint" data-ss="starHint"></p>' +
       '<div class="ef-qr-divider" aria-hidden="true"></div>' +
-      '<h3 class="ef-qr-sec-title" data-ss="supportTitle" style="margin-bottom:6px"></h3>' +
+      '<h3 class="ef-qr-sec-title" data-ss="supportTitle"></h3>' +
       '<p class="ef-qr-sub" data-ss="supportDesc"></p>' +
-      '<p class="ef-qr-sub" data-ss="supportPickHint" style="margin-bottom:8px"></p>' +
+      '<p class="ef-qr-sub ef-qr-pick-hint" data-ss="supportPickHint"></p>' +
       '<div class="ef-qr-amounts" role="group">' + amounts + "</div>" +
       '<div class="ef-qr-pay-panel">' +
       '<img class="ef-qr-img" width="136" height="136" alt="">' +
