@@ -78,6 +78,7 @@ function startStaticServer(dir) {
 async function launchChrome(chromePath, userDataDir) {
   const proc = spawn(chromePath, [
     '--headless=new',
+    '--window-size=1440,900',
     '--no-sandbox',
     '--disable-gpu',
     '--disable-dev-shm-usage',
