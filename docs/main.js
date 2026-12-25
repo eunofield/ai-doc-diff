@@ -66,7 +66,7 @@
       loop_title: "配好之后，日常怎样把控每一轮 AI 改稿？",
       loop_lead: "长文章往往要改好几轮。每轮改了什么、哪些已经拍板、哪些还要重来，都在同一个网页里看得清清楚楚，不让 AI 暗中改乱定稿。",
       loop1_title: "AI 改稿并交给你一个审校网页",
-      loop1_desc: "照常让 AI 润色或修改文稿，改完后它会生成一个审校网页。双击用浏览器打开，左边看正文具体增删，右边看每一处为什么要这样改。",
+      loop1_desc: "照常让 AI 润色或修改文稿，改完后它会生成一个审校网页。双击用浏览器打开，首次可点顶栏「使用引导」按模块上手；左边看正文具体增删，右边看每一处为什么要这样改。",
       loop2_title: "逐条或批量把关表态",
       loop2_desc: "改对的点「✓ 接受」，正文和旁注卡片同步退为浅灰，视线只留在剩余未审的彩色高亮上；不满意的点「✎ 需修改」写下意见，也支持「☑ 多选」批量勾选，或按修改脉络、修订范围整组确认。",
       loop3_title: "意见自动留存，随时可导出副本",
@@ -83,7 +83,7 @@
       feat_title: "由你全程把关，每一轮 AI 修改都看得清、管得住",
       feat_lead: "既充分借助 AI 改稿提效，又不错漏任何一处擅自改动，专为长文多轮审校设计。",
       feat1_t: "整篇文章连贯阅读，三种对照版式与护眼纸色",
-      feat1_d: "可在「行内标改」「左右分栏」「上下对照」间一键切换，支持切换暖纸「护眼」主题与查看「源码」；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出，电脑与手机端都能顺畅审阅。",
+      feat1_d: "可在「行内标改」「左右分栏」「上下对照」间一键切换，支持切换暖纸「护眼」主题与查看「源码」；全界面配齐线性图标与三层按钮底色层级，只高亮真正改动的字词句，删掉的文字统一用红色删除线标出，电脑与手机端都能顺畅审阅。",
       feat2_t: "6 色荧光旁注，排序筛选与搜索收在旁注栏",
       feat2_d: "6 种荧光色把正文改动和右侧理由一一对应；右侧旁注栏顶部集成「排序：按章节 / 按脉络 / 按修订时间」、「修订范围」筛选、「全部 / 未审 / 需修改 / 已接受」状态过滤与「搜旁注」，长文审校条理清晰。",
       feat3_t: "整段删掉或挪到别处，点一下就能核实",
@@ -91,7 +91,7 @@
       feat4_t: "表格、插图、引用与多文件整书同页对照",
       feat4_d: "Word 表格、本地图片、LaTeX 矢量图与 BibTeX 文献引用变动直接嵌入审校网页原地对照；还支持把多份章节文件或 Quarto 书稿合并进同一份审校页，跨章对照审阅。",
       feat5_t: "「AI 交接指令」自带完整意见，不用先保存即可发回续改",
-      feat5_d: "所有审阅标记实时保存在本机；点顶栏「AI 交接指令」会自动把全部「✎ 需修改」意见与准确进度打包进复制指令，发回 AI 时明确要求保留已接受段落不动，定稿后还能一键留好阶段底稿。",
+      feat5_d: "所有审阅标记实时保存在本机；点顶栏「AI 交接指令」会自动把全部「✎ 需修改」意见与准确进度打包进复制指令，发回 AI 时明确要求保留已接受段落不动；定稿后可归档阶段快照，在顶栏「历史版本」面板中随时查看历次审校页、复制跨版本对比或单条恢复指令。",
       feat6_t: "离线单文件运行，联网自动提醒新版本",
       feat6_d: "整份审校页就是一个独立网页，默认不记录本机文件夹路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式显示组件；点左上角品牌菜单可随时检查更新，联网检测到新版本时左下角会自动提醒，一键复制指令即可让 AI 助手完成升级。",
       formats_title: "平时写文章用的文件，几乎都能直接对比",
@@ -188,7 +188,7 @@
       loop_title: "How you keep control across every round of AI editing",
       loop_lead: "Long drafts take multiple rounds. Everything changed, approved, or flagged for revision stays visible in one page, so you stay in control across every pass.",
       loop1_title: "AI revises and gives you a review page",
-      loop1_desc: "Ask your AI to edit your document as usual. It creates a single review web page: double-click to see exact additions and deletions on the left and clear reasons on the right.",
+      loop1_desc: "Ask your AI to edit your document as usual. It creates a single review web page: double-click to open (click Guide in the top bar for a modular walkthrough), with exact additions and deletions on the left and clear reasons on the right.",
       loop2_title: "Approve or flag item by item or in batches",
       loop2_desc: "Click Approved on edits you like and both the highlight and margin card fade to light gray so unreviewed changes stand out. Click Revise to leave inline notes, or decide in batches with Multi-select and thread or round controls.",
       loop3_title: "Auto-saves in browser; export a copy anytime",
@@ -205,7 +205,7 @@
       feat_title: "Human in the loop, so every AI round stays trustworthy",
       feat_lead: "Get the speed of AI drafting without losing control of your voice, terms, or structure.",
       feat1_t: "Continuous reading across three layouts and eye-care paper mode",
-      feat1_d: "Switch between Inline, Side-by-Side, and Top-Bottom views, toggle warm-paper Eye-Care mode, or inspect raw Source. Only actual changed words are highlighted, with red strikethrough for deletions, on desktop and mobile alike.",
+      feat1_d: "Switch between Inline, Side-by-Side, and Top-Bottom views, toggle warm-paper Eye-Care mode, or inspect raw Source. Linear SVG icons and a three-tier button surface hierarchy keep controls distinct; only actual changed words are highlighted, with red strikethrough for deletions.",
       feat2_t: "Six-color margin notes with rail sorting, scope, and search",
       feat2_d: "Six distinct highlight colors pair body edits with margin reasons. Sort by section, thread, or round, filter by scope or All / Unreviewed / Revise / Approved status, and search notes right at the top of the margin rail.",
       feat3_t: "Verify deleted or moved paragraphs in one click",
@@ -213,7 +213,7 @@
       feat4_t: "Compare tables, figures, citations, and multi-file books in one page",
       feat4_d: "Word tables, local images, LaTeX vector diagrams, and BibTeX citation changes render right inside the review HTML. You can also combine multiple chapter files or a Quarto book into a single cross-chapter review page.",
       feat5_t: "Self-contained AI Handoff prompt, no save step required",
-      feat5_d: "Review state saves automatically as you work. Clicking AI Handoff bundles your full Revise list and exact progress counts directly into the copied prompt, tells your AI to leave approved passages untouched, and lets your AI save local checkpoints without Git.",
+      feat5_d: "Review state saves automatically as you work. Clicking AI Handoff bundles your full Revise list and exact progress counts directly into the copied prompt, telling your AI to leave approved passages untouched. Archive finalized milestones into the top-bar History snapshots menu to browse past rounds or copy compare and restore prompts.",
       feat6_t: "Single offline file with automatic update notices",
       feat6_d: "Everything lives in one standalone HTML file that omits local file paths by default, works offline, and loads the math engine only when formulas are present. Check for updates anytime from the top-left menu, or follow the bottom-left notice when online to copy a one-click AI upgrade prompt.",
       formats_title: "Compare almost any document you already write in",
@@ -284,7 +284,7 @@
     var frame = document.getElementById("live-demo-frame");
     var openLink = document.getElementById("stage-open-link");
     var caption = document.getElementById("stage-caption");
-    var embedSrc = item.src + "?embed=1&v=20261224f";
+    var embedSrc = item.src + "?embed=1&v=20261225a";
     if (frame && frame.getAttribute("src") !== embedSrc) {
       frame.setAttribute("src", embedSrc);
     }
@@ -577,7 +577,7 @@
     tourStep = stepIdx;
     var item = TOUR_STEPS[tourStep];
     var frame = document.getElementById("live-demo-frame");
-    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1&v=20261224f";
+    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1&v=20261225a";
     var needReload = frame && frame.getAttribute("src") !== targetEmbedSrc;
     if (needReload) {
       pendingTourAction = { action: item.action, idx: tourStep };

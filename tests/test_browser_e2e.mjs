@@ -247,6 +247,8 @@ async function main() {
       assert(tab.cdp.exceptions.length === 0, `${demoName} threw exceptions: ${tab.cdp.exceptions.join(' | ')}`);
       const errs = realConsoleErrors(tab.cdp.consoleErrors);
       assert(errs.length === 0, `${demoName} logged console errors: ${errs.join(' | ')}`);
+      // Clear file:// localStorage so demo pre-loaded review states do not leak into later tests
+      await tab.cdp.eval('(() => { try { localStorage.clear(); } catch (_) {} })()');
       await closeTab(debugOrigin, tab);
     }
     console.log('[OK] All 3 docs/demo*.html loaded in headless Chrome with 0 JS errors.');
