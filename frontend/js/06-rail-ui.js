@@ -470,6 +470,7 @@
           <div class="mn-meta-row">
             <span class="mn-round">${escapeHtml(inst.round)}</span>
             ${renderTimestampBadge(inst)}
+            ${inst.reReviewNeeded ? '<span class="mn-rereview-badge" title="此前已接受，但该处正文后续有新改动，已自动恢复待重审">有新改动 · 需重审</span>' : ''}
             <span class="mn-live-tag">当前屏</span>
           </div>
           <div class="mn-title">${escapeHtml(inst.title)}</div>
@@ -512,6 +513,7 @@
         <span class="mn-search-sec" title="${escapeHtml(inst.secTitle)}">${escapeHtml(inst.secTitle)}</span>
         <span class="mn-round">${escapeHtml(inst.round)}</span>
         ${renderTimestampBadge(inst)}
+        ${inst.reReviewNeeded ? '<span class="mn-rereview-badge" title="此前已接受，但该处正文后续有新改动，已自动恢复待重审">有新改动 · 需重审</span>' : ''}
         ${pillHtml}
       </div>
       <button type="button" class="mn-card-head-btn mn-search-item-title">${escapeHtml(inst.title)}</button>
@@ -1823,6 +1825,8 @@
     }
   });
 
+  // Reconcile previously approved notes against current diff content before initial render
+  reconcileStaleApprovedNotes();
   // Restore saved state & initial render (P0-3 FIX: use ALL_INSTANCES, not undefined noteInstances)
   if (!_hasSavedSearchView) {
     activeSearchView = THREAD_ORDER.length > 0 ? 'thread' : 'list';

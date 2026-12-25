@@ -253,10 +253,83 @@
     return (inst.ruleId && !String(inst.ruleId).startsWith('rule-')) ? String(inst.ruleId) : String(inst.id);
   }
 
+  function fnv1aHash(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function computeInstanceContentHash(inst) {
+    const nid = String(inst.id || '');
+    const parts = [String(inst.section || ''), String(inst.quote || '')];
+    if (nid) {
+      const escId = cssEsc(nid);
+      const nodes = document.querySelectorAll(
+        `.math-preview .mp-unified ins[data-note-id="${escId}"], ` +
+        `.math-preview .mp-unified del[data-note-id="${escId}"], ` +
+        `.math-preview .mp-unified .mn-inline-mark[data-note-id="${escId}"], ` +
+        `.math-preview .mp-unified .mp-math-ins[data-note-id="${escId}"], ` +
+        `.math-preview .mp-unified .mp-math-del[data-note-id="${escId}"]`
+      );
+      if (nodes.length) {
+        nodes.forEach(el => {
+          const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) parts.push(`${el.tagName}:${txt}`);
+        });
+      } else {
+        const fallbackNodes = document.querySelectorAll(
+          `ins[data-note-id="${escId}"], del[data-note-id="${escId}"], .mn-inline-mark[data-note-id="${escId}"]`
+        );
+        fallbackNodes.forEach(el => {
+          const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (txt) parts.push(`${el.tagName}:${txt}`);
+        });
+      }
+    }
+    return fnv1aHash(parts.join('\u001f'));
+  }
+
+  function reconcileStaleApprovedNotes() {
+    let invalidatedCount = 0;
+    let backfilled = false;
+    ALL_INSTANCES.forEach(inst => {
+      const key = getReviewKey(inst);
+      const rec = reviewState.notes[key];
+      if (!rec || typeof rec !== 'object' || rec.status !== 'approved') return;
+      const curHash = computeInstanceContentHash(inst);
+      if (!rec.contentHash) {
+        rec.contentHash = curHash;
+        backfilled = true;
+        return;
+      }
+      if (rec.contentHash !== curHash) {
+        inst.reReviewNeeded = true;
+        if (rec.comment && String(rec.comment).trim()) {
+          rec.status = '';
+          delete rec.contentHash;
+        } else {
+          delete reviewState.notes[key];
+        }
+        invalidatedCount += 1;
+      }
+    });
+    if (invalidatedCount > 0) {
+      persistReviewToLocal();
+      hasUnsavedReview = true;
+      showSaveToast(`检测到 ${invalidatedCount} 处已接受内容有新改动，已自动恢复待重审`);
+    } else if (backfilled) {
+      persistReviewToLocal();
+    }
+    return invalidatedCount;
+  }
+
   function getNoteReview(inst) {
     const rec = reviewState.notes[getReviewKey(inst)];
     if (!rec || typeof rec !== 'object') {
-      return { status: '', comment: '', batchGroup: '', scopeType: '', scopeLabel: '' };
+      return { status: '', comment: '', batchGroup: '', scopeType: '', scopeLabel: '', contentHash: '' };
     }
     return {
       status: String(rec.status || ''),
@@ -264,6 +337,7 @@
       batchGroup: String(rec.batchGroup || ''),
       scopeType: String(rec.scopeType || ''),
       scopeLabel: String(rec.scopeLabel || ''),
+      contentHash: String(rec.contentHash || ''),
     };
   }
 
@@ -391,6 +465,10 @@
         section: inst.section || '',
         updatedAt: new Date().toISOString(),
       };
+      if (nextStatus === 'approved') {
+        nextRec.contentHash = computeInstanceContentHash(inst);
+        inst.reReviewNeeded = false;
+      }
       if (nextBatchGroup) nextRec.batchGroup = nextBatchGroup;
       if (nextScopeType) nextRec.scopeType = nextScopeType;
       if (nextScopeLabel) nextRec.scopeLabel = nextScopeLabel;

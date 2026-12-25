@@ -69,18 +69,6 @@ document.addEventListener('click', (e) => {
     setAboutMenuOpen(false, false);
   }
 });
-const SUPPORT_FOLDED_KEY = 'ai_doc_diff_support_folded_v1';
-try {
-  if (localStorage.getItem(SUPPORT_FOLDED_KEY) === '1') {
-    document.body.classList.add('support-folded');
-  }
-} catch (_) {}
-document.querySelectorAll('[data-support-link]').forEach(link => {
-  link.addEventListener('click', () => {
-    try { localStorage.setItem(SUPPORT_FOLDED_KEY, '1'); } catch (_) {}
-    setTimeout(() => { document.body.classList.add('support-folded'); }, 180);
-  });
-});
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && aboutWrap && aboutWrap.classList.contains('is-open')) {
@@ -263,3 +251,157 @@ cbs.forEach(cb => {
 });
 window.__AI_DOC_DIFF_UPDATE_PROG__ = updateProg;
 updateProg();
+
+// Share & Support modal (open, close, copy blurb, progressive-disclosure support tiers)
+const shareSupportBackdrop = document.getElementById('share-support-backdrop');
+const shareSupportClose = document.getElementById('share-support-close');
+const shareBlurbText = document.getElementById('share-blurb-text');
+const btnCopyShareBlurb = document.getElementById('btn-copy-share-blurb');
+const ssAmountBtns = document.querySelectorAll('[data-ss-amount]');
+const ssPayPanel = document.getElementById('ss-pay-panel');
+const ssQrImg = document.getElementById('ss-qr-img');
+const ssPayHint = document.getElementById('ss-pay-hint');
+let shareSupportOpener = null;
+let ssSelectedAmount = null;
+
+function selectSupportTier(amount) {
+  let activeBtn = null;
+  ssAmountBtns.forEach(btn => {
+    const isMatch = amount != null && Number(btn.getAttribute('data-ss-amount')) === amount;
+    btn.classList.toggle('is-active', isMatch);
+    btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    if (isMatch) activeBtn = btn;
+  });
+  ssSelectedAmount = activeBtn ? amount : null;
+  if (!ssPayPanel) return;
+  if (!activeBtn) {
+    ssPayPanel.classList.remove('is-open');
+    return;
+  }
+  if (ssQrImg) {
+    const tierQr = activeBtn.getAttribute('data-ss-qr') || ssQrImg.getAttribute('data-fallback-src') || '';
+    if (tierQr) ssQrImg.src = tierQr;
+    ssQrImg.alt = `Eunofield · 晴旷之野 ¥${amount} 爱发电支持二维码`;
+  }
+  if (ssPayHint) {
+    ssPayHint.textContent = `已选 ¥${amount}（单次赞赏），微信 / 支付宝扫码支付：`;
+  }
+  ssPayPanel.classList.add('is-open');
+}
+
+ssAmountBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const n = Number(btn.getAttribute('data-ss-amount'));
+    selectSupportTier(ssSelectedAmount === n ? null : n);
+  });
+});
+
+const ssPaneAbout = document.getElementById('ss-pane-about');
+const ssPaneShare = document.getElementById('ss-pane-share');
+const ssPaneSupport = document.getElementById('ss-pane-support');
+const ssModalTitle = document.getElementById('share-support-title');
+const aboutAuditPromptText = document.getElementById('about-audit-prompt-text');
+const btnCopyAuditPrompt = document.getElementById('btn-copy-audit-prompt');
+
+function setShareSupportOpen(open, opener, mode) {
+  if (!shareSupportBackdrop) return;
+  if (open) {
+    const targetMode = (mode === 'share' || mode === 'about') ? mode : 'support';
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    if (ssPaneAbout) ssPaneAbout.style.display = targetMode === 'about' ? '' : 'none';
+    if (ssPaneShare) ssPaneShare.style.display = targetMode === 'share' ? '' : 'none';
+    if (ssPaneSupport) ssPaneSupport.style.display = targetMode === 'support' ? '' : 'none';
+    if (ssModalTitle) {
+      if (targetMode === 'about') {
+        ssModalTitle.textContent = isEn ? 'About & Privacy' : '关于本工具与隐私安全';
+      } else if (targetMode === 'share') {
+        ssModalTitle.textContent = isEn ? 'Share this tool' : '推荐本工具';
+      } else {
+        ssModalTitle.textContent = isEn ? '♡ Support the author' : '♡ 支持作者';
+      }
+    }
+    shareSupportOpener = opener || document.activeElement;
+    setAboutMenuOpen(false, false);
+    setLayoutMenuOpen(false, false);
+    const handoffBackdrop = document.getElementById('ai-handoff-backdrop');
+    if (handoffBackdrop) handoffBackdrop.classList.remove('is-open');
+    selectSupportTier(null);
+    shareSupportBackdrop.classList.add('is-open');
+    if (shareSupportClose) shareSupportClose.focus();
+  } else {
+    shareSupportBackdrop.classList.remove('is-open');
+    if (shareSupportOpener && typeof shareSupportOpener.focus === 'function') {
+      shareSupportOpener.focus();
+    }
+    shareSupportOpener = null;
+  }
+}
+
+document.addEventListener('click', (e) => {
+  const trigger = e.target.closest && e.target.closest('[data-open-about], [data-open-share], [data-open-support], [data-open-share-support]');
+  if (!trigger) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const mode = trigger.hasAttribute('data-open-about')
+    ? 'about'
+    : (trigger.hasAttribute('data-open-share') ? 'share' : 'support');
+  setShareSupportOpen(true, trigger, mode);
+});
+if (shareSupportClose) {
+  shareSupportClose.addEventListener('click', () => setShareSupportOpen(false));
+}
+if (shareSupportBackdrop) {
+  shareSupportBackdrop.addEventListener('click', (e) => {
+    if (e.target === shareSupportBackdrop) setShareSupportOpen(false);
+  });
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && shareSupportBackdrop && shareSupportBackdrop.classList.contains('is-open')) {
+    setShareSupportOpen(false);
+  }
+});
+
+function wireModalCopyBtn(btn, sourceEl, copiedZh, copiedEn) {
+  if (!btn || !sourceEl) return;
+  let resetTimer = null;
+  const markCopied = () => {
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    const orig = btn.getAttribute('data-orig-label') || btn.textContent;
+    btn.setAttribute('data-orig-label', orig);
+    btn.textContent = isEn ? copiedEn : copiedZh;
+    btn.classList.add('is-copied');
+    if (resetTimer) clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => {
+      btn.textContent = btn.getAttribute('data-orig-label') || orig;
+      btn.classList.remove('is-copied');
+    }, 2400);
+  };
+  btn.addEventListener('click', () => {
+    const text = (sourceEl.textContent || '').trim();
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(markCopied).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); markCopied(); } catch (_) {}
+        document.body.removeChild(ta);
+      });
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); markCopied(); } catch (_) {}
+      document.body.removeChild(ta);
+    }
+  });
+}
+
+wireModalCopyBtn(btnCopyShareBlurb, shareBlurbText, '已复制，可直接粘贴发送 ✓', 'Copied, ready to paste ✓');
+wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直接发给 AI ✓', 'Copied, ready to send ✓');

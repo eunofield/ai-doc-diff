@@ -39,6 +39,25 @@ def _make_meta(epoch: int, sha: str, round_lbl: str, summary: str) -> Dict[str, 
     }
 
 
+def is_worktree_ref(ref: Optional[str]) -> bool:
+    return str(ref or "").strip().upper() in {"WORKTREE", "WT", "WORKING"}
+
+
+def has_worktree_changes(repo: Path, rel_files: List[str]) -> bool:
+    """Return True if any of rel_files has uncommitted working-tree or staged changes."""
+    if not rel_files:
+        return False
+    try:
+        out = subprocess.check_output(
+            ["git", "-C", str(repo), "status", "--porcelain", "--", *rel_files],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        )
+        return bool(out.strip())
+    except Exception:
+        return False
+
+
 def build_git_blame_map(
     new_file: Optional[Path],
     repo: Optional[Path],
@@ -58,8 +77,11 @@ def build_git_blame_map(
 
     cmd: Optional[List[str]] = None
     if repo and git_file and git_ref:
-        safe_ref = _validate_git_ref(git_ref)
-        cmd = ["git", "-C", str(repo), "blame", "--line-porcelain", safe_ref, "--", git_file]
+        if is_worktree_ref(git_ref):
+            cmd = ["git", "-C", str(repo), "blame", "--line-porcelain", "--", git_file]
+        else:
+            safe_ref = _validate_git_ref(git_ref)
+            cmd = ["git", "-C", str(repo), "blame", "--line-porcelain", safe_ref, "--", git_file]
     elif new_file and new_file.exists():
         try:
             top = subprocess.check_output(
@@ -167,6 +189,11 @@ def format_meta_attrs(meta: Optional[Dict[str, object]]) -> str:
 
 
 def load_git_bytes(repo: Path, ref: str, rel_file: str) -> bytes:
+    if is_worktree_ref(ref):
+        target = repo / rel_file
+        if not target.is_file():
+            raise ValueError(f"Worktree file not found: {target}")
+        return target.read_bytes()
     safe_ref = _validate_git_ref(ref)
     return subprocess.check_output(
         ["git", "-C", str(repo), "show", f"{safe_ref}:{rel_file}"],
@@ -175,6 +202,72 @@ def load_git_bytes(repo: Path, ref: str, rel_file: str) -> bytes:
 
 def load_git_text(repo: Path, ref: str, rel_file: str) -> str:
     return decode_text_bytes(load_git_bytes(repo, ref, rel_file))
+
+
+_CONVENTIONAL_COMMIT_RE = re.compile(
+    r"^(?:feat|fix|polish|style|refactor|clarify|docs|chore|test|perf|build|ci)(?:\([^)]*\))?!?:\s*",
+    re.IGNORECASE,
+)
+_CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def describe_git_ref(
+    repo: Path,
+    ref: str,
+    max_summary: int = 28,
+    lang: str = "zh",
+    label: str = "",
+) -> str:
+    """Format a git ref as human-readable date + commit subject with short hash in parentheses."""
+    cleaned = str(ref or "").strip()
+    if not cleaned:
+        return ""
+    is_en = str(lang or "zh").lower().startswith("en")
+    if is_worktree_ref(cleaned):
+        return "Working tree" if is_en else "当前工作区"
+    try:
+        safe_ref = _validate_git_ref(cleaned)
+        out = subprocess.check_output(
+            ["git", "-C", str(repo), "log", "-1", "--format=%h%x1f%cs%x1f%s", safe_ref],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:
+        return cleaned
+    parts = out.split("\x1f", 2)
+    if len(parts) < 2 or not parts[0]:
+        return cleaned
+    short_sha = parts[0].strip()
+    date_str = parts[1].strip()
+    custom_label = " ".join(str(label or "").split()).strip()
+    if custom_label:
+        subject = custom_label
+    else:
+        raw_subject = " ".join(parts[2].split()) if len(parts) > 2 else ""
+        subject = _CONVENTIONAL_COMMIT_RE.sub("", raw_subject).strip()
+        has_cjk = bool(_CJK_CHAR_RE.search(subject))
+        # Keep baseline description in the same language as the review UI
+        if not is_en and subject and not has_cjk:
+            subject = ""
+        elif is_en and subject and has_cjk:
+            subject = ""
+    if len(subject) > max_summary:
+        subject = subject[:max_summary].rstrip() + "…"
+    if is_en:
+        if date_str and subject:
+            return f'{date_str} "{subject}" ({short_sha})'
+        if date_str:
+            return f"{date_str} baseline ({short_sha})"
+        if subject:
+            return f'"{subject}" ({short_sha})'
+        return short_sha
+    if date_str and subject:
+        return f"{date_str}「{subject}」({short_sha})"
+    if date_str:
+        return f"{date_str} 基线 ({short_sha})"
+    if subject:
+        return f"「{subject}」({short_sha})"
+    return short_sha
 
 
 def reload_browser_tab(html_path: Path) -> Tuple[int, str]:

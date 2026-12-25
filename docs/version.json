@@ -2,7 +2,7 @@
   "name": "ai-doc-diff",
   "version": "1.0.0",
   "released": "2026-12-20",
-  "summary": "首发版本：14 种文档与 Git 对比、平行旁注与双向跳转、多模式插图对比灯箱、无感本地存档、匿名反馈与单文件自保存。",
+  "summary": "首发版本：14 种文档与 Git 对比、平行旁注与双向跳转、多模式插图对比灯箱、自动本地存档、匿名反馈与单文件自保存。",
   "releaseUrl": "https://github.com/eunofield/ai-doc-diff",
   "homepageUrl": "https://diff.eunofield.com",
   "upgradeCmd": "git pull --ff-only"

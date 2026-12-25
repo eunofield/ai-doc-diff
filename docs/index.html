@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>稿件对照 · AI Doc Diff — 让 AI 改过的每一处文字都清晰可核</title>
-  <meta name="description" content="源码公开、个人免费、无需懂代码：把修改前后的 Word、纯文本、网页或 PDF 变成一个双击就能打开的审校网页，左看正文改动、右看修改理由，意见自动写回同一份网页。">
-  <meta property="og:title" content="AI Doc Diff · 稿件对照 — Eunofield 晴旷之野">
-  <meta property="og:description" content="左文右注、彩色高亮、已接受自动变浅灰、修改意见自动写回同一份网页，发给 AI 继续改或发给同事查看都方便。">
+  <title>AI Doc Diff · 文稿对照：让 AI 改稿走出黑箱，每一轮推进都清晰可控</title>
+  <meta name="description" content="把 AI 修改前后的 Word、Markdown、LaTeX、网页或 PDF 变成一个本机审校网页：左看正文增删，右看修改理由，改对的一键确认保留，不满意的直接标出发回重改。">
+  <meta property="og:title" content="AI Doc Diff · 文稿对照 | Eunofield · 晴旷之野">
+  <meta property="og:description" content="让 AI 辅助写作走出黑箱：左文右注、彩色高亮、已接受自动变浅灰，审完直接复制带完整意见的修改清单发回 AI 续改。">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Doc Diff">
   <meta property="og:locale" content="zh_CN">
@@ -16,7 +16,7 @@
   <link rel="canonical" href="https://diff.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=20261223b">
-  <link rel="stylesheet" href="./support-qr.css?v=20261224d">
+  <link rel="stylesheet" href="./support-qr.css?v=20261224l">
 </head>
 <body>
   <a class="skip-link" href="#stage" data-i18n="skip_link">跳至主要内容</a>
@@ -25,7 +25,7 @@
     <div class="container header-inner">
       <a href="#top" class="brand-group" aria-label="AI Doc Diff 首页">
         <img class="brand-icon" src="./favicon.svg" alt="" width="26" height="26">
-        <span class="wordmark"><span class="wordmark-en">AI Doc Diff</span><span class="wordmark-zh">稿件对照</span></span>
+        <span class="wordmark"><span class="wordmark-en">AI Doc Diff</span><span class="wordmark-zh">文稿对照</span></span>
       </a>
       <nav class="site-nav" aria-label="主导航">
         <a href="#stage" data-i18n="nav_stage">在线体验</a>
@@ -39,7 +39,8 @@
           <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
         </div>
         <a class="nav-gh" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a class="nav-support" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="nav_support">支持项目</a>
+        <a class="nav-gh" href="#share" data-open-share data-i18n="nav_share">推荐工具</a>
+        <a class="nav-support" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support data-i18n="nav_support">♡ 支持作者</a>
       </div>
     </div>
   </header>
@@ -48,11 +49,11 @@
     <section class="hero">
       <div class="container hero-stack">
         <div class="hero-copy">
-          <h1 class="hero-title" data-i18n="hero_title">让 AI 改过的每一处文字，都一眼看清、逐条可核。</h1>
+          <h1 class="hero-title" data-i18n="hero_title">让 AI 改稿走出黑箱，每一轮推进都清晰可控。</h1>
           <p class="hero-subtitle" data-i18n="hero_subtitle">
-            把修改前后的 Word、纯文本、网页或 PDF 变成一个双击就能打开的审校网页：左边看正文改了哪里，右边看为什么要改，意见自动写回这份网页。
+            AI 改长文常会顺手改乱不想动的地方。AI Doc Diff 把修改前后的文稿变成一个本地审校网页：左看正文增删，右看修改理由；改对的一键确认保留，不满意的直接标出重来，把决定权留在你手里。
           </p>
-          <p class="hero-trust" data-i18n="hero_trust">源码公开 · 个人免费（非商业使用）· 全程本机运行，文稿不上传</p>
+          <p class="hero-trust" data-i18n="hero_trust">全程本机运行，文稿不上传 · 个人与学术非商业使用免费</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#howto" data-i18n="cta_howto">让 AI 帮你配好 ↓</a>
           </div>
@@ -69,7 +70,7 @@
                 <button type="button" class="tour-step-pill" data-tour-step="1" data-i18n="tour_pill_1">2. 标记「接受」</button>
                 <button type="button" class="tour-step-pill" data-tour-step="2" data-i18n="tour_pill_2">3. 跳转到挪动位置</button>
                 <button type="button" class="tour-step-pill" data-tour-step="3" data-i18n="tour_pill_3">4. 直接对照表格</button>
-                <button type="button" class="tour-step-pill" data-tour-step="4" data-i18n="tour_pill_4">5. 保存批注并发给 AI</button>
+                <button type="button" class="tour-step-pill" data-tour-step="4" data-i18n="tour_pill_4">5. 复制指令发给 AI</button>
               </div>
             </div>
           </div>
@@ -91,7 +92,7 @@
             <iframe
               id="live-demo-frame"
               class="stage-frame"
-              src="./demo.html?embed=1&v=20261223b"
+              src="./demo.html?embed=1&v=20261224o"
               title="AI Doc Diff 交互审校演示"
               loading="eager"
               sandbox="allow-scripts allow-downloads allow-popups"
@@ -121,25 +122,25 @@
 
         <div class="loop-block">
           <div class="loop-head">
-            <h3 class="loop-heading" data-i18n="loop_title">配好之后，日常怎样在网页里和 AI 持续配合？</h3>
-            <p class="loop-lead" data-i18n="loop_lead">长文章往往要改好几轮。整个查看、批注和反馈过程都在同一个网页文件里完成，不用来回复制粘贴，也不用额外导出其他文件。</p>
+            <h3 class="loop-heading" data-i18n="loop_title">配好之后，日常怎样把控每一轮 AI 改稿？</h3>
+            <p class="loop-lead" data-i18n="loop_lead">长文章往往要改好几轮。每轮改了什么、哪些已经拍板、哪些还要重来，都在同一个网页里看得清清楚楚，不让 AI 暗中改乱定稿。</p>
           </div>
           <ol class="loop-grid">
             <li class="loop-item">
               <h4 data-i18n="loop1_title">AI 改稿并交给你一个审校网页</h4>
-              <p data-i18n="loop1_desc">照常让 AI 润色或修改文稿，改完后它会生成一个审校网页。双击用浏览器打开，左边看正文改了哪里，右边看每一处为什么要这样改。</p>
+              <p data-i18n="loop1_desc">照常让 AI 润色或修改文稿，改完后它会生成一个审校网页。双击用浏览器打开，左边看正文具体增删，右边看每一处为什么要这样改。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop2_title">逐条或批量点选表态</h4>
-              <p data-i18n="loop2_desc">满意的改动点「✓ 接受」，正文和旁注卡片同步变浅灰，让视线留在剩余彩色高亮上；不满意的点「✎ 需修改」直接写意见，也支持「☑ 多选」批量勾选，或按修改主题、修改轮次整组确认。</p>
+              <h4 data-i18n="loop2_title">逐条或批量把关表态</h4>
+              <p data-i18n="loop2_desc">改对的点「✓ 接受」，正文和旁注卡片同步退为浅灰，视线只留在剩余未审的彩色高亮上；不满意的点「✎ 需修改」写下意见，也支持「☑ 多选」批量勾选，或按修改脉络、修订范围整组确认。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop3_title">即时暂存，一键自动保存</h4>
-              <p data-i18n="loop3_desc">每次点击和输入都会立刻暂存；首次点顶栏「💾 保存批注」选中当前网页后，后续改动会自动保存回同一份文件（默认保持原中文文件名，Safari/Firefox 可另存为单文件）。</p>
+              <h4 data-i18n="loop3_title">意见自动留存，随时可导出副本</h4>
+              <p data-i18n="loop3_desc">每次点击和输入都会自动保存在浏览器本机，刷新页面也不会丢，无需先点保存。需要把带批注的审校页存档或发给同事、导师时，点顶栏「导出副本」即可。</p>
             </li>
             <li class="loop-item">
-              <h4 data-i18n="loop4_title">点「交给 AI」续改或阶段存档</h4>
-              <p data-i18n="loop4_desc">审完点顶栏「📋 交给 AI」，弹窗只展示当前唯一适用的一条指令，一键复制发给 AI 即可。续改时自动锁定已接受段落；全部确认后，AI 会在本地保存阶段存档并设为下一轮对比起点。</p>
+              <h4 data-i18n="loop4_title">复制「AI 交接指令」，只改需要改的地方</h4>
+              <p data-i18n="loop4_desc">审完直接点顶栏「AI 交接指令」，指令里已自动带上全部「✎ 需修改」意见与准确进度统计。一键复制发回 AI，明确要求保留已接受段落不动；全审通过后一键留好阶段底稿，作为下一轮对比起点。</p>
             </li>
           </ol>
         </div>
@@ -170,34 +171,34 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="feat_title">每一处改动和理由，摊开在一页里看清</h2>
-          <p class="section-lead" data-i18n="feat_lead">专为长文多轮修改设计，减少界面干扰，让你专心看稿、做决定。</p>
+          <h2 class="section-title" data-i18n="feat_title">由你全程把关，每一轮 AI 修改都看得清、管得住</h2>
+          <p class="section-lead" data-i18n="feat_lead">既充分借助 AI 改稿提效，又不错漏任何一处擅自改动，专为长文多轮审校设计。</p>
         </div>
 
         <div class="editorial-grid">
           <article class="editorial-item">
-            <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种查看方式随时切</h3>
-            <p data-i18n="feat1_d">可在「原文内直接标改」「左右并排对照」「上下逐段对照」之间一键切换，不把文章拆碎；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出。</p>
+            <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种对照版式与护眼纸色</h3>
+            <p data-i18n="feat1_d">可在「行内标改」「左右分栏」「上下对照」间一键切换，支持切换暖纸「护眼」主题与查看「源码」；只高亮真正改动的字词句，删掉的文字统一用红色删除线标出，电脑与手机端都能顺畅审阅。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat2_t">6 色荧光旁注，搜索筛选收在顶栏</h3>
-            <p data-i18n="feat2_d">6 种清晰的荧光色把正文改动和右侧理由一一对应，支持按修改阶段、修改脉络和审阅状态筛选，搜索与筛选收在顶栏，不遮挡正文阅读。</p>
+            <h3 data-i18n="feat2_t">6 色荧光旁注，排序筛选与搜索收在旁注栏</h3>
+            <p data-i18n="feat2_d">6 种荧光色把正文改动和右侧理由一一对应；右侧旁注栏顶部集成「排序：按章节 / 按脉络 / 按修订时间」、「修订范围」筛选、「全部 / 未审 / 需修改 / 已接受」状态过滤与「搜旁注」，长文审校条理清晰。</p>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
             <p data-i18n="feat3_d">如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat4_t">表格、插图与图表直接嵌在网页里对照</h3>
-            <p data-i18n="feat4_d">文档中的 Word 表格、本地图片与 LaTeX 矢量图会直接嵌入审校网页中，单元格数据与插图变化原地前后对照，无需在多个软件间反复切换。</p>
+            <h3 data-i18n="feat4_t">表格、插图、引用与多文件整书同页对照</h3>
+            <p data-i18n="feat4_d">Word 表格、本地图片、LaTeX 矢量图与 BibTeX 文献引用变动直接嵌入审校网页原地对照；还支持把多份章节文件或 Quarto 书稿合并进同一份审校页，跨章对照审阅。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat5_t">一键交给 AI 续改，自动留好阶段底稿</h3>
-            <p data-i18n="feat5_d">顶栏内置「📋 交给 AI」弹窗，按当前进度只给出对应指令，没保存的批注会自动提醒；不用懂 Git，每轮定稿后也能一键让 AI 在本地留好阶段底稿，作为下一轮对比起点。</p>
+            <h3 data-i18n="feat5_t">「AI 交接指令」自带完整意见，不用先保存即可发回续改</h3>
+            <p data-i18n="feat5_d">所有审阅标记实时保存在本机；点顶栏「AI 交接指令」会自动把全部「✎ 需修改」意见与准确进度打包进复制指令，发回 AI 时明确要求保留已接受段落不动，定稿后还能一键留好阶段底稿。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat6_t">离线单文件打开，联网自动提醒新版本</h3>
-            <p data-i18n="feat6_d">整份审校页就是一个独立网页，默认不记录本机文件夹路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式显示组件；联网时侧边栏会自动提醒新版本，一键复制指令即可让 AI 助手完成升级。</p>
+            <h3 data-i18n="feat6_t">离线单文件运行，联网自动提醒新版本</h3>
+            <p data-i18n="feat6_d">整份审校页就是一个独立网页，默认不记录本机文件夹路径，断网也能正常查阅和批注，只有包含公式时才按需加载公式显示组件；点左上角品牌菜单可随时检查更新，联网检测到新版本时左下角会自动提醒，一键复制指令即可让 AI 助手完成升级。</p>
           </article>
         </div>
       </div>
@@ -257,7 +258,7 @@
             </li>
             <li>
               <h3 data-i18n="ho2_t">发过去就能双击打开</h3>
-              <p data-i18n="ho2_d">对方不用安装任何软件或插件，浏览器双击即看；审完直接写回或导出这份网页发回即可。</p>
+              <p data-i18n="ho2_d">对方不用安装任何软件或插件，浏览器双击即看；审完点顶栏「导出副本」即可把带批注的网页发回。</p>
             </li>
             <li>
               <h3 data-i18n="ho3_t">改动、理由和审阅意见集中在一页</h3>
@@ -276,11 +277,11 @@
         <dl class="faq-list">
           <div class="faq-item">
             <dt data-i18n="faq1_q">需要付费吗？</dt>
-            <dd data-i18n="faq1_a">个人非商业使用免费，源码公开在 GitHub。禁止转售、付费分发或未经授权的商业使用；企业或商业授权请联系 hello@eunofield.com。</dd>
+            <dd data-i18n="faq1_a">个人日常与学术非商业使用免费，代码托管在 GitHub（PolyForm Noncommercial 1.0.0 协议）。禁止转售、付费分发或未经授权的商业使用；企业或商业授权请联系 hello@eunofield.com。</dd>
           </div>
           <div class="faq-item">
-            <dt data-i18n="faq2_q">我的稿件会上传到云端服务器吗？</dt>
-            <dd data-i18n="faq2_a">不会。对比和生成全部在你自己电脑上完成，生成的只是一份离线网页文件，默认也不会记录你电脑里的文件夹路径。</dd>
+            <dt data-i18n="faq2_q">我的稿件会上传到云端服务器吗？怎么确认没有隐蔽上传或后门？</dt>
+            <dd data-i18n="faq2_a">不会。文稿对比、审校网页生成、批注记录和副本导出全部在你自己的电脑上完成，默认也不记录本地文件夹路径，断网同样可用（仅在含数学公式时按需加载 MathJax，以及联网时只读检查一次 version.json 版本号，可关闭）。全部代码公开托管在 GitHub（github.com/eunofield/ai-doc-diff）；不懂代码也没关系，你可以直接把仓库地址发给自己的 AI 助手，让它逐文件核查是否存在任何数据上传或后门。</dd>
           </div>
           <div class="faq-item">
             <dt data-i18n="faq3_q">需要我自己提前安装 Python 或其他软件吗？</dt>
@@ -296,7 +297,7 @@
           </div>
           <div class="faq-item">
             <dt data-i18n="faq6_q">以后有新功能怎么更新？</dt>
-            <dd data-i18n="faq6_a">审校网页右上角会自动提示新版本，直接告诉你的 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响你已有的文稿和批注。</dd>
+            <dd data-i18n="faq6_a">点击审校网页左上角「AI Doc Diff | 文稿对照 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；直接告诉你的 AI 助手“帮我更新 AI Doc Diff”即可升级，不会影响已有的文稿和批注。</dd>
           </div>
         </dl>
       </div>
@@ -315,20 +316,21 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><span data-i18n="footer_copy">© 2026 Eunofield · 晴旷之野 · 稿件对照 (PolyForm Noncommercial 1.0.0)</span> · <span data-app-version>v1.0.0</span></span>
+      <span><span data-i18n="footer_copy">© 2026 Eunofield · 晴旷之野 · 文稿对照 (PolyForm Noncommercial 1.0.0)</span> · <span data-app-version>v1.0.0</span></span>
       <div class="footer-links">
         <a href="#stage" data-i18n="footer_stage">在线体验</a>
         <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">全屏交互演示</a>
         <a href="https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_skill">AI 操作说明 (SKILL.md)</a>
         <a href="./version.json" target="_blank" rel="noopener noreferrer" data-i18n="footer_version">版本清单</a>
         <a href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="footer_support">支持项目</a>
+        <a href="#share" data-open-share data-i18n="footer_share">推荐工具</a>
+        <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support data-i18n="footer_support">支持作者</a>
         <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">eunofield.com</a>
       </div>
     </div>
   </footer>
 
-  <script src="./main.js?v=20261223b"></script>
-  <script src="./support-qr.js?v=20261224d" data-qr="./afdian-qr-5.png" defer></script>
+  <script src="./main.js?v=20261224o"></script>
+  <script src="./support-qr.js?v=20261224o" data-qr="./afdian-qr-5.png" defer></script>
 </body>
 </html>

@@ -1267,5 +1267,57 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn('"section": "f3-sec-2"', sorted_html)
 
 
+    def test_masthead_baseline_description_dedup_and_section_ratio(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp) / "repo"
+            repo.mkdir()
+            subprocess.run(["git", "-C", str(repo), "init"], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.name", "Test"], check=True)
+            subprocess.run(["git", "-C", str(repo), "config", "user.email", "test@example.com"], check=True)
+
+            doc = repo / "paper.tex"
+            doc.write_text(
+                "\\begin{document}\n\\section{引言}\n旧引言。\n\\section{结语}\n未改结语。\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "-C", str(repo), "add", "paper.tex"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "完成初稿基线"], check=True, capture_output=True)
+
+            doc.write_text(
+                "\\begin{document}\n\\section{引言}\n新引言。\n\\section{结语}\n未改结语。\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            subprocess.run(["git", "-C", str(repo), "add", "paper.tex"], check=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "精修引言"], check=True, capture_output=True)
+
+            out_default = Path(tmp) / "default.html"
+            self._run_cli(
+                "--repo", str(repo),
+                "--git-range", "HEAD~1..HEAD",
+                "--file", "paper.tex",
+                "--no-update-check",
+                "-o", str(out_default),
+            )
+            html_def = out_default.read_text(encoding="utf-8")
+            self.assertIn("「完成初稿基线」", html_def)
+            self.assertIn("「精修引言」", html_def)
+            self.assertIn("文件：<code>paper.tex</code>", html_def)
+            self.assertIn("变动分节：<code>1 / 2</code> 节", html_def)
+
+            # Custom subtitle that already includes filename should not duplicate 文件：
+            out_custom = Path(tmp) / "custom.html"
+            self._run_cli(
+                "--repo", str(repo),
+                "--git-range", "HEAD~1..HEAD",
+                "--file", "paper.tex",
+                "--subtitle", "基线 → 当前草稿 | paper.tex",
+                "--no-update-check",
+                "-o", str(out_custom),
+            )
+            html_custom = out_custom.read_text(encoding="utf-8")
+            self.assertNotIn("文件：<code>paper.tex</code>", html_custom)
+            self.assertIn("对比：<code>基线 → 当前草稿 | paper.tex</code>", html_custom)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -56,7 +56,7 @@
     var text = document.createElement("div");
     text.className = "euno-support-text";
     text.textContent =
-      "稿件对照（AI Doc Diff）已陪伴你完成多次文稿审校。如果觉得有帮助，欢迎自愿支持它的持续维护，也可以到 Eunofield 晴旷之野了解背后的愿景。";
+      "AI Doc Diff · 文稿对照已陪伴你完成多次文稿审校。如果觉得有帮助，感谢去 GitHub 点星或随心赞赏，也可以到 Eunofield · 晴旷之野了解同作者的更多作品。";
 
     var actions = document.createElement("div");
     actions.className = "euno-support-actions";

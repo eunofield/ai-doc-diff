@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{HTML_LANG}}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,26 +27,26 @@
     <div class="toolbar">
       <div class="tb-group">
         <div class="tb-layout-wrap tb-about-wrap" id="tb-about-wrap">
-          <button type="button" class="tb-brand-trigger" id="btn-about-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="AI Doc Diff — 关于、检查更新与支持项目" data-tip="点击查看当前版本、检查更新、项目主页与反馈建议">
+          <button type="button" class="tb-brand-trigger" id="btn-about-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="AI Doc Diff 文稿对照：关于、检查更新与反馈" data-tip="点击查看当前版本、检查更新、项目主页与反馈建议">
             <span class="tb-brand-top"><span class="tb-brand-name">AI Doc Diff</span><span class="tb-brand-caret" aria-hidden="true">▾</span></span>
-            <span class="tb-brand-sub">Eunofield · 晴旷之野</span>
+            <span class="tb-brand-sub" id="tb-brand-sub">文稿对照</span>
           </button>
-          <div class="tb-about-menu tb-about-menu-left" id="tb-about-menu" role="dialog" aria-label="关于工具与支持项目">
+          <div class="tb-about-menu tb-about-menu-left" id="tb-about-menu" role="dialog" aria-label="关于本工具">
             <div class="tb-about-ver-row">
               <span class="tb-about-ver-label">当前版本 <code class="tb-about-ver">v{{APP_VERSION}}</code></span>
               <button type="button" class="ai-ver-check-btn" id="ai-ver-check-btn" data-ver-check>检查更新</button>
               <span class="ai-ver-status" id="ai-ver-status" data-ver-status></span>
             </div>
             <div class="tb-about-links">
+              <button type="button" class="tb-about-link" id="btn-open-about-privacy" data-open-about>关于本工具与隐私安全</button>
               <a class="tb-about-link" href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">项目主页 ↗</a>
               <a class="tb-about-link" id="ai-feedback-link" href="https://feedback.eunofield.com/submit?project=ai-doc-diff&amp;v={{APP_VERSION}}" target="_blank" rel="noopener noreferrer" title="提交匿名工具问题或改进建议（纯静态链接，平时绝不联网）">反馈建议 ↗</a>
-              <a class="tb-about-link is-support" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer" data-support-link>赞赏支持 ↗</a>
-              <a class="tb-about-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野 ↗</a>
+              <a class="tb-about-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">由 Eunofield · 晴旷之野 制作 ↗</a>
             </div>
-            <p class="tb-about-foot">纯本地运行 · 个人与学术非商用免费</p>
+            <p class="tb-about-foot">纯本地运行 · 个人与学术非商业使用免费<br>商业授权联系 <a href="mailto:hello@eunofield.com">hello@eunofield.com</a></p>
           </div>
         </div>
-        <button type="button" class="btn-standalone" id="btn-sidebar" aria-expanded="false" aria-controls="sidebar-drawer" data-tip="打开或收起左侧章节目录与审阅进度">☰ 目录</button>
+        <button type="button" class="btn-standalone" id="btn-sidebar" aria-expanded="false" aria-controls="sidebar-drawer" data-tip="打开或收起本文稿的章节目录与审阅进度">☰ 章节目录</button>
         <span class="tb-sep" aria-hidden="true"></span>
         <div class="tb-layout-wrap" id="tb-layout-wrap">
           <button type="button" class="btn-standalone tb-layout-trigger" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换正文对照显示方式：行内标改、左右分栏或上下对照">对照：行内 ▾</button>
@@ -67,7 +67,7 @@
         </div>
         <button type="button" class="btn-standalone" id="btn-expand-unchanged" aria-pressed="false" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">显示全文</button>
         <span class="tb-source-wrap">
-          <button type="button" class="btn-standalone" id="btn-show-source" aria-pressed="false" data-tip="查看带排版标记（如 Markdown / LaTeX）的底层源码，平时保持关闭即可">源码</button>
+          <button type="button" class="btn-standalone" id="btn-show-source" aria-pressed="false" data-tip="查看当前文稿的原始排版标记（仅 Markdown、LaTeX、HTML 等带标记的文档有效；Word 或纯文本通常无需开启）">文稿源码</button>
           <div class="btn-group source-only-ctrl" role="group" aria-label="源码显示范围">
             <button type="button" class="btn active" data-mode="compact" data-tip="只显示改动处附近几行源码">只看改动附近</button>
             <button type="button" class="btn" data-mode="full" data-tip="显示改动所在的整段源码">看整段源码</button>
@@ -85,12 +85,14 @@
         </div>
       </div>
       <div class="tb-group tb-actions">
+        <button type="button" class="btn-standalone" id="btn-theme" aria-pressed="false" data-tip="开启或关闭暖纸护眼背景，降低长时间审稿刺眼感" aria-label="开启或关闭暖纸护眼模式">护眼</button>
+        <button type="button" class="btn-standalone active" id="btn-margin-notes" aria-pressed="true" data-tip="显示或隐藏右侧旁注栏">旁注</button>
+        <span class="tb-sep" aria-hidden="true"></span>
         <button type="button" class="btn-standalone" id="btn-save-review" data-tip="批注已自动保存在本机浏览器，发给 AI 直接点「AI 交接指令」即可；仅在需要把带批注的文件发给他人或归档时点这里导出副本">导出副本</button>
         <button type="button" class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件">AI 交接指令</button>
         <span class="tb-sep" aria-hidden="true"></span>
-        <button type="button" class="btn-standalone active" id="btn-margin-notes" aria-pressed="true" data-tip="显示或隐藏右侧旁注栏">旁注</button>
-        <button type="button" class="btn-standalone" id="btn-theme" aria-pressed="false" data-tip="开启或关闭暖纸护眼背景，降低长时间审稿刺眼感" aria-label="开启或关闭暖纸护眼模式">护眼</button>
-        <a class="btn-standalone btn-tb-support" id="btn-tb-support" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer" data-support-link data-tip="自愿支持本项目持续维护（点击后将自动收进左上角 AI Doc Diff 菜单）">赞赏支持</a>
+        <button type="button" class="btn-standalone" id="btn-tb-share" data-open-share data-tip="仅复制工具推荐语与主页链接，不含你的任何文稿内容">推荐工具</button>
+        <button type="button" class="btn-standalone btn-tb-support" id="btn-tb-support" data-open-support data-tip="去 GitHub 点星或自愿赞赏，支持作者持续开发">♡ 支持作者</button>
       </div>
     </div>
 
@@ -98,18 +100,16 @@
       <h1 class="doc-masthead-title">{{TITLE}}</h1>
       <div class="doc-masthead-meta">
         <div class="doc-masthead-doc">
-          <span>对比范围：<code>{{SUBTITLE}}</code></span>
+          {{FILE_META_HTML}}<span>{{COMPARE_LABEL}}<code>{{SUBTITLE}}</code></span>
           <span class="doc-meta-sep" aria-hidden="true">·</span>
-          <span>目标文件：<code>{{FILE_LABEL}}</code></span>
-          <span class="doc-meta-sep" aria-hidden="true">·</span>
-          <span>变动章节：<code>{{CHANGED_COUNT}}</code> 个（未改动段落已自动折叠）</span>
+          <span>{{CHANGED_LABEL}}<code>{{CHANGED_COUNT}} / {{TOTAL_COUNT}}</code>{{CHANGED_SUFFIX}}</span>
         </div>
       </div>
     </header>
 
 {{MAIN_CONTENT}}
     <footer class="ai-doc-footer" role="contentinfo">
-      <span>© <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野</a> · 由 <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">AI Doc Diff</a> v{{APP_VERSION}} 本地生成 · 个人与学术非商用免费（禁止商用与倒卖）· <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">支持项目</a></span>
+      <span>© <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野</a> · 由 <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">AI Doc Diff · 文稿对照</a> v{{APP_VERSION}} 本地生成 · 个人与学术非商业使用免费（禁止商用与倒卖）· <a href="#about-privacy" data-open-about>隐私与安全</a> · <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer" data-open-share>推荐工具</a> · <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support>支持作者</a></span>
     </footer>
   </main>
 </div>
@@ -290,6 +290,80 @@
         </div>
       </div>
     </details>
+    <div class="ai-handoff-support">
+      <span>如果 <strong>AI Doc Diff · 文稿对照</strong> 帮到了你的写作与审校，欢迎</span>
+      <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer" data-open-share>推荐工具</a> · <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support>♡ 支持作者</a>
+    </div>
+  </div>
+</div>
+
+<div id="share-support-backdrop" role="dialog" aria-modal="true" aria-labelledby="share-support-title">
+  <div id="share-support-modal">
+    <div class="ss-head">
+      <h2 class="ss-title" id="share-support-title">♡ 支持作者</h2>
+      <button type="button" class="ss-close" id="share-support-close" aria-label="关闭">关闭 ✕</button>
+    </div>
+    <div id="ss-pane-about" style="display:none;">
+      <div class="ss-section">
+        <h3 class="ss-sec-title" id="about-sec1-title" style="margin-bottom:6px;">文稿与批注全部留在你的本机</h3>
+        <p class="ss-desc" id="about-sec1-lead">AI Doc Diff · 文稿对照 的定位，是在 AI 协作写作中帮你看清每一处改动、守住修改主导权，并严格尊重你的隐私与文稿版权。</p>
+        <ul class="ss-list" id="about-sec1-list">
+          <li>文稿对比、网页生成、批注记录和副本导出全部在你自己的电脑上完成，不会向任何服务器上传你的文稿正文、修改理由或审阅意见。</li>
+          <li>生成的审校网页默认不写入你电脑里的本地文件夹路径，断网也能正常查阅和批注。</li>
+          <li>仅有的两处只读联网行为：（1）文稿含数学公式时，按需加载公式显示组件（MathJax）；（2）联网时静默读取一次 <code>version.json</code> 检查有无新版本（纯只读请求，不发送任何文稿或个人信息，也可用 <code>--no-update-check</code> 关闭）。</li>
+        </ul>
+      </div>
+      <div class="ss-divider" aria-hidden="true"></div>
+      <div class="ss-section">
+        <h3 class="ss-sec-title" id="about-sec2-title" style="margin-bottom:6px;">源码公开可查，可直接交给你的 AI 助手核查</h3>
+        <p class="ss-desc" id="about-sec2-desc">本工具的全部代码公开托管在 GitHub（个人与学术非商业使用免费，PolyForm Noncommercial 1.0.0 协议）。如果你不熟悉代码，又担心是否存在隐蔽上传或后门，可以把下面这段核查指令直接发给你的 AI 助手，让它逐文件替你检查：</p>
+        <div class="ss-blurb-head">
+          <span class="ss-blurb-label" id="about-audit-label">给 AI 助手的源码安全核查指令</span>
+          <button type="button" class="ss-copy-btn" id="btn-copy-audit-prompt">一键复制核查指令</button>
+        </div>
+        <div class="ss-blurb" id="about-audit-prompt-text">请检查 https://github.com/eunofield/ai-doc-diff 仓库的全部代码（包括 Python 脚本与前端 HTML/JS）：核实它是否会上传、收集或泄露用户的文稿内容、文件路径或个人信息，是否存在任何未声明的联网请求、追踪统计或后门，并列出所有涉及网络访问的代码位置和用途。</div>
+        <p class="ss-star-hint" id="about-repo-link-wrap" style="margin:8px 0 0;display:block;">代码仓库：<a class="ss-inline-link" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">github.com/eunofield/ai-doc-diff ↗</a></p>
+      </div>
+    </div>
+    <div id="ss-pane-share">
+      <div class="ss-section">
+        <p class="ss-desc" id="share-pane-desc">纯本机运行、无广告，个人与学术非商业使用免费。请放心分享：以下仅复制工具介绍与项目主页链接，不含你的任何文稿内容与个人信息。</p>
+        <div class="ss-blurb-head">
+          <span class="ss-blurb-label">推荐语（含主页链接）</span>
+          <button type="button" class="ss-copy-btn" id="btn-copy-share-blurb">一键复制推荐语</button>
+        </div>
+        <div class="ss-blurb" id="share-blurb-text">推荐一个本地运行的免费工具「AI Doc Diff · 文稿对照」：用 AI 改论文或长文时，一眼看清它每一轮改了什么、有没有动到不想改的地方，还能在旁边写批注并一键生成 AI 交接指令。文档不上传，个人与学术使用免费：https://diff.eunofield.com</div>
+      </div>
+    </div>
+    <div id="ss-pane-support">
+      <div class="ss-section">
+        <h3 class="ss-sec-title" style="margin-bottom:6px;">去 GitHub 项目主页点个星，让更多人看到</h3>
+        <p class="ss-desc">如果这个工具对你有帮助，感谢去 GitHub 项目主页点个星，免费就能帮更多人发现这个工具。</p>
+        <div class="ss-star-row">
+          <a class="ss-star-btn" id="ss-star-btn" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">☆ 去 GitHub 点个 Star ↗</a>
+        </div>
+        <p class="ss-star-hint" id="ss-star-hint" style="margin:6px 0 0;display:block;">不熟悉 GitHub 也没关系：打开页面后登录账号（可用邮箱免费注册），点击页面右上角的 ☆ Star 按钮即可。</p>
+      </div>
+      <div class="ss-divider" aria-hidden="true"></div>
+      <div class="ss-section">
+        <h3 class="ss-sec-title" style="margin-bottom:6px;">自愿支持作者</h3>
+        <p class="ss-desc">也非常感谢你的随心赞赏。这份支持不仅是对工具开发的鼓励，也能让作者有更多精力持续运营其他内容、开发更多免费的实用工具，让更多人受益。了解同作者的其他作品，欢迎访问 <a class="ss-inline-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野 ↗</a>。</p>
+        <p class="ss-desc" id="ss-pick-hint" style="margin-bottom:8px;">选择赞赏金额，点击后显示支付二维码：</p>
+        <div class="ss-amounts" id="ss-amounts" role="group" aria-label="赞赏金额">
+          <button type="button" class="ss-amount" data-ss-amount="1" data-ss-qr="{{SUPPORT_QR_1_DATA_URI}}" aria-pressed="false">¥1</button>
+          <button type="button" class="ss-amount" data-ss-amount="5" data-ss-qr="{{SUPPORT_QR_5_DATA_URI}}" aria-pressed="false">¥5</button>
+          <button type="button" class="ss-amount" data-ss-amount="10" data-ss-qr="{{SUPPORT_QR_10_DATA_URI}}" aria-pressed="false">¥10</button>
+          <a class="ss-custom" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">其他金额 ↗</a>
+        </div>
+        <div class="ss-pay-panel" id="ss-pay-panel">
+          <img class="ss-qr" id="ss-qr-img" src="{{SUPPORT_QR_DATA_URI}}" data-fallback-src="{{SUPPORT_QR_DATA_URI}}" alt="Eunofield · 晴旷之野 爱发电支付二维码" width="128" height="128">
+          <div class="ss-support-body">
+            <p class="ss-hint" id="ss-pay-hint">微信 / 支付宝扫码支付：</p>
+            <a class="ss-afdian-btn" id="ss-afdian-btn" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">前往爱发电支付 ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 

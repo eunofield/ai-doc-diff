@@ -189,6 +189,14 @@ body.sidebar-open aside {
   letter-spacing: -0.01em;
   color: var(--text);
 }
+.tb-brand-zh {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--muted);
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
 .tb-brand-caret {
   font-size: 10px;
   line-height: 1;
@@ -226,19 +234,32 @@ body.sidebar-open aside {
 }
 .toolbar .btn-tb-support {
   text-decoration: none;
-  color: var(--accent);
-  background: transparent;
-  border-color: var(--border);
-  box-shadow: none;
+  color: #92400e;
+  background: #fef9ee;
+  border-color: #e6c68a;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(146, 64, 14, 0.08);
 }
 .toolbar .btn-tb-support:hover {
-  background: var(--surface-2);
-  border-color: var(--accent);
+  background: #fdf0d5;
+  border-color: #d4a353;
+  color: #78350f;
 }
-body.support-folded .toolbar .btn-tb-support {
-  display: none;
+[data-theme="eyecare"] .toolbar .btn-tb-support {
+  background: #f7eed9;
+  border-color: #d4b47c;
+  color: #7c3f12;
 }
-@media (max-width: 1279px) {
+[data-theme="eyecare"] .toolbar .btn-tb-support:hover {
+  background: #f0e2c2;
+  border-color: #b89152;
+}
+[data-theme="dark"] .toolbar .btn-tb-support {
+  background: rgba(217, 119, 6, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fcd34d;
+}
+@media (max-width: 980px) {
   .toolbar .btn-tb-support {
     display: none;
   }
@@ -317,11 +338,18 @@ body.support-folded .toolbar .btn-tb-support {
 }
 .tb-about-link {
   display: block;
+  width: 100%;
   padding: 5px 8px;
+  border: 0;
   border-radius: 6px;
+  background: transparent;
+  font-family: inherit;
   font-size: 13px;
+  text-align: left;
   color: var(--text);
   text-decoration: none;
+  cursor: pointer;
+  box-sizing: border-box;
   transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .tb-about-link:hover {
@@ -1307,6 +1335,9 @@ body.margin-notes-off .tb-rail-tabs {
   }
   .tb-brand-name {
     font-size: 12.5px;
+  }
+  .tb-brand-zh {
+    display: none;
   }
   #btn-save-review,
   #btn-layout-toggle,

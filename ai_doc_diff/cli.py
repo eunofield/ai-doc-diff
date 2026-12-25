@@ -26,7 +26,14 @@ from .feedback import (
     submit_feedback,
 )
 from .figures import _init_fig_render_ctx
-from .git_ops import build_git_blame_map, load_git_bytes, reload_browser_tab
+from .git_ops import (
+    build_git_blame_map,
+    describe_git_ref,
+    has_worktree_changes,
+    is_worktree_ref,
+    load_git_bytes,
+    reload_browser_tab,
+)
 from .parsers import (
     BINARY_FORMATS,
     align_sections,
@@ -168,7 +175,7 @@ def _load_git_bib_texts(tex_text: str, repo: Path, git_ref: str, rel_file: str) 
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="AI Doc Diff（制作：Eunofield · 晴旷之野）— 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板",
+        description="AI Doc Diff（由 Eunofield · 晴旷之野 制作）— 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板",
         epilog="官网：https://diff.eunofield.com | 制作：Eunofield · 晴旷之野（https://eunofield.com）| 许可：PolyForm Noncommercial 1.0.0（个人非商业免费，严禁有偿倒卖）",
     )
     parser.add_argument("-V", "--version", action="version", version=f"ai-doc-diff {__version__}")
@@ -266,6 +273,8 @@ def main() -> None:
         action="store_true",
         help="可选（macOS）：生成后原地刷新 Chrome / Safari / Arc / Brave 中已打开的同路径标签页（不影响其他标签页，非 macOS 自动跳过）",
     )
+    parser.add_argument("--lang", choices=["auto", "zh", "en"], default="auto", help="审校界面语言：auto（按文稿与旁注自动判断）/ zh / en")
+    parser.add_argument("--baseline-label", default="", help="可选：基线版本的简短自然语言记忆锚点（4–8 字，与界面语言一致，如「精简冗余与摘要」）")
     parser.add_argument("--title", default="", help="页面标题")
     parser.add_argument("--subtitle", default="", help="页面副标题")
     parser.add_argument("--template", type=Path, default=REPO_ROOT / "template.html", help="HTML 模板路径")
@@ -408,8 +417,9 @@ def main() -> None:
         old_text, old_rfmt, old_det = load_document(old_raw, str(args.old), args.format, source_path=args.old)
         new_text, new_rfmt, new_det = load_document(new_raw, str(args.new), args.format, source_path=args.new)
         file_label = args.new.name
+        file_display_label = args.new.name
         default_title = f"文档审校 Diff｜{args.old.name} → {args.new.name}"
-        default_sub = f"本地文件对照 · {args.old.name} → {args.new.name}"
+        default_sub = f"{args.old.name} → {args.new.name}"
         if old_rfmt == "tex" and new_rfmt == "tex":
             fmt = "tex"
         elif old_rfmt == "txt" and new_rfmt == "txt":
@@ -521,7 +531,7 @@ def main() -> None:
             file_entries.append({
                 "file_label": rel_file,
                 "git_file": rel_file,
-                "new_path": None,
+                "new_path": (args.repo.resolve() / rel_file) if is_worktree_ref(new_ref) else None,
                 "fmt": f_fmt,
                 "detected_fmt": new_det if new_exists else old_det,
                 "is_binary": f_is_binary,
@@ -532,14 +542,21 @@ def main() -> None:
                 "cite_map": f_cite_map,
                 "fig_base_dir": (args.repo.resolve() / rel_file).parent,
             })
+        prelim_lang = args.lang if args.lang in {"zh", "en"} else (
+            "zh" if re.search(r"[\u4e00-\u9fff]", (args.title or "") + (args.subtitle or "") + "".join(str(e.get("new_text", ""))[:2000] for e in file_entries)) else "en"
+        )
+        old_desc = describe_git_ref(args.repo, old_ref, lang=prelim_lang, label=args.baseline_label)
+        new_desc = describe_git_ref(args.repo, new_ref, lang=prelim_lang)
         if multi_file:
             file_label = " + ".join(git_files)
-            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name} 等 {len(git_files)} 个文件（{old_ref} → {new_ref}）"
-            default_sub = f"{' + '.join(Path(f).name for f in git_files)} · {old_ref} → {new_ref}"
+            file_display_label = " + ".join(Path(f).name for f in git_files)
+            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name} 等 {len(git_files)} 个文件"
+            default_sub = f"{old_desc} → {new_desc}"
         else:
             file_label = git_files[0]
-            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name}（{old_ref} → {new_ref}）"
-            default_sub = f"{git_files[0]} · {old_ref} → {new_ref}"
+            file_display_label = Path(git_files[0]).name
+            default_title = f"Git 审校 Diff｜{Path(git_files[0]).name}"
+            default_sub = f"{old_desc} → {new_desc}"
     else:
         sys.exit("Error: 请提供 (--old 与 --new) 或 (--repo、--git-range 与 --file)")
 
@@ -732,6 +749,18 @@ def main() -> None:
             )
     nav_items = "\n".join(nav_lines)
     changed_count = sum(1 for _, _, ob, nb, _ in all_aligned if ob != nb)
+    if changed_count == 0 and notes:
+        wt_hint = ""
+        if args.repo and args.git_range and ".." in args.git_range:
+            g_old, g_new = args.git_range.split("..", 1)
+            if not is_worktree_ref(g_new) and has_worktree_changes(args.repo, args.git_files or []):
+                wt_hint = f"（检测到工作区有未提交修改；如需对比当前工作区请使用 --git-range {g_old}..WORKTREE）"
+        empty_msg = (
+            f"当前对比正文无任何改动（0 / {len(all_aligned)} 节），但加载了 {len(notes)} 条旁注{wt_hint}"
+        )
+        print(f"[WARNING] {empty_msg}", file=sys.stderr)
+        if args.strict:
+            sys.exit(f"Error: --strict 拦截到空差异对比：{empty_msg}")
 
     update_disabled = _is_update_check_disabled(args.no_update_check)
     update_config = {
@@ -753,11 +782,43 @@ def main() -> None:
 
     use_mathjax = bool(args.always_mathjax or has_math_content(file_entries, notes, cards_html))
 
+    if args.lang in {"zh", "en"}:
+        ui_lang = args.lang
+    else:
+        sample_blob = " ".join([
+            title,
+            subtitle,
+            " ".join(str(n.get("title", "")) + " " + str(n.get("reason", "")) for n in notes[:20] if isinstance(n, dict)),
+            " ".join(str(e.get("new_text", ""))[:2000] for e in file_entries),
+        ])
+        cjk_hits = len(re.findall(r"[\u4e00-\u9fff]", sample_blob))
+        ui_lang = "zh" if cjk_hits >= 8 else "en"
+    is_en_ui = ui_lang == "en"
+    doc_context["lang"] = ui_lang
+
+    sub_has_file = bool(
+        file_display_label and (file_display_label in subtitle or file_label in subtitle)
+    )
+    file_prefix = "File: " if is_en_ui else "文件："
+    file_meta_html = (
+        ""
+        if sub_has_file
+        else (
+            f'<span title="{esc(file_label)}">{file_prefix}<code>{esc(file_display_label)}</code></span>'
+            '<span class="doc-meta-sep" aria-hidden="true">·</span>'
+        )
+    )
+
     tpl = args.template.read_text(encoding="utf-8")
     replacements = {
+        "{{HTML_LANG}}": "en" if is_en_ui else "zh-CN",
+        "{{COMPARE_LABEL}}": "Compare: " if is_en_ui else "对比：",
+        "{{CHANGED_LABEL}}": "Changed sections: " if is_en_ui else "变动分节：",
+        "{{CHANGED_SUFFIX}}": " (unchanged paragraphs collapsed)" if is_en_ui else " 节（未改动段落已自动折叠）",
         "{{TITLE}}": esc(title),
         "{{SUBTITLE}}": esc(subtitle),
         "{{FILE_LABEL}}": esc(file_label),
+        "{{FILE_META_HTML}}": file_meta_html,
         "{{CHANGED_COUNT}}": str(changed_count),
         "{{TOTAL_COUNT}}": str(len(all_aligned)),
         "{{APP_VERSION}}": esc(__version__),
