@@ -463,7 +463,11 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn('id="ai-handoff-more"', html)
             self.assertIn('id="ai-handoff-copied-notice"', html)
             self.assertIn('id="ai-handoff-unsaved"', html)
-            self.assertIn('@media (max-width: 1439px) and (min-width: 981px)', html)
+            self.assertIn('class="tb-ico"', html)
+            self.assertIn('class="tb-lbl"', html)
+            self.assertIn('@media (max-width: 1439px) and (min-width: 1281px)', html)
+            self.assertIn('@media (max-width: 1280px)', html)
+            self.assertIn('@media (max-width: 768px)', html)
             self.assertIn('@media (max-width: 640px)', html)
             self.assertIn('id="ai-handoff-save-btn"', html)
             self.assertIn('id="ai-handoff-init-details"', html)
@@ -1317,6 +1321,90 @@ class MultiFormatTests(unittest.TestCase):
             html_custom = out_custom.read_text(encoding="utf-8")
             self.assertNotIn("文件：<code>paper.tex</code>", html_custom)
             self.assertIn("对比：<code>基线 → 当前草稿 | paper.tex</code>", html_custom)
+
+    def test_milestone_archive_and_history_context(self) -> None:
+        import re
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            v1 = td / "v1.md"
+            v2 = td / "v2.md"
+            v3 = td / "v3.md"
+            v1.write_text("# 引言\n\n第一版。\n", encoding="utf-8")
+            v2.write_text("# 引言\n\n第二版。\n", encoding="utf-8")
+            v3.write_text("# 引言\n\n第三版。\n", encoding="utf-8")
+            review_html = td / "my_review.html"
+
+            # 1) Generate round 1 review HTML
+            self._run_cli("--old", str(v1), "--new", str(v2), "--no-update-check", "-o", str(review_html))
+
+            # 2) Archive round 1 as a named milestone
+            arch_res = self._run_cli(
+                "--archive-milestone", str(review_html),
+                "--milestone-label", "结构收拢",
+                "--milestone-commit", "abc1234",
+                "--milestone-range", "v1..v2",
+            )
+            payload = json.loads(arch_res.stdout)
+            self.assertTrue(payload["ok"])
+            self.assertEqual(payload["totalMilestones"], 1)
+            archived_path = Path(payload["archivedHtml"])
+            manifest_path = Path(payload["manifestPath"])
+            self.assertTrue(archived_path.is_file())
+            self.assertTrue(manifest_path.is_file())
+            self.assertEqual(manifest_path.parent.name, "my_review.history")
+
+            # Archived HTML embeds history with isArchived=True and relative paths only (no /Users/ or temp root)
+            arch_html = archived_path.read_text(encoding="utf-8")
+            m_arch = re.search(
+                r'<script\s+id="doc-context-data"\s+type="application/json">\s*(.*?)\s*</script>',
+                arch_html,
+                re.S,
+            )
+            self.assertIsNotNone(m_arch)
+            arch_ctx = json.loads(m_arch.group(1))
+            self.assertTrue(arch_ctx["history"]["isArchived"])
+            self.assertEqual(arch_ctx["history"]["currentHref"], "../my_review.html")
+            self.assertEqual(len(arch_ctx["history"]["milestones"]), 1)
+            self.assertEqual(arch_ctx["history"]["milestones"][0]["label"], "结构收拢")
+            self.assertNotIn(str(td), m_arch.group(1))
+
+            # 3) Regenerate active review HTML for round 2: automatically embeds history with isArchived=False
+            self._run_cli("--old", str(v2), "--new", str(v3), "--no-update-check", "-o", str(review_html))
+            cur_html = review_html.read_text(encoding="utf-8")
+            self.assertIn(".mn-actions", cur_html)
+            self.assertNotIn(".mn-review-actions", cur_html)
+            m_cur = re.search(
+                r'<script\s+id="doc-context-data"\s+type="application/json">\s*(.*?)\s*</script>',
+                cur_html,
+                re.S,
+            )
+            self.assertIsNotNone(m_cur)
+            cur_ctx = json.loads(m_cur.group(1))
+            self.assertFalse(cur_ctx["history"]["isArchived"])
+            self.assertEqual(len(cur_ctx["history"]["milestones"]), 1)
+            self.assertTrue(cur_ctx["history"]["milestones"][0]["href"].startswith("my_review.history/"))
+            self.assertNotIn(str(td), m_cur.group(1))
+
+            # 4) Archive round 2 with special chars in label: both archived HTMLs refresh to 2 milestones with safe URL-encoded hrefs
+            arch2_res = self._run_cli(
+                "--archive-milestone", str(review_html),
+                "--milestone-label", "二轮 #草稿?",
+                "--milestone-commit", "def5678",
+                "--milestone-range", "v2..v3",
+            )
+            payload2 = json.loads(arch2_res.stdout)
+            self.assertEqual(payload2["totalMilestones"], 2)
+            archived_path2 = Path(payload2["archivedHtml"])
+            self.assertNotIn("#", archived_path2.name)
+            self.assertNotIn("?", archived_path2.name)
+            m_arch1_updated = re.search(
+                r'<script\s+id="doc-context-data"\s+type="application/json">\s*(.*?)\s*</script>',
+                archived_path.read_text(encoding="utf-8"),
+                re.S,
+            )
+            self.assertIsNotNone(m_arch1_updated)
+            arch1_ctx2 = json.loads(m_arch1_updated.group(1))
+            self.assertEqual(len(arch1_ctx2["history"]["milestones"]), 2)
 
 
 if __name__ == "__main__":

@@ -445,6 +445,9 @@
     syncCardReviewDOM(cardEl, inst);
   }
 
+  const MN_ICO_CHECK = '<svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+  const MN_ICO_EDIT = '<svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+
   function createNoteCard(inst, opts) {
     const card = document.createElement('article');
     card.className = 'mn-card';
@@ -480,8 +483,8 @@
       ${snipHtml}
       <div class="mn-row"><span class="mn-k">原因：</span>${escapeHtml(inst.reason)}</div>
       <div class="mn-actions">
-        <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 接受</button>
-        <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">✎ 需修改</button>
+        <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">${MN_ICO_CHECK}<span class="mn-act-lbl">接受</span></button>
+        <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">${MN_ICO_EDIT}<span class="mn-act-lbl">需修改</span></button>
       </div>
       <div class="mn-memo-wrap">
         <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
@@ -520,8 +523,8 @@
       <div class="mn-search-reason">${escapeHtml(inst.reason)}</div>
       ${renderJumpListHtml(inst)}
       <div class="mn-actions">
-        <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">✓ 接受</button>
-        <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">✎ 需修改</button>
+        <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">${MN_ICO_CHECK}<span class="mn-act-lbl">接受</span></button>
+        <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">${MN_ICO_EDIT}<span class="mn-act-lbl">需修改</span></button>
       </div>
       <div class="mn-memo-wrap">
         <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
@@ -850,7 +853,14 @@
     const isActive = (activeTimeWindow && activeTimeWindow !== 'all') || (roundFilter && roundFilter.value && roundFilter.value !== 'all');
     filterToggleBtn.classList.toggle('has-active-filter', !!isActive);
     const base = getRangeFilterBaseLabel();
-    filterToggleBtn.textContent = isOpen ? `${base} ▴` : `${base} ▾`;
+    const lbl = filterToggleBtn.querySelector('.mn-lbl');
+    const caret = filterToggleBtn.querySelector('.mn-caret');
+    if (lbl) {
+      lbl.textContent = base;
+      if (caret) caret.textContent = isOpen ? '▴' : '▾';
+    } else {
+      filterToggleBtn.textContent = isOpen ? `${base} ▴` : `${base} ▾`;
+    }
   }
 
   function setSearchDrawerOpen(open) {
@@ -1671,7 +1681,15 @@
     mnViewDropdownWrap.classList.toggle('is-open', !!open);
     mnViewToggleBtn.classList.toggle('active', !!open);
     mnViewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    mnViewToggleBtn.textContent = (MN_VIEW_LABELS[activeSearchView] || '排序：按章节') + (open ? ' ▴' : ' ▾');
+    const viewLabel = MN_VIEW_LABELS[activeSearchView] || '排序：按章节';
+    const lbl = mnViewToggleBtn.querySelector('.mn-lbl');
+    const caret = mnViewToggleBtn.querySelector('.mn-caret');
+    if (lbl) {
+      lbl.textContent = viewLabel;
+      if (caret) caret.textContent = open ? '▴' : '▾';
+    } else {
+      mnViewToggleBtn.textContent = viewLabel + (open ? ' ▴' : ' ▾');
+    }
     if (!open && restoreFocus) mnViewToggleBtn.focus();
   }
   function syncMnViewToggleUI() {

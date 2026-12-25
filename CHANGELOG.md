@@ -5,6 +5,24 @@ All notable changes to **ai-doc-diff** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-25
+
+交互式使用引导、历史版本快照面板与全界面视觉锚定升级。
+
+### Added
+- **分模块交互式「使用引导」**：
+  - 新增 `frontend/js/15-onboarding.js` 与 `frontend/css/06-onboarding.css`，提供 4 大模块、9 步聚光灯引导，按真实审校流程覆盖顶栏对照、右侧旁注审阅、导出副本与 AI 交接。
+  - 引导气泡支持零遮挡智能避让（展开下拉菜单或旁注面板时自动贴靠正文侧），配套醒目暖琥珀呼吸框与双层雷达闪烁光点提示，面向普通读者使用平实表述（`不上传网络`）。
+- **历史版本快照面板与自然语言基线护栏**：
+  - 新增 `ai_doc_diff/history.py` 与 `frontend/js/14-history.js`，支持 `--archive-milestone` 归档阶段定稿审校网页，并在顶栏常驻「历史版本 (N) ▾」下拉切换历次快照、复制跨版本对比与单条恢复指令。
+  - `ai_doc_diff/cli.py` 与 `SKILL.md` 新增自然语言基线标签护栏，过滤临时文件名与底层提交哈希，保证读者看到清晰可读的阶段说明。
+- **全界面线性 SVG 图标与三层按钮底色层级**：
+  - 顶栏、旁注栏顶部触发器、状态筛选胶囊与卡片审校操作统一配齐线性 SVG 图标，并支持桌面 / 笔记本 / 平板 / 手机多断点渐进折叠。
+  - 建立三层克制底色层级：纯白保留给搜索输入框，常规按钮改用浅冷灰底（浅色 `#eef2f6` / 护眼 `#ebe3d2`），工作流与支持入口以浅松绿 / 暖琥珀锚定，`接受` / `需修改` 卡片按钮配齐轻语义底色。
+
+### Changed
+- **中英双语同步与隐私核查弹窗**：完善中英文切换时的动态文案与图标保留逻辑，优化「关于与开源核查」弹窗及内置 AI 核查指引。
+
 ## [1.0.0] - 2026-12-20
 
 首个公开发布版本。

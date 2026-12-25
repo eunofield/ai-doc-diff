@@ -5,7 +5,9 @@
 
   const setText = (sel, txt) => {
     const el = document.querySelector(sel);
-    if (el) el.textContent = txt;
+    if (!el) return;
+    const lbl = el.querySelector('.tb-lbl, .mn-lbl, .mn-act-lbl');
+    if (lbl) lbl.textContent = txt; else el.textContent = txt;
   };
   const setAttr = (sel, attr, val) => {
     const el = document.querySelector(sel);
@@ -33,8 +35,9 @@
     aboutFoot.innerHTML = 'Local-only · Free for personal &amp; academic noncommercial use<br>Commercial licensing: <a href="mailto:hello@eunofield.com">hello@eunofield.com</a>';
   }
 
-  setText('#btn-sidebar', '☰ Outline');
-  setAttr('#btn-sidebar', 'data-tip', 'Toggle this document\'s section outline and review progress');
+  setText('#btn-sidebar', 'Outline');
+  setAttr('#btn-sidebar', 'aria-label', 'Outline');
+  setAttr('#btn-sidebar', 'data-tip', 'Outline: toggle this document\'s section outline and review progress');
   setText('#btn-sidebar-close', 'Close ✕');
   const progBox = document.querySelector('.progress-box > span');
   if (progBox) {
@@ -65,21 +68,30 @@
     const mode = document.body.classList.contains('layout-stack')
       ? 'Stacked'
       : (document.body.classList.contains('layout-split') ? 'Split' : 'Inline');
-    btn.textContent = `View: ${mode} ${isOpen ? '▴' : '▾'}`;
+    const lbl = btn.querySelector('.tb-lbl');
+    const caret = btn.querySelector('.tb-caret');
+    if (lbl) {
+      lbl.textContent = `View: ${mode}`;
+      if (caret) caret.textContent = isOpen ? '▴' : '▾';
+    } else {
+      btn.textContent = `View: ${mode} ${isOpen ? '▴' : '▾'}`;
+    }
   };
   syncLayoutBtnEn();
-  setAttr('#btn-layout-toggle', 'data-tip', 'Switch diff layout: inline, side by side, or stacked');
+  setAttr('#btn-layout-toggle', 'aria-label', 'Diff view layout');
+  setAttr('#btn-layout-toggle', 'data-tip', 'Diff view: switch between inline, side by side, or stacked');
   document.querySelectorAll('#btn-layout-toggle, [data-layout]').forEach(el => {
     el.addEventListener('click', () => setTimeout(syncLayoutBtnEn, 0));
   });
 
   setText('#btn-expand-unchanged', 'Show full text');
-  setAttr('#btn-expand-unchanged', 'data-tip', 'Expand unchanged paragraphs to read the full document');
+  setAttr('#btn-expand-unchanged', 'aria-label', 'Show full text');
+  setAttr('#btn-expand-unchanged', 'data-tip', 'Show full text: expand unchanged paragraphs to read the full document');
   const btnExpand = document.getElementById('btn-expand-unchanged');
   if (btnExpand) {
     btnExpand.addEventListener('click', () => {
       setTimeout(() => {
-        btnExpand.textContent = btnExpand.classList.contains('active') ? 'Changes only' : 'Show full text';
+        setText('#btn-expand-unchanged', btnExpand.classList.contains('active') ? 'Changes only' : 'Show full text');
       }, 0);
     });
   }
@@ -93,25 +105,31 @@
   setAttr('#body-search-bar', 'data-tip', 'Search body text (Enter for next match)');
 
   setText('#btn-tb-share', 'Share tool');
-  setAttr('#btn-tb-share', 'data-tip', 'Copies only the tool blurb and homepage link, never your document');
-  setText('#btn-tb-support', '♡ Support');
-  setAttr('#btn-tb-support', 'data-tip', 'Star on GitHub or leave voluntary support');
+  setAttr('#btn-tb-share', 'aria-label', 'Share tool');
+  setAttr('#btn-tb-share', 'data-tip', 'Share tool: copies only the tool blurb and homepage link, never your document');
+  setText('#btn-tb-support', 'Support');
+  setAttr('#btn-tb-support', 'aria-label', 'Support the author');
+  setAttr('#btn-tb-support', 'data-tip', 'Support: star on GitHub or leave voluntary support');
   setText('#btn-theme', 'Warm');
-  setAttr('#btn-theme', 'data-tip', 'Toggle warm paper theme for long reading sessions');
+  setAttr('#btn-theme', 'aria-label', 'Toggle warm paper theme');
+  setAttr('#btn-theme', 'data-tip', 'Warm theme: toggle warm paper background for long reading sessions');
   const btnThemeEl = document.getElementById('btn-theme');
   if (btnThemeEl) {
-    btnThemeEl.addEventListener('click', () => setTimeout(() => { btnThemeEl.textContent = 'Warm'; }, 0));
+    btnThemeEl.addEventListener('click', () => setTimeout(() => { setText('#btn-theme', 'Warm'); }, 0));
   }
   setText('#btn-margin-notes', 'Notes');
-  setAttr('#btn-margin-notes', 'data-tip', 'Show or hide the margin notes panel');
+  setAttr('#btn-margin-notes', 'aria-label', 'Margin notes');
+  setAttr('#btn-margin-notes', 'data-tip', 'Margin notes: show or hide the margin notes panel');
   const btnMnEl = document.getElementById('btn-margin-notes');
   if (btnMnEl) {
-    btnMnEl.addEventListener('click', () => setTimeout(() => { btnMnEl.textContent = 'Notes'; }, 0));
+    btnMnEl.addEventListener('click', () => setTimeout(() => { setText('#btn-margin-notes', 'Notes'); }, 0));
   }
   setText('#btn-save-review', 'Export copy');
-  setAttr('#btn-save-review', 'data-tip', 'Notes save locally in your browser; export a standalone copy only when sharing or archiving');
+  setAttr('#btn-save-review', 'aria-label', 'Export copy');
+  setAttr('#btn-save-review', 'data-tip', 'Export copy: notes save locally in your browser; export a standalone copy only when sharing or archiving');
   setText('#btn-ai-handoff', 'AI Handoff');
-  setAttr('#btn-ai-handoff', 'data-tip', 'Copy a ready-to-send prompt with all your review comments and progress');
+  setAttr('#btn-ai-handoff', 'aria-label', 'AI Handoff');
+  setAttr('#btn-ai-handoff', 'data-tip', 'AI Handoff: copy a ready-to-send prompt with all your review comments and progress');
 
   // Right rail controls
   const viewLabelsEn = { list: 'Sort: Section', thread: 'Sort: Thread', timeline: 'Sort: Time' };
@@ -134,7 +152,15 @@
     const active = document.querySelector('#mn-view-toggle .mn-view-btn.active');
     const isOpen = document.getElementById('tb-mn-view-wrap')?.classList.contains('is-open');
     if (btn && active) {
-      btn.textContent = `${viewLabelsEn[active.dataset.view] || 'Sort: Section'} ${isOpen ? '▴' : '▾'}`;
+      const txt = viewLabelsEn[active.dataset.view] || 'Sort: Section';
+      const lbl = btn.querySelector('.mn-lbl');
+      const caret = btn.querySelector('.mn-caret');
+      if (lbl) {
+        lbl.textContent = txt;
+        if (caret) caret.textContent = isOpen ? '▴' : '▾';
+      } else {
+        btn.textContent = `${txt} ${isOpen ? '▴' : '▾'}`;
+      }
     }
   };
   syncViewBtnEn();
@@ -142,22 +168,27 @@
     el.addEventListener('click', () => setTimeout(syncViewBtnEn, 0));
   });
 
-  setText('#mn-filter-toggle', 'Scope ▾');
+  setText('#mn-filter-toggle', 'Scope');
   setAttr('#mn-search-input', 'placeholder', '🔍 Search notes…');
   const statusMapEn = { all: 'All', pending: 'Pending', revise: 'Needs edit', approved: 'Accepted' };
   const syncStatusPillsEn = () => {
     document.querySelectorAll('#mn-status-pills .mn-status-pill').forEach(p => {
       const k = p.dataset.statusFilter;
       if (!statusMapEn[k]) return;
-      const cnt = p.querySelector('.mn-st-cnt');
-      const cntTxt = cnt ? cnt.textContent : '';
-      p.innerHTML = `${statusMapEn[k]}<span class="mn-st-cnt">${cntTxt}</span>`;
+      const lbl = p.querySelector('.mn-st-lbl');
+      if (lbl) {
+        lbl.textContent = statusMapEn[k];
+      } else {
+        const cnt = p.querySelector('.mn-st-cnt');
+        const cntTxt = cnt ? cnt.textContent : '';
+        p.innerHTML = `${statusMapEn[k]}<span class="mn-st-cnt">${cntTxt}</span>`;
+      }
     });
   };
   syncStatusPillsEn();
   setText('#mn-active-thread-clear', 'Exit ✕');
-  setText('#mn-batch-approve', '✓ Accept selected');
-  setText('#mn-batch-revise', '✎ Mark needs edit');
+  setText('#mn-batch-approve', 'Accept selected');
+  setText('#mn-batch-revise', 'Mark needs edit');
   setText('#mn-batch-clear-status', 'Clear');
   setText('#mn-batch-cancel', 'Cancel');
   setAttr('#mn-batch-comment-input', 'placeholder', 'Write a shared revision note for all selected cards…');
@@ -250,8 +281,14 @@
   // Translate dynamic cards in #mn-search-list
   const translateDynamicNodes = (root) => {
     if (!root || !root.querySelectorAll) return;
-    root.querySelectorAll('.mn-act-approve').forEach(b => { b.textContent = '✓ Accept'; });
-    root.querySelectorAll('.mn-act-revise').forEach(b => { b.textContent = '✎ Needs edit'; });
+    root.querySelectorAll('.mn-act-approve').forEach(b => {
+      const lbl = b.querySelector('.mn-act-lbl');
+      if (lbl) lbl.textContent = 'Accept'; else b.textContent = '✓ Accept';
+    });
+    root.querySelectorAll('.mn-act-revise').forEach(b => {
+      const lbl = b.querySelector('.mn-act-lbl');
+      if (lbl) lbl.textContent = 'Needs edit'; else b.textContent = '✎ Needs edit';
+    });
     root.querySelectorAll('.mn-memo-input').forEach(ta => {
       ta.placeholder = 'Write revision instructions for the next AI round…';
     });

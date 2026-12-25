@@ -117,10 +117,10 @@
 
     const checkpointText = [
       '我已在本审阅页中逐条审阅针对文稿（' + targetFile + '）的全部改动，并已全部点过「✓ 接受」（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
-      '请帮我完成以下本地存档与基点推进操作：',
-      '1. 将当前定稿的文稿在电脑本地保存为一个「阶段存档」（仅保存在本地，不要上传或推送到远程）；',
-      '2. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容；',
-      '3. 本份已全部审阅通过的旧审阅文件现可安全清理或归档；完成后告诉我存档已存好即可。'
+      '请帮我完成以下阶段定稿与历史归档操作：',
+      '1. 将当前定稿的文稿在电脑本地保存为一个阶段存档（仅保存在本地，不要上传或推送到远程）；',
+      '2. 根据本轮主要改动自动拟一个简短的阶段名称（4–8 字），用 ai-doc-diff 的 --archive-milestone 把这份已审完的审校网页归档到历史目录（保留供日后回溯查阅与局部恢复，不要直接删除）；',
+      '3. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容，并自动挂上「历史版本」入口。完成后告诉我阶段名称与存档已存好即可。'
     ].join('\n');
 
     const initText = [
@@ -144,7 +144,7 @@
     if (statusEl) {
       let extra = '';
       if (allAccepted) {
-        extra = '<span class="ai-handoff-pending-note"> · 全部已通过，可推进对比起点并安全归档或清理本份旧审阅文件</span>';
+        extra = '<span class="ai-handoff-pending-note"> · 全部已通过，可将本轮定稿归档进「历史版本」并推进下一轮对比起点</span>';
       } else if (stats.total > 0) {
         extra = '<span class="ai-handoff-pending-note"> · 批注已自动保存在本机浏览器，下方指令已附带完整修改清单，直接复制即可</span>';
       }
@@ -162,9 +162,9 @@
     if (checkpointDescEl) {
       if (!allAccepted && stats.total > 0) {
         const remain = stats.pending + stats.revise;
-        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审或需修改，按审阅规范暂不建议推进对比起点或清理本文件；建议先全部点过「✓ 接受」后再阶段定稿。';
+        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审或需修改，按审阅规范暂不建议推进对比起点；建议先全部点过「✓ 接受」后再阶段定稿并归档。';
       } else {
-        checkpointDescEl.textContent = '本轮改动已全部点过「✓ 接受」：让 AI 助手保存本地阶段存档、设为下一轮对比起点，并可安全归档或清理本份旧审阅文件。';
+        checkpointDescEl.textContent = '本轮改动已全部点过「✓ 接受」：让 AI 助手保存本地阶段存档、自动命名并归档本份审校网页进「历史版本」，同时推进下一轮对比起点。';
       }
     }
 
@@ -178,7 +178,8 @@
     }
     if (cardRevise) cardRevise.classList.toggle('is-rec', focusMode === 'revise');
     if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', focusMode === 'checkpoint');
-    if (readyBanner) readyBanner.classList.toggle('is-open', allAccepted && !readyBannerDismissed);
+    const isArchivedView = !!(docCtx.history && docCtx.history.isArchived);
+    if (readyBanner) readyBanner.classList.toggle('is-open', allAccepted && !readyBannerDismissed && !isArchivedView);
   }
 
   function markBtnCopied(btn, ok) {

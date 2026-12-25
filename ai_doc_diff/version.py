@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import List, Tuple, Union
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-FALLBACK_VERSION = "1.0.0"
+FALLBACK_VERSION = "1.1.0"
 
 _SEMVER_STRICT_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$")
 _SEMVER_LOOSE_RE = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:-([0-9A-Za-z.-]+))?$")

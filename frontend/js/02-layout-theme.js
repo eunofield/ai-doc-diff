@@ -7,12 +7,24 @@ const layoutBtns = document.querySelectorAll('[data-layout]');
 let currentLayoutMode = 'unified';
 let splitMathTypeset = false;
 
+function setBtnLbl(btn, text, caret) {
+  if (!btn) return;
+  const lbl = btn.querySelector('.tb-lbl');
+  if (lbl) {
+    lbl.textContent = text;
+    const c = btn.querySelector('.tb-caret');
+    if (c && caret !== undefined) c.textContent = caret;
+  } else {
+    btn.textContent = caret ? (text + ' ' + caret) : text;
+  }
+}
+
 function setLayoutMenuOpen(open, restoreFocus) {
   if (!layoutWrap || !layoutToggleBtn) return;
   layoutWrap.classList.toggle('is-open', !!open);
   layoutToggleBtn.classList.toggle('active', !!open);
   layoutToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  layoutToggleBtn.textContent = (LAYOUT_LABELS[currentLayoutMode] || '对照：行内') + (open ? ' ▴' : ' ▾');
+  setBtnLbl(layoutToggleBtn, LAYOUT_LABELS[currentLayoutMode] || '对照：行内', open ? '▴' : '▾');
   if (!open && restoreFocus) layoutToggleBtn.focus();
 }
 
@@ -116,7 +128,7 @@ if (btnExpandUnchanged) {
     document.querySelectorAll('details.mp-fold').forEach(d => { d.open = unchangedOpen; });
     btnExpandUnchanged.classList.toggle('active', unchangedOpen);
     btnExpandUnchanged.setAttribute('aria-pressed', unchangedOpen ? 'true' : 'false');
-    btnExpandUnchanged.textContent = unchangedOpen ? '只看改动' : '显示全文';
+    setBtnLbl(btnExpandUnchanged, unchangedOpen ? '只看改动' : '显示全文');
     if (unchangedOpen && window.MathJax && window.MathJax.typesetPromise) {
       window.MathJax.typesetPromise()
         .then(() => { if (typeof window.__AI_DOC_DIFF_STAMP_MATH__ === 'function') window.__AI_DOC_DIFF_STAMP_MATH__(document.body); })
@@ -153,7 +165,7 @@ function isEyecareThemeActive() {
 function syncThemeBtn() {
   if (!btnTheme) return;
   const eyecare = isEyecareThemeActive();
-  btnTheme.textContent = '护眼';
+  setBtnLbl(btnTheme, '护眼');
   btnTheme.classList.toggle('active', eyecare);
   btnTheme.setAttribute('aria-pressed', eyecare ? 'true' : 'false');
   btnTheme.setAttribute('data-tip', eyecare ? '点击关闭护眼模式，恢复默认浅色背景' : '切换到暖纸护眼背景，降低长时间审稿刺眼感');

@@ -232,38 +232,38 @@ body.sidebar-open aside {
   background: #ea580c;
   box-shadow: 0 0 0 1.5px var(--surface);
 }
-.toolbar .btn-tb-support {
+.toolbar .btn-standalone.btn-tb-support {
   text-decoration: none;
   color: #92400e;
-  background: #fef9ee;
-  border-color: #e6c68a;
+  background: #fdf2dc;
+  border-color: #dfb870;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(146, 64, 14, 0.08);
 }
-.toolbar .btn-tb-support:hover {
-  background: #fdf0d5;
-  border-color: #d4a353;
+.toolbar .btn-standalone.btn-tb-support:hover {
+  background: #fae6be;
+  border-color: #cb9944;
   color: #78350f;
 }
-[data-theme="eyecare"] .toolbar .btn-tb-support {
-  background: #f7eed9;
-  border-color: #d4b47c;
+[data-theme="eyecare"] .toolbar .btn-standalone.btn-tb-support {
+  background: #f5e8cc;
+  border-color: #cfa96a;
   color: #7c3f12;
 }
-[data-theme="eyecare"] .toolbar .btn-tb-support:hover {
-  background: #f0e2c2;
-  border-color: #b89152;
+[data-theme="eyecare"] .toolbar .btn-standalone.btn-tb-support:hover {
+  background: #edd9b0;
+  border-color: #b58c4b;
 }
-[data-theme="dark"] .toolbar .btn-tb-support {
-  background: rgba(217, 119, 6, 0.16);
-  border-color: rgba(245, 158, 11, 0.45);
+[data-theme="dark"] .toolbar .btn-standalone.btn-tb-support {
+  background: rgba(217, 119, 6, 0.20);
+  border-color: rgba(245, 158, 11, 0.50);
   color: #fcd34d;
 }
-@media (max-width: 980px) {
-  .toolbar .btn-tb-support {
-    display: none;
-  }
+[data-theme="dark"] .toolbar .btn-standalone.btn-tb-support:hover {
+  background: rgba(217, 119, 6, 0.30);
+  border-color: rgba(251, 191, 36, 0.65);
 }
+/* Support button collapses to compact heart icon below 1280px via .tb-collapse-md */
 .tb-about-menu {
   display: none;
   position: absolute;
@@ -959,13 +959,14 @@ mjx-container > .mjx-tex-sel::selection {
 body.margin-notes-off .tb-rail-tabs {
   display: none;
 }
-/* 顶栏统一 13px 清晰字号、32px 等高对齐、清晰边界与三级颜色层级 */
+/* 顶栏统一 13px 清晰字号、32px 等高对齐、14px 线性 SVG 图标与三层克制色阶 */
 .toolbar .btn,
 .toolbar .btn-standalone,
 .toolbar .mn-filter-toggle-btn,
 .toolbar .mn-batch-toggle-btn {
   height: 32px;
-  padding: 0 10px;
+  padding: 0 9px;
+  gap: 5px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
@@ -976,34 +977,60 @@ body.margin-notes-off .tb-rail-tabs {
   box-sizing: border-box;
   transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-/* 二级常规控件（含右上角 筛选 / 按章节 / 多选）：明亮清爽浅天蓝底色 + 清晰描边，一眼可见且不暗沉 */
+.toolbar .tb-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: inline-block;
+  opacity: 0.84;
+  transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.toolbar .btn-standalone:hover .tb-ico,
+.toolbar .btn-standalone.active .tb-ico,
+.toolbar .btn-tb-guide .tb-ico,
+.toolbar .btn-tb-workflow .tb-ico,
+.toolbar .btn-tb-support .tb-ico,
+#btn-ai-handoff .tb-ico {
+  opacity: 1;
+}
+.toolbar .tb-lbl {
+  display: inline-block;
+  white-space: nowrap;
+}
+.toolbar .tb-caret {
+  font-size: 10px;
+  line-height: 1;
+  opacity: 0.72;
+  margin-left: -1px;
+}
+/* 第一层 · 中性阅读与视图控制：浅冷灰底色与纯白搜索框拉开层级，方便视觉快速锁定 */
 .toolbar .btn-standalone,
 .toolbar .mn-filter-toggle-btn,
 .toolbar .mn-batch-toggle-btn {
-  background: #e8f1ff;
-  border-color: #9ec0f5;
-  color: #1e3a5f;
-  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.08);
+  background: #eef2f6;
+  border-color: #c7d0dc;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 [data-theme="dark"] .toolbar .btn-standalone,
 [data-theme="dark"] .toolbar .mn-filter-toggle-btn,
 [data-theme="dark"] .toolbar .mn-batch-toggle-btn {
-  background: #1e2f4d;
-  border-color: #3b598a;
-  color: #dbeafe;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
+  background: #1e293b;
+  border-color: #3b4a60;
+  color: #e2e8f0;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
 }
 .toolbar .btn-standalone:hover,
 .toolbar .mn-filter-toggle-btn:hover,
 .toolbar .mn-batch-toggle-btn:hover {
-  background: #d6e6ff;
-  border-color: #6b9ef0;
+  background: #e3e9f0;
+  border-color: #94a3b8;
 }
 [data-theme="dark"] .toolbar .btn-standalone:hover,
 [data-theme="dark"] .toolbar .mn-filter-toggle-btn:hover,
 [data-theme="dark"] .toolbar .mn-batch-toggle-btn:hover {
-  background: #273e66;
-  border-color: #5479b5;
+  background: #273449;
+  border-color: #52647e;
 }
 .toolbar .btn.active,
 .toolbar .tb-rail-tabs .mn-view-btn.active {
@@ -1024,30 +1051,53 @@ body.margin-notes-off .tb-rail-tabs {
 .toolbar .mn-batch-toggle-btn {
   margin-left: 0;
 }
-/* 一级主行动：交给 AI（整条顶栏唯一深蓝主按钮） */
-#btn-ai-handoff {
-  background: #1d4ed8;
-  border-color: #1d4ed8;
-  color: #ffffff;
+/* 第二层 · 核心工作流与任务锚点：深松绿轻底（使用引导 / 导出副本）+ 唯一实心主行动（交接指令） */
+.toolbar .btn-tb-guide,
+.toolbar .btn-tb-workflow {
+  background: #e2efe8;
+  border-color: #8fb8a4;
+  color: #174536;
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(29, 78, 216, 0.22);
+}
+.toolbar .btn-tb-guide:hover,
+.toolbar .btn-tb-workflow:hover {
+  background: #d3e6dc;
+  border-color: #5e967c;
+  color: #12372b;
+}
+[data-theme="dark"] .toolbar .btn-tb-guide,
+[data-theme="dark"] .toolbar .btn-tb-workflow {
+  background: rgba(23, 69, 54, 0.38);
+  border-color: rgba(110, 231, 183, 0.38);
+  color: #a7f3d0;
+}
+[data-theme="dark"] .toolbar .btn-tb-guide:hover,
+[data-theme="dark"] .toolbar .btn-tb-workflow:hover {
+  background: rgba(23, 69, 54, 0.54);
+  border-color: rgba(110, 231, 183, 0.56);
+}
+#btn-ai-handoff {
+  background: #174536;
+  border-color: #174536;
+  color: #f8f8f5;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(23, 69, 54, 0.24);
 }
 #btn-ai-handoff:hover {
-  background: #1e40af;
-  border-color: #1e40af;
+  background: #1f5c48;
+  border-color: #1f5c48;
 }
 [data-theme="dark"] #btn-ai-handoff {
-  background: #2563eb;
-  border-color: #2563eb;
+  background: #1f6a52;
+  border-color: #2d8a6b;
   color: #ffffff;
 }
 [data-theme="dark"] #btn-ai-handoff:hover {
-  background: #3b82f6;
-  border-color: #3b82f6;
+  background: #257d61;
+  border-color: #34a07d;
 }
-/* 导出副本：与常规二级按钮保持一致的安静样式，仅在开启自动写回后呈翠绿安心态 */
+/* 导出副本开启自动写回后呈翠绿安心态 */
 #btn-save-review {
-  min-width: 78px;
   text-align: center;
 }
 #btn-save-review.is-autosave-on {
@@ -1065,41 +1115,46 @@ body.margin-notes-off .tb-rail-tabs {
   border-color: rgba(16, 185, 129, 0.55);
   color: #6ee7b7;
 }
-/* 状态高亮按钮（旁注开启、源码开启、护眼开启）：更饱满的晴空蓝底 + 蓝边，与常规浅天蓝清晰区分 */
-#btn-margin-notes,
-#btn-theme {
-  min-width: 58px;
-}
+/* 中性控件激活态（旁注开启、源码开启、护眼开启、目录展开、全文展开）：统一深松绿浅底色块 */
 #btn-margin-notes.active,
 #btn-show-source.active,
-#btn-theme.active {
-  background: #cfe2ff;
-  color: #1d4ed8;
-  border-color: #4f86f7;
+#btn-theme.active,
+#btn-sidebar.active,
+#btn-expand-unchanged.active,
+#btn-layout-toggle.active {
+  background: #e4efe9;
+  color: #174536;
+  border-color: #2d6b54;
   font-weight: 600;
 }
 #btn-margin-notes.active:hover,
 #btn-show-source.active:hover,
-#btn-theme.active:hover {
-  background: #bdd7ff;
-  border-color: #2563eb;
+#btn-theme.active:hover,
+#btn-sidebar.active:hover,
+#btn-expand-unchanged.active:hover,
+#btn-layout-toggle.active:hover {
+  background: #d6e7de;
+  border-color: #174536;
 }
 [data-theme="dark"] #btn-margin-notes.active,
 [data-theme="dark"] #btn-show-source.active,
-[data-theme="dark"] #btn-theme.active {
-  background: #24406e;
-  color: #93c5fd;
-  border-color: #60a5fa;
+[data-theme="dark"] #btn-theme.active,
+[data-theme="dark"] #btn-sidebar.active,
+[data-theme="dark"] #btn-expand-unchanged.active,
+[data-theme="dark"] #btn-layout-toggle.active {
+  background: rgba(23, 69, 54, 0.48);
+  color: #a7f3d0;
+  border-color: #34d399;
   font-weight: 600;
 }
 [data-theme="dark"] #btn-margin-notes.active:hover,
 [data-theme="dark"] #btn-show-source.active:hover,
-[data-theme="dark"] #btn-theme.active:hover {
-  background: #2c4e85;
-  border-color: #93c5fd;
-}
-#btn-expand-unchanged {
-  min-width: 78px;
+[data-theme="dark"] #btn-theme.active:hover,
+[data-theme="dark"] #btn-sidebar.active:hover,
+[data-theme="dark"] #btn-expand-unchanged.active:hover,
+[data-theme="dark"] #btn-layout-toggle.active:hover {
+  background: rgba(23, 69, 54, 0.65);
+  border-color: #6ee7b7;
 }
 .tb-source-wrap {
   position: relative;
@@ -1205,14 +1260,14 @@ body.margin-notes-off .tb-rail-tabs {
     gap: 6px;
   }
 }
-/* MacBook Air / 常规笔记本（1201px–1439px）：保持 13px 清晰字号与 32px 等高，收紧外边距整行单排 */
-@media (max-width: 1439px) and (min-width: 981px) {
+/* MacBook Air / 常规笔记本（1281px–1439px）：图标 + 文字完整显示，适度收紧外边距整行单排 */
+@media (max-width: 1439px) and (min-width: 1281px) {
   .toolbar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 10px !important;
-    gap: 4px;
+    padding: 7px 12px !important;
+    gap: 6px;
   }
   .toolbar .tb-group {
     flex-wrap: nowrap;
@@ -1227,55 +1282,64 @@ body.margin-notes-off .tb-rail-tabs {
   .toolbar .mn-filter-toggle-btn,
   .toolbar .mn-batch-toggle-btn {
     padding: 0 8px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .toolbar .body-search-input,
   .toolbar .tb-mn-search .mn-search-input {
     width: 82px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
 }
-/* 较窄笔记本/分屏（981px–1200px）：满铺放不下时再温和收紧内边距与字号 */
-@media (max-width: 1200px) and (min-width: 981px) {
+/* 中屏 / 笔记本分屏 / iPad 横屏（<= 1280px）：次级按钮自动收紧为纯图标 + 悬停提示，保留核心项文字 */
+@media (max-width: 1280px) {
+  .toolbar .tb-collapse-md .tb-lbl {
+    display: none;
+  }
+  .toolbar .tb-collapse-md {
+    width: 32px;
+    min-width: 32px;
+    padding: 0 !important;
+    gap: 0;
+  }
+  .toolbar .tb-collapse-md .tb-ico {
+    width: 15px;
+    height: 15px;
+  }
+}
+@media (max-width: 1280px) and (min-width: 981px) {
   .toolbar {
-    padding: 6px 6px !important;
-    gap: 2px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 7px 10px !important;
+    gap: 6px;
   }
   .toolbar .tb-group {
-    gap: 2px;
+    flex-wrap: nowrap;
+    min-width: 0;
+    gap: 4px;
   }
-  .toolbar .btn,
-  .toolbar .btn-standalone,
-  .toolbar .mn-filter-toggle-btn,
-  .toolbar .mn-batch-toggle-btn {
-    height: 30px;
-    padding: 0 6px;
-    font-size: 12px;
-  }
-  .toolbar .tb-body-search,
-  .toolbar .tb-mn-search {
-    height: 30px;
-    padding: 0 5px;
+  .toolbar .tb-sep {
+    display: none;
   }
   .toolbar .body-search-input,
   .toolbar .tb-mn-search .mn-search-input {
-    width: 64px;
-    font-size: 12px;
+    width: 76px;
+    font-size: 12.5px;
   }
 }
-/* 平板（641px–980px）：保持 13px 清晰字号与 32px 高度，单行整行满铺 */
+/* 平板（641px–980px）：单行整行紧凑排布 */
 @media (max-width: 980px) {
   .toolbar {
     flex-wrap: wrap;
     padding: 7px 10px !important;
-    gap: 4px;
+    gap: 5px;
   }
   .toolbar .tb-group {
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-start;
     min-width: 0;
     gap: 4px;
-    width: 100%;
   }
   .toolbar .tb-sep,
   .tb-rail-tabs {
@@ -1285,23 +1349,33 @@ body.margin-notes-off .tb-rail-tabs {
     width: 78px;
   }
 }
-/* 竖屏窄平板（641px–780px）：微调内边距维持单行 */
-@media (max-width: 780px) and (min-width: 641px) {
-  .toolbar {
-    padding: 6px 6px !important;
+/* 窄平板 / 手机（<= 768px）：核心对照与旁注按钮同步收紧为紧凑图标按钮 */
+@media (max-width: 768px) {
+  .toolbar .tb-collapse-sm .tb-lbl {
+    display: none;
   }
-  .toolbar .tb-group {
+  .toolbar .tb-collapse-sm {
+    min-width: 32px !important;
+    padding: 0 7px !important;
     gap: 2px;
   }
-  .toolbar .btn,
-  .toolbar .btn-standalone {
-    height: 30px;
-    padding: 0 7px;
-    font-size: 12.5px;
+  .toolbar .tb-collapse-sm .tb-ico {
+    width: 15px;
+    height: 15px;
   }
-  .toolbar .body-search-input {
-    width: 60px;
-    font-size: 12.5px;
+  #btn-layout-toggle {
+    min-width: 38px !important;
+  }
+}
+@media (max-width: 480px) {
+  .toolbar .tb-collapse-xs .tb-lbl {
+    display: none;
+  }
+  .toolbar .tb-collapse-xs {
+    width: 32px;
+    min-width: 32px;
+    padding: 0 !important;
+    gap: 0;
   }
 }
 /* 手机窄屏（<= 640px）：紧凑双排工具栏、弹层视口贴合与正文舒适间距 */
@@ -1811,16 +1885,29 @@ mark.body-search-kw-active {
 
 /* Warm-paper eye-care mode overrides for toolbar controls */
 [data-theme="eyecare"] .toolbar .btn-standalone,
-[data-theme="eyecare"] .toolbar .mn-filter-toggle-btn {
-  background: #f5f0e3;
-  border-color: #cbbda3;
+[data-theme="eyecare"] .toolbar .mn-filter-toggle-btn,
+[data-theme="eyecare"] .toolbar .mn-batch-toggle-btn {
+  background: #ebe3d2;
+  border-color: #c2b396;
   color: #2c261e;
   box-shadow: 0 1px 2px rgba(44, 38, 30, 0.06);
 }
 [data-theme="eyecare"] .toolbar .btn-standalone:hover,
-[data-theme="eyecare"] .toolbar .mn-filter-toggle-btn:hover {
-  background: #ebe3d0;
-  border-color: #a8997e;
+[data-theme="eyecare"] .toolbar .mn-filter-toggle-btn:hover,
+[data-theme="eyecare"] .toolbar .mn-batch-toggle-btn:hover {
+  background: #e0d5be;
+  border-color: #a69577;
+}
+[data-theme="eyecare"] .toolbar .btn-tb-guide,
+[data-theme="eyecare"] .toolbar .btn-tb-workflow {
+  background: #ddeae2;
+  border-color: #8ab39e;
+  color: #174536;
+}
+[data-theme="eyecare"] .toolbar .btn-tb-guide:hover,
+[data-theme="eyecare"] .toolbar .btn-tb-workflow:hover {
+  background: #cee0d6;
+  border-color: #5d9177;
 }
 [data-theme="eyecare"] #btn-ai-handoff {
   background: #174536;
@@ -1833,7 +1920,10 @@ mark.body-search-kw-active {
 }
 [data-theme="eyecare"] #btn-margin-notes.active,
 [data-theme="eyecare"] #btn-show-source.active,
-[data-theme="eyecare"] #btn-theme.active {
+[data-theme="eyecare"] #btn-theme.active,
+[data-theme="eyecare"] #btn-sidebar.active,
+[data-theme="eyecare"] #btn-expand-unchanged.active,
+[data-theme="eyecare"] #btn-layout-toggle.active {
   background: #dce8e1;
   color: #174536;
   border-color: #2d6b54;

@@ -56,7 +56,8 @@
     if (btn) {
       btn.classList.toggle('active', railVisible);
       btn.setAttribute('aria-pressed', railVisible ? 'true' : 'false');
-      btn.textContent = '旁注';
+      const lbl = btn.querySelector('.tb-lbl');
+      if (lbl) lbl.textContent = '旁注'; else btn.textContent = '旁注';
     }
     syncToolbarOffset();
   }
@@ -224,11 +225,11 @@
     if (!btn) return;
     btn.classList.remove('has-unsaved');
     btn.classList.toggle('is-autosave-on', !!reviewFileHandle);
-    if (reviewFileHandle) {
-      btn.textContent = isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 自动保存中');
-      return;
-    }
-    btn.textContent = '导出副本';
+    const lbl = btn.querySelector('.tb-lbl');
+    const nextTxt = reviewFileHandle
+      ? (isAutoSaving ? '保存中…' : (hasUnsavedReview ? '等待保存…' : '✓ 自动保存中'))
+      : '导出副本';
+    if (lbl) lbl.textContent = nextTxt; else btn.textContent = nextTxt;
   }
 
   function scheduleAutoSaveReview() {
@@ -924,19 +925,33 @@
 
   // P0-2 FIX: Safe JSON serialization + callback replacer prevents $-metacharacter corruption & Stored XSS
   function buildSelfSavedHtml() {
-    const baseHtml = window.__AI_DOC_DIFF_CLEAN_HTML__ || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
+    let html = window.__AI_DOC_DIFF_CLEAN_HTML__ || ('<!DOCTYPE html>\n' + document.documentElement.outerHTML);
     const closeScript = '<' + '/script>';
+    // Strip local milestone history links from exported standalone copies so shared files never carry broken relative links
+    const ctxRe = new RegExp('(<script\\b[^>]*\\bid="doc-context-data"[^>]*>)([\\s\\S]*?)(<' + '/script>)', 'i');
+    if (ctxRe.test(html)) {
+      html = html.replace(ctxRe, (full, openTag, payload, closeTag) => {
+        try {
+          const parsed = JSON.parse((payload || '').trim());
+          if (parsed && typeof parsed === 'object' && 'history' in parsed) {
+            delete parsed.history;
+            return `${openTag}\n${safeJsonForHtmlScript(parsed)}\n${closeTag}`;
+          }
+        } catch (_) {}
+        return full;
+      });
+    }
     const safeJson = safeJsonForHtmlScript(reviewState);
     const re = new RegExp('(<script\\b[^>]*\\bid="review-state"[^>]*>)([\\s\\S]*?)(<' + '/script>)', 'i');
-    if (re.test(baseHtml)) {
-      return baseHtml.replace(re, (_, openTag, _oldPayload, closeTag) => `${openTag}\n${safeJson}\n${closeTag}`);
+    if (re.test(html)) {
+      return html.replace(re, (_, openTag, _oldPayload, closeTag) => `${openTag}\n${safeJson}\n${closeTag}`);
     }
-    const bodyCloseIdx = baseHtml.toLowerCase().lastIndexOf('</body>');
+    const bodyCloseIdx = html.toLowerCase().lastIndexOf('</body>');
     const injected = `<script id="review-state" type="application/json">\n${safeJson}\n${closeScript}\n`;
     if (bodyCloseIdx !== -1) {
-      return baseHtml.slice(0, bodyCloseIdx) + injected + baseHtml.slice(bodyCloseIdx);
+      return html.slice(0, bodyCloseIdx) + injected + html.slice(bodyCloseIdx);
     }
-    return baseHtml + injected;
+    return html + injected;
   }
   window.__AI_DOC_DIFF_BUILD_SELF_SAVED_HTML__ = buildSelfSavedHtml;
 

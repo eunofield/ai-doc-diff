@@ -26,6 +26,11 @@ from .feedback import (
     submit_feedback,
 )
 from .figures import _init_fig_render_ctx
+from .history import (
+    archive_milestone_html,
+    build_history_context,
+    default_archive_dir_for,
+)
 from .git_ops import (
     build_git_blame_map,
     describe_git_ref,
@@ -266,6 +271,11 @@ def main() -> None:
     parser.add_argument("--clear-notes", action="store_true", help="显式清空旧审阅 HTML 中已有的精选批注、修改脉络与规则")
     parser.add_argument("--prev-review", type=Path, help="可选：继承上一轮已保存 HTML（或 JSON）中的审阅状态（接受/需修改与批注）")
     parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
+    parser.add_argument("--archive-milestone", type=Path, help="将已定稿的审阅 HTML 归档至历史目录（默认 <stem>.history/）并更新 history.json，不生成新 HTML")
+    parser.add_argument("--archive-dir", type=Path, help="可选：指定历史定稿归档目录（默认与输出 HTML 同级 <stem>.history/）")
+    parser.add_argument("--milestone-label", default="", help="与 --archive-milestone 搭配：本次阶段定稿的简短命名（4–8 字）")
+    parser.add_argument("--milestone-commit", default="", help="与 --archive-milestone 搭配：关联的 Git commit 短哈希（省略时如传 --repo 自动读取 HEAD）")
+    parser.add_argument("--milestone-range", default="", help="与 --archive-milestone 搭配：覆盖记录的 Git 对比区间")
     parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复、断链或批注/脉络意外清空时退出报错）")
     parser.add_argument("--list-sections", action="store_true", help="仅以 JSON 输出对齐后的章节编号与标题（供生成 notes.json 前定位 section），不生成 HTML")
     parser.add_argument(
@@ -406,8 +416,24 @@ def main() -> None:
         print(json.dumps(format_review_summary(state), ensure_ascii=False, indent=2))
         return
 
+    if args.archive_milestone:
+        if not args.archive_milestone.exists():
+            sys.exit(f"Error: 找不到待归档的审阅文件 {args.archive_milestone}")
+        hist_dir = args.archive_dir or default_archive_dir_for(args.archive_milestone)
+        res = archive_milestone_html(
+            args.archive_milestone,
+            hist_dir,
+            label=args.milestone_label,
+            commit=args.milestone_commit,
+            git_range=args.milestone_range,
+            repo=args.repo,
+            active_review_path=args.out or args.archive_milestone,
+        )
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+        return
+
     if not args.list_sections and not args.out:
-        parser.error("未使用 --list-sections 或 --read-review 时必须提供 -o / --out 输出文件路径")
+        parser.error("未使用 --list-sections、--read-review 或 --archive-milestone 时必须提供 -o / --out 输出文件路径")
 
     new_ref_for_blame: Optional[str] = None
     file_entries: List[Dict[str, object]] = []
@@ -418,8 +444,34 @@ def main() -> None:
         new_text, new_rfmt, new_det = load_document(new_raw, str(args.new), args.format, source_path=args.new)
         file_label = args.new.name
         file_display_label = args.new.name
-        default_title = f"文档审校 Diff｜{args.old.name} → {args.new.name}"
-        default_sub = f"{args.old.name} → {args.new.name}"
+        prelim_lang_local = args.lang if args.lang in {"zh", "en"} else (
+            "zh" if re.search(r"[\u4e00-\u9fff]", (args.title or "") + (args.subtitle or "") + (args.baseline_label or "") + new_text[:2000]) else "en"
+        )
+        default_title = (
+            f"Document Review Diff | {args.old.name} → {args.new.name}"
+            if prelim_lang_local == "en"
+            else f"文档审校 Diff｜{args.old.name} → {args.new.name}"
+        )
+        if args.baseline_label.strip():
+            bl = " ".join(args.baseline_label.split()).strip()
+            default_sub = (
+                f'"{bl}" → Current draft'
+                if prelim_lang_local == "en"
+                else f"「{bl}」→ 当前修订稿"
+            )
+        else:
+            default_sub = f"{args.old.name} → {args.new.name}"
+            old_s = str(args.old)
+            new_s = str(args.new)
+            if (not args.subtitle) and (
+                old_s.startswith("/tmp/") or new_s.startswith("/tmp/")
+                or "/var/folders/" in old_s or "/var/folders/" in new_s
+                or re.search(r"(?:_old|_new|tmp)\.", args.old.name, re.I)
+            ):
+                print(
+                    "[hint] 检测到正在对比临时/拼接文件且未指定 --baseline-label 或 --subtitle；建议补充自然语言 --title 与 --baseline-label，避免报头露出临时文件名。",
+                    file=sys.stderr,
+                )
         if old_rfmt == "tex" and new_rfmt == "tex":
             fmt = "tex"
         elif old_rfmt == "txt" and new_rfmt == "txt":
@@ -547,6 +599,13 @@ def main() -> None:
         )
         old_desc = describe_git_ref(args.repo, old_ref, lang=prelim_lang, label=args.baseline_label)
         new_desc = describe_git_ref(args.repo, new_ref, lang=prelim_lang)
+        if (not args.baseline_label) and (not args.subtitle) and (
+            (" 基线 (" in old_desc) or (" baseline (" in old_desc)
+        ):
+            print(
+                "[hint] 当前基线提交缺少与界面语言一致的自然语言摘要（已回退为日期 + 哈希）；建议补充 --baseline-label \"4–8字中文记忆锚点\"，让读者一眼看懂对比起点。",
+                file=sys.stderr,
+            )
         if multi_file:
             file_label = " + ".join(git_files)
             file_display_label = " + ".join(Path(f).name for f in git_files)
@@ -770,7 +829,7 @@ def main() -> None:
         "ttlMs": UPDATE_CHECK_TTL_SECONDS * 1000,
     }
 
-    doc_context = {
+    doc_context: Dict[str, object] = {
         "reviewFileName": args.out.name,
         "reviewFilePath": str(args.out.resolve()) if args.include_local_path else "",
         "fileLabel": file_label,
@@ -779,6 +838,16 @@ def main() -> None:
         "changedCount": changed_count,
         "totalCount": len(all_aligned),
     }
+    hist_dir = args.archive_dir or default_archive_dir_for(args.out)
+    if (hist_dir / "history.json").is_file():
+        h_ctx = build_history_context(
+            hist_dir,
+            args.out,
+            is_archived=False,
+            active_review_path=args.out,
+        )
+        if h_ctx is not None:
+            doc_context["history"] = h_ctx
 
     use_mathjax = bool(args.always_mathjax or has_math_content(file_entries, notes, cards_html))
 

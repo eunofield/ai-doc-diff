@@ -6,7 +6,7 @@
 
 支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`，含 `_quarto.yml` 多文件整书自动编号）、LaTeX（`.tex`，含 BibTeX 文献引用解析与对比）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）、纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）与可选 PDF（`.pdf`）**，并支持跨格式对照（如 `.docx` 与 `.md`）及多文件合并审阅（重复传 `--file`）。
 
-- **当前版本**：`v1.0.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
+- **当前版本**：`v1.1.0`（完整记录见 [`CHANGELOG.md`](CHANGELOG.md)）
 - **项目主页**：[diff.eunofield.com](https://diff.eunofield.com)
 - **在线交互 Demo**：
   - 综合长文改稿（Markdown，含 `jumpToNotes` 多目标拆分与已接受浅灰继承态）：[diff.eunofield.com/demo.html](https://diff.eunofield.com/demo.html)
@@ -28,7 +28,7 @@
 ## 核心特点
 
 - **已接受自动变浅灰 + 新改动自动重审 + 批量审阅**：每张旁注卡片支持点击「✓ 接受」或「✎ 需修改」并写下意见，也支持「☑ 多选」跨卡片批量勾选（含 `Shift` 连选与共享批注）以及按修改脉络/修订范围整组一键确认。标记「✓ 接受」后正文高亮与卡片同步变为浅灰，并自动记录正文内容指纹——若后续同一处又有新改动，重生成后会自动清除已接受状态并标出「有新改动 · 需重审」，不会静默漏审。所有操作实时保存在浏览器本地（`localStorage`），需要外发或归档时点顶栏「导出副本」即可。
-- **自带完整意见的「AI 交接指令」+ 自动本地存档**：顶栏内置「AI 交接指令」弹窗，无需先保存文件，复制出的指令会自动嵌入全部「✎ 需修改」列表（含批量共享意见与单条批注）及准确的「已接受 / 需修改 / 未审」统计，发回 AI 时明确要求保留已接受段落不动、只按意见续改；全部确认后可一键让 AI 按 `SKILL.md` 协议在本地留好阶段底稿（自动管理本地 Git 或 `.review-baselines/`，绝不自动推送远端），作为下一轮对比起点。
+- **自带完整意见的「AI 交接指令」+ 阶段定稿历史回溯**：顶栏内置「AI 交接指令」弹窗，无需先保存文件，复制出的指令会自动嵌入全部「✎ 需修改」列表（含批量共享意见与单条批注）及准确的「已接受 / 需修改 / 未审」统计，发回 AI 时明确要求保留已接受段落不动、只按意见续改；全部确认后可一键让 AI 在本地留好阶段底稿，并用 `--archive-milestone` 自动命名归档本份审校网页。后续审校页自动挂出「历史版本 (N) ▾」下拉切换各阶段定稿、复制「跨版本对比」指令，并在历史节点中提供单条「↩ 按此版本恢复」指令。
 - **插图、矢量图与文献引用原地对照**：自动将 LaTeX 矢量图（`tikzpicture` / `pgfpicture` / `circuitikz`）与本地图片（`\includegraphics`、`![alt](path)`，支持 PNG / JPG / WebP / GIF / SVG / PDF）内联嵌入单文件 HTML，提供「差异高亮 / 并排对照 / 滑动对比」三模式、全屏灯箱与图注逐词对照（支持 `--no-render-figures` 轻量回退）；LaTeX 文档自动解析 `.bib` 文献引用并高亮引用键与作者年份变化。
 - **多轮审阅继承、工作区直连对比与双语界面**：提供 `--read-review` 提取审阅摘要与 `--prev-review` 继承已接受状态；支持 `--git-range <old_ref>..WORKTREE` 直接对比基线与未提交工作区改动、`--baseline-label` 传入简短基线记忆锚点、`--lang auto|zh|en` 自动匹配中英文界面；支持重复 `--file` 多文件整书合并审阅与 Quarto `_quarto.yml` 自动编号；macOS 下可加 `--reload-tab` 原地刷新已打开的浏览器标签页。
 - **个人审校与团队协作皆适用**：既可结合 Git 追踪多轮改稿历史，也支持不依赖 Git 直接对比任意两份文件。输出单个独立 `.html` 文件，发给合作者、导师、编辑或同事后无需安装任何软件，浏览器双击即可看到正文改动、插图对照、修改理由与统一评审意见。
@@ -133,7 +133,7 @@ python3 generate_diff.py \
   -o review_r2.html
 ```
 
-### 4. 对比 Git 仓库中的两个版本（或直连当前工作区）
+### 4. 对比 Git 仓库中的两个版本（或直连当前工作区）与阶段归档
 
 ```bash
 python3 generate_diff.py \
@@ -145,6 +145,12 @@ python3 generate_diff.py \
   --rules my_rules.json \
   --strict \
   -o review.html
+
+# 本轮全部确认定稿并本地提交后，将审校网页归档到 review.history/（下一轮审校页自动挂出「历史版本」入口）
+python3 generate_diff.py \
+  --archive-milestone review.html \
+  --milestone-label "精简冗余与摘要" \
+  --repo /path/to/your/repo
 ```
 
 ## 旁注写作规范与 JSON 格式
@@ -187,9 +193,9 @@ python3 generate_diff.py \
 
 - `VERSION` / `CHANGELOG.md`：语义化版本号单一来源与历史变更日志
 - `SKILL.md`：面向 AI Agent 的一键配置、工作流、版本升级与 `--notes` / `--rules` / `--read-review` / `--prev-review` 完整协议
-- `ai_doc_diff/`：模块化核心 Python 包（零第三方依赖；含 `version.py`、`updates.py`、`audit.py`、`review_state.py`、`git_ops.py`、`figures.py`、`render_md.py`、`render_tex.py`、`parsers.py`、`diff_engine.py`、`cli.py`）
+- `ai_doc_diff/`：模块化核心 Python 包（零第三方依赖；含 `version.py`、`updates.py`、`audit.py`、`review_state.py`、`history.py`、`git_ops.py`、`figures.py`、`render_md.py`、`render_tex.py`、`parsers.py`、`diff_engine.py`、`cli.py`）
 - `generate_diff.py`：向后兼容的薄 CLI 入口封装，重导出 `ai_doc_diff` 符号
-- `frontend/`：模块化前端源码（`base.html`、`css/01-tokens.css`..`05-modals-print.css`、`js/01-bootstrap.js`..`13-i18n.js`）
+- `frontend/`：模块化前端源码（`base.html`、`css/01-tokens.css`..`05-modals-print.css`、`js/01-bootstrap.js`..`14-history.js`）
 - `template.html`：由 `scripts/build_template.py` 构建的单文件前端模板（连续手稿三视图、暖纸护眼主题、中英文双语界面、移动端响应式抽屉、6 色荧光旁注、已接受内容指纹防漏审、自带完整意见的 AI 交接指令与导出副本、独立推荐工具与支持作者弹窗、双向跳转、按需加载 MathJax 与静默更新提醒）
 - `scripts/`：构建与发版辅助脚本（`build_template.py`、`build_demos.py`、`bump_version.py`）
 - `docs/`：静态项目主页、静态版本清单（`version.json`）、安全响应头（`_headers`）与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）

@@ -46,10 +46,11 @@
             <p class="tb-about-foot">纯本地运行 · 个人与学术非商业使用免费<br>商业授权联系 <a href="mailto:hello@eunofield.com">hello@eunofield.com</a></p>
           </div>
         </div>
-        <button type="button" class="btn-standalone" id="btn-sidebar" aria-expanded="false" aria-controls="sidebar-drawer" data-tip="打开或收起本文稿的章节目录与审阅进度">☰ 章节目录</button>
+        <button type="button" class="btn-standalone btn-tb-guide tb-collapse-md" id="btn-tb-guide" aria-label="使用引导" data-tip="使用引导：查看交互式教程、分板块说明与快捷键"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2-2.3 3.2"/><circle cx="12" cy="17" r="0.6" fill="currentColor" stroke="none"/></svg><span class="tb-lbl">使用引导</span></button>
+        <button type="button" class="btn-standalone tb-collapse-md" id="btn-sidebar" aria-expanded="false" aria-controls="sidebar-drawer" aria-label="章节目录" data-tip="章节目录：打开或收起本文稿的章节目录与审阅进度"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="13" y1="9" x2="17" y2="9"/><line x1="13" y1="13" x2="17" y2="13"/></svg><span class="tb-lbl">章节目录</span></button>
         <span class="tb-sep" aria-hidden="true"></span>
         <div class="tb-layout-wrap" id="tb-layout-wrap">
-          <button type="button" class="btn-standalone tb-layout-trigger" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换正文对照显示方式：行内标改、左右分栏或上下对照">对照：行内 ▾</button>
+          <button type="button" class="btn-standalone tb-layout-trigger tb-collapse-sm" id="btn-layout-toggle" aria-haspopup="menu" aria-expanded="false" aria-label="对照布局" data-tip="对照布局：切换行内标改、左右分栏或上下对照"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/></svg><span class="tb-lbl">对照：行内</span><span class="tb-caret" aria-hidden="true">▾</span></button>
           <div class="tb-layout-menu" id="tb-layout-menu" role="menu" aria-label="对照布局">
             <button type="button" class="tb-layout-opt active" role="menuitemradio" aria-checked="true" data-layout="unified">
               <span class="tb-layout-opt-name">行内标改</span>
@@ -65,9 +66,9 @@
             </button>
           </div>
         </div>
-        <button type="button" class="btn-standalone" id="btn-expand-unchanged" aria-pressed="false" data-tip="展开没改动过的段落方便通读全文；再点一次恢复只看改动处">显示全文</button>
+        <button type="button" class="btn-standalone tb-collapse-md" id="btn-expand-unchanged" aria-pressed="false" aria-label="显示全文" data-tip="显示全文：展开没改动过的段落方便通读全文；再点一次恢复只看改动处"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 8 12 3 17 8"/><polyline points="7 16 12 21 17 16"/><line x1="4" y1="12" x2="20" y2="12"/></svg><span class="tb-lbl">显示全文</span></button>
         <span class="tb-source-wrap">
-          <button type="button" class="btn-standalone" id="btn-show-source" aria-pressed="false" data-tip="查看当前文稿的原始排版标记（仅 Markdown、LaTeX、HTML 等带标记的文档有效；Word 或纯文本通常无需开启）">文稿源码</button>
+          <button type="button" class="btn-standalone tb-collapse-md" id="btn-show-source" aria-pressed="false" aria-label="文稿源码" data-tip="文稿源码：查看当前文稿的原始排版标记（仅 Markdown、LaTeX、HTML 等带标记的文档有效；Word 或纯文本通常无需开启）"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 7 3 12 8 17"/><polyline points="16 7 21 12 16 17"/><line x1="14" y1="5" x2="10" y2="19"/></svg><span class="tb-lbl">文稿源码</span></button>
           <div class="btn-group source-only-ctrl" role="group" aria-label="源码显示范围">
             <button type="button" class="btn active" data-mode="compact" data-tip="只显示改动处附近几行源码">只看改动附近</button>
             <button type="button" class="btn" data-mode="full" data-tip="显示改动所在的整段源码">看整段源码</button>
@@ -85,14 +86,14 @@
         </div>
       </div>
       <div class="tb-group tb-actions">
-        <button type="button" class="btn-standalone" id="btn-theme" aria-pressed="false" data-tip="开启或关闭暖纸护眼背景，降低长时间审稿刺眼感" aria-label="开启或关闭暖纸护眼模式">护眼</button>
-        <button type="button" class="btn-standalone active" id="btn-margin-notes" aria-pressed="true" data-tip="显示或隐藏右侧旁注栏">旁注</button>
+        <button type="button" class="btn-standalone tb-collapse-md" id="btn-theme" aria-pressed="false" data-tip="护眼模式：开启或关闭暖纸护眼背景，降低长时间审稿刺眼感" aria-label="开启或关闭暖纸护眼模式"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="tb-lbl">护眼</span></button>
+        <button type="button" class="btn-standalone active tb-collapse-sm" id="btn-margin-notes" aria-pressed="true" aria-label="旁注栏" data-tip="旁注栏：显示或隐藏右侧旁注栏"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13.5" y2="12.5"/></svg><span class="tb-lbl">旁注</span></button>
         <span class="tb-sep" aria-hidden="true"></span>
-        <button type="button" class="btn-standalone" id="btn-save-review" data-tip="批注已自动保存在本机浏览器，发给 AI 直接点「AI 交接指令」即可；仅在需要把带批注的文件发给他人或归档时点这里导出副本">导出副本</button>
-        <button type="button" class="btn-standalone" id="btn-ai-handoff" data-tip="审阅完成后点这里：一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件">AI 交接指令</button>
+        <button type="button" class="btn-standalone btn-tb-workflow tb-collapse-md" id="btn-save-review" aria-label="导出副本" data-tip="导出副本：批注已自动保存在本机浏览器，发给 AI 直接点「AI 交接指令」即可；仅在需要把带批注的文件发给他人或归档时点这里导出副本"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="tb-lbl">导出副本</span></button>
+        <button type="button" class="btn-standalone tb-collapse-xs" id="btn-ai-handoff" aria-label="AI 交接指令" data-tip="AI 交接指令：审阅完成后一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg><span class="tb-lbl">AI 交接指令</span></button>
         <span class="tb-sep" aria-hidden="true"></span>
-        <button type="button" class="btn-standalone" id="btn-tb-share" data-open-share data-tip="仅复制工具推荐语与主页链接，不含你的任何文稿内容">推荐工具</button>
-        <button type="button" class="btn-standalone btn-tb-support" id="btn-tb-support" data-open-support data-tip="去 GitHub 点星或自愿赞赏，支持作者持续开发">♡ 支持作者</button>
+        <button type="button" class="btn-standalone tb-collapse-md" id="btn-tb-share" data-open-share aria-label="推荐工具" data-tip="推荐工具：仅复制工具推荐语与主页链接，不含你的任何文稿内容"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span class="tb-lbl">推荐工具</span></button>
+        <button type="button" class="btn-standalone btn-tb-support tb-collapse-md" id="btn-tb-support" data-open-support aria-label="支持作者" data-tip="支持作者：去 GitHub 点星或自愿赞赏，支持作者持续开发"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="tb-lbl">支持作者</span></button>
       </div>
     </div>
 
@@ -117,7 +118,7 @@
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
   <div class="mn-drawer-controls" id="mn-drawer-controls">
     <div class="tb-layout-wrap" id="tb-mn-view-wrap">
-      <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排序方式：按章节、按脉络或按时间">排序：按章节 ▾</button>
+      <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排序方式：按章节、按脉络或按时间"><svg class="mn-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/></svg><span class="mn-lbl">排序：按章节</span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="tb-layout-menu" id="mn-view-toggle" role="menu" aria-label="旁注排序方式">
         <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
           <span class="tb-layout-opt-name">按章节</span>
@@ -134,7 +135,7 @@
       </div>
     </div>
     <div class="tb-filter-wrap" id="tb-range-filter-wrap">
-      <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围">修订范围 ▾</button>
+      <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围"><svg class="mn-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="mn-lbl">修订范围</span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="mn-rail-expandable" id="mn-rail-expandable">
         <label class="mn-field" id="mn-stage-field">
           <span class="mn-field-label">修改阶段</span>
@@ -165,10 +166,10 @@
   </div>
   <div class="mn-drawer-topbar" id="mn-drawer-topbar">
     <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态查看">
-      <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true">全部<span class="mn-st-cnt"></span></button>
-      <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false">未审<span class="mn-st-cnt"></span></button>
-      <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false">需修改<span class="mn-st-cnt"></span></button>
-      <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false">已接受<span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg><span class="mn-st-lbl">全部</span><span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="mn-st-lbl">未审</span><span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-st-lbl">需修改</span><span class="mn-st-cnt"></span></button>
+      <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span class="mn-st-lbl">已接受</span><span class="mn-st-cnt"></span></button>
     </div>
     <div class="mn-fold-bar" id="mn-fold-bar" style="display:none;"></div>
   </div>
@@ -181,8 +182,8 @@
   <div class="mn-batch-bar" id="mn-batch-bar" role="region" aria-label="批量审阅操作栏">
     <div class="mn-batch-bar-row">
       <span class="mn-batch-count" id="mn-batch-count">已选 0 张</span>
-      <button type="button" class="mn-batch-btn mn-batch-btn-approve" id="mn-batch-approve">✓ 批量接受</button>
-      <button type="button" class="mn-batch-btn mn-batch-btn-revise" id="mn-batch-revise">✎ 批量需修改</button>
+      <button type="button" class="mn-batch-btn mn-batch-btn-approve" id="mn-batch-approve"><svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span class="mn-act-lbl">批量接受</span></button>
+      <button type="button" class="mn-batch-btn mn-batch-btn-revise" id="mn-batch-revise"><svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-act-lbl">批量需修改</span></button>
       <button type="button" class="mn-batch-btn" id="mn-batch-clear-status" title="清除所选旁注的审阅状态与意见">清除状态</button>
       <button type="button" class="mn-batch-btn" id="mn-batch-cancel">取消</button>
     </div>
@@ -308,7 +309,7 @@
         <h3 class="ss-sec-title" id="about-sec1-title" style="margin-bottom:6px;">文稿与批注全部留在你的本机</h3>
         <p class="ss-desc" id="about-sec1-lead">AI Doc Diff · 文稿对照 的定位，是在 AI 协作写作中帮你看清每一处改动、守住修改主导权，并严格尊重你的隐私与文稿版权。</p>
         <ul class="ss-list" id="about-sec1-list">
-          <li>文稿对比、网页生成、批注记录和副本导出全部在你自己的电脑上完成，不会向任何服务器上传你的文稿正文、修改理由或审阅意见。</li>
+          <li>文稿对比、网页生成、批注记录和副本导出全部在你自己的电脑上完成，不会把你的文稿正文、修改理由或审阅意见上传到网络。</li>
           <li>生成的审校网页默认不写入你电脑里的本地文件夹路径，断网也能正常查阅和批注。</li>
           <li>仅有的两处只读联网行为：（1）文稿含数学公式时，按需加载公式显示组件（MathJax）；（2）联网时静默读取一次 <code>version.json</code> 检查有无新版本（纯只读请求，不发送任何文稿或个人信息，也可用 <code>--no-update-check</code> 关闭）。</li>
         </ul>
