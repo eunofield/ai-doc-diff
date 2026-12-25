@@ -366,7 +366,7 @@ async function main() {
     await cdp.eval(`(() => { document.querySelector('[data-status-filter="pending"]').click(); })()`);
     const pendFiltered = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
     assert(pendFiltered === totalCards - 2, `Expected ${totalCards - 2} pending cards under status filter, got ${pendFiltered}`);
-    await cdp.eval(`(() => { document.getElementById('mn-search-reset').click(); })()`);
+    await cdp.eval(`(() => { document.querySelector('[data-status-filter="all"]').click(); })()`);
     const resetCount = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
     assert(resetCount === totalCards, `Expected ${totalCards} cards after reset, got ${resetCount}`);
     console.log('[OK] Review status filter (approved / revise / pending / reset) passed.');

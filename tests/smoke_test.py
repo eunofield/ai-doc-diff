@@ -269,8 +269,13 @@ def _find_chrome_binary():
         "/snap/bin/chromium",
     ]
     for cand in candidates:
-        if cand and pathlib.Path(cand).exists():
-            return cand
+        if not cand:
+            continue
+        try:
+            if pathlib.Path(cand).exists():
+                return cand
+        except OSError:
+            continue
     for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
         found = shutil.which(name)
         if found:
