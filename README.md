@@ -194,4 +194,6 @@ python3 generate_diff.py \
 
 ## 支持项目
 
-如果稿件对照（AI Doc Diff）对你的写作与审校有所帮助，欢迎前往 [Eunofield · 晴旷之野](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
+本项目免费提供，不设付费门槛（限个人及非商业使用），不希望费用成为思考、学习与创作的阻碍。如果对你有所帮助，欢迎分享给有需要的人，也感谢你的支持与赞赏，助力作者持续开发与维护更多优质作品，让更多人受益。
+
+欢迎前往 [Eunofield · 晴旷之野](https://eunofield.com/support) 了解自愿赞赏与支持方式，也可以点击仓库顶部的 **Sponsor** 按钮。
