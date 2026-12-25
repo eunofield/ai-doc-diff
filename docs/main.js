@@ -142,6 +142,9 @@
       tour_prev: "上一步",
       tour_next: "下一步",
       tour_done: "完成引导",
+      support_sec_title: "免费使用与支持",
+      support_sec_body: "本项目免费提供，不设付费门槛（限个人及非商业使用），不希望费用成为思考、学习与创作的阻碍。如果对你有所帮助，欢迎分享给有需要的人，也感谢你的支持与赞赏，助力作者持续开发与维护更多优质作品，让更多人受益。",
+      support_sec_cta: "了解支持与赞赏方式 →",
       footer_support: "支持项目"
     },
     en: {
@@ -259,6 +262,9 @@
       tour_prev: "Previous",
       tour_next: "Next",
       tour_done: "Finish",
+      support_sec_title: "Free Access & Support",
+      support_sec_body: "This project is free to use with no paywalls (for personal and noncommercial use), so that cost does not get in the way of thinking, learning, or creative work. If you find it helpful, please share it with others. Any support or sponsorship is genuinely appreciated—it helps the author continue developing and maintaining quality work so that more people can benefit.",
+      support_sec_cta: "Ways to support →",
       footer_support: "Support"
     }
   };
