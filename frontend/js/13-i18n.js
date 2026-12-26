@@ -244,22 +244,13 @@
     const descs = supportSections[1].querySelectorAll('.ss-desc');
     if (h3) h3.textContent = 'Voluntary support';
     if (descs[0]) {
-      descs[0].innerHTML = 'Your voluntary support is also deeply appreciated. It encourages this work and gives the author more time and energy to run ongoing projects and build more free, practical tools for others. Explore more works by the same author at <a class="ss-inline-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野 ↗</a>.';
+      descs[0].innerHTML = 'This project is free for personal and noncommercial use with no paywalls, so that cost does not stand in the way of thinking, learning, or creative work. When people who can comfortably spare a little choose to support—or simply share the work—they help sustain ongoing maintenance and keep these tools and readings open for everyone else. More works at <a class="ss-inline-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield ↗</a>.';
     }
   }
-  setText('#ss-pick-hint', 'Choose an amount to show the payment QR code:');
-  setText('.ss-custom', 'Other ↗');
-  setText('#ss-afdian-btn', 'Open Afdian checkout ↗');
-  document.querySelectorAll('[data-ss-amount]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      setTimeout(() => {
-        const hint = document.getElementById('ss-pay-hint');
-        if (hint && btn.classList.contains('is-active')) {
-          hint.textContent = `Selected ¥${btn.getAttribute('data-ss-amount')} (one-time). Scan with WeChat or Alipay to pay:`;
-        }
-      }, 0);
-    });
-  });
+  const ssZhBox = document.getElementById('ss-zh-support');
+  const ssEnBox = document.getElementById('ss-en-support');
+  if (ssZhBox) ssZhBox.hidden = true;
+  if (ssEnBox) ssEnBox.hidden = false;
 
   // AI Handoff modal static headings
   setText('#ai-handoff-title', 'AI Handoff Prompt');

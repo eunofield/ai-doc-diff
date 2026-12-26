@@ -273,20 +273,22 @@ const ssAmountBtns = document.querySelectorAll('[data-ss-amount]');
 const ssPayPanel = document.getElementById('ss-pay-panel');
 const ssQrImg = document.getElementById('ss-qr-img');
 const ssPayHint = document.getElementById('ss-pay-hint');
+const ssAfdianBtn = document.getElementById('ss-afdian-btn');
 let shareSupportOpener = null;
 let ssSelectedAmount = null;
 
 function selectSupportTier(amount) {
+  const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
   let activeBtn = null;
   ssAmountBtns.forEach(btn => {
-    const isMatch = amount != null && Number(btn.getAttribute('data-ss-amount')) === amount;
+    const isMatch = !isEn && amount != null && Number(btn.getAttribute('data-ss-amount')) === amount;
     btn.classList.toggle('is-active', isMatch);
     btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     if (isMatch) activeBtn = btn;
   });
   ssSelectedAmount = activeBtn ? amount : null;
   if (!ssPayPanel) return;
-  if (!activeBtn) {
+  if (!activeBtn || isEn) {
     ssPayPanel.classList.remove('is-open');
     return;
   }
@@ -295,8 +297,15 @@ function selectSupportTier(amount) {
     if (tierQr) ssQrImg.src = tierQr;
     ssQrImg.alt = `Eunofield · 晴旷之野 ¥${amount} 爱发电支持二维码`;
   }
+  if (ssAfdianBtn) {
+    const tierUrl = activeBtn.getAttribute('data-ss-url');
+    if (tierUrl) ssAfdianBtn.href = tierUrl;
+  }
   if (ssPayHint) {
-    ssPayHint.textContent = `已选 ¥${amount}（单次赞赏），微信 / 支付宝扫码支付：`;
+    const lbl = activeBtn.getAttribute('data-ss-label') || '';
+    ssPayHint.textContent = lbl
+      ? `已选 ¥${amount}（${lbl} · 单次赞赏），微信 / 支付宝扫码支付：`
+      : `已选 ¥${amount}（单次赞赏），微信 / 支付宝扫码支付：`;
   }
   ssPayPanel.classList.add('is-open');
 }

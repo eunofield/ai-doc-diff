@@ -347,21 +347,29 @@
       </div>
       <div class="ss-divider" aria-hidden="true"></div>
       <div class="ss-section">
-        <h3 class="ss-sec-title" style="margin-bottom:6px;">自愿支持作者</h3>
-        <p class="ss-desc">也非常感谢你的随心赞赏。这份支持不仅是对工具开发的鼓励，也能让作者有更多精力持续运营其他内容、开发更多免费的实用工具，让更多人受益。了解同作者的其他作品，欢迎访问 <a class="ss-inline-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野 ↗</a>。</p>
-        <p class="ss-desc" id="ss-pick-hint" style="margin-bottom:8px;">选择赞赏金额，点击后显示支付二维码：</p>
-        <div class="ss-amounts" id="ss-amounts" role="group" aria-label="赞赏金额">
-          <button type="button" class="ss-amount" data-ss-amount="1" data-ss-qr="{{SUPPORT_QR_1_DATA_URI}}" aria-pressed="false">¥1</button>
-          <button type="button" class="ss-amount" data-ss-amount="5" data-ss-qr="{{SUPPORT_QR_5_DATA_URI}}" aria-pressed="false">¥5</button>
-          <button type="button" class="ss-amount" data-ss-amount="10" data-ss-qr="{{SUPPORT_QR_10_DATA_URI}}" aria-pressed="false">¥10</button>
-          <a class="ss-custom" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer">其他金额 ↗</a>
-        </div>
-        <div class="ss-pay-panel" id="ss-pay-panel">
-          <img class="ss-qr" id="ss-qr-img" src="{{SUPPORT_QR_DATA_URI}}" data-fallback-src="{{SUPPORT_QR_DATA_URI}}" alt="Eunofield · 晴旷之野 爱发电支付二维码" width="128" height="128">
-          <div class="ss-support-body">
-            <p class="ss-hint" id="ss-pay-hint">微信 / 支付宝扫码支付：</p>
-            <a class="ss-afdian-btn" id="ss-afdian-btn" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">前往爱发电支付 ↗</a>
+        <h3 class="ss-sec-title" id="ss-support-sec-title">自愿支持（国内 · 微信 / 支付宝）</h3>
+        <p class="ss-desc" id="ss-support-sec-desc">本项目面向个人及非商业使用免费提供，不设付费门槛，不希望费用成为思考、学习与创作的阻碍。如果你手头宽裕且觉得有帮助，欢迎随心支持一点——既是助力作者持续开发与维护更多免费作品，也是替暂时不便付费的朋友多托一把，让更多人安心受益。更多作品见 <a class="ss-inline-link" href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野 ↗</a>。</p>
+        <div id="ss-zh-support">
+          <p class="ss-desc ss-pick-hint" id="ss-pick-hint">选一个金额，点击后展开支付方式（各档位无功能区别）：</p>
+          <div class="ss-amounts" id="ss-amounts" role="group" aria-label="赞赏金额">
+            <button type="button" class="ss-amount" data-ss-amount="1" data-ss-label="一点心意" data-ss-url="https://afdian.com/order/create?product_type=1&amp;plan_id=bdbeae66fe7c11f1b70552540083324c&amp;sku=%5B%7B%22sku_id%22%3A%22bdc12c7cfe7c11f1835552540083324c%22%2C%22count%22%3A1%7D%5D&amp;viokrz_ex=0" data-ss-qr="{{SUPPORT_QR_1_DATA_URI}}" aria-pressed="false">¥1</button>
+            <button type="button" class="ss-amount" data-ss-amount="5" data-ss-label="随手支持" data-ss-url="https://afdian.com/order/create?product_type=1&amp;plan_id=bdbeae66fe7c11f1b70552540083324c&amp;sku=%5B%7B%22sku_id%22%3A%22bdc36c3afe7c11f19ad052540083324c%22%2C%22count%22%3A1%7D%5D&amp;viokrz_ex=0" data-ss-qr="{{SUPPORT_QR_5_DATA_URI}}" aria-pressed="false">¥5</button>
+            <button type="button" class="ss-amount" data-ss-amount="15" data-ss-label="请吃顿便饭" data-ss-url="https://afdian.com/order/create?product_type=1&amp;plan_id=bdbeae66fe7c11f1b70552540083324c&amp;sku=%5B%7B%22sku_id%22%3A%22bdc54af0fe7c11f196cc52540083324c%22%2C%22count%22%3A1%7D%5D&amp;viokrz_ex=0" data-ss-qr="{{SUPPORT_QR_15_DATA_URI}}" aria-pressed="false">¥15</button>
+            <button type="button" class="ss-amount" data-ss-amount="30" data-ss-label="多托一把 · 帮更多人免费用上" data-ss-url="https://afdian.com/order/create?product_type=1&amp;plan_id=bdbeae66fe7c11f1b70552540083324c&amp;sku=%5B%7B%22sku_id%22%3A%2274b05d5e00e411f2af99525400c8052f%22%2C%22count%22%3A1%7D%5D&amp;viokrz_ex=0" data-ss-qr="{{SUPPORT_QR_30_DATA_URI}}" aria-pressed="false">¥30</button>
           </div>
+          <p class="ss-other-row"><a class="ss-inline-link" href="https://eunofield.com/support?lang=zh" target="_blank" rel="noopener noreferrer">其他金额或了解更多支持方式 →</a></p>
+          <div class="ss-pay-panel" id="ss-pay-panel">
+            <img class="ss-qr" id="ss-qr-img" src="{{SUPPORT_QR_DATA_URI}}" data-fallback-src="{{SUPPORT_QR_DATA_URI}}" alt="Eunofield · 晴旷之野 爱发电支付二维码" width="132" height="132">
+            <div class="ss-support-body">
+              <p class="ss-hint" id="ss-pay-hint">微信 / 支付宝扫码支付：</p>
+              <a class="ss-afdian-btn" id="ss-afdian-btn" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">前往爱发电支付 ↗</a>
+              <p class="ss-pay-meta" id="ss-pay-meta">由爱发电合规代收（单次赞赏、不自动续费），扫码后需手机号或邮箱简单验证。</p>
+            </div>
+          </div>
+        </div>
+        <div id="ss-en-support" hidden>
+          <p class="ss-desc" id="ss-en-status">International voluntary tipping is not set up yet — sharing this project, starring on GitHub, or writing to hello@eunofield.com is the best support right now. For commercial licensing, please contact hello@eunofield.com.</p>
+          <p class="ss-en-alt">Using WeChat Pay or Alipay? <a class="ss-inline-link" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">Support via Afdian →</a></p>
         </div>
       </div>
     </div>

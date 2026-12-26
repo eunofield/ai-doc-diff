@@ -1,65 +1,74 @@
-/* Eunofield Share & Support modal: copy blurb above preview, pick amount to reveal Afdian QR. */
+/* AI Doc Diff unified share & support modal (v2: 2-section, zero-cost first, 4-tier SVG QR, strict EN/ZH split). */
 (function () {
+  "use strict";
+
   var SUPPORT_URL = "https://eunofield.com/support";
   var HOME_URL = "https://eunofield.com";
   var GITHUB_URL = "https://github.com/eunofield/ai-doc-diff";
   var PLAN_ID = "bdbeae66fe7c11f1b70552540083324c";
+  var ITEM_URL = "https://afdian.com/item/" + PLAN_ID;
+  var VERSION = "20261226a";
   var TIERS = [
-    { amount: 1, sku: "bdc12c7cfe7c11f1835552540083324c" },
-    { amount: 5, sku: "bdc36c3afe7c11f19ad052540083324c" },
-    { amount: 10, sku: "bdc54af0fe7c11f196cc52540083324c" }
+    { amount: 1, label: "一点心意", sku: "bdc12c7cfe7c11f1835552540083324c" },
+    { amount: 5, label: "随手支持", sku: "bdc36c3afe7c11f19ad052540083324c" },
+    { amount: 15, label: "请吃顿便饭", sku: "bdc54af0fe7c11f196cc52540083324c" },
+    { amount: 30, label: "多托一把 · 帮更多人免费用上", sku: "74b05d5e00e411f2af99525400c8052f" }
   ];
+
   var COPY = {
     zh: {
       dialogLabel: "支持作者",
-      title: "♡ 支持作者",
+      title: "支持作者",
+      closeLabel: "关闭",
       shareTitle: "推荐本工具",
       shareDesc: "纯本机运行、无广告，个人及非商业使用免费。请放心分享：以下仅复制工具介绍与项目主页链接，不含你的任何文稿内容与个人信息。",
       blurbLabel: "推荐语（含主页链接）",
       blurb: "推荐一个本地运行的免费工具「AI Doc Diff · 文稿对照」：用 AI 改论文或长文时，一眼看清它每一轮改了什么、有没有动到不想改的地方，还能在旁边写批注并一键生成 AI 交接指令。文档不上传，个人及非商业使用免费：https://diff.eunofield.com",
       copyBtn: "一键复制推荐语",
       copiedBtn: "已复制，可直接粘贴发送 ✓",
-      starTitle: "去 GitHub 项目主页点个星，让更多人看到",
-      starDesc: "如果这个工具对你有帮助，感谢去 GitHub 项目主页点个星，免费就能帮更多人发现这个工具。",
-      starBtn: "☆ 去 GitHub 点个 Star ↗",
-      starHint: "不熟悉 GitHub 也没关系：打开页面后登录账号（可用邮箱免费注册），点击页面右上角的 ☆ Star 按钮即可。",
-      supportTitle: "自愿支持作者",
-      supportDescPrefix: "也非常感谢你的随心赞赏。这份支持不仅是对工具开发的鼓励，也能让作者有更多精力持续运营其他内容、开发更多免费的实用工具，让更多人受益。了解同作者的其他作品，欢迎访问 ",
+      extraTitle: "去 GitHub 项目主页点个星，让更多人看到",
+      extraDesc: "如果这个工具对你有帮助，欢迎去 GitHub 项目主页点个 Star，免费就能帮更多人发现它。",
+      extraBtn: "☆ 去 GitHub 点个 Star ↗",
+      extraHint: "不熟悉 GitHub 也没关系：打开页面后登录账号（可用邮箱免费注册），点击页面右上角的 ☆ Star 按钮即可。",
+      supportTitle: "自愿支持（国内 · 微信 / 支付宝）",
+      supportDescPrefix: "本项目面向个人及非商业使用免费提供，不设付费门槛，不希望费用成为思考、学习与创作的阻碍。如果你手头宽裕且觉得有帮助，欢迎随心支持一点——既是助力作者持续开发与维护更多免费作品，也是替暂时不便付费的朋友多托一把，让更多人安心受益。更多作品见 ",
       supportDescSuffix: "。",
-      supportPickHint: "选择赞赏金额，点击后显示支付二维码：",
+      brandText: "Eunofield · 晴旷之野 ↗",
+      supportPickHint: "选一个金额，点击后展开支付方式（各档位无功能区别）：",
       amountGroup: "赞赏金额",
-      customBtn: "其他金额 ↗",
-      payHint: function (amt) { return "已选 ¥" + amt + "（单次赞赏），微信 / 支付宝扫码支付："; },
-      openBtn: "前往爱发电支付 ↗",
-      brandText: "Eunofield · 晴旷之野 ↗"
+      otherLink: "其他金额或了解更多支持方式 →",
+      payHint: function (tier) {
+        return "已选 ¥" + tier.amount + "（" + tier.label + " · 单次赞赏），微信 / 支付宝扫码支付：";
+      },
+      payMeta: "由爱发电合规代收（单次赞赏、不自动续费），扫码后需手机号或邮箱简单验证。",
+      openBtn: "前往爱发电支付 ↗"
     },
     en: {
       dialogLabel: "Support the author",
-      title: "♡ Support the author",
+      title: "Support the author",
+      closeLabel: "Close",
       shareTitle: "Share this tool",
       shareDesc: "Runs locally with no uploads or ads, and free for personal & noncommercial use. Safe to share: this only copies the tool blurb and homepage link below, with none of your document content or personal information.",
       blurbLabel: "Shareable blurb (with homepage link)",
       blurb: "Check out AI Doc Diff, a local-first review tool for AI-assisted writing: see every change side by side, catch unintended edits, leave margin notes, and copy a ready-to-send handoff prompt back to your AI. No uploads, free for personal & noncommercial use: https://diff.eunofield.com",
       copyBtn: "Copy blurb & link",
       copiedBtn: "Copied, ready to paste ✓",
-      starTitle: "Star the project on GitHub",
-      starDesc: "If this tool has been helpful, thank you for starring it on GitHub. It is a free way to help more people discover it.",
-      starBtn: "☆ Star on GitHub ↗",
-      starHint: "New to GitHub? Open the page, sign in (or register free with an email), and click the ☆ Star button in the top right.",
+      extraTitle: "Star the project on GitHub",
+      extraDesc: "If this tool has been helpful, starring it on GitHub is a free way to help more people discover it.",
+      extraBtn: "☆ Star on GitHub ↗",
+      extraHint: "New to GitHub? Open the page, sign in (or register free with an email), and click ☆ Star in the top right.",
       supportTitle: "Voluntary support",
-      supportDescPrefix: "Your voluntary support is also deeply appreciated. It encourages this work and gives the author more time and energy to run ongoing projects and build more free, practical tools for others. Explore more works by the same author at ",
+      supportDescPrefix: "This project is free for personal and noncommercial use with no paywalls, so that cost does not stand in the way of thinking, learning, or creative work. When people who can comfortably spare a little choose to support—or simply share the work—they help sustain ongoing maintenance and keep these tools and readings open for everyone else. More works at ",
       supportDescSuffix: ".",
-      supportPickHint: "Choose an amount to show the payment QR code:",
-      amountGroup: "Support amount",
-      customBtn: "Other ↗",
-      payHint: function (amt) { return "Selected ¥" + amt + " (one-time). Scan with WeChat or Alipay to pay:"; },
-      openBtn: "Open Afdian checkout ↗",
-      brandText: "Eunofield · 晴旷之野 ↗"
+      brandText: "Eunofield ↗",
+      enStatus: "International voluntary tipping is not set up yet — sharing this project, starring on GitHub, or writing to hello@eunofield.com is the best support right now. For commercial licensing, please contact hello@eunofield.com.",
+      enAltPrefix: "Using WeChat Pay or Alipay? ",
+      enAltLink: "Support via Afdian →"
     }
   };
 
   var script = document.currentScript;
-  var qrAttr = (script && script.getAttribute("data-qr")) || "afdian-qr-5.png";
+  var qrAttr = (script && script.getAttribute("data-qr")) || "./";
   var qrBase = qrAttr.replace(/[^/]*$/, "");
   var overlay = null;
   var selected = null;
@@ -89,63 +98,104 @@
       btns[i].classList.toggle("is-active", active);
       btns[i].setAttribute("aria-pressed", active ? "true" : "false");
     }
-    if (!tier) {
+    if (!tier || currentLang() !== "zh") {
       if (panel) panel.classList.remove("is-open");
       return;
     }
-    var t = COPY[currentLang()];
+    var t = COPY.zh;
     var img = overlay.querySelector(".ef-qr-img");
     if (img) {
-      img.src = qrBase + "afdian-qr-" + tier.amount + ".png?v=20261224g";
-      img.alt = "Eunofield · 晴旷之野 ¥" + tier.amount + " Afdian QR";
+      img.src = qrBase + "afdian-qr-" + tier.amount + ".svg?v=" + VERSION;
+      img.alt = "Eunofield 晴旷之野 ¥" + tier.amount + " 爱发电二维码";
     }
-    var hint = overlay.querySelector(".ef-qr-pay-hint");
-    if (hint) hint.textContent = t.payHint(tier.amount);
-    var btn = overlay.querySelector(".ef-qr-btn");
-    if (btn) btn.href = orderUrl(tier);
+    overlay.querySelector(".ef-qr-pay-hint").textContent = t.payHint(tier);
+    overlay.querySelector(".ef-qr-pay-meta").textContent = t.payMeta;
+    overlay.querySelector(".ef-qr-btn").href = orderUrl(tier);
     if (panel) panel.classList.add("is-open");
+  }
+
+  function setSupportDesc(el, t) {
+    el.textContent = "";
+    el.appendChild(document.createTextNode(t.supportDescPrefix));
+    var a = document.createElement("a");
+    a.href = HOME_URL;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.setAttribute("data-no-qr", "1");
+    a.textContent = t.brandText;
+    el.appendChild(a);
+    el.appendChild(document.createTextNode(t.supportDescSuffix));
   }
 
   function syncCopy() {
     if (!overlay) return;
-    var t = COPY[currentLang()];
+    var lang = currentLang();
+    var t = COPY[lang];
     var isShare = currentMode === "share";
+
     overlay.setAttribute("aria-label", isShare ? t.shareTitle : t.dialogLabel);
     overlay.querySelector(".ef-qr-title").textContent = isShare ? t.shareTitle : t.title;
-    var paneShare = overlay.querySelector('[data-pane="share"]');
-    var paneSupport = overlay.querySelector('[data-pane="support"]');
-    if (paneShare) paneShare.style.display = isShare ? "" : "none";
-    if (paneSupport) paneSupport.style.display = isShare ? "none" : "";
+    overlay.querySelector(".ef-qr-close").setAttribute("aria-label", t.closeLabel);
+
+    overlay.querySelector('[data-pane="share"]').hidden = !isShare;
+    overlay.querySelector('[data-pane="support"]').hidden = isShare;
+
     overlay.querySelector('[data-ss="shareDesc"]').textContent = t.shareDesc;
     overlay.querySelector('[data-ss="blurbLabel"]').textContent = t.blurbLabel;
     overlay.querySelector('[data-ss="blurb"]').textContent = t.blurb;
     var copyBtn = overlay.querySelector(".ef-qr-copy-btn");
-    if (copyBtn && !copyBtn.classList.contains("is-copied")) {
-      copyBtn.textContent = t.copyBtn;
-    }
-    overlay.querySelector('[data-ss="starTitle"]').textContent = t.starTitle;
-    overlay.querySelector('[data-ss="starDesc"]').textContent = t.starDesc;
-    overlay.querySelector('[data-ss="starBtn"]').textContent = t.starBtn;
-    overlay.querySelector('[data-ss="starHint"]').textContent = t.starHint;
+    if (copyBtn && !copyBtn.classList.contains("is-copied")) copyBtn.textContent = t.copyBtn;
+
+    overlay.querySelector('[data-ss="extraTitle"]').textContent = t.extraTitle;
+    overlay.querySelector('[data-ss="extraDesc"]').textContent = t.extraDesc;
+    overlay.querySelector(".ef-qr-action-btn").textContent = t.extraBtn;
+    overlay.querySelector(".ef-qr-action-hint").textContent = t.extraHint;
+
     overlay.querySelector('[data-ss="supportTitle"]').textContent = t.supportTitle;
-    overlay.querySelector('[data-ss="supportDesc"]').innerHTML =
-      t.supportDescPrefix +
-      '<a data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + HOME_URL + '">' + t.brandText + "</a>" +
-      t.supportDescSuffix;
-    overlay.querySelector('[data-ss="supportPickHint"]').textContent = t.supportPickHint;
-    overlay.querySelector(".ef-qr-amounts").setAttribute("aria-label", t.amountGroup);
-    overlay.querySelector(".ef-qr-custom").textContent = t.customBtn;
-    overlay.querySelector(".ef-qr-btn").textContent = t.openBtn;
-    if (selected) {
-      overlay.querySelector(".ef-qr-pay-hint").textContent = t.payHint(selected.amount);
+    setSupportDesc(overlay.querySelector('[data-ss="supportDesc"]'), t);
+
+    var zhBox = overlay.querySelector('[data-ef-lang-box="zh"]');
+    var enBox = overlay.querySelector('[data-ef-lang-box="en"]');
+    zhBox.hidden = lang !== "zh";
+    enBox.hidden = lang === "zh";
+
+    if (lang === "zh") {
+      overlay.querySelector('[data-ss="supportPickHint"]').textContent = t.supportPickHint;
+      overlay.querySelector(".ef-qr-amounts").setAttribute("aria-label", t.amountGroup);
+      var otherLink = overlay.querySelector(".ef-qr-other-link");
+      otherLink.textContent = t.otherLink;
+      otherLink.href = SUPPORT_URL + "?lang=zh";
+      overlay.querySelector(".ef-qr-btn").textContent = t.openBtn;
+      overlay.querySelector(".ef-qr-pay-meta").textContent = t.payMeta;
+      if (selected) overlay.querySelector(".ef-qr-pay-hint").textContent = t.payHint(selected);
+    } else {
+      overlay.querySelector('[data-ss="enStatus"]').textContent = t.enStatus;
+      overlay.querySelector('[data-ss="enAltPrefix"]').textContent = t.enAltPrefix;
+      var enAltLink = overlay.querySelector('[data-ss="enAltLink"]');
+      enAltLink.textContent = t.enAltLink;
+      enAltLink.href = ITEM_URL;
+      select(null);
     }
+  }
+
+  function fallbackCopy(text, done) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.className = "ef-qr-sr-copy";
+    ta.setAttribute("readonly", "");
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      done();
+    } catch (_) {}
+    document.body.removeChild(ta);
   }
 
   function copyBlurb() {
     if (!overlay) return;
     var t = COPY[currentLang()];
     var btn = overlay.querySelector(".ef-qr-copy-btn");
-    var text = t.blurb;
     var done = function () {
       if (!btn) return;
       btn.textContent = t.copiedBtn;
@@ -157,23 +207,12 @@
       }, 2400);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(function () {
-        fallbackCopy(text, done);
+      navigator.clipboard.writeText(t.blurb).then(done).catch(function () {
+        fallbackCopy(t.blurb, done);
       });
     } else {
-      fallbackCopy(text, done);
+      fallbackCopy(t.blurb, done);
     }
-  }
-
-  function fallbackCopy(text, done) {
-    var ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand("copy"); done(); } catch (_) {}
-    document.body.removeChild(ta);
   }
 
   function build() {
@@ -181,14 +220,15 @@
     overlay.className = "ef-qr-overlay";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    var amounts = TIERS.map(function (t) {
+
+    var amountsHtml = TIERS.map(function (t) {
       return '<button type="button" class="ef-qr-amount" data-amount="' + t.amount +
         '" aria-pressed="false">¥' + t.amount + "</button>";
-    }).join("") +
-      '<a class="ef-qr-custom" data-no-qr="1" href="' + SUPPORT_URL + '" target="_blank" rel="noopener noreferrer"></a>';
+    }).join("");
+
     overlay.innerHTML =
       '<div class="ef-qr-card">' +
-      '<button type="button" class="ef-qr-close" aria-label="关闭 Close">&times;</button>' +
+      '<button type="button" class="ef-qr-close" aria-label="Close">&times;</button>' +
       '<h2 class="ef-qr-title"></h2>' +
       '<div data-pane="share">' +
       '<p class="ef-qr-sub" data-ss="shareDesc"></p>' +
@@ -199,26 +239,35 @@
       '<div class="ef-qr-blurb" data-ss="blurb"></div>' +
       "</div>" +
       '<div data-pane="support">' +
-      '<h3 class="ef-qr-sec-title" data-ss="starTitle"></h3>' +
-      '<p class="ef-qr-sub" data-ss="starDesc"></p>' +
-      '<div class="ef-qr-star-row">' +
-      '<a class="ef-qr-star-btn" data-no-qr="1" data-ss="starBtn" href="' + GITHUB_URL + '" target="_blank" rel="noopener noreferrer"></a>' +
+      '<h3 class="ef-qr-sec-title" data-ss="extraTitle"></h3>' +
+      '<p class="ef-qr-sub" data-ss="extraDesc"></p>' +
+      '<div class="ef-qr-action-row">' +
+      '<a class="ef-qr-action-btn" data-no-qr="1" target="_blank" rel="noopener noreferrer" href="' + GITHUB_URL + '"></a>' +
       "</div>" +
-      '<p class="ef-qr-star-hint" data-ss="starHint"></p>' +
+      '<p class="ef-qr-action-hint"></p>' +
       '<div class="ef-qr-divider" aria-hidden="true"></div>' +
       '<h3 class="ef-qr-sec-title" data-ss="supportTitle"></h3>' +
       '<p class="ef-qr-sub" data-ss="supportDesc"></p>' +
+      '<div data-ef-lang-box="zh">' +
       '<p class="ef-qr-sub ef-qr-pick-hint" data-ss="supportPickHint"></p>' +
-      '<div class="ef-qr-amounts" role="group">' + amounts + "</div>" +
+      '<div class="ef-qr-amounts" role="group">' + amountsHtml + "</div>" +
+      '<p class="ef-qr-other-row"><a class="ef-qr-other-link" data-no-qr="1" target="_blank" rel="noopener noreferrer"></a></p>' +
       '<div class="ef-qr-pay-panel">' +
       '<img class="ef-qr-img" width="136" height="136" alt="">' +
       '<div class="ef-qr-pay-body">' +
       '<p class="ef-qr-pay-hint"></p>' +
       '<a class="ef-qr-btn" data-no-qr="1" target="_blank" rel="noopener noreferrer"></a>' +
+      '<p class="ef-qr-pay-meta"></p>' +
       "</div>" +
+      "</div>" +
+      "</div>" +
+      '<div data-ef-lang-box="en" hidden>' +
+      '<p class="ef-qr-sub" data-ss="enStatus"></p>' +
+      '<p class="ef-qr-en-alt"><span data-ss="enAltPrefix"></span><a data-no-qr="1" data-ss="enAltLink" target="_blank" rel="noopener noreferrer"></a></p>' +
       "</div>" +
       "</div>" +
       "</div>";
+
     overlay.addEventListener("click", function (e) {
       if (e.target.closest && e.target.closest(".ef-qr-copy-btn")) {
         copyBlurb();
@@ -274,7 +323,6 @@
     if (
       a.hasAttribute("data-open-support") ||
       href.indexOf("eunofield.com/support") !== -1 ||
-      /(^|\/)support\.html$/.test(href) ||
       href.indexOf("afdian.com/a/eunofield") !== -1 ||
       href.indexOf("afdian.com/item/") !== -1
     ) {
