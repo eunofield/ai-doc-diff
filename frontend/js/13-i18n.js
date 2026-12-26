@@ -32,7 +32,7 @@
   if (aboutLinks[3]) aboutLinks[3].textContent = 'Made by Eunofield · 晴旷之野 ↗';
   const aboutFoot = document.querySelector('.tb-about-foot');
   if (aboutFoot) {
-    aboutFoot.innerHTML = 'Local-only · Free for personal &amp; academic noncommercial use<br>Commercial licensing: <a href="mailto:hello@eunofield.com">hello@eunofield.com</a>';
+    aboutFoot.innerHTML = 'Local-only · Free for personal &amp; noncommercial use<br>Commercial use: <a href="mailto:hello@eunofield.com">hello@eunofield.com</a>';
   }
 
   setText('#btn-sidebar', 'Outline');
@@ -213,7 +213,7 @@
       '<li>Only two read-only network requests exist: (1) loading MathJax on demand when a document contains math equations, and (2) checking <code>version.json</code> for updates (read-only GET with no user or document data; disable with <code>--no-update-check</code>).</li>';
   }
   setText('#about-sec2-title', 'Publicly readable code: ask your AI assistant to audit it');
-  setText('#about-sec2-desc', 'The full source code is publicly readable on GitHub (free for personal and academic noncommercial use under PolyForm Noncommercial 1.0.0). If you do not read code and want to verify there are no hidden uploads or backdoors, copy the prompt below and send it to your AI assistant:');
+  setText('#about-sec2-desc', 'The full source code is publicly readable on GitHub (free for personal & noncommercial use under PolyForm Noncommercial 1.0.0). If you do not read code and want to verify there are no hidden uploads or backdoors, copy the prompt below and send it to your AI assistant:');
   setText('#about-audit-label', 'Security audit prompt for your AI assistant');
   setText('#btn-copy-audit-prompt', 'Copy audit prompt');
   setText('#about-audit-prompt-text', 'Please audit the full source code of https://github.com/eunofield/ai-doc-diff (both Python scripts and frontend HTML/JS). Check whether it uploads, collects, or leaks any user document content, file paths, or personal information, or contains any undisclosed network calls, telemetry, or backdoors, and list every place in the code that makes a network request and why.');
@@ -225,11 +225,11 @@
   if (sharePane) {
     const desc = sharePane.querySelector('.ss-desc');
     const lbl = sharePane.querySelector('.ss-blurb-label');
-    if (desc) desc.textContent = 'Runs locally with no uploads or ads, and free for personal and academic noncommercial use. Safe to share: this only copies the tool blurb and homepage link below, with none of your document content or personal information.';
+    if (desc) desc.textContent = 'Runs locally with no uploads or ads, and free for personal & noncommercial use. Safe to share: this only copies the tool blurb and homepage link below, with none of your document content or personal information.';
     if (lbl) lbl.textContent = 'Shareable blurb (with homepage link)';
   }
   setText('#btn-copy-share-blurb', 'Copy blurb & link');
-  setText('#share-blurb-text', 'Check out AI Doc Diff, a local-first review tool for AI-assisted writing: see every change side by side, catch unintended edits, leave margin notes, and copy a ready-to-send handoff prompt back to your AI. No uploads, free for personal and academic use: https://diff.eunofield.com');
+  setText('#share-blurb-text', 'Check out AI Doc Diff, a local-first review tool for AI-assisted writing: see every change side by side, catch unintended edits, leave margin notes, and copy a ready-to-send handoff prompt back to your AI. No uploads, free for personal & noncommercial use: https://diff.eunofield.com');
   const supportSections = document.querySelectorAll('#ss-pane-support .ss-section');
   if (supportSections[0]) {
     const h3 = supportSections[0].querySelector('.ss-sec-title');
@@ -275,7 +275,7 @@
   if (footer) {
     const verMatch = footer.textContent.match(/v[\d.]+/);
     const ver = verMatch ? verMatch[0] : '';
-    footer.innerHTML = `© <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野</a> · Generated locally by <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">AI Doc Diff</a> ${ver} · Free for personal &amp; academic noncommercial use · <a href="#about-privacy" data-open-about>Privacy &amp; Security</a> · <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer" data-open-share>Share tool</a> · <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support>Support</a>`;
+    footer.innerHTML = `© <a href="https://eunofield.com" target="_blank" rel="noopener noreferrer">Eunofield · 晴旷之野</a> · Generated locally by <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer">AI Doc Diff</a> ${ver} · Free for personal &amp; noncommercial use · <a href="#about-privacy" data-open-about>Privacy &amp; Security</a> · <a href="https://diff.eunofield.com" target="_blank" rel="noopener noreferrer" data-open-share>Share tool</a> · <a href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support>Support</a>`;
   }
 
   // Translate dynamic cards in #mn-search-list

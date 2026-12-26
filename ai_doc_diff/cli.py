@@ -181,7 +181,7 @@ def _load_git_bib_texts(tex_text: str, repo: Path, git_ref: str, rel_file: str) 
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="AI Doc Diff（由 Eunofield · 晴旷之野 制作）— 生成支持旁批核验与干净排版渲染的单文件 HTML 审校面板",
-        epilog="官网：https://diff.eunofield.com | 制作：Eunofield · 晴旷之野（https://eunofield.com）| 许可：PolyForm Noncommercial 1.0.0（个人非商业免费，严禁有偿倒卖）",
+        epilog="官网：https://diff.eunofield.com | 制作：Eunofield · 晴旷之野（https://eunofield.com）| 许可：PolyForm Noncommercial 1.0.0（个人及非商业使用免费，商业使用欢迎联系）",
     )
     parser.add_argument("-V", "--version", action="version", version=f"ai-doc-diff {__version__}")
     parser.add_argument(

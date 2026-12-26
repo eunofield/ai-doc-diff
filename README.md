@@ -1,6 +1,6 @@
 # AI Doc Diff · 文稿对照：让 AI 改稿走出黑箱的单文件审校面板
 
-> **制作**：[Eunofield · 晴旷之野](https://eunofield.com) · **官网**：[diff.eunofield.com](https://diff.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（个人与学术非商业使用免费 · 严禁有偿倒卖，商业使用需授权）
+> **制作**：[Eunofield · 晴旷之野](https://eunofield.com) · **官网**：[diff.eunofield.com](https://diff.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（个人及非商业使用免费 · 商业使用欢迎联系）
 
 在 AI 辅助长文写作中，最常见的痛点是“改稿在黑箱里发生”：每一轮 AI 究竟动了哪些词句、是否顺手改乱了本不想动的术语或段落，作者很难一眼看清。**AI Doc Diff · 文稿对照** 是一个零第三方依赖的本地审校工具，把修改前后的文稿生成为单个双击即可打开的 HTML 审校网页：左看正文逐字增删，右看每处修改理由；改对的一键确认保留，不满意的直接标出发回重改，把决定权留在作者手里（Human-in-the-loop），让每一轮 AI 改稿都清晰可控。
 
@@ -201,15 +201,14 @@ python3 generate_diff.py \
 - `docs/`：静态项目主页、静态版本清单（`version.json`）、安全响应头（`_headers`）与三类在线交互 Demo（`demo.html`、`demo-business.html`、`demo-academic.html`；Cloudflare Pages 输出目录：`docs`，自定义域名 `diff.eunofield.com`）
 - `examples/`：完整脱敏示例（含主示例 `sample_*.md`/`.json`，以及 `business/` Word 方案与 `academic/` LaTeX 论文示例源码）
 - `tests/`：`smoke_test.py`、`test_formats.py` 标准库回归测试集与零依赖无头浏览器 E2E 测试 `test_browser_e2e.mjs`
-- `LICENSE`：PolyForm Noncommercial 1.0.0（个人与学术非商业使用免费，商业使用需授权）
+- `LICENSE`：PolyForm Noncommercial 1.0.0（个人及非商业使用免费，商业使用欢迎联系）
 
 ## 许可协议与商业授权
 
 本项目源码公开，采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（`PolyForm-Noncommercial-1.0.0`）：
 
-- **允许（免费）**：个人日常非商业使用、学术研究、教育与公益等非商业用途免费使用、复制与修改（须保留版权声明与协议链接）。
-- **禁止（未经书面商业授权）**：任何商业用途，包括有偿倒卖、改壳后挂赞赏码或付费引流分发、集成进商业产品或付费服务，以及企业商业部署。
-- **商业授权联系**：`hello@eunofield.com`
+- **免费使用**：个人日常、学术研究、教育与公益等非商业用途均可免费使用、复制与修改（须保留版权声明与协议链接）。
+- **商业使用**：如有企业部署、商业产品集成或其他商业使用需求，欢迎来信联系 `hello@eunofield.com` 沟通授权。
 
 ## 支持作者
 
