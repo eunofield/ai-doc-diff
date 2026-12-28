@@ -422,6 +422,24 @@
     wireTablistKeyboard(tabs, applyScenario);
   }
 
+  function detectDefaultLang() {
+    try {
+      var langs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || ""];
+      for (var i = 0; i < langs.length; i++) {
+        var code = String(langs[i] || "").toLowerCase();
+        if (code === "zh" || code.indexOf("zh-") === 0 || code.indexOf("zh_") === 0) return "zh";
+        if (code) break;
+      }
+    } catch (_) {}
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (tz === "Asia/Shanghai" || tz === "Asia/Hong_Kong" || tz === "Asia/Taipei" || tz === "Asia/Macau" || tz === "Asia/Chongqing") {
+        return "zh";
+      }
+    } catch (_) {}
+    return "en";
+  }
+
   function initLang() {
     var params = new URLSearchParams(window.location.search);
     var qLang = params.get("lang");
@@ -429,7 +447,7 @@
     try {
       saved = localStorage.getItem(STORAGE_KEY);
     } catch (_) {}
-    var initial = (qLang === "en" || qLang === "zh") ? qLang : ((saved === "en" || saved === "zh") ? saved : "en");
+    var initial = (qLang === "en" || qLang === "zh") ? qLang : ((saved === "en" || saved === "zh") ? saved : detectDefaultLang());
     applyLang(initial);
 
     var btns = document.querySelectorAll(".lang-option");
