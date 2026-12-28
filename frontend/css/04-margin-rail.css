@@ -1939,9 +1939,34 @@ body.mn-rail-narrow .mn-mod-btn {
 body.mn-rail-narrow .mn-mod-progress {
   display: none;
 }
+body.mn-rail-resizing-h {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: row-resize !important;
+}
 @media (max-width: 720px) {
   .mn-rail-resizer {
-    display: none !important;
+    top: -6px;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 12px;
+    cursor: row-resize;
+  }
+  .mn-rail-resizer::after {
+    top: 4px;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted, #94a3b8) 45%, transparent);
+  }
+  .mn-rail-resizer:hover::after,
+  body.mn-rail-resizing-h .mn-rail-resizer::after {
+    background: var(--accent, #2563eb);
   }
 }
 /* Mid-narrow desktop/tablet (721px–1040px): keep right sidebar with dynamically scaled width & graceful control wrapping */
@@ -1967,8 +1992,9 @@ body.mn-rail-narrow .mn-mod-progress {
     left: 0 !important;
     width: 100% !important;
     max-width: none !important;
-    height: min(36vh, 232px) !important;
-    max-height: min(38vh, 248px) !important;
+    height: var(--mn-bottom-dock-h, min(36vh, 232px)) !important;
+    min-height: 136px !important;
+    max-height: 78vh !important;
     z-index: 952 !important;
     border: none !important;
     border-top: 1px solid var(--border) !important;

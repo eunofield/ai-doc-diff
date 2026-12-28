@@ -300,6 +300,46 @@
     if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', focusMode === 'checkpoint');
     const isArchivedView = !!(docCtx.history && docCtx.history.isArchived);
     if (readyBanner) readyBanner.classList.toggle('is-open', allAccepted && !readyBannerDismissed && !isArchivedView);
+
+    // Dynamically reflect current review phase on the top toolbar button
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    const actionCount = Number(stats.revise || 0) + rejectedCount + customCount;
+    const btnLbl = btnOpen.querySelector('.tb-lbl');
+    const btnCnt = document.getElementById('btn-ai-handoff-cnt');
+    if (isArchivedView) {
+      btnOpen.setAttribute('data-handoff-state', 'idle');
+      if (btnLbl) btnLbl.textContent = isEn ? 'AI Handoff' : 'AI 交接指令';
+      if (btnCnt) { btnCnt.textContent = ''; btnCnt.hidden = true; }
+      btnOpen.setAttribute('aria-label', isEn ? 'AI Handoff (read-only archive)' : 'AI 交接指令（历史归档只读视图）');
+      btnOpen.setAttribute('data-tip', isEn ? 'AI Handoff: open prompts for your AI assistant' : 'AI 交接指令：随时可查看或复制与 AI 协作的指令');
+    } else if (allAccepted) {
+      btnOpen.setAttribute('data-handoff-state', 'checkpoint');
+      const txt = isEn ? 'Archive Round' : '定稿并归档';
+      if (btnLbl) btnLbl.textContent = txt;
+      if (btnCnt) { btnCnt.textContent = ''; btnCnt.hidden = true; }
+      btnOpen.setAttribute('aria-label', txt);
+      btnOpen.setAttribute('data-tip', isEn
+        ? 'All edits accepted: click to copy the checkpoint & archive prompt for your AI assistant'
+        : '本轮已全部点过「✓ 接受」：点击复制「阶段定稿并归档」指令发给 AI 助手');
+    } else if (actionCount > 0) {
+      btnOpen.setAttribute('data-handoff-state', 'revise');
+      const txt = isEn ? 'Send Edits' : '发给 AI 修改';
+      if (btnLbl) btnLbl.textContent = txt;
+      if (btnCnt) { btnCnt.textContent = String(actionCount); btnCnt.hidden = false; }
+      btnOpen.setAttribute('aria-label', isEn ? `${txt} (${actionCount})` : `${txt}（${actionCount} 项）`);
+      btnOpen.setAttribute('data-tip', isEn
+        ? `${actionCount} item(s) marked for AI revision: click to copy the ready-to-send prompt`
+        : `已有 ${actionCount} 项待 AI 处理（需修改 / 拒绝 / 人工批注）：点击一键复制交接指令`);
+    } else {
+      btnOpen.setAttribute('data-handoff-state', 'idle');
+      const txt = isEn ? 'AI Handoff' : 'AI 交接指令';
+      if (btnLbl) btnLbl.textContent = txt;
+      if (btnCnt) { btnCnt.textContent = ''; btnCnt.hidden = true; }
+      btnOpen.setAttribute('aria-label', txt);
+      btnOpen.setAttribute('data-tip', isEn
+        ? 'AI Handoff: prompts update automatically as you review; click anytime to view'
+        : 'AI 交接指令：随审阅进度自动切换提示词（尚未标记修改意见，点击可随时查看）');
+    }
   }
 
   function markBtnCopied(btn, ok) {

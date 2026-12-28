@@ -130,9 +130,9 @@
   setText('#btn-save-review', 'Export copy');
   setAttr('#btn-save-review', 'aria-label', 'Export copy');
   setAttr('#btn-save-review', 'data-tip', 'Export copy: notes save locally in your browser; export a standalone copy only when sharing or archiving');
-  setText('#btn-ai-handoff', 'AI Handoff');
-  setAttr('#btn-ai-handoff', 'aria-label', 'AI Handoff');
-  setAttr('#btn-ai-handoff', 'data-tip', 'AI Handoff: copy a ready-to-send prompt with all your review comments and progress');
+  if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
+    window.__AI_DOC_DIFF_SYNC_HANDOFF__();
+  }
 
   // Right rail controls
   const viewLabelsEn = { list: 'Section', thread: 'Thread', timeline: 'Time' };

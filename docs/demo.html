@@ -1189,6 +1189,7 @@ body.margin-notes-off .tb-rail-tabs {
   color: #a7f3d0;
 }
 #btn-ai-handoff {
+  position: relative;
   background: transparent;
   border-color: #9dc2b0;
   color: #174536;
@@ -1199,6 +1200,64 @@ body.margin-notes-off .tb-rail-tabs {
   border-color: #5d9177;
   color: #12372b;
 }
+/* 动态态：未产生待交接动作时收折为低调图标，不抢顶栏视觉焦点 */
+#btn-ai-handoff[data-handoff-state="idle"] {
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+  gap: 0;
+  background: #eef2f6;
+  border-color: #c7d0dc;
+  color: var(--muted);
+  font-weight: 500;
+}
+#btn-ai-handoff[data-handoff-state="idle"]:hover {
+  background: #e3e9f0;
+  border-color: #94a3b8;
+  color: var(--text);
+}
+#btn-ai-handoff[data-handoff-state="idle"] .tb-lbl {
+  display: none;
+}
+#btn-ai-handoff[data-handoff-state="revise"] {
+  background: #eaf4ef;
+  border-color: #5d9177;
+  color: #174536;
+}
+#btn-ai-handoff[data-handoff-state="revise"]:hover {
+  background: #dcece4;
+  border-color: #2d6b54;
+  color: #12372b;
+}
+#btn-ai-handoff[data-handoff-state="checkpoint"] {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+#btn-ai-handoff[data-handoff-state="checkpoint"]:hover {
+  background: #d1fae5;
+  border-color: #059669;
+  color: #065f46;
+}
+.tb-handoff-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #174536;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+.tb-handoff-cnt[hidden] {
+  display: none !important;
+}
 [data-theme="dark"] #btn-ai-handoff {
   background: transparent;
   border-color: rgba(110, 231, 183, 0.36);
@@ -1208,6 +1267,30 @@ body.margin-notes-off .tb-rail-tabs {
   background: rgba(31, 106, 82, 0.28);
   border-color: rgba(110, 231, 183, 0.54);
   color: #d1fae5;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="idle"] {
+  background: #1e293b;
+  border-color: #3b4a60;
+  color: #94a3b8;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="idle"]:hover {
+  background: #273449;
+  border-color: #52647e;
+  color: #e2e8f0;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="revise"] {
+  background: rgba(23, 69, 54, 0.44);
+  border-color: rgba(110, 231, 183, 0.48);
+  color: #a7f3d0;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="checkpoint"] {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+[data-theme="dark"] .tb-handoff-cnt {
+  background: #34d399;
+  color: #06281e;
 }
 /* 导出副本开启自动写回后呈翠绿安心态 */
 #btn-save-review {
@@ -1632,6 +1715,16 @@ body.margin-notes-off .tb-rail-tabs {
   }
   .toolbar .tb-collapse-xs .tb-lbl {
     display: none;
+  }
+  .toolbar .tb-handoff-cnt {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    font-size: 10px;
+    box-shadow: 0 0 0 1.5px var(--bg);
   }
   #btn-layout-toggle {
     width: 36px !important;
@@ -2330,6 +2423,21 @@ mark.body-search-kw-active {
 [data-theme="eyecare"] #btn-ai-handoff:hover {
   background: #e2ece6;
   border-color: #5d9177;
+}
+[data-theme="eyecare"] #btn-ai-handoff[data-handoff-state="idle"] {
+  background: #ebe3d2;
+  border-color: #c2b396;
+  color: #574e42;
+}
+[data-theme="eyecare"] #btn-ai-handoff[data-handoff-state="revise"] {
+  background: #dce8e1;
+  border-color: #5d9177;
+  color: #174536;
+}
+[data-theme="eyecare"] #btn-ai-handoff[data-handoff-state="checkpoint"] {
+  background: #d8ede3;
+  border-color: #2d8a64;
+  color: #124833;
 }
 [data-theme="eyecare"] #btn-margin-notes.active,
 [data-theme="eyecare"] #btn-show-source.active,
@@ -5563,9 +5671,34 @@ body.mn-rail-narrow .mn-mod-btn {
 body.mn-rail-narrow .mn-mod-progress {
   display: none;
 }
+body.mn-rail-resizing-h {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: row-resize !important;
+}
 @media (max-width: 720px) {
   .mn-rail-resizer {
-    display: none !important;
+    top: -6px;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 12px;
+    cursor: row-resize;
+  }
+  .mn-rail-resizer::after {
+    top: 4px;
+    bottom: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 3.5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted, #94a3b8) 45%, transparent);
+  }
+  .mn-rail-resizer:hover::after,
+  body.mn-rail-resizing-h .mn-rail-resizer::after {
+    background: var(--accent, #2563eb);
   }
 }
 /* Mid-narrow desktop/tablet (721px–1040px): keep right sidebar with dynamically scaled width & graceful control wrapping */
@@ -5591,8 +5724,9 @@ body.mn-rail-narrow .mn-mod-progress {
     left: 0 !important;
     width: 100% !important;
     max-width: none !important;
-    height: min(36vh, 232px) !important;
-    max-height: min(38vh, 248px) !important;
+    height: var(--mn-bottom-dock-h, min(36vh, 232px)) !important;
+    min-height: 136px !important;
+    max-height: 78vh !important;
     z-index: 952 !important;
     border: none !important;
     border-top: 1px solid var(--border) !important;
@@ -8488,7 +8622,7 @@ details.file-card.is-sec-done > summary {
         <button type="button" class="btn-standalone active tb-collapse-sm" id="btn-margin-notes" aria-pressed="true" aria-label="旁注栏" data-tip="旁注栏：显示或隐藏右侧旁注栏"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13.5" y2="12.5"/></svg><span class="tb-lbl">旁注</span></button>
         <span class="tb-sep" aria-hidden="true"></span>
         <button type="button" class="btn-standalone btn-tb-workflow tb-collapse-md" id="btn-save-review" aria-label="导出副本" data-tip="导出副本：批注已自动保存在本机浏览器，发给 AI 直接点「AI 交接指令」即可；仅在需要把带批注的文件发给他人或归档时点这里导出副本"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="tb-lbl">导出副本</span></button>
-        <button type="button" class="btn-standalone tb-collapse-xs" id="btn-ai-handoff" aria-label="AI 交接指令" data-tip="AI 交接指令：审阅完成后一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span class="tb-lbl">AI 交接指令</span></button>
+        <button type="button" class="btn-standalone tb-collapse-xs" id="btn-ai-handoff" data-handoff-state="idle" aria-label="AI 交接指令" data-tip="AI 交接指令：审阅完成后一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span class="tb-lbl">AI 交接指令</span><span class="tb-handoff-cnt" id="btn-ai-handoff-cnt" hidden aria-hidden="true"></span></button>
         <span class="tb-sep" aria-hidden="true"></span>
         <button type="button" class="btn-standalone tb-collapse-md" id="btn-tb-share" data-open-share aria-label="推荐工具" data-tip="推荐工具：仅复制工具推荐语与主页链接，不含你的任何文稿内容"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span class="tb-lbl">推荐工具</span></button>
         <button type="button" class="btn-standalone btn-tb-support tb-collapse-md" id="btn-tb-support" data-open-support aria-label="支持作者" data-tip="支持作者：去 GitHub 点星或自愿赞赏，支持作者持续开发"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="tb-lbl">支持作者</span></button>
@@ -9841,11 +9975,31 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   } catch (_) {}
 
   const drawerElForDock = document.getElementById('mn-search-drawer');
+  const RAIL_W_KEY = 'ai_doc_diff_rail_w_v1';
+  const RAIL_H_KEY = 'ai_doc_diff_rail_h_v1';
+  let customRailW = null;
+  let customRailH = null;
+  try {
+    const savedW = parseInt(localStorage.getItem(RAIL_W_KEY) || '', 10);
+    if (Number.isFinite(savedW) && savedW >= 220 && savedW <= 600) customRailW = savedW;
+    const savedH = parseInt(localStorage.getItem(RAIL_H_KEY) || '', 10);
+    if (Number.isFinite(savedH) && savedH >= 136 && savedH <= 900) customRailH = savedH;
+  } catch (_) {}
+
+  function getBottomDockDefaultH() {
+    return Math.max(136, Math.min(232, Math.round(window.innerHeight * 0.36)));
+  }
+  function getBottomDockMaxH() {
+    return Math.max(200, Math.round(window.innerHeight * 0.75));
+  }
+
   function syncBottomDockOffset() {
     const isNarrow = window.innerWidth <= 720;
     if (isNarrow && railVisible && drawerElForDock) {
-      const h = Math.round(drawerElForDock.getBoundingClientRect().height || 0);
-      document.documentElement.style.setProperty('--mn-bottom-dock-h', (h > 0 ? h : 220) + 'px');
+      const targetH = customRailH !== null
+        ? Math.max(136, Math.min(getBottomDockMaxH(), customRailH))
+        : getBottomDockDefaultH();
+      document.documentElement.style.setProperty('--mn-bottom-dock-h', targetH + 'px');
     } else {
       document.documentElement.style.setProperty('--mn-bottom-dock-h', '0px');
     }
@@ -9891,17 +10045,28 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       closeMobileRail();
     });
   }
-  const RAIL_W_KEY = 'ai_doc_diff_rail_w_v1';
-  let customRailW = null;
-  try {
-    const savedW = parseInt(localStorage.getItem(RAIL_W_KEY) || '', 10);
-    if (Number.isFinite(savedW) && savedW >= 220 && savedW <= 600) customRailW = savedW;
-  } catch (_) {}
+
+  const resizerEl = document.getElementById('mn-rail-resizer');
+  function syncResizerA11y() {
+    if (!resizerEl) return;
+    const isNarrow = window.innerWidth <= 720;
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    resizerEl.setAttribute('aria-orientation', isNarrow ? 'horizontal' : 'vertical');
+    if (isNarrow) {
+      resizerEl.setAttribute('aria-label', isEn ? 'Drag to resize margin notes height; double-click to reset' : '拖动调整底部旁注栏高度（双击恢复默认）');
+      resizerEl.setAttribute('data-tip', isEn ? 'Drag to resize margin notes height (double-click to reset)' : '上下拖动调整底部旁注栏高度（双击恢复默认）');
+    } else {
+      resizerEl.setAttribute('aria-label', isEn ? 'Drag to resize margin notes panel; double-click to reset' : '拖动调整旁注栏宽度');
+      resizerEl.setAttribute('data-tip', isEn ? 'Drag to resize margin notes panel (double-click to reset)' : '拖动调整旁注栏宽度（双击恢复默认）');
+    }
+  }
 
   function applyRailWidth() {
+    syncResizerA11y();
     if (window.innerWidth <= 720) {
       document.documentElement.style.removeProperty('--mn-rail-w');
       document.body.classList.remove('mn-rail-narrow');
+      syncBottomDockOffset();
       return;
     }
     const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
@@ -9916,29 +10081,36 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     }
   }
 
-  const resizerEl = document.getElementById('mn-rail-resizer');
   if (resizerEl && drawerElForDock) {
-    let dragging = false;
+    let dragMode = '';
     resizerEl.addEventListener('pointerdown', (e) => {
-      if (window.innerWidth <= 720) return;
-      dragging = true;
-      document.body.classList.add('mn-rail-resizing');
+      dragMode = window.innerWidth <= 720 ? 'height' : 'width';
+      document.body.classList.add(dragMode === 'height' ? 'mn-rail-resizing-h' : 'mn-rail-resizing');
       resizerEl.setPointerCapture && resizerEl.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
     resizerEl.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
-      const nextW = Math.max(220, Math.min(maxAllowed, Math.round(window.innerWidth - e.clientX - 14)));
-      customRailW = nextW;
-      document.documentElement.style.setProperty('--mn-rail-w', nextW + 'px');
-      document.body.classList.toggle('mn-rail-narrow', nextW < 268);
+      if (!dragMode) return;
+      if (dragMode === 'height') {
+        const nextH = Math.max(136, Math.min(getBottomDockMaxH(), Math.round(window.innerHeight - e.clientY)));
+        customRailH = nextH;
+        document.documentElement.style.setProperty('--mn-bottom-dock-h', nextH + 'px');
+      } else {
+        const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
+        const nextW = Math.max(220, Math.min(maxAllowed, Math.round(window.innerWidth - e.clientX - 14)));
+        customRailW = nextW;
+        document.documentElement.style.setProperty('--mn-rail-w', nextW + 'px');
+        document.body.classList.toggle('mn-rail-narrow', nextW < 268);
+      }
     });
     const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      document.body.classList.remove('mn-rail-resizing');
-      if (customRailW !== null) {
+      if (!dragMode) return;
+      const ended = dragMode;
+      dragMode = '';
+      document.body.classList.remove('mn-rail-resizing', 'mn-rail-resizing-h');
+      if (ended === 'height' && customRailH !== null) {
+        try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
+      } else if (ended === 'width' && customRailW !== null) {
         try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
       }
       syncToolbarOffset();
@@ -9947,12 +10119,37 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     resizerEl.addEventListener('pointercancel', endDrag);
     resizerEl.addEventListener('dblclick', (e) => {
       e.preventDefault();
-      customRailW = null;
-      try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
+      if (window.innerWidth <= 720) {
+        customRailH = null;
+        try { localStorage.removeItem(RAIL_H_KEY); } catch (_) {}
+      } else {
+        customRailW = null;
+        try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
+      }
       applyRailWidth();
     });
     resizerEl.addEventListener('keydown', (e) => {
-      if (window.innerWidth <= 720) return;
+      if (window.innerWidth <= 720) {
+        const maxH = getBottomDockMaxH();
+        const curH = customRailH !== null ? customRailH : Math.round(drawerElForDock.getBoundingClientRect().height || getBottomDockDefaultH());
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          customRailH = Math.min(maxH, curH + 20);
+          syncBottomDockOffset();
+          try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          customRailH = Math.max(136, curH - 20);
+          syncBottomDockOffset();
+          try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          customRailH = null;
+          try { localStorage.removeItem(RAIL_H_KEY); } catch (_) {}
+          syncBottomDockOffset();
+        }
+        return;
+      }
       const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
       const curW = customRailW !== null ? customRailW : Math.round(drawerElForDock.getBoundingClientRect().width || 340);
       if (e.key === 'ArrowLeft') {
@@ -9976,7 +10173,6 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
 
   if (window.ResizeObserver && drawerElForDock) {
     new ResizeObserver(() => {
-      syncBottomDockOffset();
       if (window.innerWidth > 720 && customRailW === null) {
         const w = Math.round(drawerElForDock.getBoundingClientRect().width || 0);
         document.body.classList.toggle('mn-rail-narrow', w > 0 && w < 268);
@@ -15004,6 +15200,46 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     if (cardCheckpoint) cardCheckpoint.classList.toggle('is-rec', focusMode === 'checkpoint');
     const isArchivedView = !!(docCtx.history && docCtx.history.isArchived);
     if (readyBanner) readyBanner.classList.toggle('is-open', allAccepted && !readyBannerDismissed && !isArchivedView);
+
+    // Dynamically reflect current review phase on the top toolbar button
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    const actionCount = Number(stats.revise || 0) + rejectedCount + customCount;
+    const btnLbl = btnOpen.querySelector('.tb-lbl');
+    const btnCnt = document.getElementById('btn-ai-handoff-cnt');
+    if (isArchivedView) {
+      btnOpen.setAttribute('data-handoff-state', 'idle');
+      if (btnLbl) btnLbl.textContent = isEn ? 'AI Handoff' : 'AI 交接指令';
+      if (btnCnt) { btnCnt.textContent = ''; btnCnt.hidden = true; }
+      btnOpen.setAttribute('aria-label', isEn ? 'AI Handoff (read-only archive)' : 'AI 交接指令（历史归档只读视图）');
+      btnOpen.setAttribute('data-tip', isEn ? 'AI Handoff: open prompts for your AI assistant' : 'AI 交接指令：随时可查看或复制与 AI 协作的指令');
+    } else if (allAccepted) {
+      btnOpen.setAttribute('data-handoff-state', 'checkpoint');
+      const txt = isEn ? 'Archive Round' : '定稿并归档';
+      if (btnLbl) btnLbl.textContent = txt;
+      if (btnCnt) { btnCnt.textContent = ''; btnCnt.hidden = true; }
+      btnOpen.setAttribute('aria-label', txt);
+      btnOpen.setAttribute('data-tip', isEn
+        ? 'All edits accepted: click to copy the checkpoint & archive prompt for your AI assistant'
+        : '本轮已全部点过「✓ 接受」：点击复制「阶段定稿并归档」指令发给 AI 助手');
+    } else if (actionCount > 0) {
+      btnOpen.setAttribute('data-handoff-state', 'revise');
+      const txt = isEn ? 'Send Edits' : '发给 AI 修改';
+      if (btnLbl) btnLbl.textContent = txt;
+      if (btnCnt) { btnCnt.textContent = String(actionCount); btnCnt.hidden = false; }
+      btnOpen.setAttribute('aria-label', isEn ? `${txt} (${actionCount})` : `${txt}（${actionCount} 项）`);
+      btnOpen.setAttribute('data-tip', isEn
+        ? `${actionCount} item(s) marked for AI revision: click to copy the ready-to-send prompt`
+        : `已有 ${actionCount} 项待 AI 处理（需修改 / 拒绝 / 人工批注）：点击一键复制交接指令`);
+    } else {
+      btnOpen.setAttribute('data-handoff-state', 'idle');
+      const txt = isEn ? 'AI Handoff' : 'AI 交接指令';
+      if (btnLbl) btnLbl.textContent = txt;
+      if (btnCnt) { btnCnt.textContent = ''; btnCnt.hidden = true; }
+      btnOpen.setAttribute('aria-label', txt);
+      btnOpen.setAttribute('data-tip', isEn
+        ? 'AI Handoff: prompts update automatically as you review; click anytime to view'
+        : 'AI 交接指令：随审阅进度自动切换提示词（尚未标记修改意见，点击可随时查看）');
+    }
   }
 
   function markBtnCopied(btn, ok) {
@@ -15538,9 +15774,9 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   setText('#btn-save-review', 'Export copy');
   setAttr('#btn-save-review', 'aria-label', 'Export copy');
   setAttr('#btn-save-review', 'data-tip', 'Export copy: notes save locally in your browser; export a standalone copy only when sharing or archiving');
-  setText('#btn-ai-handoff', 'AI Handoff');
-  setAttr('#btn-ai-handoff', 'aria-label', 'AI Handoff');
-  setAttr('#btn-ai-handoff', 'data-tip', 'AI Handoff: copy a ready-to-send prompt with all your review comments and progress');
+  if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
+    window.__AI_DOC_DIFF_SYNC_HANDOFF__();
+  }
 
   // Right rail controls
   const viewLabelsEn = { list: 'Section', thread: 'Thread', timeline: 'Time' };

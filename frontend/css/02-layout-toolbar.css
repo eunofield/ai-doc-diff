@@ -1074,6 +1074,7 @@ body.margin-notes-off .tb-rail-tabs {
   color: #a7f3d0;
 }
 #btn-ai-handoff {
+  position: relative;
   background: transparent;
   border-color: #9dc2b0;
   color: #174536;
@@ -1084,6 +1085,64 @@ body.margin-notes-off .tb-rail-tabs {
   border-color: #5d9177;
   color: #12372b;
 }
+/* 动态态：未产生待交接动作时收折为低调图标，不抢顶栏视觉焦点 */
+#btn-ai-handoff[data-handoff-state="idle"] {
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+  gap: 0;
+  background: #eef2f6;
+  border-color: #c7d0dc;
+  color: var(--muted);
+  font-weight: 500;
+}
+#btn-ai-handoff[data-handoff-state="idle"]:hover {
+  background: #e3e9f0;
+  border-color: #94a3b8;
+  color: var(--text);
+}
+#btn-ai-handoff[data-handoff-state="idle"] .tb-lbl {
+  display: none;
+}
+#btn-ai-handoff[data-handoff-state="revise"] {
+  background: #eaf4ef;
+  border-color: #5d9177;
+  color: #174536;
+}
+#btn-ai-handoff[data-handoff-state="revise"]:hover {
+  background: #dcece4;
+  border-color: #2d6b54;
+  color: #12372b;
+}
+#btn-ai-handoff[data-handoff-state="checkpoint"] {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #047857;
+}
+#btn-ai-handoff[data-handoff-state="checkpoint"]:hover {
+  background: #d1fae5;
+  border-color: #059669;
+  color: #065f46;
+}
+.tb-handoff-cnt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #174536;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  box-sizing: border-box;
+}
+.tb-handoff-cnt[hidden] {
+  display: none !important;
+}
 [data-theme="dark"] #btn-ai-handoff {
   background: transparent;
   border-color: rgba(110, 231, 183, 0.36);
@@ -1093,6 +1152,30 @@ body.margin-notes-off .tb-rail-tabs {
   background: rgba(31, 106, 82, 0.28);
   border-color: rgba(110, 231, 183, 0.54);
   color: #d1fae5;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="idle"] {
+  background: #1e293b;
+  border-color: #3b4a60;
+  color: #94a3b8;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="idle"]:hover {
+  background: #273449;
+  border-color: #52647e;
+  color: #e2e8f0;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="revise"] {
+  background: rgba(23, 69, 54, 0.44);
+  border-color: rgba(110, 231, 183, 0.48);
+  color: #a7f3d0;
+}
+[data-theme="dark"] #btn-ai-handoff[data-handoff-state="checkpoint"] {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(52, 211, 153, 0.55);
+  color: #6ee7b7;
+}
+[data-theme="dark"] .tb-handoff-cnt {
+  background: #34d399;
+  color: #06281e;
 }
 /* 导出副本开启自动写回后呈翠绿安心态 */
 #btn-save-review {
@@ -1517,6 +1600,16 @@ body.margin-notes-off .tb-rail-tabs {
   }
   .toolbar .tb-collapse-xs .tb-lbl {
     display: none;
+  }
+  .toolbar .tb-handoff-cnt {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 3px;
+    font-size: 10px;
+    box-shadow: 0 0 0 1.5px var(--bg);
   }
   #btn-layout-toggle {
     width: 36px !important;
@@ -2215,6 +2308,21 @@ mark.body-search-kw-active {
 [data-theme="eyecare"] #btn-ai-handoff:hover {
   background: #e2ece6;
   border-color: #5d9177;
+}
+[data-theme="eyecare"] #btn-ai-handoff[data-handoff-state="idle"] {
+  background: #ebe3d2;
+  border-color: #c2b396;
+  color: #574e42;
+}
+[data-theme="eyecare"] #btn-ai-handoff[data-handoff-state="revise"] {
+  background: #dce8e1;
+  border-color: #5d9177;
+  color: #174536;
+}
+[data-theme="eyecare"] #btn-ai-handoff[data-handoff-state="checkpoint"] {
+  background: #d8ede3;
+  border-color: #2d8a64;
+  color: #124833;
 }
 [data-theme="eyecare"] #btn-margin-notes.active,
 [data-theme="eyecare"] #btn-show-source.active,

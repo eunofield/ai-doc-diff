@@ -46,11 +46,31 @@
   } catch (_) {}
 
   const drawerElForDock = document.getElementById('mn-search-drawer');
+  const RAIL_W_KEY = 'ai_doc_diff_rail_w_v1';
+  const RAIL_H_KEY = 'ai_doc_diff_rail_h_v1';
+  let customRailW = null;
+  let customRailH = null;
+  try {
+    const savedW = parseInt(localStorage.getItem(RAIL_W_KEY) || '', 10);
+    if (Number.isFinite(savedW) && savedW >= 220 && savedW <= 600) customRailW = savedW;
+    const savedH = parseInt(localStorage.getItem(RAIL_H_KEY) || '', 10);
+    if (Number.isFinite(savedH) && savedH >= 136 && savedH <= 900) customRailH = savedH;
+  } catch (_) {}
+
+  function getBottomDockDefaultH() {
+    return Math.max(136, Math.min(232, Math.round(window.innerHeight * 0.36)));
+  }
+  function getBottomDockMaxH() {
+    return Math.max(200, Math.round(window.innerHeight * 0.75));
+  }
+
   function syncBottomDockOffset() {
     const isNarrow = window.innerWidth <= 720;
     if (isNarrow && railVisible && drawerElForDock) {
-      const h = Math.round(drawerElForDock.getBoundingClientRect().height || 0);
-      document.documentElement.style.setProperty('--mn-bottom-dock-h', (h > 0 ? h : 220) + 'px');
+      const targetH = customRailH !== null
+        ? Math.max(136, Math.min(getBottomDockMaxH(), customRailH))
+        : getBottomDockDefaultH();
+      document.documentElement.style.setProperty('--mn-bottom-dock-h', targetH + 'px');
     } else {
       document.documentElement.style.setProperty('--mn-bottom-dock-h', '0px');
     }
@@ -96,17 +116,28 @@
       closeMobileRail();
     });
   }
-  const RAIL_W_KEY = 'ai_doc_diff_rail_w_v1';
-  let customRailW = null;
-  try {
-    const savedW = parseInt(localStorage.getItem(RAIL_W_KEY) || '', 10);
-    if (Number.isFinite(savedW) && savedW >= 220 && savedW <= 600) customRailW = savedW;
-  } catch (_) {}
+
+  const resizerEl = document.getElementById('mn-rail-resizer');
+  function syncResizerA11y() {
+    if (!resizerEl) return;
+    const isNarrow = window.innerWidth <= 720;
+    const isEn = (document.documentElement.lang || '').toLowerCase().startsWith('en');
+    resizerEl.setAttribute('aria-orientation', isNarrow ? 'horizontal' : 'vertical');
+    if (isNarrow) {
+      resizerEl.setAttribute('aria-label', isEn ? 'Drag to resize margin notes height; double-click to reset' : '拖动调整底部旁注栏高度（双击恢复默认）');
+      resizerEl.setAttribute('data-tip', isEn ? 'Drag to resize margin notes height (double-click to reset)' : '上下拖动调整底部旁注栏高度（双击恢复默认）');
+    } else {
+      resizerEl.setAttribute('aria-label', isEn ? 'Drag to resize margin notes panel; double-click to reset' : '拖动调整旁注栏宽度');
+      resizerEl.setAttribute('data-tip', isEn ? 'Drag to resize margin notes panel (double-click to reset)' : '拖动调整旁注栏宽度（双击恢复默认）');
+    }
+  }
 
   function applyRailWidth() {
+    syncResizerA11y();
     if (window.innerWidth <= 720) {
       document.documentElement.style.removeProperty('--mn-rail-w');
       document.body.classList.remove('mn-rail-narrow');
+      syncBottomDockOffset();
       return;
     }
     const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
@@ -121,29 +152,36 @@
     }
   }
 
-  const resizerEl = document.getElementById('mn-rail-resizer');
   if (resizerEl && drawerElForDock) {
-    let dragging = false;
+    let dragMode = '';
     resizerEl.addEventListener('pointerdown', (e) => {
-      if (window.innerWidth <= 720) return;
-      dragging = true;
-      document.body.classList.add('mn-rail-resizing');
+      dragMode = window.innerWidth <= 720 ? 'height' : 'width';
+      document.body.classList.add(dragMode === 'height' ? 'mn-rail-resizing-h' : 'mn-rail-resizing');
       resizerEl.setPointerCapture && resizerEl.setPointerCapture(e.pointerId);
       e.preventDefault();
     });
     resizerEl.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
-      const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
-      const nextW = Math.max(220, Math.min(maxAllowed, Math.round(window.innerWidth - e.clientX - 14)));
-      customRailW = nextW;
-      document.documentElement.style.setProperty('--mn-rail-w', nextW + 'px');
-      document.body.classList.toggle('mn-rail-narrow', nextW < 268);
+      if (!dragMode) return;
+      if (dragMode === 'height') {
+        const nextH = Math.max(136, Math.min(getBottomDockMaxH(), Math.round(window.innerHeight - e.clientY)));
+        customRailH = nextH;
+        document.documentElement.style.setProperty('--mn-bottom-dock-h', nextH + 'px');
+      } else {
+        const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
+        const nextW = Math.max(220, Math.min(maxAllowed, Math.round(window.innerWidth - e.clientX - 14)));
+        customRailW = nextW;
+        document.documentElement.style.setProperty('--mn-rail-w', nextW + 'px');
+        document.body.classList.toggle('mn-rail-narrow', nextW < 268);
+      }
     });
     const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      document.body.classList.remove('mn-rail-resizing');
-      if (customRailW !== null) {
+      if (!dragMode) return;
+      const ended = dragMode;
+      dragMode = '';
+      document.body.classList.remove('mn-rail-resizing', 'mn-rail-resizing-h');
+      if (ended === 'height' && customRailH !== null) {
+        try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
+      } else if (ended === 'width' && customRailW !== null) {
         try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
       }
       syncToolbarOffset();
@@ -152,12 +190,37 @@
     resizerEl.addEventListener('pointercancel', endDrag);
     resizerEl.addEventListener('dblclick', (e) => {
       e.preventDefault();
-      customRailW = null;
-      try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
+      if (window.innerWidth <= 720) {
+        customRailH = null;
+        try { localStorage.removeItem(RAIL_H_KEY); } catch (_) {}
+      } else {
+        customRailW = null;
+        try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
+      }
       applyRailWidth();
     });
     resizerEl.addEventListener('keydown', (e) => {
-      if (window.innerWidth <= 720) return;
+      if (window.innerWidth <= 720) {
+        const maxH = getBottomDockMaxH();
+        const curH = customRailH !== null ? customRailH : Math.round(drawerElForDock.getBoundingClientRect().height || getBottomDockDefaultH());
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          customRailH = Math.min(maxH, curH + 20);
+          syncBottomDockOffset();
+          try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          customRailH = Math.max(136, curH - 20);
+          syncBottomDockOffset();
+          try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          customRailH = null;
+          try { localStorage.removeItem(RAIL_H_KEY); } catch (_) {}
+          syncBottomDockOffset();
+        }
+        return;
+      }
       const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
       const curW = customRailW !== null ? customRailW : Math.round(drawerElForDock.getBoundingClientRect().width || 340);
       if (e.key === 'ArrowLeft') {
@@ -181,7 +244,6 @@
 
   if (window.ResizeObserver && drawerElForDock) {
     new ResizeObserver(() => {
-      syncBottomDockOffset();
       if (window.innerWidth > 720 && customRailW === null) {
         const w = Math.round(drawerElForDock.getBoundingClientRect().width || 0);
         document.body.classList.toggle('mn-rail-narrow', w > 0 && w < 268);
