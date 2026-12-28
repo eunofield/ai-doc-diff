@@ -196,6 +196,9 @@
 
   function clearHighlight() {
     document.querySelectorAll('.mn-card.is-active, .mn-search-item.is-active, .mn-pin.is-active, .mn-scope.is-active, .mn-inline-mark.is-active').forEach(el => el.classList.remove('is-active'));
+    if (!pinnedNoteId && window.__AI_DOC_DIFF_GUIDE_LINES__) {
+      window.__AI_DOC_DIFF_GUIDE_LINES__.clear();
+    }
   }
 
   function restorePinnedOrClear() {
@@ -209,6 +212,10 @@
   function pinNote(noteId, scrollToScope, preferredAnchorEl) {
     pinnedNoteId = noteId;
     highlightPair(noteId, scrollToScope, preferredAnchorEl);
+    if (window.__AI_DOC_DIFF_GUIDE_LINES__) {
+      if (noteId) window.__AI_DOC_DIFF_GUIDE_LINES__.showForNote(noteId);
+      else window.__AI_DOC_DIFF_GUIDE_LINES__.clear();
+    }
   }
 
   function highlightPair(noteId, scrollToScope, _preferredAnchorEl) {
@@ -1110,6 +1117,9 @@
   function renderSearchResults() {
     _renderSearchResultsCore();
     syncBatchUI();
+    if (window.__AI_DOC_DIFF_GUIDE_LINES__) {
+      window.__AI_DOC_DIFF_GUIDE_LINES__.scheduleRedraw();
+    }
   }
 
   function _renderSearchResultsCore() {
@@ -1956,24 +1966,35 @@
       else { openFloatPopFor(noteId, pin); }
       return;
     }
-    const blockTarget = !e.target.closest('a, button, input, textarea, select, summary, .mn-pin, .mn-inline-mark, .mn-card, .mn-search-item')
+    const blockTarget = !e.target.closest('a, button, input, textarea, select, summary, .mn-pin, .mn-inline-mark, .mn-card, .mn-search-item, .mn-guide-nodes')
       ? e.target.closest('.mp-math-ins[data-note-id], .mp-math-del[data-note-id], .mn-scope[data-note-id], .mn-scope[data-note-ids]')
       : null;
     if (blockTarget) {
       const sel = window.getSelection ? window.getSelection().toString().trim() : '';
       if (!sel) {
-        const noteId = blockTarget.dataset.noteId || (blockTarget.dataset.noteIds ? blockTarget.dataset.noteIds.split(',')[0] : '');
+        const allIds = blockTarget.dataset.noteIds
+          ? blockTarget.dataset.noteIds.split(',').map(s => s.trim()).filter(Boolean)
+          : (blockTarget.dataset.noteId ? [blockTarget.dataset.noteId.trim()] : []);
+        const noteId = allIds[0] || '';
         if (noteId) {
           const railShown = railVisible;
-          if (railShown) { pinNote(noteId, false, blockTarget); scrollRightCardIntoView(noteId, { focusModule: true }); }
-          else { openFloatPopFor(noteId, blockTarget); }
+          if (railShown) {
+            pinNote(noteId, false, blockTarget);
+            scrollRightCardIntoView(noteId, { focusModule: true });
+            if (window.__AI_DOC_DIFF_GUIDE_LINES__) {
+              if (allIds.length >= 2) window.__AI_DOC_DIFF_GUIDE_LINES__.showForBody(blockTarget, allIds);
+              else window.__AI_DOC_DIFF_GUIDE_LINES__.showForNote(noteId);
+            }
+          } else {
+            openFloatPopFor(noteId, blockTarget);
+          }
           return;
         }
       }
     }
     if (document.body.classList.contains('mn-filters-open') && !e.target.closest('.tb-filter-wrap')) setSearchDrawerOpen(false);
     if (floatPop.classList.contains('is-open') && !e.target.closest('.mn-float-pop')) closeFloatPop();
-    if (pinnedNoteId && !e.target.closest('.mn-card, .mn-search-item, .mn-pin, .mn-inline-mark, .mn-scope, .mp-math-ins, .mp-math-del, .mn-search-drawer, #btn-ai-handoff, #ai-handoff-backdrop, #ai-ready-banner')) {
+    if (pinnedNoteId && !e.target.closest('.mn-card, .mn-search-item, .mn-pin, .mn-inline-mark, .mn-scope, .mp-math-ins, .mp-math-del, .mn-search-drawer, .mn-guide-nodes, #btn-ai-handoff, #ai-handoff-backdrop, #ai-ready-banner')) {
       pinnedNoteId = null;
       clearHighlight();
     }
@@ -2044,6 +2065,20 @@
   syncModuleBarsUI();
 
   window.__AI_DOC_DIFF_RENDER_RAIL__ = renderSearchResults;
+  window.__AI_DOC_DIFF_GUIDE_BRIDGE__ = {
+    getNoteMeta(noteId) {
+      const inst = INSTANCE_BY_ID.get(String(noteId));
+      return inst ? { id: inst.id, num: inst.num, colorIdx: inst.colorIdx, title: inst.title || '' } : null;
+    },
+    focusNoteCard(noteId) {
+      if (!noteId) return;
+      pinNote(String(noteId), false, null);
+      scrollRightCardIntoView(String(noteId), { focusModule: true });
+      if (window.__AI_DOC_DIFF_GUIDE_LINES__) {
+        setTimeout(() => window.__AI_DOC_DIFF_GUIDE_LINES__.showForNote(String(noteId)), 80);
+      }
+    },
+  };
   window.__AI_DOC_DIFF_FOCUS_CUSTOM_THREAD__ = function (noteId) {
     if (activeSearchView !== 'thread') return false;
     activeThreadChip = '__author_custom__';

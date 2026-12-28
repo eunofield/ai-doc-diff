@@ -240,12 +240,25 @@
     el.addEventListener('mouseenter', () => highlightPair(el.dataset.noteId, false, el));
     el.addEventListener('mouseleave', () => restorePinnedOrClear());
     el.addEventListener('click', (e) => {
+      if (window.getSelection && window.getSelection().toString().trim()) return;
       e.stopPropagation();
       const nid = el.dataset.noteId;
-      const railShown = railVisible && window.innerWidth > 980;
+      const railShown = railVisible;
       if (railShown) {
         pinNote(nid, false, el);
-        scrollRightCardIntoView(nid);
+        scrollRightCardIntoView(nid, { focusModule: true });
+        const gl = window.__AI_DOC_DIFF_GUIDE_LINES__;
+        if (gl) {
+          const scope = el.closest('.mn-scope[data-note-ids]');
+          const ids = scope && scope.dataset.noteIds
+            ? scope.dataset.noteIds.split(',').map(s => s.trim()).filter(Boolean)
+            : [nid];
+          if (ids.length >= 2) {
+            gl.showForBody(scope || el, ids);
+          } else {
+            gl.showForNote(nid);
+          }
+        }
       } else {
         openFloatPopFor(nid, el);
       }
