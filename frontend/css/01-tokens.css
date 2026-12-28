@@ -85,21 +85,21 @@ html {
   --mn-gap: 22px;
   --mn-sticky-top: 74px;
   --mn-del-line: #dc2626;
-  --mn-c0: #d9a000; --mn-bg0: rgba(255, 240, 0, 0.44);  --mn-bg0-hi: rgba(255, 230, 0, 0.68);
-  --mn-c1: #0099e6; --mn-bg1: rgba(56, 214, 255, 0.32); --mn-bg1-hi: rgba(56, 214, 255, 0.52);
-  --mn-c2: #f02d8c; --mn-bg2: rgba(255, 102, 184, 0.28); --mn-bg2-hi: rgba(255, 102, 184, 0.46);
-  --mn-c3: #10b940; --mn-bg3: rgba(74, 245, 110, 0.32); --mn-bg3-hi: rgba(74, 245, 110, 0.52);
-  --mn-c4: #f96800; --mn-bg4: rgba(255, 162, 38, 0.32); --mn-bg4-hi: rgba(255, 162, 38, 0.52);
-  --mn-c5: #9333ea; --mn-bg5: rgba(196, 128, 255, 0.30); --mn-bg5-hi: rgba(196, 128, 255, 0.48);
-  --mn-approved-c: #64748b; --mn-approved-bg: rgba(100, 116, 139, 0.24); --mn-approved-bg-hi: rgba(100, 116, 139, 0.36); --mn-approved-del: #64748b;
+  --mn-c0: #d9a000; --mn-bg0: rgba(255, 240, 0, 0.44);  --mn-bg0-hi: rgba(255, 230, 0, 0.68);  --mn-bg0-del: rgba(242, 204, 0, 0.20);  --mn-bg0-del-hi: rgba(242, 204, 0, 0.30);
+  --mn-c1: #0099e6; --mn-bg1: rgba(56, 214, 255, 0.32); --mn-bg1-hi: rgba(56, 214, 255, 0.52); --mn-bg1-del: rgba(56, 200, 248, 0.14); --mn-bg1-del-hi: rgba(56, 200, 248, 0.22);
+  --mn-c2: #f02d8c; --mn-bg2: rgba(255, 102, 184, 0.28); --mn-bg2-hi: rgba(255, 102, 184, 0.46); --mn-bg2-del: rgba(255, 96, 178, 0.13); --mn-bg2-del-hi: rgba(255, 96, 178, 0.21);
+  --mn-c3: #10b940; --mn-bg3: rgba(74, 245, 110, 0.32); --mn-bg3-hi: rgba(74, 245, 110, 0.52); --mn-bg3-del: rgba(56, 218, 96, 0.14);  --mn-bg3-del-hi: rgba(56, 218, 96, 0.22);
+  --mn-c4: #f96800; --mn-bg4: rgba(255, 162, 38, 0.32); --mn-bg4-hi: rgba(255, 162, 38, 0.52); --mn-bg4-del: rgba(255, 148, 24, 0.15); --mn-bg4-del-hi: rgba(255, 148, 24, 0.24);
+  --mn-c5: #9333ea; --mn-bg5: rgba(196, 128, 255, 0.30); --mn-bg5-hi: rgba(196, 128, 255, 0.48); --mn-bg5-del: rgba(182, 110, 248, 0.14); --mn-bg5-del-hi: rgba(182, 110, 248, 0.22);
+  --mn-approved-c: #64748b; --mn-approved-bg: rgba(100, 116, 139, 0.24); --mn-approved-bg-hi: rgba(100, 116, 139, 0.36); --mn-approved-del-bg: rgba(100, 116, 139, 0.12); --mn-approved-del: #64748b;
 }
 :root[data-theme="eyecare"] {
   --mn-del-line: #b93829;
-  --mn-c0: #b8860b; --mn-bg0: rgba(238, 207, 74, 0.42);  --mn-bg0-hi: rgba(238, 207, 74, 0.66);
-  --mn-c1: #0e7bb5; --mn-bg1: rgba(96, 188, 224, 0.28);  --mn-bg1-hi: rgba(96, 188, 224, 0.46);
-  --mn-c2: #c93879; --mn-bg2: rgba(235, 128, 178, 0.26); --mn-bg2-hi: rgba(235, 128, 178, 0.44);
-  --mn-c3: #1e8e4e; --mn-bg3: rgba(102, 204, 134, 0.28); --mn-bg3-hi: rgba(102, 204, 134, 0.46);
-  --mn-c4: #d46214; --mn-bg4: rgba(242, 164, 84, 0.30);  --mn-bg4-hi: rgba(242, 164, 84, 0.48);
-  --mn-c5: #7e3fc2; --mn-bg5: rgba(186, 138, 232, 0.26); --mn-bg5-hi: rgba(186, 138, 232, 0.44);
-  --mn-approved-c: #786e60; --mn-approved-bg: rgba(120, 110, 96, 0.24); --mn-approved-bg-hi: rgba(120, 110, 96, 0.36); --mn-approved-del: #786e60;
+  --mn-c0: #b8860b; --mn-bg0: rgba(238, 207, 74, 0.42);  --mn-bg0-hi: rgba(238, 207, 74, 0.66);  --mn-bg0-del: rgba(214, 174, 34, 0.21); --mn-bg0-del-hi: rgba(214, 174, 34, 0.31);
+  --mn-c1: #0e7bb5; --mn-bg1: rgba(96, 188, 224, 0.28);  --mn-bg1-hi: rgba(96, 188, 224, 0.46);  --mn-bg1-del: rgba(74, 172, 212, 0.14); --mn-bg1-del-hi: rgba(74, 172, 212, 0.22);
+  --mn-c2: #c93879; --mn-bg2: rgba(235, 128, 178, 0.26); --mn-bg2-hi: rgba(235, 128, 178, 0.44); --mn-bg2-del: rgba(224, 106, 162, 0.13); --mn-bg2-del-hi: rgba(224, 106, 162, 0.21);
+  --mn-c3: #1e8e4e; --mn-bg3: rgba(102, 204, 134, 0.28); --mn-bg3-hi: rgba(102, 204, 134, 0.46); --mn-bg3-del: rgba(78, 188, 116, 0.14); --mn-bg3-del-hi: rgba(78, 188, 116, 0.22);
+  --mn-c4: #d46214; --mn-bg4: rgba(242, 164, 84, 0.30);  --mn-bg4-hi: rgba(242, 164, 84, 0.48);  --mn-bg4-del: rgba(230, 144, 60, 0.15); --mn-bg4-del-hi: rgba(230, 144, 60, 0.24);
+  --mn-c5: #7e3fc2; --mn-bg5: rgba(186, 138, 232, 0.26); --mn-bg5-hi: rgba(186, 138, 232, 0.44); --mn-bg5-del: rgba(170, 116, 222, 0.13); --mn-bg5-del-hi: rgba(170, 116, 222, 0.21);
+  --mn-approved-c: #786e60; --mn-approved-bg: rgba(120, 110, 96, 0.24); --mn-approved-bg-hi: rgba(120, 110, 96, 0.36); --mn-approved-del-bg: rgba(120, 110, 96, 0.12); --mn-approved-del: #786e60;
 }

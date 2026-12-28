@@ -58,12 +58,12 @@
 }
 
 /* 8-color binding for both left governed scopes and right margin cards */
-[data-color="0"] { --mn-c: var(--mn-c0); --mn-bg: var(--mn-bg0); --mn-bg-hi: var(--mn-bg0-hi); }
-[data-color="1"] { --mn-c: var(--mn-c1); --mn-bg: var(--mn-bg1); --mn-bg-hi: var(--mn-bg1-hi); }
-[data-color="2"] { --mn-c: var(--mn-c2); --mn-bg: var(--mn-bg2); --mn-bg-hi: var(--mn-bg2-hi); }
-[data-color="3"] { --mn-c: var(--mn-c3); --mn-bg: var(--mn-bg3); --mn-bg-hi: var(--mn-bg3-hi); }
-[data-color="4"] { --mn-c: var(--mn-c4); --mn-bg: var(--mn-bg4); --mn-bg-hi: var(--mn-bg4-hi); }
-[data-color="5"] { --mn-c: var(--mn-c5); --mn-bg: var(--mn-bg5); --mn-bg-hi: var(--mn-bg5-hi); }
+[data-color="0"] { --mn-c: var(--mn-c0); --mn-bg: var(--mn-bg0); --mn-bg-hi: var(--mn-bg0-hi); --mn-bg-del: var(--mn-bg0-del); --mn-bg-del-hi: var(--mn-bg0-del-hi); }
+[data-color="1"] { --mn-c: var(--mn-c1); --mn-bg: var(--mn-bg1); --mn-bg-hi: var(--mn-bg1-hi); --mn-bg-del: var(--mn-bg1-del); --mn-bg-del-hi: var(--mn-bg1-del-hi); }
+[data-color="2"] { --mn-c: var(--mn-c2); --mn-bg: var(--mn-bg2); --mn-bg-hi: var(--mn-bg2-hi); --mn-bg-del: var(--mn-bg2-del); --mn-bg-del-hi: var(--mn-bg2-del-hi); }
+[data-color="3"] { --mn-c: var(--mn-c3); --mn-bg: var(--mn-bg3); --mn-bg-hi: var(--mn-bg3-hi); --mn-bg-del: var(--mn-bg3-del); --mn-bg-del-hi: var(--mn-bg3-del-hi); }
+[data-color="4"] { --mn-c: var(--mn-c4); --mn-bg: var(--mn-bg4); --mn-bg-hi: var(--mn-bg4-hi); --mn-bg-del: var(--mn-bg4-del); --mn-bg-del-hi: var(--mn-bg4-del-hi); }
+[data-color="5"] { --mn-c: var(--mn-c5); --mn-bg: var(--mn-bg5); --mn-bg-hi: var(--mn-bg5-hi); --mn-bg-del: var(--mn-bg5-del); --mn-bg-del-hi: var(--mn-bg5-del-hi); }
 
 
 /* Right floating margin card */

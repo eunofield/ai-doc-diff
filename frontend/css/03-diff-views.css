@@ -315,6 +315,8 @@ del.is-review-approved,
   --mn-c: var(--mn-approved-c) !important;
   --mn-bg: var(--mn-approved-bg) !important;
   --mn-bg-hi: var(--mn-approved-bg-hi) !important;
+  --mn-bg-del: var(--mn-approved-del-bg) !important;
+  --mn-bg-del-hi: var(--mn-approved-bg) !important;
   --mn-del-line: var(--mn-approved-del) !important;
 }
 .mn-scope.is-review-approved ins,
@@ -323,7 +325,7 @@ ins.is-review-approved {
 }
 .mn-scope.is-review-approved del,
 del.is-review-approved {
-  background: var(--mn-approved-bg) !important;
+  background: var(--mn-approved-del-bg) !important;
   text-decoration-color: var(--mn-approved-del) !important;
   color: var(--muted, #64748b);
 }
@@ -368,7 +370,7 @@ del.is-review-approved {
 del.mn-inline-mark:hover,
 del.mn-inline-mark.is-active {
   box-shadow: none;
-  background: color-mix(in srgb, var(--mn-bg-hi, var(--del-bg)) 30%, transparent) !important;
+  background: var(--mn-bg-del-hi, color-mix(in srgb, var(--del-bg) 52%, transparent)) !important;
 }
 
 /* === 连续手稿排版 + 同底色标注 + 上标编号 + 动态引线（覆盖行内 / 分栏 / 上下全部渲染视图） === */
@@ -550,11 +552,11 @@ body.clean-read .mn-scope ins.mn-inline-mark {
 }
 body.clean-read .mn-scope del[data-color],
 body.clean-read .mn-scope del.mn-inline-mark {
-  background: color-mix(in srgb, var(--mn-bg) 18%, transparent);
-  color: color-mix(in srgb, var(--text) 56%, transparent);
+  background: var(--mn-bg-del, color-mix(in srgb, var(--del-bg) 42%, transparent));
+  color: color-mix(in srgb, var(--text) 68%, transparent);
   font-weight: inherit;
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 82%, transparent);
   text-decoration-thickness: 2px;
   border-bottom: none;
   border-radius: 3px;
@@ -570,8 +572,8 @@ body.clean-read .mn-scope ins:hover {
 }
 body.clean-read .mn-scope del.is-active,
 body.clean-read .mn-scope del:hover {
-  background: color-mix(in srgb, var(--mn-bg-hi) 30%, transparent) !important;
-  color: color-mix(in srgb, var(--text) 76%, transparent);
+  background: var(--mn-bg-del-hi, color-mix(in srgb, var(--del-bg) 56%, transparent)) !important;
+  color: color-mix(in srgb, var(--text) 82%, transparent);
   box-shadow: none;
 }
 body.clean-read .mn-scope .mp-math-ins {
@@ -579,9 +581,9 @@ body.clean-read .mn-scope .mp-math-ins {
   border-left: 3px solid var(--mn-c, #10b981);
 }
 body.clean-read .mn-scope .mp-math-del {
-  background: color-mix(in srgb, var(--mn-bg, var(--del-bg)) 18%, transparent);
+  background: var(--mn-bg-del, color-mix(in srgb, var(--del-bg) 42%, transparent));
   border-left: 3px solid var(--mn-del-line, #dc2626);
-  opacity: 0.85;
+  opacity: 0.9;
 }
 body.clean-read .mn-sup-pin {
   display: none !important;
