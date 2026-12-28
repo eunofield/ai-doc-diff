@@ -606,7 +606,7 @@ body.clean-read .col {
 }
 body.clean-read .math-preview {
   padding: 0;
-  font-size: 15.5px;
+  font-size: var(--doc-body-fs, 15.5px);
   line-height: 1.88;
   background: transparent;
 }
@@ -676,7 +676,7 @@ body.clean-read.unchanged-expanded .mp-fold[open] > summary {
 }
 body.clean-read .mp-fold-body {
   margin-top: 0;
-  font-size: 15.5px;
+  font-size: var(--doc-body-fs, 15.5px);
   line-height: 1.88;
   color: var(--text);
   opacity: 1;
@@ -753,7 +753,7 @@ body.clean-read.layout-split:not(.layout-stack) .mp-split-cell {
   border-radius: 0;
   background: transparent;
   padding: 0;
-  font-size: 15px;
+  font-size: calc(var(--doc-body-fs, 15.5px) - 0.5px);
   line-height: 1.88;
 }
 body.clean-read.layout-split:not(.layout-stack) .mp-split-old {
@@ -787,7 +787,7 @@ body.clean-read.layout-stack .mp-split-cell {
   border: none;
   border-radius: 0;
   padding: 10px 14px 10px 15px;
-  font-size: 15.5px;
+  font-size: var(--doc-body-fs, 15.5px);
   line-height: 1.88;
 }
 body.clean-read.layout-stack .mp-split-old {

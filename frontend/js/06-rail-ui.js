@@ -951,6 +951,7 @@
     });
     const counts = { all: total, pending, revise, rejected, approved };
     let activeLabel = '';
+    let activeIconHtml = '';
     statusPillsWrap.querySelectorAll('.mn-status-pill').forEach(p => {
       const key = p.dataset.statusFilter || 'all';
       const on = key === activeStatusFilter;
@@ -962,8 +963,12 @@
       if (on) {
         const lblEl = p.querySelector('.mn-st-lbl');
         activeLabel = lblEl ? lblEl.textContent.trim() : key;
+        const icoEl = p.querySelector('.mn-st-ico');
+        if (icoEl) activeIconHtml = icoEl.outerHTML;
       }
     });
+    const mnStatusBtnIco = document.getElementById('mn-status-btn-ico');
+    if (mnStatusBtnIco && activeIconHtml) mnStatusBtnIco.innerHTML = activeIconHtml;
     if (mnStatusBtnLbl && activeLabel) mnStatusBtnLbl.textContent = activeLabel;
     if (mnStatusBtnCnt) {
       const c = counts[activeStatusFilter] || 0;

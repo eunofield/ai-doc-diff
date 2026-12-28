@@ -1,6 +1,7 @@
 /* === 07-body-search.js: Unified body-text & margin-note search with scope dropdown and fold auto-expansion === */
   (function initBodySearch() {
     const bar = document.getElementById('body-search-bar');
+    const toggleBtn = document.getElementById('btn-body-search-toggle');
     const input = document.getElementById('body-search-input');
     const countEl = document.getElementById('body-search-count');
     const prevBtn = document.getElementById('body-search-prev');
@@ -315,10 +316,30 @@
         }
       }
     });
+    const setPopSearchOpen = (open) => {
+      bar.classList.toggle('is-pop-open', !!open);
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('active', !!open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (open) setTimeout(() => input.focus(), 20);
+    };
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPopSearchOpen(!bar.classList.contains('is-pop-open'));
+      });
+    }
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#body-search-bar')) {
+      if (!e.target.closest('#body-search-bar, #btn-body-search-toggle')) {
         closeDropdown();
         setScopeMenuOpen(false);
+        if (bar.classList.contains('is-pop-open')) setPopSearchOpen(false);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && bar.classList.contains('is-pop-open')) {
+        setPopSearchOpen(false);
       }
     });
     document.querySelectorAll('[data-layout], #btn-show-source, [data-mode]').forEach(btn => {
@@ -327,4 +348,67 @@
       });
     });
     syncScopeUI();
+  })();
+
+  // Independent body & margin-note font size controls
+  (function initFontSizeControls() {
+    const wrap = document.getElementById('tb-font-wrap');
+    const btn = document.getElementById('btn-font-size');
+    const bodyDec = document.getElementById('btn-body-fs-dec');
+    const bodyInc = document.getElementById('btn-body-fs-inc');
+    const bodyVal = document.getElementById('val-body-fs');
+    const noteDec = document.getElementById('btn-note-fs-dec');
+    const noteInc = document.getElementById('btn-note-fs-inc');
+    const noteVal = document.getElementById('val-note-fs');
+    const resetBtn = document.getElementById('btn-fs-reset');
+    if (!wrap || !btn) return;
+
+    const FS_KEY = 'ai_doc_diff_font_sizes_v1';
+    const DEF_BODY = 15.5;
+    const DEF_NOTE = 12;
+    let bodyFs = DEF_BODY;
+    let noteFs = DEF_NOTE;
+    try {
+      const saved = JSON.parse(localStorage.getItem(FS_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.body === 'number' && saved.body >= 12 && saved.body <= 22) bodyFs = saved.body;
+        if (typeof saved.note === 'number' && saved.note >= 10 && saved.note <= 17) noteFs = saved.note;
+      }
+    } catch (_) {}
+
+    const fmtPx = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1)) + 'px';
+    const applyFs = (save) => {
+      document.documentElement.style.setProperty('--doc-body-fs', bodyFs + 'px');
+      document.documentElement.style.setProperty('--doc-note-fs', noteFs + 'px');
+      if (bodyVal) bodyVal.textContent = fmtPx(bodyFs);
+      if (noteVal) noteVal.textContent = fmtPx(noteFs);
+      if (bodyDec) bodyDec.disabled = bodyFs <= 12;
+      if (bodyInc) bodyInc.disabled = bodyFs >= 22;
+      if (noteDec) noteDec.disabled = noteFs <= 10;
+      if (noteInc) noteInc.disabled = noteFs >= 17;
+      if (save) {
+        try { localStorage.setItem(FS_KEY, JSON.stringify({ body: bodyFs, note: noteFs })); } catch (_) {}
+      }
+    };
+    const setOpen = (open) => {
+      wrap.classList.toggle('is-open', !!open);
+      btn.classList.toggle('active', !!open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!wrap.classList.contains('is-open'));
+    });
+    if (bodyDec) bodyDec.addEventListener('click', (e) => { e.stopPropagation(); bodyFs = Math.max(12, Math.round((bodyFs - 1) * 10) / 10); applyFs(true); });
+    if (bodyInc) bodyInc.addEventListener('click', (e) => { e.stopPropagation(); bodyFs = Math.min(22, Math.round((bodyFs + 1) * 10) / 10); applyFs(true); });
+    if (noteDec) noteDec.addEventListener('click', (e) => { e.stopPropagation(); noteFs = Math.max(10, Math.round((noteFs - 0.5) * 10) / 10); applyFs(true); });
+    if (noteInc) noteInc.addEventListener('click', (e) => { e.stopPropagation(); noteFs = Math.min(17, Math.round((noteFs + 0.5) * 10) / 10); applyFs(true); });
+    if (resetBtn) resetBtn.addEventListener('click', (e) => { e.stopPropagation(); bodyFs = DEF_BODY; noteFs = DEF_NOTE; applyFs(true); });
+    document.addEventListener('click', (e) => {
+      if (wrap.classList.contains('is-open') && !e.target.closest('#tb-font-wrap')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && wrap.classList.contains('is-open')) setOpen(false);
+    });
+    applyFs(false);
   })();

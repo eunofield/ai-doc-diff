@@ -74,7 +74,7 @@
   border-left: 4px solid var(--mn-c, #64748b);
   border-radius: 9px;
   padding: 9px 11px;
-  font-size: 12px;
+  font-size: var(--doc-note-fs, 12px);
   line-height: 1.55;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   transition: box-shadow 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
@@ -217,23 +217,30 @@
 
 .mn-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin-top: 7px;
   padding-top: 6px;
   border-top: 1px solid var(--border, #e2e8f0);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mn-actions::-webkit-scrollbar {
+  display: none;
 }
 .mn-act-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: 3px;
+  padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
   background: #eef2f6;
   color: #334155;
   font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1669,23 +1676,35 @@ body.mn-filters-open .mn-rail-expandable {
   .mn-mod-bar-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 4px;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mn-mod-bar-row::-webkit-scrollbar {
+    display: none;
   }
   .mn-mod-progress {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     margin-right: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .mn-mod-btn {
     border: 1px solid var(--border);
     background: var(--surface, #ffffff);
     color: var(--text);
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 3px 7px;
     border-radius: 5px;
     cursor: pointer;
     line-height: 1.35;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .mn-mod-btn:hover {
     border-color: var(--accent, #2563eb);
@@ -1843,15 +1862,94 @@ article.mn-search-item {
 .mn-search-empty-reset:hover {
   border-color: var(--accent);
 }
+/* Draggable left-edge resize handle for right margin rail (> 720px) */
+.mn-rail-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 9px;
+  cursor: col-resize;
+  z-index: 45;
+  touch-action: none;
+}
+.mn-rail-resizer::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+.mn-rail-resizer:hover::after,
+body.mn-rail-resizing .mn-rail-resizer::after {
+  background: var(--accent, #2563eb);
+}
+body.mn-rail-resizing {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: col-resize !important;
+}
+body.mn-rail-resizing .layout {
+  transition: none !important;
+}
+.mn-st-trigger-ico {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+/* Independent font-size scaling for compact index & user cards */
+.mn-search-item,
+.mn-user-card {
+  font-size: var(--doc-note-fs, 12px);
+}
+.mn-title,
+.mn-search-item-title {
+  font-size: calc(var(--doc-note-fs, 12px) + 0.5px);
+}
+.mn-search-reason {
+  font-size: calc(var(--doc-note-fs, 12px) - 0.5px);
+}
+/* When right sidebar is narrowed (< 268px), collapse view/status/filter triggers to icons + count */
+body.mn-rail-narrow .mn-drawer-controls .mn-view-trigger .mn-lbl,
+body.mn-rail-narrow .mn-drawer-controls .mn-status-trigger .mn-lbl,
+body.mn-rail-narrow .mn-drawer-controls .mn-filter-toggle-btn .mn-lbl {
+  display: none;
+}
+body.mn-rail-narrow .mn-drawer-controls {
+  gap: 4px;
+  padding: 6px;
+}
+body.mn-rail-narrow .mn-drawer-controls .mn-view-trigger,
+body.mn-rail-narrow .mn-drawer-controls .mn-status-trigger,
+body.mn-rail-narrow .mn-drawer-controls .mn-filter-toggle-btn {
+  padding: 0 6px;
+}
+body.mn-rail-narrow .mn-act-btn {
+  padding: 2px 5px;
+  font-size: 10.5px;
+}
+body.mn-rail-narrow .mn-mod-btn {
+  padding: 2px 5px;
+  font-size: 10.5px;
+}
+body.mn-rail-narrow .mn-mod-progress {
+  display: none;
+}
+@media (max-width: 720px) {
+  .mn-rail-resizer {
+    display: none !important;
+  }
+}
 /* Mid-narrow desktop/tablet (721px–1040px): keep right sidebar with dynamically scaled width & graceful control wrapping */
 @media (max-width: 1040px) and (min-width: 721px) {
   .mn-drawer-controls {
     flex-wrap: wrap;
     gap: 4px;
     padding: 6px;
-  }
-  .mn-drawer-controls .mn-module-wrap {
-    flex: 1 1 100%;
   }
   .mn-drawer-controls .mn-module-menu {
     width: min(260px, calc(var(--mn-rail-w, 260px) - 12px));

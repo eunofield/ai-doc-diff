@@ -84,6 +84,8 @@ html {
   --mn-rail-w: clamp(232px, 28vw, 340px);
   --mn-gap: 22px;
   --mn-sticky-top: 74px;
+  --doc-body-fs: 15.5px;
+  --doc-note-fs: 12px;
   --mn-del-line: #dc2626;
   --mn-c0: #d9a000; --mn-bg0: rgba(255, 240, 0, 0.46);  --mn-bg0-hi: rgba(255, 230, 0, 0.68);  --mn-bg0-del: rgba(240, 198, 0, 0.27);  --mn-bg0-del-hi: rgba(240, 198, 0, 0.38);
   --mn-c1: #0099e6; --mn-bg1: rgba(56, 214, 255, 0.34); --mn-bg1-hi: rgba(56, 214, 255, 0.52); --mn-bg1-del: rgba(46, 196, 244, 0.20); --mn-bg1-del-hi: rgba(46, 196, 244, 0.29);

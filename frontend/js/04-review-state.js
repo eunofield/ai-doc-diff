@@ -96,10 +96,80 @@
       closeMobileRail();
     });
   }
-  if (window.ResizeObserver && drawerElForDock) {
-    new ResizeObserver(syncBottomDockOffset).observe(drawerElForDock);
+  const RAIL_W_KEY = 'ai_doc_diff_rail_w_v1';
+  let customRailW = null;
+  try {
+    const savedW = parseInt(localStorage.getItem(RAIL_W_KEY) || '', 10);
+    if (Number.isFinite(savedW) && savedW >= 220 && savedW <= 600) customRailW = savedW;
+  } catch (_) {}
+
+  function applyRailWidth() {
+    if (window.innerWidth <= 720) {
+      document.documentElement.style.removeProperty('--mn-rail-w');
+      document.body.classList.remove('mn-rail-narrow');
+      return;
+    }
+    const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
+    if (customRailW !== null) {
+      const clamped = Math.max(220, Math.min(maxAllowed, customRailW));
+      document.documentElement.style.setProperty('--mn-rail-w', clamped + 'px');
+      document.body.classList.toggle('mn-rail-narrow', clamped < 268);
+    } else {
+      document.documentElement.style.removeProperty('--mn-rail-w');
+      const effectiveW = drawerElForDock ? Math.round(drawerElForDock.getBoundingClientRect().width || 0) : Math.round(window.innerWidth * 0.28);
+      document.body.classList.toggle('mn-rail-narrow', effectiveW > 0 && effectiveW < 268);
+    }
   }
+
+  const resizerEl = document.getElementById('mn-rail-resizer');
+  if (resizerEl && drawerElForDock) {
+    let dragging = false;
+    resizerEl.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth <= 720) return;
+      dragging = true;
+      document.body.classList.add('mn-rail-resizing');
+      resizerEl.setPointerCapture && resizerEl.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    resizerEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
+      const nextW = Math.max(220, Math.min(maxAllowed, Math.round(window.innerWidth - e.clientX - 14)));
+      customRailW = nextW;
+      document.documentElement.style.setProperty('--mn-rail-w', nextW + 'px');
+      document.body.classList.toggle('mn-rail-narrow', nextW < 268);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('mn-rail-resizing');
+      if (customRailW !== null) {
+        try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
+      }
+      syncToolbarOffset();
+    };
+    resizerEl.addEventListener('pointerup', endDrag);
+    resizerEl.addEventListener('pointercancel', endDrag);
+    resizerEl.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      customRailW = null;
+      try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
+      applyRailWidth();
+    });
+  }
+
+  if (window.ResizeObserver && drawerElForDock) {
+    new ResizeObserver(() => {
+      syncBottomDockOffset();
+      if (window.innerWidth > 720 && customRailW === null) {
+        const w = Math.round(drawerElForDock.getBoundingClientRect().width || 0);
+        document.body.classList.toggle('mn-rail-narrow', w > 0 && w < 268);
+      }
+    }).observe(drawerElForDock);
+  }
+  applyRailWidth();
   window.addEventListener('resize', () => {
+    applyRailWidth();
     applyRailVisibility();
   });
 

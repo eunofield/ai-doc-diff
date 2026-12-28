@@ -467,8 +467,10 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn('class="tb-lbl"', html)
             self.assertIn('@media (max-width: 1439px) and (min-width: 1281px)', html)
             self.assertIn('@media (max-width: 1280px)', html)
-            self.assertIn('@media (max-width: 768px)', html)
+            self.assertIn('@media (max-width: 980px)', html)
             self.assertIn('@media (max-width: 640px)', html)
+            self.assertIn('id="btn-font-size"', html)
+            self.assertIn('id="mn-rail-resizer"', html)
             self.assertIn('id="ai-handoff-save-btn"', html)
             self.assertIn('id="ai-handoff-init-details"', html)
             handoff_css_m = re.search(

@@ -91,6 +91,8 @@ html {
   --mn-rail-w: clamp(232px, 28vw, 340px);
   --mn-gap: 22px;
   --mn-sticky-top: 74px;
+  --doc-body-fs: 15.5px;
+  --doc-note-fs: 12px;
   --mn-del-line: #dc2626;
   --mn-c0: #d9a000; --mn-bg0: rgba(255, 240, 0, 0.46);  --mn-bg0-hi: rgba(255, 230, 0, 0.68);  --mn-bg0-del: rgba(240, 198, 0, 0.27);  --mn-bg0-del-hi: rgba(240, 198, 0, 0.38);
   --mn-c1: #0099e6; --mn-bg1: rgba(56, 214, 255, 0.34); --mn-bg1-hi: rgba(56, 214, 255, 0.52); --mn-bg1-del: rgba(46, 196, 244, 0.20); --mn-bg1-del-hi: rgba(46, 196, 244, 0.29);
@@ -1439,114 +1441,229 @@ body.margin-notes-off .tb-rail-tabs {
     font-size: 12.5px;
   }
 }
-/* 平板（641px–980px）：单行整行紧凑排布 */
+/* 品牌紧凑图标（默认隐藏，极窄屏时替代文字） */
+.tb-brand-ico {
+  display: none;
+  flex-shrink: 0;
+  color: #174536;
+}
+[data-theme="dark"] .tb-brand-ico {
+  color: #a7f3d0;
+}
+/* 窄屏搜索触发按钮（默认隐藏，<= 980px 显示并弹出搜索栏） */
+.tb-search-toggle {
+  display: none !important;
+  width: 32px;
+  min-width: 32px;
+  padding: 0 !important;
+  gap: 0 !important;
+}
+/* 字号调节弹出面板（正文 / 旁注独立调节） */
+.tb-font-wrap .tb-font-menu {
+  min-width: 224px;
+  padding: 8px 10px;
+  gap: 7px;
+}
+.tb-font-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tb-font-lbl {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+.tb-font-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tb-font-step {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  border-radius: 6px;
+  height: 26px;
+  min-width: 30px;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.tb-font-step:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.tb-font-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.tb-font-val {
+  min-width: 36px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.tb-font-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+}
+.tb-font-reset {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+.tb-font-reset:hover {
+  text-decoration: underline;
+}
+
+/* 平板 / 窄桌面（641px–980px）：严格单行排布，搜索栏收折为放大镜图标弹出 */
 @media (max-width: 980px) {
   .toolbar {
-    flex-wrap: wrap;
-    padding: 7px 10px !important;
-    gap: 5px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px !important;
+    gap: 4px;
   }
   .toolbar .tb-group {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     justify-content: flex-start;
     min-width: 0;
-    gap: 4px;
+    gap: 3px;
   }
   .toolbar .tb-sep,
   .tb-rail-tabs {
     display: none;
   }
-  .toolbar .body-search-input {
-    width: 78px;
-  }
-}
-/* 窄平板 / 手机（<= 768px）：核心对照与旁注按钮同步收紧为紧凑图标按钮 */
-@media (max-width: 768px) {
   .toolbar .tb-collapse-sm .tb-lbl {
     display: none;
   }
   .toolbar .tb-collapse-sm {
+    width: 32px;
     min-width: 32px !important;
-    padding: 0 7px !important;
-    gap: 2px;
+    padding: 0 !important;
+    gap: 0 !important;
   }
   .toolbar .tb-collapse-sm .tb-ico {
     width: 15px;
     height: 15px;
   }
   #btn-layout-toggle {
+    width: auto;
     min-width: 38px !important;
+    padding: 0 6px !important;
+    gap: 2px !important;
   }
-}
-@media (max-width: 480px) {
-  .toolbar .tb-collapse-xs .tb-lbl {
+  .tb-search-toggle {
+    display: inline-flex !important;
+  }
+  .toolbar .tb-body-search {
     display: none;
+    position: fixed;
+    top: var(--mn-sticky-top, 52px);
+    left: 10px;
+    right: 10px;
+    z-index: 966;
+    height: 36px;
+    padding: 0 8px 0 4px;
+    background: var(--surface, #ffffff);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
   }
-  .toolbar .tb-collapse-xs {
-    width: 32px;
-    min-width: 32px;
-    padding: 0 !important;
-    gap: 0;
+  .toolbar .tb-body-search.is-pop-open {
+    display: inline-flex;
+  }
+  .toolbar .tb-body-search .body-search-input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    height: 30px;
+    font-size: 13px;
   }
 }
-/* 手机窄屏（<= 640px）：紧凑双排工具栏、弹层视口贴合与正文舒适间距 */
+/* 手机 / 极窄窗口（<= 640px）：仍然严格单行！全部按钮与品牌收紧为紧凑图标 */
 @media (max-width: 640px) {
   html, body {
     overflow-x: hidden;
   }
   .toolbar {
-    padding: 6px 8px !important;
-    gap: 5px;
+    flex-wrap: nowrap;
+    padding: 5px 6px !important;
+    gap: 3px;
     overflow: visible;
   }
   .toolbar .tb-group {
+    flex-wrap: nowrap;
     justify-content: flex-start;
-    gap: 4px;
-    width: 100%;
+    gap: 2px;
+    width: auto;
   }
   .toolbar .tb-actions {
-    padding-top: 4px;
-    border-top: 1px dashed var(--border);
+    padding-top: 0;
+    border-top: none;
   }
   .toolbar .btn,
   .toolbar .btn-standalone {
     height: 30px;
-    padding: 0 8px;
-    font-size: 12.5px;
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .toolbar .tb-collapse-md,
+  .toolbar .tb-collapse-sm,
+  .toolbar .tb-collapse-xs,
+  .tb-search-toggle {
+    width: 30px !important;
+    min-width: 30px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+  }
+  .toolbar .tb-collapse-xs .tb-lbl {
+    display: none;
+  }
+  #btn-layout-toggle {
+    width: 36px !important;
+    min-width: 36px !important;
+    padding: 0 4px !important;
   }
   .tb-brand-trigger {
     height: 30px;
-    padding: 0 7px;
+    padding: 0 6px;
+    flex-direction: row;
+    align-items: center;
   }
-  .tb-brand-name {
-    font-size: 12.5px;
+  .tb-brand-ico {
+    display: inline-block;
   }
-  .tb-brand-zh {
+  .tb-brand-name,
+  .tb-brand-zh,
+  .tb-brand-sub {
     display: none;
   }
   #btn-save-review,
-  #btn-layout-toggle,
   #btn-expand-unchanged,
   #btn-margin-notes,
   #btn-theme {
-    min-width: 0;
-  }
-  .toolbar .tb-body-search {
-    flex: 1 1 110px;
-    min-width: 0;
-    height: 30px;
-  }
-  .toolbar .body-search-input {
-    width: 100%;
-    min-width: 64px;
-    height: 26px;
-    font-size: 12.5px;
+    min-width: 30px;
   }
   .toolbar .tb-about-menu,
   .toolbar .tb-layout-menu,
   .toolbar .tb-body-search .search-dropdown {
     position: fixed;
-    top: var(--mn-sticky-top, 88px);
+    top: var(--mn-sticky-top, 52px);
     left: 8px;
     right: 8px;
     width: auto;
@@ -1596,6 +1713,33 @@ body.margin-notes-off .tb-rail-tabs {
     width: calc(100vw - 16px);
     max-height: 88vh;
     padding: 14px;
+  }
+}
+@media (max-width: 400px) {
+  .toolbar {
+    padding: 5px 4px !important;
+    gap: 2px;
+  }
+  .toolbar .tb-group {
+    gap: 2px;
+  }
+  .toolbar .btn,
+  .toolbar .btn-standalone,
+  .toolbar .tb-collapse-md,
+  .toolbar .tb-collapse-sm,
+  .toolbar .tb-collapse-xs,
+  .tb-search-toggle {
+    width: 28px !important;
+    min-width: 28px !important;
+    height: 28px;
+  }
+  #btn-layout-toggle {
+    width: 32px !important;
+    min-width: 32px !important;
+  }
+  .tb-brand-trigger {
+    height: 28px;
+    padding: 0 5px;
   }
 }
 .tb-mn-search {
@@ -2761,7 +2905,7 @@ body.clean-read .col {
 }
 body.clean-read .math-preview {
   padding: 0;
-  font-size: 15.5px;
+  font-size: var(--doc-body-fs, 15.5px);
   line-height: 1.88;
   background: transparent;
 }
@@ -2831,7 +2975,7 @@ body.clean-read.unchanged-expanded .mp-fold[open] > summary {
 }
 body.clean-read .mp-fold-body {
   margin-top: 0;
-  font-size: 15.5px;
+  font-size: var(--doc-body-fs, 15.5px);
   line-height: 1.88;
   color: var(--text);
   opacity: 1;
@@ -2908,7 +3052,7 @@ body.clean-read.layout-split:not(.layout-stack) .mp-split-cell {
   border-radius: 0;
   background: transparent;
   padding: 0;
-  font-size: 15px;
+  font-size: calc(var(--doc-body-fs, 15.5px) - 0.5px);
   line-height: 1.88;
 }
 body.clean-read.layout-split:not(.layout-stack) .mp-split-old {
@@ -2942,7 +3086,7 @@ body.clean-read.layout-stack .mp-split-cell {
   border: none;
   border-radius: 0;
   padding: 10px 14px 10px 15px;
-  font-size: 15.5px;
+  font-size: var(--doc-body-fs, 15.5px);
   line-height: 1.88;
 }
 body.clean-read.layout-stack .mp-split-old {
@@ -3503,7 +3647,7 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
   border-left: 4px solid var(--mn-c, #64748b);
   border-radius: 9px;
   padding: 9px 11px;
-  font-size: 12px;
+  font-size: var(--doc-note-fs, 12px);
   line-height: 1.55;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
   transition: box-shadow 0.16s ease, background-color 0.16s ease, opacity 0.16s ease;
@@ -3646,23 +3790,30 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
 
 .mn-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   margin-top: 7px;
   padding-top: 6px;
   border-top: 1px solid var(--border, #e2e8f0);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.mn-actions::-webkit-scrollbar {
+  display: none;
 }
 .mn-act-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
+  gap: 3px;
+  padding: 2px 7px;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
   background: #eef2f6;
   color: #334155;
   font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), color 140ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -5098,23 +5249,35 @@ body.mn-filters-open .mn-rail-expandable {
   .mn-mod-bar-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    gap: 4px;
+    flex-wrap: nowrap;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mn-mod-bar-row::-webkit-scrollbar {
+    display: none;
   }
   .mn-mod-progress {
-    font-size: 11px;
+    font-size: 10.5px;
     color: var(--muted);
     margin-right: auto;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
   }
   .mn-mod-btn {
     border: 1px solid var(--border);
     background: var(--surface, #ffffff);
     color: var(--text);
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 3px 7px;
     border-radius: 5px;
     cursor: pointer;
     line-height: 1.35;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .mn-mod-btn:hover {
     border-color: var(--accent, #2563eb);
@@ -5272,15 +5435,94 @@ article.mn-search-item {
 .mn-search-empty-reset:hover {
   border-color: var(--accent);
 }
+/* Draggable left-edge resize handle for right margin rail (> 720px) */
+.mn-rail-resizer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -4px;
+  width: 9px;
+  cursor: col-resize;
+  z-index: 45;
+  touch-action: none;
+}
+.mn-rail-resizer::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: 12px;
+  left: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background-color 140ms ease;
+}
+.mn-rail-resizer:hover::after,
+body.mn-rail-resizing .mn-rail-resizer::after {
+  background: var(--accent, #2563eb);
+}
+body.mn-rail-resizing {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: col-resize !important;
+}
+body.mn-rail-resizing .layout {
+  transition: none !important;
+}
+.mn-st-trigger-ico {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+/* Independent font-size scaling for compact index & user cards */
+.mn-search-item,
+.mn-user-card {
+  font-size: var(--doc-note-fs, 12px);
+}
+.mn-title,
+.mn-search-item-title {
+  font-size: calc(var(--doc-note-fs, 12px) + 0.5px);
+}
+.mn-search-reason {
+  font-size: calc(var(--doc-note-fs, 12px) - 0.5px);
+}
+/* When right sidebar is narrowed (< 268px), collapse view/status/filter triggers to icons + count */
+body.mn-rail-narrow .mn-drawer-controls .mn-view-trigger .mn-lbl,
+body.mn-rail-narrow .mn-drawer-controls .mn-status-trigger .mn-lbl,
+body.mn-rail-narrow .mn-drawer-controls .mn-filter-toggle-btn .mn-lbl {
+  display: none;
+}
+body.mn-rail-narrow .mn-drawer-controls {
+  gap: 4px;
+  padding: 6px;
+}
+body.mn-rail-narrow .mn-drawer-controls .mn-view-trigger,
+body.mn-rail-narrow .mn-drawer-controls .mn-status-trigger,
+body.mn-rail-narrow .mn-drawer-controls .mn-filter-toggle-btn {
+  padding: 0 6px;
+}
+body.mn-rail-narrow .mn-act-btn {
+  padding: 2px 5px;
+  font-size: 10.5px;
+}
+body.mn-rail-narrow .mn-mod-btn {
+  padding: 2px 5px;
+  font-size: 10.5px;
+}
+body.mn-rail-narrow .mn-mod-progress {
+  display: none;
+}
+@media (max-width: 720px) {
+  .mn-rail-resizer {
+    display: none !important;
+  }
+}
 /* Mid-narrow desktop/tablet (721px–1040px): keep right sidebar with dynamically scaled width & graceful control wrapping */
 @media (max-width: 1040px) and (min-width: 721px) {
   .mn-drawer-controls {
     flex-wrap: wrap;
     gap: 4px;
     padding: 6px;
-  }
-  .mn-drawer-controls .mn-module-wrap {
-    flex: 1 1 100%;
   }
   .mn-drawer-controls .mn-module-menu {
     width: min(260px, calc(var(--mn-rail-w, 260px) - 12px));
@@ -8082,7 +8324,7 @@ details.file-card.is-sec-done > summary {
       <div class="tb-group">
         <div class="tb-layout-wrap tb-about-wrap" id="tb-about-wrap">
           <button type="button" class="tb-brand-trigger" id="btn-about-toggle" aria-haspopup="dialog" aria-expanded="false" aria-label="AI Doc Diff 文稿对照：关于、检查更新与反馈" data-tip="点击查看当前版本、检查更新、项目主页与反馈建议">
-            <span class="tb-brand-top"><span class="tb-brand-name">AI Doc Diff</span><span class="tb-brand-caret" aria-hidden="true">▾</span></span>
+            <span class="tb-brand-top"><svg class="tb-ico tb-brand-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="6.5" y1="10" x2="9.5" y2="10"/><line x1="14.5" y1="10" x2="17.5" y2="10"/><line x1="14.5" y1="14" x2="17.5" y2="14"/></svg><span class="tb-brand-name">AI Doc Diff</span><span class="tb-brand-caret" aria-hidden="true">▾</span></span>
             <span class="tb-brand-sub" id="tb-brand-sub">文稿对照</span>
           </button>
           <div class="tb-about-menu tb-about-menu-left" id="tb-about-menu" role="dialog" aria-label="关于本工具">
@@ -8128,6 +8370,7 @@ details.file-card.is-sec-done > summary {
             <button type="button" class="btn" data-mode="full" data-tip="显示改动所在的整段源码">看整段源码</button>
           </div>
         </span>
+        <button type="button" class="btn-standalone tb-search-toggle" id="btn-body-search-toggle" aria-expanded="false" aria-controls="body-search-bar" aria-label="搜索正文与旁注" data-tip="搜索正文或旁注"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.65" y2="16.65"/></svg></button>
         <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文与旁注搜索" data-tip="切换搜索「正文」或「旁注」，按 Enter 逐条定位（自动展开折叠章节）">
           <div class="search-scope-wrap" id="search-scope-wrap">
             <button type="button" class="search-scope-btn" id="search-scope-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="切换搜索范围"><span class="search-scope-lbl" id="search-scope-lbl">正文</span><span class="search-scope-caret" aria-hidden="true">▾</span></button>
@@ -8147,11 +8390,35 @@ details.file-card.is-sec-done > summary {
         </div>
       </div>
       <div class="tb-group tb-actions">
+        <div class="tb-layout-wrap" id="tb-font-wrap">
+          <button type="button" class="btn-standalone tb-collapse-md" id="btn-font-size" aria-haspopup="dialog" aria-expanded="false" aria-label="字号设置" data-tip="字号设置：分别调整正文与旁注的字体大小"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18L9 6l5 12"/><path d="M6 14h6"/><path d="M15.5 18v-6.5a2.5 2.5 0 0 1 5 0V18"/><path d="M15.5 15h5"/></svg><span class="tb-lbl">字号</span></button>
+          <div class="tb-layout-menu tb-menu-right tb-font-menu" id="tb-font-menu" role="dialog" aria-label="正文与旁注字号调整">
+            <div class="tb-font-row">
+              <span class="tb-font-label">正文字号</span>
+              <div class="tb-font-stepper">
+                <button type="button" class="tb-font-btn" id="btn-body-fs-dec" aria-label="减小正文字号">A-</button>
+                <span class="tb-font-val" id="val-body-fs">15.5px</span>
+                <button type="button" class="tb-font-btn" id="btn-body-fs-inc" aria-label="增大正文字号">A+</button>
+              </div>
+            </div>
+            <div class="tb-font-row">
+              <span class="tb-font-label">旁注字号</span>
+              <div class="tb-font-stepper">
+                <button type="button" class="tb-font-btn" id="btn-note-fs-dec" aria-label="减小旁注字号">A-</button>
+                <span class="tb-font-val" id="val-note-fs">12px</span>
+                <button type="button" class="tb-font-btn" id="btn-note-fs-inc" aria-label="增大旁注字号">A+</button>
+              </div>
+            </div>
+            <div class="tb-font-foot">
+              <button type="button" class="tb-font-reset" id="btn-fs-reset">恢复默认字号</button>
+            </div>
+          </div>
+        </div>
         <button type="button" class="btn-standalone tb-collapse-md" id="btn-theme" aria-pressed="false" data-tip="护眼模式：开启或关闭暖纸护眼背景，降低长时间审稿刺眼感" aria-label="开启或关闭暖纸护眼模式"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="tb-lbl">护眼</span></button>
         <button type="button" class="btn-standalone active tb-collapse-sm" id="btn-margin-notes" aria-pressed="true" aria-label="旁注栏" data-tip="旁注栏：显示或隐藏右侧旁注栏"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13.5" y2="12.5"/></svg><span class="tb-lbl">旁注</span></button>
         <span class="tb-sep" aria-hidden="true"></span>
         <button type="button" class="btn-standalone btn-tb-workflow tb-collapse-md" id="btn-save-review" aria-label="导出副本" data-tip="导出副本：批注已自动保存在本机浏览器，发给 AI 直接点「AI 交接指令」即可；仅在需要把带批注的文件发给他人或归档时点这里导出副本"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="tb-lbl">导出副本</span></button>
-        <button type="button" class="btn-standalone tb-collapse-xs" id="btn-ai-handoff" aria-label="AI 交接指令" data-tip="AI 交接指令：审阅完成后一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg><span class="tb-lbl">AI 交接指令</span></button>
+        <button type="button" class="btn-standalone tb-collapse-xs" id="btn-ai-handoff" aria-label="AI 交接指令" data-tip="AI 交接指令：审阅完成后一键复制包含全部修改意见与审阅进度的指令，直接粘贴发给 AI 助手，无需先导出文件"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg><span class="tb-lbl">AI 交接指令</span></button>
         <span class="tb-sep" aria-hidden="true"></span>
         <button type="button" class="btn-standalone tb-collapse-md" id="btn-tb-share" data-open-share aria-label="推荐工具" data-tip="推荐工具：仅复制工具推荐语与主页链接，不含你的任何文稿内容"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg><span class="tb-lbl">推荐工具</span></button>
         <button type="button" class="btn-standalone btn-tb-support tb-collapse-md" id="btn-tb-support" data-open-support aria-label="支持作者" data-tip="支持作者：去 GitHub 点星或自愿赞赏，支持作者持续开发"><svg class="tb-ico" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.3l7.8-7.8 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span class="tb-lbl">支持作者</span></button>
@@ -8276,9 +8543,10 @@ details.file-card.is-sec-done > summary {
 </div>
 
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
+  <div class="mn-rail-resizer" id="mn-rail-resizer" role="separator" aria-orientation="vertical" aria-label="拖动调整旁注栏宽度" data-tip="拖动调整旁注栏宽度（双击恢复默认）"></div>
   <div class="mn-drawer-controls" id="mn-drawer-controls">
     <div class="tb-layout-wrap" id="tb-mn-view-wrap">
-      <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排序方式：按章节、按脉络或按时间"><svg class="mn-ico" viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/></svg><span class="mn-lbl">按章节</span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换旁注的排序方式：按章节、按脉络或按时间"><svg class="mn-ico" viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/></svg><span class="mn-lbl">按章节</span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="tb-layout-menu" id="mn-view-toggle" role="menu" aria-label="旁注排序方式">
         <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
           <span class="tb-layout-opt-name">按章节</span>
@@ -8295,7 +8563,7 @@ details.file-card.is-sec-done > summary {
       </div>
     </div>
     <div class="tb-layout-wrap" id="tb-mn-status-wrap">
-      <button type="button" class="mn-status-trigger" id="btn-mn-status-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="按审阅状态筛选旁注（默认显示未审）"><span class="mn-lbl" id="mn-status-btn-lbl">未审</span><span class="mn-st-cnt" id="mn-status-btn-cnt"></span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="mn-status-trigger" id="btn-mn-status-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="按审阅状态筛选旁注（默认显示未审）"><span class="mn-st-trigger-ico" id="mn-status-btn-ico" aria-hidden="true"><svg class="mn-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></span><span class="mn-lbl" id="mn-status-btn-lbl">未审</span><span class="mn-st-cnt" id="mn-status-btn-cnt"></span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="tb-layout-menu mn-status-menu" id="mn-status-pills" role="menu" aria-label="按审阅状态筛选">
         <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="pending" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="mn-st-lbl">未审</span><span class="mn-st-cnt"></span></button>
         <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="revise" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-st-lbl">需修改</span><span class="mn-st-cnt"></span></button>
@@ -8305,7 +8573,7 @@ details.file-card.is-sec-done > summary {
       </div>
     </div>
     <div class="tb-layout-wrap mn-module-wrap" id="tb-mn-module-wrap" style="display:none;">
-      <button type="button" class="mn-module-trigger" id="btn-mn-module-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换当前查看的脉络或修订批次"><span class="mn-lbl" id="mn-module-btn-lbl">脉络：全部</span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="mn-module-trigger" id="btn-mn-module-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换当前查看的脉络或修订批次"><svg class="mn-ico" viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span class="mn-lbl" id="mn-module-btn-lbl">脉络：全部</span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="tb-layout-menu mn-module-menu" id="mn-module-menu" role="menu" aria-label="切换脉络或批次"></div>
     </div>
     <div class="tb-filter-wrap" id="tb-range-filter-wrap">
@@ -9563,10 +9831,80 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       closeMobileRail();
     });
   }
-  if (window.ResizeObserver && drawerElForDock) {
-    new ResizeObserver(syncBottomDockOffset).observe(drawerElForDock);
+  const RAIL_W_KEY = 'ai_doc_diff_rail_w_v1';
+  let customRailW = null;
+  try {
+    const savedW = parseInt(localStorage.getItem(RAIL_W_KEY) || '', 10);
+    if (Number.isFinite(savedW) && savedW >= 220 && savedW <= 600) customRailW = savedW;
+  } catch (_) {}
+
+  function applyRailWidth() {
+    if (window.innerWidth <= 720) {
+      document.documentElement.style.removeProperty('--mn-rail-w');
+      document.body.classList.remove('mn-rail-narrow');
+      return;
+    }
+    const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
+    if (customRailW !== null) {
+      const clamped = Math.max(220, Math.min(maxAllowed, customRailW));
+      document.documentElement.style.setProperty('--mn-rail-w', clamped + 'px');
+      document.body.classList.toggle('mn-rail-narrow', clamped < 268);
+    } else {
+      document.documentElement.style.removeProperty('--mn-rail-w');
+      const effectiveW = drawerElForDock ? Math.round(drawerElForDock.getBoundingClientRect().width || 0) : Math.round(window.innerWidth * 0.28);
+      document.body.classList.toggle('mn-rail-narrow', effectiveW > 0 && effectiveW < 268);
+    }
   }
+
+  const resizerEl = document.getElementById('mn-rail-resizer');
+  if (resizerEl && drawerElForDock) {
+    let dragging = false;
+    resizerEl.addEventListener('pointerdown', (e) => {
+      if (window.innerWidth <= 720) return;
+      dragging = true;
+      document.body.classList.add('mn-rail-resizing');
+      resizerEl.setPointerCapture && resizerEl.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    resizerEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
+      const nextW = Math.max(220, Math.min(maxAllowed, Math.round(window.innerWidth - e.clientX - 14)));
+      customRailW = nextW;
+      document.documentElement.style.setProperty('--mn-rail-w', nextW + 'px');
+      document.body.classList.toggle('mn-rail-narrow', nextW < 268);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.classList.remove('mn-rail-resizing');
+      if (customRailW !== null) {
+        try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
+      }
+      syncToolbarOffset();
+    };
+    resizerEl.addEventListener('pointerup', endDrag);
+    resizerEl.addEventListener('pointercancel', endDrag);
+    resizerEl.addEventListener('dblclick', (e) => {
+      e.preventDefault();
+      customRailW = null;
+      try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
+      applyRailWidth();
+    });
+  }
+
+  if (window.ResizeObserver && drawerElForDock) {
+    new ResizeObserver(() => {
+      syncBottomDockOffset();
+      if (window.innerWidth > 720 && customRailW === null) {
+        const w = Math.round(drawerElForDock.getBoundingClientRect().width || 0);
+        document.body.classList.toggle('mn-rail-narrow', w > 0 && w < 268);
+      }
+    }).observe(drawerElForDock);
+  }
+  applyRailWidth();
   window.addEventListener('resize', () => {
+    applyRailWidth();
     applyRailVisibility();
   });
 
@@ -12150,6 +12488,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     });
     const counts = { all: total, pending, revise, rejected, approved };
     let activeLabel = '';
+    let activeIconHtml = '';
     statusPillsWrap.querySelectorAll('.mn-status-pill').forEach(p => {
       const key = p.dataset.statusFilter || 'all';
       const on = key === activeStatusFilter;
@@ -12161,8 +12500,12 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       if (on) {
         const lblEl = p.querySelector('.mn-st-lbl');
         activeLabel = lblEl ? lblEl.textContent.trim() : key;
+        const icoEl = p.querySelector('.mn-st-ico');
+        if (icoEl) activeIconHtml = icoEl.outerHTML;
       }
     });
+    const mnStatusBtnIco = document.getElementById('mn-status-btn-ico');
+    if (mnStatusBtnIco && activeIconHtml) mnStatusBtnIco.innerHTML = activeIconHtml;
     if (mnStatusBtnLbl && activeLabel) mnStatusBtnLbl.textContent = activeLabel;
     if (mnStatusBtnCnt) {
       const c = counts[activeStatusFilter] || 0;
@@ -13384,6 +13727,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
 /* === 07-body-search.js: Unified body-text & margin-note search with scope dropdown and fold auto-expansion === */
   (function initBodySearch() {
     const bar = document.getElementById('body-search-bar');
+    const toggleBtn = document.getElementById('btn-body-search-toggle');
     const input = document.getElementById('body-search-input');
     const countEl = document.getElementById('body-search-count');
     const prevBtn = document.getElementById('body-search-prev');
@@ -13698,10 +14042,30 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
         }
       }
     });
+    const setPopSearchOpen = (open) => {
+      bar.classList.toggle('is-pop-open', !!open);
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('active', !!open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (open) setTimeout(() => input.focus(), 20);
+    };
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPopSearchOpen(!bar.classList.contains('is-pop-open'));
+      });
+    }
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#body-search-bar')) {
+      if (!e.target.closest('#body-search-bar, #btn-body-search-toggle')) {
         closeDropdown();
         setScopeMenuOpen(false);
+        if (bar.classList.contains('is-pop-open')) setPopSearchOpen(false);
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && bar.classList.contains('is-pop-open')) {
+        setPopSearchOpen(false);
       }
     });
     document.querySelectorAll('[data-layout], #btn-show-source, [data-mode]').forEach(btn => {
@@ -13710,6 +14074,69 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       });
     });
     syncScopeUI();
+  })();
+
+  // Independent body & margin-note font size controls
+  (function initFontSizeControls() {
+    const wrap = document.getElementById('tb-font-wrap');
+    const btn = document.getElementById('btn-font-size');
+    const bodyDec = document.getElementById('btn-body-fs-dec');
+    const bodyInc = document.getElementById('btn-body-fs-inc');
+    const bodyVal = document.getElementById('val-body-fs');
+    const noteDec = document.getElementById('btn-note-fs-dec');
+    const noteInc = document.getElementById('btn-note-fs-inc');
+    const noteVal = document.getElementById('val-note-fs');
+    const resetBtn = document.getElementById('btn-fs-reset');
+    if (!wrap || !btn) return;
+
+    const FS_KEY = 'ai_doc_diff_font_sizes_v1';
+    const DEF_BODY = 15.5;
+    const DEF_NOTE = 12;
+    let bodyFs = DEF_BODY;
+    let noteFs = DEF_NOTE;
+    try {
+      const saved = JSON.parse(localStorage.getItem(FS_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (typeof saved.body === 'number' && saved.body >= 12 && saved.body <= 22) bodyFs = saved.body;
+        if (typeof saved.note === 'number' && saved.note >= 10 && saved.note <= 17) noteFs = saved.note;
+      }
+    } catch (_) {}
+
+    const fmtPx = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1)) + 'px';
+    const applyFs = (save) => {
+      document.documentElement.style.setProperty('--doc-body-fs', bodyFs + 'px');
+      document.documentElement.style.setProperty('--doc-note-fs', noteFs + 'px');
+      if (bodyVal) bodyVal.textContent = fmtPx(bodyFs);
+      if (noteVal) noteVal.textContent = fmtPx(noteFs);
+      if (bodyDec) bodyDec.disabled = bodyFs <= 12;
+      if (bodyInc) bodyInc.disabled = bodyFs >= 22;
+      if (noteDec) noteDec.disabled = noteFs <= 10;
+      if (noteInc) noteInc.disabled = noteFs >= 17;
+      if (save) {
+        try { localStorage.setItem(FS_KEY, JSON.stringify({ body: bodyFs, note: noteFs })); } catch (_) {}
+      }
+    };
+    const setOpen = (open) => {
+      wrap.classList.toggle('is-open', !!open);
+      btn.classList.toggle('active', !!open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setOpen(!wrap.classList.contains('is-open'));
+    });
+    if (bodyDec) bodyDec.addEventListener('click', (e) => { e.stopPropagation(); bodyFs = Math.max(12, Math.round((bodyFs - 1) * 10) / 10); applyFs(true); });
+    if (bodyInc) bodyInc.addEventListener('click', (e) => { e.stopPropagation(); bodyFs = Math.min(22, Math.round((bodyFs + 1) * 10) / 10); applyFs(true); });
+    if (noteDec) noteDec.addEventListener('click', (e) => { e.stopPropagation(); noteFs = Math.max(10, Math.round((noteFs - 0.5) * 10) / 10); applyFs(true); });
+    if (noteInc) noteInc.addEventListener('click', (e) => { e.stopPropagation(); noteFs = Math.min(17, Math.round((noteFs + 0.5) * 10) / 10); applyFs(true); });
+    if (resetBtn) resetBtn.addEventListener('click', (e) => { e.stopPropagation(); bodyFs = DEF_BODY; noteFs = DEF_NOTE; applyFs(true); });
+    document.addEventListener('click', (e) => {
+      if (wrap.classList.contains('is-open') && !e.target.closest('#tb-font-wrap')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && wrap.classList.contains('is-open')) setOpen(false);
+    });
+    applyFs(false);
   })();
 
 /* === 08-tooltips-shortcuts.js: Accessible tooltips, menu keyboard nav & layered Escape === */
