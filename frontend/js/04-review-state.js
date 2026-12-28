@@ -154,14 +154,43 @@
 
   if (resizerEl && drawerElForDock) {
     let dragMode = '';
+    let activePointerId = null;
+    const endDrag = () => {
+      if (!dragMode) {
+        document.body.classList.remove('mn-rail-resizing', 'mn-rail-resizing-h');
+        return;
+      }
+      const ended = dragMode;
+      const pid = activePointerId;
+      dragMode = '';
+      activePointerId = null;
+      document.body.classList.remove('mn-rail-resizing', 'mn-rail-resizing-h');
+      if (pid !== null && resizerEl.releasePointerCapture) {
+        try { resizerEl.releasePointerCapture(pid); } catch (_) {}
+      }
+      if (ended === 'height' && customRailH !== null) {
+        try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
+      } else if (ended === 'width' && customRailW !== null) {
+        try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
+      }
+      syncToolbarOffset();
+    };
     resizerEl.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       dragMode = window.innerWidth <= 720 ? 'height' : 'width';
+      activePointerId = e.pointerId;
       document.body.classList.add(dragMode === 'height' ? 'mn-rail-resizing-h' : 'mn-rail-resizing');
-      resizerEl.setPointerCapture && resizerEl.setPointerCapture(e.pointerId);
+      if (resizerEl.setPointerCapture) {
+        try { resizerEl.setPointerCapture(e.pointerId); } catch (_) {}
+      }
       e.preventDefault();
     });
-    resizerEl.addEventListener('pointermove', (e) => {
+    window.addEventListener('pointermove', (e) => {
       if (!dragMode) return;
+      if (e.pointerType === 'mouse' && e.buttons === 0) {
+        endDrag();
+        return;
+      }
       if (dragMode === 'height') {
         const nextH = Math.max(136, Math.min(getBottomDockMaxH(), Math.round(window.innerHeight - e.clientY)));
         customRailH = nextH;
@@ -174,22 +203,14 @@
         document.body.classList.toggle('mn-rail-narrow', nextW < 268);
       }
     });
-    const endDrag = () => {
-      if (!dragMode) return;
-      const ended = dragMode;
-      dragMode = '';
-      document.body.classList.remove('mn-rail-resizing', 'mn-rail-resizing-h');
-      if (ended === 'height' && customRailH !== null) {
-        try { localStorage.setItem(RAIL_H_KEY, String(customRailH)); } catch (_) {}
-      } else if (ended === 'width' && customRailW !== null) {
-        try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
-      }
-      syncToolbarOffset();
-    };
-    resizerEl.addEventListener('pointerup', endDrag);
-    resizerEl.addEventListener('pointercancel', endDrag);
+    resizerEl.addEventListener('lostpointercapture', endDrag);
+    window.addEventListener('pointerup', endDrag, true);
+    window.addEventListener('pointercancel', endDrag, true);
+    window.addEventListener('mouseup', endDrag, true);
+    window.addEventListener('blur', endDrag);
     resizerEl.addEventListener('dblclick', (e) => {
       e.preventDefault();
+      endDrag();
       if (window.innerWidth <= 720) {
         customRailH = null;
         try { localStorage.removeItem(RAIL_H_KEY); } catch (_) {}
