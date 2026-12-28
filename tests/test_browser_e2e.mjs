@@ -305,19 +305,25 @@ async function main() {
     assert(cliSummary.counts.revise === 1, `Expected CLI revise=1, got ${JSON.stringify(cliSummary.counts)}`);
     assert(cliSummary.revise[0].comment === hostileComment, `CLI comment mismatch: ${cliSummary.revise[0].comment}`);
 
-    // P0-3: Margin-note search dropdown (no ReferenceError: noteInstances)
+    // P0-3: Unified top-bar search switched to margin-note scope (no ReferenceError: noteInstances)
     await cdp.eval(`(() => {
-      const inp = document.getElementById('mn-search-input');
+      document.getElementById('search-scope-btn').click();
+      document.querySelector('.search-scope-opt[data-scope="notes"]').click();
+      const inp = document.getElementById('body-search-input');
       inp.value = '社区';
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await new Promise((r) => setTimeout(r, 220));
     const mnDdCount = await cdp.eval(`(() => {
-      const dd = document.getElementById('mn-search-dropdown');
+      const dd = document.getElementById('body-search-dropdown');
       return { open: dd.classList.contains('is-open'), count: dd.querySelectorAll('.search-dd-item').length };
     })()`);
     assert(mnDdCount.open && mnDdCount.count > 0, `Margin-note search dropdown failed: ${JSON.stringify(mnDdCount)}`);
-    await cdp.eval(`(() => { document.getElementById('mn-search-clear').click(); })()`);
+    await cdp.eval(`(() => {
+      document.getElementById('body-search-close').click();
+      document.getElementById('search-scope-btn').click();
+      document.querySelector('.search-scope-opt[data-scope="body"]').click();
+    })()`);
     await new Promise((r) => setTimeout(r, 150));
 
     // P0-4: Body search in default unified view + auto-open collapsed .mp-fold
@@ -359,17 +365,17 @@ async function main() {
 
     // Review Status filter (all / pending / revise / approved) + reset
     const totalCards = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
-    await cdp.eval(`(() => { document.getElementById('mn-filter-toggle').click(); })()`);
+    await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); })()`);
     await cdp.eval(`(() => { document.querySelector('[data-status-filter="approved"]').click(); })()`);
     const appFiltered = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
     assert(appFiltered === 1, `Expected 1 approved card under status filter, got ${appFiltered}`);
-    await cdp.eval(`(() => { document.querySelector('[data-status-filter="revise"]').click(); })()`);
+    await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); document.querySelector('[data-status-filter="revise"]').click(); })()`);
     const revFiltered = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
     assert(revFiltered === 1, `Expected 1 revise card under status filter, got ${revFiltered}`);
-    await cdp.eval(`(() => { document.querySelector('[data-status-filter="pending"]').click(); })()`);
+    await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); document.querySelector('[data-status-filter="pending"]').click(); })()`);
     const pendFiltered = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
     assert(pendFiltered === totalCards - 2, `Expected ${totalCards - 2} pending cards under status filter, got ${pendFiltered}`);
-    await cdp.eval(`(() => { document.querySelector('[data-status-filter="all"]').click(); })()`);
+    await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); document.querySelector('[data-status-filter="all"]').click(); })()`);
     const resetCount = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
     assert(resetCount === totalCards, `Expected ${totalCards} cards after reset, got ${resetCount}`);
     console.log('[OK] Review status filter (approved / revise / pending / reset) passed.');
