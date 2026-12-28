@@ -40,11 +40,20 @@
   }
 
   const PREF_KEY = 'ai_doc_diff_notes_visible_v2';
-  let railVisible = window.innerWidth > 980;
-  if (window.innerWidth > 980) {
-    try {
-      if (localStorage.getItem(PREF_KEY) === '0') railVisible = false;
-    } catch (_) {}
+  let railVisible = true;
+  try {
+    if (localStorage.getItem(PREF_KEY) === '0') railVisible = false;
+  } catch (_) {}
+
+  const drawerElForDock = document.getElementById('mn-search-drawer');
+  function syncBottomDockOffset() {
+    const isNarrow = window.innerWidth <= 980;
+    if (isNarrow && railVisible && drawerElForDock) {
+      const h = Math.round(drawerElForDock.getBoundingClientRect().height || 0);
+      document.documentElement.style.setProperty('--mn-bottom-dock-h', (h > 0 ? h : 250) + 'px');
+    } else {
+      document.documentElement.style.setProperty('--mn-bottom-dock-h', '0px');
+    }
   }
 
   function applyRailVisibility() {
@@ -60,11 +69,13 @@
       if (lbl) lbl.textContent = '旁注'; else btn.textContent = '旁注';
     }
     syncToolbarOffset();
+    requestAnimationFrame(syncBottomDockOffset);
   }
 
   function closeMobileRail() {
     if (window.innerWidth <= 980 && railVisible) {
       railVisible = false;
+      try { localStorage.setItem(PREF_KEY, '0'); } catch (_) {}
       applyRailVisibility();
     }
   }
@@ -74,9 +85,7 @@
   if (btnToggle) {
     btnToggle.addEventListener('click', () => {
       railVisible = !railVisible;
-      if (window.innerWidth > 980) {
-        try { localStorage.setItem(PREF_KEY, railVisible ? '1' : '0'); } catch (_) {}
-      }
+      try { localStorage.setItem(PREF_KEY, railVisible ? '1' : '0'); } catch (_) {}
       applyRailVisibility();
     });
   }
@@ -87,15 +96,11 @@
       closeMobileRail();
     });
   }
-  document.addEventListener('click', (e) => {
-    if (window.innerWidth <= 980 && railVisible && !e.target.closest('#mn-search-drawer, #btn-margin-notes')) {
-      closeMobileRail();
-    }
-  });
+  if (window.ResizeObserver && drawerElForDock) {
+    new ResizeObserver(syncBottomDockOffset).observe(drawerElForDock);
+  }
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 980 && document.body.classList.contains('mn-mobile-drawer-open')) {
-      document.body.classList.remove('mn-mobile-drawer-open');
-    }
+    applyRailVisibility();
   });
 
   const ALL_INSTANCES = [];

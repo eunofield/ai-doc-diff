@@ -179,13 +179,17 @@
       highlightPair(noteId, false, null);
     }
     if (card && searchListEl) {
-      const listRect = searchListEl.getBoundingClientRect();
-      const cardRect = card.getBoundingClientRect();
-      const delta = (cardRect.top - listRect.top) - (searchListEl.clientHeight - cardRect.height) / 2;
-      const targetTop = Math.max(0, Math.round(searchListEl.scrollTop + delta));
-      searchListEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+      if (window.innerWidth <= 980) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      } else {
+        const listRect = searchListEl.getBoundingClientRect();
+        const cardRect = card.getBoundingClientRect();
+        const delta = (cardRect.top - listRect.top) - (searchListEl.clientHeight - cardRect.height) / 2;
+        const targetTop = Math.max(0, Math.round(searchListEl.scrollTop + delta));
+        searchListEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+      }
     } else if (card) {
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
     }
     return card;
   }
@@ -621,12 +625,9 @@
   function jumpToNoteInstance(inst) {
     const secEl = document.getElementById(inst.section);
     if (secEl && secEl.tagName === 'DETAILS' && !secEl.open) secEl.open = true;
-    if (window.innerWidth <= 980 && typeof window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__ === 'function') {
-      window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__();
-    }
     requestAnimationFrame(() => {
       pinNote(inst.id, true, null);
-      if (window.innerWidth > 980) scrollRightCardIntoView(inst.id);
+      if (railVisible) scrollRightCardIntoView(inst.id);
     });
   }
 
@@ -2001,7 +2002,7 @@
       e.preventDefault();
       e.stopPropagation();
       const noteId = pin.dataset.noteId;
-      const railShown = railVisible && window.innerWidth > 980;
+      const railShown = railVisible;
       if (railShown) { pinNote(noteId, false, pin); scrollRightCardIntoView(noteId, { focusModule: true }); }
       else { openFloatPopFor(noteId, pin); }
       return;
@@ -2014,7 +2015,7 @@
       if (!sel) {
         const noteId = blockTarget.dataset.noteId || (blockTarget.dataset.noteIds ? blockTarget.dataset.noteIds.split(',')[0] : '');
         if (noteId) {
-          const railShown = railVisible && window.innerWidth > 980;
+          const railShown = railVisible;
           if (railShown) { pinNote(noteId, false, blockTarget); scrollRightCardIntoView(noteId, { focusModule: true }); }
           else { openFloatPopFor(noteId, blockTarget); }
           return;
@@ -2104,7 +2105,7 @@
     const escId = (window.CSS && CSS.escape) ? CSS.escape(String(noteId)) : String(noteId).replace(/"/g, '\"');
     const cardEl = searchListEl ? searchListEl.querySelector(`.mn-user-card[data-custom-id="${escId}"]`) : null;
     if (cardEl && cardEl.scrollIntoView) {
-      cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
     return true;
   };

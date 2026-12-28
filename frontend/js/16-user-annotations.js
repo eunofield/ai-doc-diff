@@ -682,9 +682,6 @@
     cards.forEach(c => c.classList.add('is-active'));
 
     if (scrollDoc) {
-      if (window.innerWidth <= 980 && typeof window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__ === 'function') {
-        window.__AI_DOC_DIFF_CLOSE_MOBILE_RAIL__();
-      }
       const list = api.getCustomNotes();
       const item = list.find(x => x.id === noteId);
       if (item && item.section) {
@@ -709,7 +706,7 @@
       }
       const cardEl = document.querySelector(`.mn-user-card[data-custom-id="${escId}"]`);
       if (cardEl && cardEl.scrollIntoView) {
-        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       }
     }
   }
