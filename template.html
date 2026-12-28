@@ -5841,8 +5841,11 @@ body.mn-rail-resizing-h {
     width: min(290px, 72vw) !important;
     height: 100%;
     max-height: none;
+    overflow-x: hidden;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-x pan-y;
     scroll-snap-align: start;
     box-sizing: border-box;
   }
@@ -5889,7 +5892,11 @@ body.mn-rail-resizing-h {
     width: min(190px, 56vw);
     height: 100%;
     max-height: none;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-x pan-y;
     margin: 0 !important;
     padding: 8px 9px !important;
     border: 1px solid var(--border) !important;
@@ -9759,6 +9766,31 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
         applyRailWidth();
       }
     });
+  }
+
+  const bottomListEl = document.getElementById('mn-search-list');
+  if (bottomListEl) {
+    bottomListEl.addEventListener('wheel', (e) => {
+      if (window.innerWidth > 720) return;
+      const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      const dy = e.shiftKey ? 0 : e.deltaY;
+      if (!dx || Math.abs(dx) < Math.abs(dy)) return;
+      // Only let inner horizontal scrollers (e.g. overflowing action rows) consume dx if they can still scroll
+      let cur = e.target;
+      while (cur && cur !== bottomListEl) {
+        if (cur.scrollWidth > cur.clientWidth + 1) {
+          const st = window.getComputedStyle(cur);
+          if (st.overflowX === 'auto' || st.overflowX === 'scroll') {
+            const canScrollInner = (dx > 0 && cur.scrollLeft + cur.clientWidth < cur.scrollWidth - 1) ||
+              (dx < 0 && cur.scrollLeft > 0);
+            if (canScrollInner) return;
+          }
+        }
+        cur = cur.parentElement;
+      }
+      bottomListEl.scrollLeft += dx;
+      e.preventDefault();
+    }, { passive: false });
   }
 
   if (window.ResizeObserver && drawerElForDock) {

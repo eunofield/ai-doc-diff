@@ -2109,8 +2109,11 @@ body.mn-rail-resizing-h {
     width: min(290px, 72vw) !important;
     height: 100%;
     max-height: none;
+    overflow-x: hidden;
     overflow-y: auto;
-    overscroll-behavior: contain;
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-x pan-y;
     scroll-snap-align: start;
     box-sizing: border-box;
   }
@@ -2157,7 +2160,11 @@ body.mn-rail-resizing-h {
     width: min(190px, 56vw);
     height: 100%;
     max-height: none;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior-x: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-x pan-y;
     margin: 0 !important;
     padding: 8px 9px !important;
     border: 1px solid var(--border) !important;

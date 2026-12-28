@@ -242,6 +242,31 @@
     });
   }
 
+  const bottomListEl = document.getElementById('mn-search-list');
+  if (bottomListEl) {
+    bottomListEl.addEventListener('wheel', (e) => {
+      if (window.innerWidth > 720) return;
+      const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      const dy = e.shiftKey ? 0 : e.deltaY;
+      if (!dx || Math.abs(dx) < Math.abs(dy)) return;
+      // Only let inner horizontal scrollers (e.g. overflowing action rows) consume dx if they can still scroll
+      let cur = e.target;
+      while (cur && cur !== bottomListEl) {
+        if (cur.scrollWidth > cur.clientWidth + 1) {
+          const st = window.getComputedStyle(cur);
+          if (st.overflowX === 'auto' || st.overflowX === 'scroll') {
+            const canScrollInner = (dx > 0 && cur.scrollLeft + cur.clientWidth < cur.scrollWidth - 1) ||
+              (dx < 0 && cur.scrollLeft > 0);
+            if (canScrollInner) return;
+          }
+        }
+        cur = cur.parentElement;
+      }
+      bottomListEl.scrollLeft += dx;
+      e.preventDefault();
+    }, { passive: false });
+  }
+
   if (window.ResizeObserver && drawerElForDock) {
     new ResizeObserver(() => {
       if (window.innerWidth > 720 && customRailW === null) {
