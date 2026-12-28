@@ -39,12 +39,12 @@
       aria_stage_tabs: "演示场景",
       aria_scenario_tabs: "日常使用场景",
       copy_failed: "复制失败，请手动复制",
-      nav_stage: "在线体验",
+      nav_stage: "在线演示",
       nav_howto: "怎么用",
-      nav_features: "审校体验",
+      nav_features: "核心功能",
       nav_formats: "支持格式",
-      nav_share: "推荐工具",
-      nav_support: "♡ 支持作者",
+      nav_share: "分享",
+      nav_support: "♡ 支持",
       hero_title: "让 AI 改稿走出黑箱，每一轮推进都清晰可控。",
       hero_subtitle: "AI 改长文常会顺手改乱不想动的地方。AI Doc Diff 把修改前后的文稿变成一个本地审校网页：左看正文增删，右看修改理由；改对的一键确认保留，不满意的直接标出重来，把决定权留在你手里。",
       hero_trust: "全程本机运行，文稿不上传 · 个人及非商业使用免费",
@@ -130,7 +130,6 @@
       faq6_q: "以后有新功能怎么更新？",
       faq6_a: "点击审校网页左上角「AI Doc Diff | 文稿对照 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；也可以直接在任意对话里重发上面的通用启用指令，或告诉 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响已有的文稿和批注。",
       footer_copy: "© 2026 Eunofield · 晴旷之野 · 文稿对照 (PolyForm Noncommercial 1.0.0)",
-      footer_stage: "在线体验",
       footer_demo: "全屏交互演示",
       footer_skill: "AI 操作说明 (SKILL.md)",
       footer_version: "版本清单",
@@ -145,9 +144,7 @@
       tour_done: "完成引导",
       support_sec_title: "免费使用与支持",
       support_sec_body: "本项目免费提供，不设付费门槛（限个人及非商业使用），不希望费用成为思考、学习与创作的阻碍。如果对你有所帮助，欢迎分享给有需要的人，也感谢你的支持与赞赏，支持作者持续开发和维护更多免费作品，让更多人受益。",
-      support_sec_cta: "了解支持与赞赏方式 →",
-      footer_share: "推荐工具",
-      footer_support: "支持作者"
+      support_sec_cta: "了解支持与赞赏方式 →"
     },
     en: {
       page_title: "AI Doc Diff: Keep AI Writing Out of the Black Box",
@@ -161,11 +158,11 @@
       aria_stage_tabs: "Demo scenarios",
       aria_scenario_tabs: "Usage scenarios",
       copy_failed: "Copy failed, please copy manually",
-      nav_stage: "Live Demo",
+      nav_stage: "Demo",
       nav_howto: "How to Use",
-      nav_features: "Experience",
+      nav_features: "Features",
       nav_formats: "Formats",
-      nav_share: "Share tool",
+      nav_share: "Share",
       nav_support: "♡ Support",
       hero_title: "Keep AI writing out of the black box. Review every round with confidence.",
       hero_subtitle: "When AI edits a long draft, it often alters wording or structure you wanted to keep. AI Doc Diff turns before-and-after files into a local review web page: see exact edits on the left and reasons on the right, confirm what works, and flag what needs another pass.",
@@ -252,7 +249,6 @@
       faq6_q: "How do I update when new features arrive?",
       faq6_a: "Click AI Doc Diff in the top-left corner of any review page to check for updates anytime; review pages also notify you automatically when online. Re-paste the universal enable prompt in any chat or ask your AI assistant to update AI Doc Diff, and your existing manuscripts and review notes stay untouched.",
       footer_copy: "© 2026 Eunofield · AI Doc Diff (PolyForm Noncommercial 1.0.0)",
-      footer_stage: "Live Demo",
       footer_demo: "Full-Screen Demo",
       footer_skill: "AI Guide (SKILL.md)",
       footer_version: "Version Manifest",
@@ -267,9 +263,7 @@
       tour_done: "Finish",
       support_sec_title: "Free Access & Support",
       support_sec_body: "This project is free to use with no paywalls (for personal and noncommercial use), so that cost does not get in the way of thinking, learning, or creative work. If you find it helpful, please share it with others. Any support or sponsorship is genuinely appreciated: it helps the author continue developing and maintaining quality work so that more people can benefit.",
-      support_sec_cta: "Ways to support →",
-      footer_share: "Share tool",
-      footer_support: "Support"
+      support_sec_cta: "Ways to support →"
     }
   };
 
