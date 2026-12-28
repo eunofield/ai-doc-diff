@@ -66,17 +66,17 @@ def main() -> None:
             index_file.write_text(new_idx, encoding="utf-8")
             synced_extra.append("docs/index.html")
 
-    readme_file = ROOT / "README.md"
-    if readme_file.exists():
-        rd_text = readme_file.read_text(encoding="utf-8")
-        new_rd, n_rd = re.subn(
-            r'(\*\*当前版本\*\*：`v)[0-9]+\.[0-9]+\.[0-9]+(`)',
-            rf"\g<1>{ver}\g<2>",
-            rd_text,
-        )
-        if n_rd:
-            readme_file.write_text(new_rd, encoding="utf-8")
-            synced_extra.append("README.md")
+    for rd_name, rd_pat in (
+        ("README.md", r'(\*\*Current Version\*\*:\s*`v)[0-9]+\.[0-9]+\.[0-9]+(`)'),
+        ("README.zh-CN.md", r'(\*\*当前版本\*\*：`v)[0-9]+\.[0-9]+\.[0-9]+(`)'),
+    ):
+        readme_file = ROOT / rd_name
+        if readme_file.exists():
+            rd_text = readme_file.read_text(encoding="utf-8")
+            new_rd, n_rd = re.subn(rd_pat, rf"\g<1>{ver}\g<2>", rd_text)
+            if n_rd:
+                readme_file.write_text(new_rd, encoding="utf-8")
+                synced_extra.append(rd_name)
 
     print(f"Updated version to v{ver} ({args.date}):")
     print("  - VERSION")
