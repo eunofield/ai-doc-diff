@@ -1251,30 +1251,46 @@ body.margin-notes-off .tb-rail-tabs {
   left: auto;
   right: 0;
 }
+.toolbar {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+}
+.toolbar .tb-group {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+}
 @media (min-width: 1440px) {
   .toolbar {
-    flex-wrap: nowrap;
     padding: 8px 16px !important;
     gap: 8px;
   }
   .toolbar .tb-group {
-    flex-wrap: nowrap;
-    min-width: 0;
     gap: 6px;
   }
 }
-/* MacBook Air / 常规笔记本（1281px–1439px）：图标 + 文字完整显示，适度收紧外边距整行单排 */
+/* 1281px–1439px：提前将次级按钮收紧为纯图标，彻底避免左右按钮组在笔记本宽度下重合 */
+@media (max-width: 1439px) {
+  .toolbar .tb-collapse-md .tb-lbl {
+    display: none;
+  }
+  .toolbar .tb-collapse-md {
+    width: 32px;
+    min-width: 32px;
+    padding: 0 !important;
+    gap: 0;
+  }
+  .toolbar .tb-collapse-md .tb-ico {
+    width: 15px;
+    height: 15px;
+  }
+}
 @media (max-width: 1439px) and (min-width: 1281px) {
   .toolbar {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
     padding: 7px 12px !important;
     gap: 6px;
   }
   .toolbar .tb-group {
-    flex-wrap: nowrap;
-    min-width: 0;
     gap: 4px;
   }
   .toolbar .tb-sep {
@@ -1293,7 +1309,7 @@ body.margin-notes-off .tb-rail-tabs {
     font-size: 12.5px;
   }
 }
-/* 中屏 / 笔记本分屏 / iPad 横屏（<= 1280px）：次级按钮自动收紧为纯图标 + 悬停提示，保留核心项文字 */
+/* 中屏 / 笔记本分屏 / iPad 横屏（<= 1280px）：次级按钮保持纯图标，进一步收紧间距 */
 @media (max-width: 1280px) {
   .toolbar .tb-collapse-md .tb-lbl {
     display: none;
@@ -1311,15 +1327,10 @@ body.margin-notes-off .tb-rail-tabs {
 }
 @media (max-width: 1280px) and (min-width: 981px) {
   .toolbar {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
     padding: 7px 10px !important;
     gap: 6px;
   }
   .toolbar .tb-group {
-    flex-wrap: nowrap;
-    min-width: 0;
     gap: 4px;
   }
   .toolbar .tb-sep {
@@ -1331,7 +1342,7 @@ body.margin-notes-off .tb-rail-tabs {
     font-size: 12.5px;
   }
 }
-/* 品牌紧凑图标（默认隐藏，极窄屏时替代文字） */
+/* 品牌紧凑图标（默认隐藏，窄屏时替代文字） */
 .tb-brand-ico {
   display: none;
   flex-shrink: 0;
@@ -1421,19 +1432,14 @@ body.margin-notes-off .tb-rail-tabs {
   text-decoration: underline;
 }
 
-/* 平板 / 窄桌面（641px–980px）：严格单行排布，搜索栏收折为放大镜图标弹出 */
+/* 平板 / 窄桌面（761px–980px）：严格单行排布，搜索栏与次核心按钮收折为图标 */
 @media (max-width: 980px) {
   .toolbar {
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
     padding: 6px 8px !important;
     gap: 4px;
   }
   .toolbar .tb-group {
-    flex-wrap: nowrap;
     justify-content: flex-start;
-    min-width: 0;
     gap: 3px;
   }
   .toolbar .tb-sep,
@@ -1485,26 +1491,14 @@ body.margin-notes-off .tb-rail-tabs {
     font-size: 13px;
   }
 }
-/* 手机 / 极窄窗口（<= 640px）：仍然严格单行！全部按钮与品牌收紧为紧凑图标 */
-@media (max-width: 640px) {
-  html, body {
-    overflow-x: hidden;
-  }
+/* 较窄分屏（<= 760px）：AI 交接指令与品牌名提前收紧为图标，防止 641–760px 左右碰撞 */
+@media (max-width: 760px) {
   .toolbar {
-    flex-wrap: nowrap;
     padding: 5px 6px !important;
-    gap: 3px;
-    overflow: visible;
+    gap: 4px;
   }
   .toolbar .tb-group {
-    flex-wrap: nowrap;
-    justify-content: flex-start;
     gap: 2px;
-    width: auto;
-  }
-  .toolbar .tb-actions {
-    padding-top: 0;
-    border-top: none;
   }
   .toolbar .btn,
   .toolbar .btn-standalone {
@@ -1548,6 +1542,19 @@ body.margin-notes-off .tb-rail-tabs {
   #btn-margin-notes,
   #btn-theme {
     min-width: 30px;
+  }
+}
+/* 手机 / 极窄窗口（<= 640px）：仍然严格单行 + 弹层适配 */
+@media (max-width: 640px) {
+  html, body {
+    overflow-x: hidden;
+  }
+  .toolbar {
+    overflow: visible;
+  }
+  .toolbar .tb-actions {
+    padding-top: 0;
+    border-top: none;
   }
   .toolbar .tb-about-menu,
   .toolbar .tb-layout-menu,
@@ -1605,10 +1612,10 @@ body.margin-notes-off .tb-rail-tabs {
     padding: 14px;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 520px) {
   .toolbar {
-    padding: 5px 4px !important;
-    gap: 2px;
+    padding: 5px 5px !important;
+    gap: 3px;
   }
   .toolbar .tb-group {
     gap: 2px;
@@ -1619,17 +1626,56 @@ body.margin-notes-off .tb-rail-tabs {
   .toolbar .tb-collapse-sm,
   .toolbar .tb-collapse-xs,
   .tb-search-toggle {
-    width: 28px !important;
-    min-width: 28px !important;
-    height: 28px;
+    width: 26px !important;
+    min-width: 26px !important;
+    height: 26px;
   }
   #btn-layout-toggle {
-    width: 32px !important;
-    min-width: 32px !important;
+    width: 30px !important;
+    min-width: 30px !important;
+    padding: 0 3px !important;
   }
   .tb-brand-trigger {
-    height: 28px;
-    padding: 0 5px;
+    height: 26px;
+    padding: 0 4px;
+  }
+}
+@media (max-width: 420px) {
+  .toolbar {
+    padding: 4px 3px !important;
+    gap: 2px;
+  }
+  .toolbar .tb-group {
+    gap: 1px;
+  }
+  .toolbar .btn,
+  .toolbar .btn-standalone,
+  .toolbar .tb-collapse-md,
+  .toolbar .tb-collapse-sm,
+  .toolbar .tb-collapse-xs,
+  .tb-search-toggle {
+    width: 24px !important;
+    min-width: 24px !important;
+    height: 24px;
+  }
+  .toolbar .tb-ico {
+    width: 13px !important;
+    height: 13px !important;
+  }
+  #btn-layout-toggle {
+    width: 26px !important;
+    min-width: 26px !important;
+    padding: 0 !important;
+  }
+  #btn-layout-toggle .tb-caret {
+    display: none;
+  }
+  .tb-brand-trigger {
+    height: 24px;
+    padding: 0 3px;
+  }
+  .tb-brand-caret {
+    display: none;
   }
 }
 .tb-mn-search {
