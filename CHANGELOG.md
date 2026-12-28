@@ -5,6 +5,27 @@ All notable changes to **ai-doc-diff** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-27
+
+划词「考虑删除 / 批注改写」、人类主导评估门禁、顶栏统一搜索与旁注栏单行紧凑控制栏。
+
+### Added
+- **划词双动作浮窗（「批注 / 改写」与「考虑删除」）**：
+  - 新增 `frontend/js/16-user-annotations.js` 与 `frontend/css/07-user-annotations.css`，在左侧正文拖选任意文本后浮出双动作胶囊，支持直接发起「批注 / 改写」或一键标记「考虑删除」（支持附带说明与行内红删绿增即时预览）。
+  - 所有人工批注集中归档在旁注栏顶部「人工批注与待定修改」抽屉，并自动附带唯一编号与前后文锚点进入「AI 交接指令」。
+  - `ai_doc_diff/cli.py` 与 `ai_doc_diff/review_state.py` 新增 `--clear-custom-notes` 与 `--resolve-custom-note` 参数，便于 AI 落盘处理后精准清理已解决的人工批注。
+- **人类主导评估门禁（Human-First Evaluation Gate）**：
+  - `SKILL.md` 与 `frontend/js/10-ai-handoff.js` 引入人机协作评估规范：面对用户的「考虑删除 / 考虑改写」批注，AI 在落盘前先评估论证连贯性、引用完整度与结构风险，有顾虑时先说明影响再征求确认。
+
+### Changed
+- **顶栏统一搜索与范围下拉**：
+  - 将原先分散的「搜正文」与「搜旁注」整合至顶栏单一搜索框，通过左侧下拉在「正文 / 旁注」间切换，释放旁注栏顶部空间。
+- **旁注栏单行三下拉布局（默认聚焦「未审」）**：
+  - 旁注栏顶部收敛为单行三下拉控制栏：视角（`按章节 / 按脉络 / 按时间`）+ 状态筛选（`未审 / 需修改 / 已拒绝 / 已接受 / 全部`，默认「未审」）+ 脉络/批次筛选下拉，大幅扩大旁注卡片可视高度。
+- **视觉层级与文案细节优化**：
+  - 加深已接受改动的中性灰层级，全界面删除线统一加粗至 `2px` 以提升高分辨率屏可读性，并将所有面向读者的建议性提示统一为更克制的「考虑」措辞。
+  - 加固审阅状态反序列化类型校验、新手引导选择器映射与英文模式状态下拉同步。
+
 ## [1.1.0] - 2026-12-25
 
 交互式使用引导、历史版本快照面板与全界面视觉锚定升级。

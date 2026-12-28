@@ -1407,5 +1407,166 @@ class MultiFormatTests(unittest.TestCase):
             self.assertEqual(len(arch1_ctx2["history"]["milestones"]), 2)
 
 
+    def test_custom_notes_roundtrip_and_read_review(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            v1 = td / "v1.md"
+            v2 = td / "v2.md"
+            v1.write_text("# 引言\n\n这是原始表述。\n", encoding="utf-8")
+            v2.write_text("# 引言\n\n这是修改后的表述，还有另一句待商榷。\n", encoding="utf-8")
+            state_json = td / "prev_state.json"
+            state_json.write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "updatedAt": "2026-12-25T10:00:00Z",
+                        "notes": {},
+                        "sections": {},
+                        "customNotes": [
+                            {
+                                "id": "cn-1",
+                                "section": "sec-1",
+                                "secTitle": "引言",
+                                "quote": "修改后的表述",
+                                "prefix": "这是",
+                                "suffix": "，还有",
+                                "replacement": "更直接的表述",
+                                "comment": "语气更干脆",
+                                "createdAt": "2026-12-25T10:00:00Z",
+                                "updatedAt": "2026-12-25T10:00:00Z",
+                            },
+                            {
+                                "id": "cn-2",
+                                "section": "sec-1",
+                                "secTitle": "引言",
+                                "quote": "待商榷",
+                                "prefix": "另一句",
+                                "suffix": "。",
+                                "replacement": "",
+                                "comment": "这里补一个例子",
+                                "createdAt": "2026-12-25T10:01:00Z",
+                                "updatedAt": "2026-12-25T10:01:00Z",
+                            },
+                            {
+                                "id": "cn-3",
+                                "section": "sec-1",
+                                "secTitle": "引言",
+                                "quote": "原始表述",
+                                "prefix": "这是",
+                                "suffix": "。",
+                                "isDeletedRef": True,
+                                "replacement": "",
+                                "comment": "保留原来的措辞更好",
+                                "createdAt": "2026-12-25T10:02:00Z",
+                                "updatedAt": "2026-12-25T10:02:00Z",
+                            },
+                            {
+                                "id": "cn-4",
+                                "section": "sec-1",
+                                "secTitle": "引言",
+                                "quote": "还有另一句",
+                                "prefix": "表述，",
+                                "suffix": "待商榷。",
+                                "isDeleteProposal": True,
+                                "replacement": "",
+                                "comment": "此处略显重复，请评估删去是否影响衔接",
+                                "createdAt": "2026-12-25T10:03:00Z",
+                                "updatedAt": "2026-12-25T10:03:00Z",
+                            },
+                        ],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            out_html = td / "review.html"
+            self._run_cli(
+                "--old", str(v1),
+                "--new", str(v2),
+                "--prev-review", str(state_json),
+                "--no-update-check",
+                "-o", str(out_html),
+            )
+            html_out = out_html.read_text(encoding="utf-8")
+            self.assertIn("mn-user-notes-dock", html_out)
+            self.assertIn("__AI_DOC_DIFF_CUSTOM_NOTES_API__", html_out)
+            self.assertIn("人工考虑改写（请先评估上下文一致性再处理", html_out)
+            self.assertIn("人工考虑删除（请先评估风险再处理", html_out)
+            self.assertIn("上下文定位：", html_out)
+            self.assertIn("reconcileAppliedCustomNotes", html_out)
+
+            # --read-review extracts custom_notes & counts.custom_notes cleanly
+            rr = self._run_cli("--read-review", str(out_html))
+            summary = json.loads(rr.stdout)
+            self.assertEqual(summary["counts"]["custom_notes"], 4)
+            self.assertEqual(len(summary["custom_notes"]), 4)
+            self.assertEqual(summary["custom_notes"][0]["kind"], "replace")
+            self.assertEqual(summary["custom_notes"][0]["replacement"], "更直接的表述")
+            self.assertEqual(summary["custom_notes"][1]["kind"], "comment")
+            self.assertEqual(summary["custom_notes"][1]["comment"], "这里补一个例子")
+            self.assertEqual(summary["custom_notes"][2]["kind"], "deleted_ref")
+            self.assertTrue(summary["custom_notes"][2]["isDeletedRef"])
+            self.assertEqual(summary["custom_notes"][3]["kind"], "delete_proposal")
+            self.assertTrue(summary["custom_notes"][3]["isDeleteProposal"])
+
+            # --resolve-custom-note removes only the targeted ID and bumps updatedAt
+            out_resolved = td / "review_resolved.html"
+            self._run_cli(
+                "--old", str(v1),
+                "--new", str(v2),
+                "--prev-review", str(out_html),
+                "--resolve-custom-note", "cn-1",
+                "--no-update-check",
+                "-o", str(out_resolved),
+            )
+            summary_res = json.loads(self._run_cli("--read-review", str(out_resolved)).stdout)
+            self.assertEqual([x["id"] for x in summary_res["custom_notes"]], ["cn-2", "cn-3", "cn-4"])
+            self.assertNotEqual(summary_res["updatedAt"], "2026-12-25T10:00:00Z")
+
+            # --clear-custom-notes clears all custom notes cleanly
+            out_cleared = td / "review_cleared.html"
+            self._run_cli(
+                "--old", str(v1),
+                "--new", str(v2),
+                "--prev-review", str(out_resolved),
+                "--clear-custom-notes",
+                "--no-update-check",
+                "-o", str(out_cleared),
+            )
+            summary_clr = json.loads(self._run_cli("--read-review", str(out_cleared)).stdout)
+            self.assertEqual(summary_clr["counts"]["custom_notes"], 0)
+            self.assertEqual(summary_clr["custom_notes"], [])
+
+            # empty_review_state() never shares mutable containers
+            from ai_doc_diff.review_state import empty_review_state
+            s_a = empty_review_state()
+            s_b = empty_review_state()
+            s_a["customNotes"].append({"id": "x"})  # type: ignore[union-attr]
+            self.assertEqual(s_b["customNotes"], [])
+
+
+    def test_review_summary_rejected_status(self) -> None:
+        from ai_doc_diff.review_state import format_review_summary
+
+        state = {
+            "version": 1,
+            "updatedAt": "2026-12-25T12:00:00Z",
+            "notes": {
+                "n-1": {"status": "approved", "title": "保留项", "section": "sec-1", "comment": ""},
+                "n-2": {"status": "revise", "title": "待改项", "section": "sec-1", "comment": "请精简"},
+                "n-3": {"status": "rejected", "title": "拒绝项", "section": "sec-2", "comment": "恢复旧表述"},
+                "n-4": {"status": "rejected", "title": "无理由拒绝项", "section": "sec-2", "comment": ""},
+            },
+            "sections": {},
+            "customNotes": [],
+        }
+        summary = format_review_summary(state)
+        self.assertEqual(summary["counts"]["approved"], 1)
+        self.assertEqual(summary["counts"]["revise"], 1)
+        self.assertEqual(summary["counts"]["rejected"], 2)
+        self.assertEqual([x["id"] for x in summary["rejected"]], ["n-3", "n-4"])
+        self.assertEqual(summary["rejected"][0]["comment"], "恢复旧表述")
+
+
 if __name__ == "__main__":
     unittest.main()

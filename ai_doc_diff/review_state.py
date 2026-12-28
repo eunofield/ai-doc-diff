@@ -13,7 +13,22 @@ DEFAULT_REVIEW_STATE: Dict[str, object] = {
     "updatedAt": "",
     "notes": {},
     "sections": {},
+    "customNotes": [],
 }
+
+
+def empty_review_state() -> Dict[str, object]:
+    """Return a fresh empty review state dict without sharing mutable containers."""
+    return {
+        "version": 1,
+        "updatedAt": "",
+        "notes": {},
+        "sections": {},
+        "customNotes": [],
+    }
+
+
+_empty_review_state = empty_review_state
 
 
 def _extract_script_json_payload(raw_html: str, script_id: str) -> Optional[str]:
@@ -33,15 +48,18 @@ def extract_review_state(path: Path) -> Dict[str, object]:
     else:
         payload = _extract_script_json_payload(raw, "review-state")
         if not payload or payload == "{{REVIEW_STATE_JSON}}":
-            return dict(DEFAULT_REVIEW_STATE)
+            return _empty_review_state()
         data = json.loads(payload)
     if not isinstance(data, dict):
-        return dict(DEFAULT_REVIEW_STATE)
+        return _empty_review_state()
+    raw_custom = data.get("customNotes")
+    custom_notes = [item for item in raw_custom if isinstance(item, dict)] if isinstance(raw_custom, list) else []
     return {
         "version": int(data.get("version", 1) or 1),
         "updatedAt": str(data.get("updatedAt", "") or ""),
         "notes": data.get("notes") if isinstance(data.get("notes"), dict) else {},
         "sections": data.get("sections") if isinstance(data.get("sections"), dict) else {},
+        "customNotes": custom_notes,
     }
 
 
@@ -95,6 +113,7 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
     sections = state.get("sections") if isinstance(state.get("sections"), dict) else {}
     approved = []
     revise = []
+    rejected = []
     for key, rec in notes.items():
         if not isinstance(rec, dict):
             continue
@@ -111,6 +130,8 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
         }
         if status == "approved":
             approved.append(item)
+        elif status == "rejected":
+            rejected.append(item)
         elif status == "revise" or item["comment"].strip():
             revise.append(item)
     grouped_revise: Dict[str, List[Dict[str, str]]] = {}
@@ -139,16 +160,49 @@ def format_review_summary(state: Dict[str, object]) -> Dict[str, object]:
             "count": len(members),
         })
     checked_sections = sorted(k for k, v in sections.items() if v)
+    raw_custom = state.get("customNotes") if isinstance(state.get("customNotes"), list) else []
+    custom_notes = []
+    for rec in raw_custom:
+        if not isinstance(rec, dict):
+            continue
+        replacement = str(rec.get("replacement", "") or "")
+        comment = str(rec.get("comment", "") or "")
+        is_del_ref = bool(rec.get("isDeletedRef", False))
+        is_del_prop = (not is_del_ref) and bool(rec.get("isDeleteProposal", False))
+        kind = (
+            "deleted_ref"
+            if is_del_ref
+            else ("delete_proposal" if is_del_prop else ("replace" if replacement.strip() else "comment"))
+        )
+        custom_notes.append({
+            "id": str(rec.get("id", "") or ""),
+            "kind": kind,
+            "isDeletedRef": is_del_ref,
+            "isDeleteProposal": is_del_prop,
+            "section": str(rec.get("section", "") or ""),
+            "secTitle": str(rec.get("secTitle", "") or ""),
+            "quote": str(rec.get("quote", "") or ""),
+            "prefix": str(rec.get("prefix", "") or ""),
+            "suffix": str(rec.get("suffix", "") or ""),
+            "replacement": replacement,
+            "comment": comment,
+            "createdAt": str(rec.get("createdAt", "") or ""),
+            "updatedAt": str(rec.get("updatedAt", "") or ""),
+        })
     return {
         "version": state.get("version", 1),
         "updatedAt": state.get("updatedAt", ""),
         "counts": {
             "approved": len(approved),
             "revise": len(revise),
+            "rejected": len(rejected),
+            "custom_notes": len(custom_notes),
             "checked_sections": len(checked_sections),
         },
         "approved": approved,
         "revise": revise,
+        "rejected": rejected,
+        "custom_notes": custom_notes,
         "batch_revise_groups": batch_revise_groups,
         "checked_sections": checked_sections,
     }

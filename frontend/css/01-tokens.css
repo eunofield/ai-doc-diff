@@ -91,7 +91,7 @@ html {
   --mn-c3: #10b940; --mn-bg3: rgba(74, 245, 110, 0.32); --mn-bg3-hi: rgba(74, 245, 110, 0.52);
   --mn-c4: #f96800; --mn-bg4: rgba(255, 162, 38, 0.32); --mn-bg4-hi: rgba(255, 162, 38, 0.52);
   --mn-c5: #9333ea; --mn-bg5: rgba(196, 128, 255, 0.30); --mn-bg5-hi: rgba(196, 128, 255, 0.48);
-  --mn-approved-c: #94a3b8; --mn-approved-bg: rgba(148, 163, 184, 0.14); --mn-approved-bg-hi: rgba(148, 163, 184, 0.25); --mn-approved-del: #94a3b8;
+  --mn-approved-c: #64748b; --mn-approved-bg: rgba(100, 116, 139, 0.24); --mn-approved-bg-hi: rgba(100, 116, 139, 0.36); --mn-approved-del: #64748b;
 }
 :root[data-theme="eyecare"] {
   --mn-del-line: #b93829;
@@ -101,5 +101,5 @@ html {
   --mn-c3: #1e8e4e; --mn-bg3: rgba(102, 204, 134, 0.28); --mn-bg3-hi: rgba(102, 204, 134, 0.46);
   --mn-c4: #d46214; --mn-bg4: rgba(242, 164, 84, 0.30);  --mn-bg4-hi: rgba(242, 164, 84, 0.48);
   --mn-c5: #7e3fc2; --mn-bg5: rgba(186, 138, 232, 0.26); --mn-bg5-hi: rgba(186, 138, 232, 0.44);
-  --mn-approved-c: #8c8273; --mn-approved-bg: rgba(140, 130, 115, 0.14); --mn-approved-bg-hi: rgba(140, 130, 115, 0.24); --mn-approved-del: #8c8273;
+  --mn-approved-c: #786e60; --mn-approved-bg: rgba(120, 110, 96, 0.24); --mn-approved-bg-hi: rgba(120, 110, 96, 0.36); --mn-approved-del: #786e60;
 }

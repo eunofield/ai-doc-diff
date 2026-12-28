@@ -61,6 +61,14 @@ Follow this end-to-end workflow for every document revision task:
      - **`approved` items**: Treat these passages as **confirmed/locked** — do not casually rewrite or alter them in the next round unless explicitly instructed.
      - **`revise` items**: Address every `✎ 需修改` item and its `comment`.
      - **`batch_revise_groups`**: When the user applied a shared revision comment across multiple related cards, treat each group as a single coordinated edit batch across all listed `note_ids`.
+     - **`custom_notes` (Manual Notes & Pending Edits / 人工批注与待定修改)**:
+       - Use `section`, `prefix`, `quote`, and `suffix` together to disambiguate the exact occurrence in the source file before evaluating or editing.
+       - **Human-First Evaluation Gate (MANDATORY)**: Treat every `delete_proposal` (**考虑删除**) and `replace` (**考虑改写**) as a human consideration awaiting staff-advisor evaluation—never delete or overwrite blindly.
+       - For `kind: "delete_proposal"` (**考虑删除**): First evaluate whether deleting `quote` breaks argument continuity, cross-references, terminology definitions, or sentence grammar. If safe, apply the deletion and explain the check in `notes.json`; if risky, **hold off on deleting**, state the specific risk clearly, and return options for human confirmation.
+       - For `kind: "replace"` (**考虑改写**): First evaluate context coherence, terminology alignment, and surrounding syntax (LaTeX/Markdown/code). If sound, apply `replacement` accurately (preserving the human's exact wording without unrequested embellishment) and record it in `notes.json` (using `"round": "人工改写"` or the matching `thread`); if it creates tension with another section, flag the trade-off for human confirmation before overwriting.
+       - For `kind: "comment"` (**人工批注**): Revise locally or respond according to `comment`.
+       - For `kind: "deleted_ref"` (**引用已删旧文**): Look up `quote` in the pre-edit baseline rather than expecting it in the current file, and restore or revise per `comment` / `replacement`.
+       - When regenerating with `--prev-review`, pass `--clear-custom-notes` once all `custom_notes` have been resolved (or `--resolve-custom-note <id>` for individual resolved IDs) so settled notes do not linger into the next round.
    - When generating the next round's HTML review panel, pass `--prev-review <review.html>` so previously `approved` items inherit their subtle light-gray mark automatically (on macOS, optionally pass `--reload-tab` to refresh the open browser tab in place):
      ```bash
      python3 <tool_dir>/generate_diff.py \

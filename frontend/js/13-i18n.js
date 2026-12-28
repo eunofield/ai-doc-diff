@@ -101,8 +101,11 @@
   const fullBtn = document.querySelector('[data-mode="full"]');
   if (compactBtn) compactBtn.textContent = 'Near changes';
   if (fullBtn) fullBtn.textContent = 'Full block';
-  setAttr('#body-search-input', 'placeholder', '🔍 Search text…');
-  setAttr('#body-search-bar', 'data-tip', 'Search body text (Enter for next match)');
+  setText('#search-scope-lbl', 'Text');
+  setText('.search-scope-opt[data-scope="body"]', 'Body text');
+  setText('.search-scope-opt[data-scope="notes"]', 'Margin notes');
+  setAttr('#body-search-input', 'placeholder', 'Search text…');
+  setAttr('#body-search-bar', 'data-tip', 'Search body text or margin notes (Enter for next match)');
 
   setText('#btn-tb-share', 'Share tool');
   setAttr('#btn-tb-share', 'aria-label', 'Share tool');
@@ -132,7 +135,7 @@
   setAttr('#btn-ai-handoff', 'data-tip', 'AI Handoff: copy a ready-to-send prompt with all your review comments and progress');
 
   // Right rail controls
-  const viewLabelsEn = { list: 'Sort: Section', thread: 'Sort: Thread', timeline: 'Sort: Time' };
+  const viewLabelsEn = { list: 'Section', thread: 'Thread', timeline: 'Time' };
   const viewOptsEn = {
     list: ['By section', 'Read all notes in document section order'],
     thread: ['By thread', 'Group related edits around the same theme'],
@@ -152,7 +155,7 @@
     const active = document.querySelector('#mn-view-toggle .mn-view-btn.active');
     const isOpen = document.getElementById('tb-mn-view-wrap')?.classList.contains('is-open');
     if (btn && active) {
-      const txt = viewLabelsEn[active.dataset.view] || 'Sort: Section';
+      const txt = viewLabelsEn[active.dataset.view] || 'Section';
       const lbl = btn.querySelector('.mn-lbl');
       const caret = btn.querySelector('.mn-caret');
       if (lbl) {
@@ -169,9 +172,9 @@
   });
 
   setText('#mn-filter-toggle', 'Scope');
-  setAttr('#mn-search-input', 'placeholder', '🔍 Search notes…');
-  const statusMapEn = { all: 'All', pending: 'Pending', revise: 'Needs edit', approved: 'Accepted' };
+  const statusMapEn = { all: 'All', pending: 'Pending', revise: 'Needs edit', rejected: 'Rejected', approved: 'Accepted' };
   const syncStatusPillsEn = () => {
+    let activeEn = '';
     document.querySelectorAll('#mn-status-pills .mn-status-pill').forEach(p => {
       const k = p.dataset.statusFilter;
       if (!statusMapEn[k]) return;
@@ -183,9 +186,15 @@
         const cntTxt = cnt ? cnt.textContent : '';
         p.innerHTML = `${statusMapEn[k]}<span class="mn-st-cnt">${cntTxt}</span>`;
       }
+      if (p.classList.contains('active')) activeEn = statusMapEn[k];
     });
+    const stBtnLbl = document.getElementById('mn-status-btn-lbl');
+    if (stBtnLbl && activeEn) stBtnLbl.textContent = activeEn;
   };
   syncStatusPillsEn();
+  document.querySelectorAll('#btn-mn-status-toggle, #mn-status-pills .mn-status-pill').forEach(el => {
+    el.addEventListener('click', () => setTimeout(syncStatusPillsEn, 0));
+  });
   setText('#mn-active-thread-clear', 'Exit ✕');
   setText('#mn-batch-approve', 'Accept selected');
   setText('#mn-batch-revise', 'Mark needs edit');
@@ -280,6 +289,10 @@
       const lbl = b.querySelector('.mn-act-lbl');
       if (lbl) lbl.textContent = 'Needs edit'; else b.textContent = '✎ Needs edit';
     });
+    root.querySelectorAll('.mn-act-reject').forEach(b => {
+      const lbl = b.querySelector('.mn-act-lbl');
+      if (lbl) lbl.textContent = 'Reject'; else b.textContent = '✕ Reject';
+    });
     root.querySelectorAll('.mn-memo-input').forEach(ta => {
       ta.placeholder = 'Write revision instructions for the next AI round…';
     });
@@ -294,6 +307,7 @@
     });
     root.querySelectorAll('.mn-status-pill').forEach(p => {
       if (p.classList.contains('is-approved')) p.textContent = '✓ Accepted';
+      else if (p.classList.contains('is-rejected')) p.textContent = '✕ Rejected';
       else if (p.classList.contains('is-revise')) p.textContent = '✎ Needs edit';
     });
     root.querySelectorAll('.mn-live-tag').forEach(el => { el.textContent = 'In view'; });

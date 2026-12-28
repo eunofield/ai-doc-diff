@@ -56,13 +56,13 @@
     if (typeof window.__AI_DOC_DIFF_GET_REVIEW_STATS__ === 'function') {
       return window.__AI_DOC_DIFF_GET_REVIEW_STATS__();
     }
-    return { total: 0, approved: 0, revise: 0, pending: 0, downloadCopy: false };
+    return { total: 0, approved: 0, revise: 0, rejected: 0, pending: 0, customNotes: 0, customEdits: 0, downloadCopy: false };
   }
   function getReviewExport() {
     if (typeof window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__ === 'function') {
       return window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__();
     }
-    return { total: 0, approved: 0, revise: 0, pending: 0, reviseItems: [], approvedItems: [], pendingItems: [] };
+    return { total: 0, approved: 0, revise: 0, rejected: 0, pending: 0, reviseItems: [], rejectedItems: [], approvedItems: [], pendingItems: [], customNotes: [] };
   }
 
   function formatReviseSummaryLines(exp) {
@@ -97,22 +97,131 @@
     return lines;
   }
 
+  function formatRejectedSummaryLines(exp) {
+    const items = (exp && Array.isArray(exp.rejectedItems)) ? exp.rejectedItems : [];
+    if (!items.length) return [];
+    const lines = ['', '【本轮「拒绝」清单（请撤销对应改动、恢复修改前原文，共 ' + items.length + ' 项）】'];
+    items.forEach(it => {
+      const sec = it.secTitle ? ('（' + it.secTitle + '）') : '';
+      const reasonPart = it.comment ? ('：' + it.comment.replace(/\n+/g, ' / ')) : '（请直接撤销此项改动，恢复修改前原文）';
+      lines.push('- #' + it.num + ' ' + it.title + sec + reasonPart);
+    });
+    return lines;
+  }
+
+  function formatCustomNotesSummaryLines(exp) {
+    const list = (exp && Array.isArray(exp.customNotes)) ? exp.customNotes : [];
+    if (!list.length) return [];
+    const deletes = list.filter(n => n && !n.isDeletedRef && n.isDeleteProposal);
+    const edits = list.filter(n => n && !n.isDeletedRef && !n.isDeleteProposal && String(n.replacement || '').trim());
+    const delRefs = list.filter(n => n && n.isDeletedRef);
+    const comments = list.filter(n => n && !n.isDeletedRef && !n.isDeleteProposal && !String(n.replacement || '').trim());
+    const lines = [];
+
+    function fmtContext(it) {
+      const pre = String(it.prefix || '').replace(/\s+/g, ' ').trim().slice(-14);
+      const suf = String(it.suffix || '').replace(/\s+/g, ' ').trim().slice(0, 14);
+      const qShort = String(it.quote || '').replace(/\n+/g, ' ');
+      if (!pre && !suf) return '';
+      return '  上下文定位：「' + (pre ? ('…' + pre) : '') + '【' + qShort + '】' + (suf ? (suf + '…') : '') + '」';
+    }
+
+    if (deletes.length) {
+      lines.push('', '【人工考虑删除（请先评估风险再处理，共 ' + deletes.length + ' 处）】');
+      deletes.forEach((it, idx) => {
+        const sec = it.secTitle ? ('（' + it.secTitle + '）') : '';
+        const idTag = it.id ? (' [ID: ' + it.id + ']') : '';
+        const q = String(it.quote || '').replace(/\n+/g, ' ');
+        const note = String(it.comment || '').trim().replace(/\n+/g, ' / ');
+        lines.push('- [考虑删除 ' + (idx + 1) + ']' + sec + idTag + ' 拟删除原文：「' + q + '」' + (note ? ('（考量：' + note + '）') : ''));
+        const ctxLine = fmtContext(it);
+        if (ctxLine) lines.push(ctxLine);
+      });
+    }
+    if (edits.length) {
+      lines.push('', '【人工考虑改写（请先评估上下文一致性再处理，共 ' + edits.length + ' 处）】');
+      edits.forEach((it, idx) => {
+        const sec = it.secTitle ? ('（' + it.secTitle + '）') : '';
+        const idTag = it.id ? (' [ID: ' + it.id + ']') : '';
+        const q = String(it.quote || '');
+        const rep = String(it.replacement || '');
+        const note = String(it.comment || '').trim().replace(/\n+/g, ' / ');
+        const isMultiline = q.includes('\n') || rep.includes('\n');
+        if (isMultiline) {
+          lines.push('- [考虑改写 ' + (idx + 1) + ']' + sec + idTag + (note ? ('（考量：' + note + '）') : ''));
+          lines.push('  原文：<<<\n' + q + '\n  >>>');
+          lines.push('  考虑改写为（保留换行）：<<<\n' + rep + '\n  >>>');
+        } else {
+          lines.push('- [考虑改写 ' + (idx + 1) + ']' + sec + idTag + ' 原文：「' + q + '」 → 考虑改写为：「' + rep + '」' + (note ? ('（考量：' + note + '）') : ''));
+        }
+        const ctxLine = fmtContext(it);
+        if (ctxLine) lines.push(ctxLine);
+      });
+    }
+    if (comments.length) {
+      lines.push('', '【人工划词批注（共 ' + comments.length + ' 处）】');
+      comments.forEach((it, idx) => {
+        const sec = it.secTitle ? ('（' + it.secTitle + '）') : '';
+        const idTag = it.id ? (' [ID: ' + it.id + ']') : '';
+        const q = String(it.quote || '').replace(/\n+/g, ' ');
+        const note = String(it.comment || '').trim().replace(/\n+/g, ' / ');
+        lines.push('- [人工批注 ' + (idx + 1) + ']' + sec + idTag + ' 选中原文：「' + q + '」 → 意见：' + note);
+        const ctxLine = fmtContext(it);
+        if (ctxLine) lines.push(ctxLine);
+      });
+    }
+    if (delRefs.length) {
+      lines.push('', '【人工引用已删旧文（请对照修改前原稿评估处理，共 ' + delRefs.length + ' 处）】');
+      delRefs.forEach((it, idx) => {
+        const sec = it.secTitle ? ('（' + it.secTitle + '）') : '';
+        const idTag = it.id ? (' [ID: ' + it.id + ']') : '';
+        const q = String(it.quote || '').replace(/\n+/g, ' ');
+        const rep = String(it.replacement || '').trim();
+        const note = String(it.comment || '').trim().replace(/\n+/g, ' / ');
+        lines.push('- [旧文参考 ' + (idx + 1) + ']' + sec + idTag + ' 已删旧文：「' + q + '」' + (rep ? (' → 考虑恢复/改写为：「' + rep + '」') : '') + (note ? ('（意见：' + note + '）') : ''));
+      });
+    }
+    return lines;
+  }
+
   function buildPrompts(stats) {
     const reviewPath = getReviewPathLabel();
     const targetFile = getTargetFileLabel();
     const exp = getReviewExport();
-    const progressLine = '审阅进度：已接受 ' + stats.approved + ' 项 · 需修改 ' + stats.revise + ' 项 · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）';
+    const customCount = Number(stats.customNotes || 0);
+    const customEdits = Number(stats.customEdits || 0);
+    const customPart = customCount > 0
+      ? (' · 人工批注与待定修改 ' + customCount + ' 项' + (customEdits > 0 ? ('（含 ' + customEdits + ' 处考虑改写/删除）') : ''))
+      : '';
+    const rejectedCount = Number(stats.rejected || 0);
+    const rejectedPart = rejectedCount > 0 ? (' · 已拒绝 ' + rejectedCount + ' 项') : '';
+    const progressLine = '审阅进度：已接受 ' + stats.approved + ' 项 · 需修改 ' + stats.revise + ' 项' + rejectedPart + ' · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + customPart;
     const reviseLines = formatReviseSummaryLines(exp);
+    const rejectedLines = formatRejectedSummaryLines(exp);
+    const customLines = formatCustomNotesSummaryLines(exp);
+    const reqLines = [
+      '请按以下要求处理：',
+      rejectedCount > 0
+        ? '1. 按上面列出的「需修改」条目逐项修改文稿，并对「拒绝」条目直接撤销改动、恢复修改前原文（以上清单已包含全部最新批注，无需再等待我另存 HTML 文件）；'
+        : '1. 按上面列出的「需修改」条目与修改意见逐项修改文稿（以上清单已包含全部最新批注，无需再等待我另存 HTML 文件）；',
+    ];
+    if (customCount > 0) {
+      reqLines.push('2. 对于所有「人工考虑删除」「人工考虑改写」「人工划词批注」与「人工引用已删旧文」，请先以参谋视角核对「上下文定位」并评估逻辑连贯性、术语口径、前后呼应及公式/标记语法边界：若无明显风险，再按我的考量落实并在下一轮旁注中写明评估结论供我最终确认，同时在重生成时传入 --clear-custom-notes（或按 [ID: ...] 传 --resolve-custom-note）清理已落实条目；若发现潜在风险（如误删后文依赖的前提、破坏论证连贯或破坏语法结构），请勿盲目删除或硬改，保留原句并在旁注中明确预警风险与给出替代方案待我裁定；');
+      reqLines.push('3. 已标记「接受」的段落保持锁定，不要回改；');
+      reqLines.push('4. 本轮尚未全部审完，请保持原对比起点不变，将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。');
+    } else {
+      reqLines.push('2. 已标记「接受」的段落保持锁定，不要回改；');
+      reqLines.push('3. 本轮尚未全部审完，请保持原对比起点不变，将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。');
+    }
     const reviseText = [
       '我已经在审阅页面中完成了本轮批注，请针对文稿（' + targetFile + '）继续下一轮修改：',
       progressLine,
       '审阅文件参考路径：' + reviewPath,
       ...reviseLines,
+      ...rejectedLines,
+      ...customLines,
       '',
-      '请按以下要求处理：',
-      '1. 按上面列出的「需修改」条目与修改意见逐项修改文稿（以上清单已包含全部最新批注，无需再等待我另存 HTML 文件）；',
-      '2. 已标记「接受」的段落保持锁定，不要回改；',
-      '3. 本轮尚未全部审完，请保持原对比起点不变，将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。'
+      ...reqLines
     ].join('\n');
 
     const checkpointText = [
@@ -139,30 +248,36 @@
     if (promptCheckpointEl) promptCheckpointEl.textContent = prompts.checkpointText;
     if (promptInitEl) promptInitEl.textContent = prompts.initText;
 
-    const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0;
+    const customCount = Number(stats.customNotes || 0);
+    const rejectedCount = Number(stats.rejected || 0);
+    const allAccepted = stats.total > 0 && stats.approved === stats.total && stats.revise === 0 && rejectedCount === 0 && customCount === 0;
 
     if (statusEl) {
       let extra = '';
       if (allAccepted) {
         extra = '<span class="ai-handoff-pending-note"> · 全部已通过，可将本轮定稿归档进「历史版本」并推进下一轮对比起点</span>';
-      } else if (stats.total > 0) {
+      } else if (stats.total > 0 || customCount > 0) {
         extra = '<span class="ai-handoff-pending-note"> · 批注已自动保存在本机浏览器，下方指令已附带完整修改清单，直接复制即可</span>';
       }
-      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong> · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + extra;
+      const rejectedHtml = rejectedCount > 0 ? (' · <strong>已拒绝 ' + rejectedCount + ' 项</strong>') : '';
+      const customHtml = customCount > 0 ? (' · <strong>人工批注 ' + customCount + ' 项</strong>') : '';
+      statusEl.innerHTML = '当前审阅进度：<strong>已接受 ' + stats.approved + ' 项</strong> · <strong>需修改 ' + stats.revise + ' 项</strong>' + rejectedHtml + ' · 未审 ' + stats.pending + ' 项（共 ' + stats.total + ' 项）' + customHtml + extra;
     }
 
     if (reviseDescEl) {
-      if (stats.revise === 0 && stats.pending > 0) {
+      if (stats.revise === 0 && rejectedCount === 0 && customCount === 0 && stats.pending > 0) {
         reviseDescEl.textContent = '目前尚未标记「✎ 需修改」条目（仍有 ' + stats.pending + ' 项未审）。建议先审阅并标记意见，再复制本指令发给 AI 助手。';
+      } else if (customCount > 0) {
+        reviseDescEl.textContent = '已自动附带你的「✎ 需修改」意见以及 ' + customCount + ' 处人工批注与待定修改（AI 将先评估风险再处理），直接复制发给 AI 助手即可，无需先导出文件。';
       } else {
         reviseDescEl.textContent = '已自动附带你的全部「✎ 需修改」清单与审阅进度，直接复制发给 AI 助手即可，无需先导出文件。';
       }
     }
 
     if (checkpointDescEl) {
-      if (!allAccepted && stats.total > 0) {
-        const remain = stats.pending + stats.revise;
-        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审或需修改，按审阅规范暂不建议推进对比起点；建议先全部点过「✓ 接受」后再阶段定稿并归档。';
+      if (!allAccepted && (stats.total > 0 || customCount > 0)) {
+        const remain = stats.pending + stats.revise + rejectedCount + customCount;
+        checkpointDescEl.textContent = '当前仍有 ' + remain + ' 项未审、需修改、已拒绝或人工批注与待定修改，按审阅规范暂不建议推进对比起点；建议先全部处理并点过「✓ 接受」后再阶段定稿并归档。';
       } else {
         checkpointDescEl.textContent = '本轮改动已全部点过「✓ 接受」：让 AI 助手保存本地阶段存档、自动命名并归档本份审校网页进「历史版本」，同时推进下一轮对比起点。';
       }

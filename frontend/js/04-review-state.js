@@ -122,12 +122,18 @@
     if (!raw || typeof raw !== 'string') return null;
     try {
       const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        const cleanNotes = (parsed.notes && typeof parsed.notes === 'object' && !Array.isArray(parsed.notes)) ? parsed.notes : {};
+        const cleanSections = (parsed.sections && typeof parsed.sections === 'object' && !Array.isArray(parsed.sections)) ? parsed.sections : {};
+        const cleanCustom = Array.isArray(parsed.customNotes)
+          ? parsed.customNotes.filter(x => x && typeof x === 'object' && !Array.isArray(x) && typeof x.id === 'string' && x.id.trim())
+          : [];
         return {
           version: parsed.version || 1,
           updatedAt: String(parsed.updatedAt || ''),
-          notes: (parsed.notes && typeof parsed.notes === 'object') ? parsed.notes : {},
-          sections: (parsed.sections && typeof parsed.sections === 'object') ? parsed.sections : {},
+          notes: cleanNotes,
+          sections: cleanSections,
+          customNotes: cleanCustom,
         };
       }
     } catch (_) {}
@@ -135,11 +141,11 @@
   }
 
   function pickNewerReviewState(candidates) {
-    let best = { version: 1, updatedAt: '', notes: {}, sections: {} };
+    let best = { version: 1, updatedAt: '', notes: {}, sections: {}, customNotes: [] };
     candidates.forEach(cand => {
       if (!cand) return;
-      const candCount = Object.keys(cand.notes || {}).length;
-      const bestCount = Object.keys(best.notes || {}).length;
+      const candCount = Object.keys(cand.notes || {}).length + (Array.isArray(cand.customNotes) ? cand.customNotes.length : 0);
+      const bestCount = Object.keys(best.notes || {}).length + (Array.isArray(best.customNotes) ? best.customNotes.length : 0);
       if (cand.updatedAt && (!best.updatedAt || cand.updatedAt > best.updatedAt)) {
         best = cand;
       } else if (cand.updatedAt === best.updatedAt && candCount > bestCount) {
@@ -152,7 +158,7 @@
   }
 
   function loadInitialReviewState() {
-    let embedded = { version: 1, updatedAt: '', notes: {}, sections: {} };
+    let embedded = { version: 1, updatedAt: '', notes: {}, sections: {}, customNotes: [] };
     try {
       const el = document.getElementById('review-state');
       if (el && el.textContent.trim()) {
@@ -168,7 +174,7 @@
     try { pathLocal = parseReviewPayload(localStorage.getItem(PATH_REVIEW_STORAGE_KEY)); } catch (_) {}
 
     let chosen = pickNewerReviewState([embedded, local, pathLocal]);
-    if (Object.keys(chosen.notes || {}).length === 0 && Array.isArray(CURATED) && CURATED.length > 0) {
+    if (Object.keys(chosen.notes || {}).length === 0 && (chosen.customNotes || []).length === 0 && Array.isArray(CURATED) && CURATED.length > 0) {
       try {
         const curatedIds = new Set(CURATED.map(n => String(n.id || '')).filter(Boolean));
         let recovered = null;
@@ -200,7 +206,7 @@
 
     // Detect when local/recovered cache is ahead of embedded disk #review-state
     if (JSON.stringify(chosen) !== embeddedSnapshotStr &&
-        (Object.keys(chosen.notes || {}).length > 0 || Object.keys(chosen.sections || {}).length > 0)) {
+        (Object.keys(chosen.notes || {}).length > 0 || Object.keys(chosen.sections || {}).length > 0 || (chosen.customNotes || []).length > 0)) {
       hasUnsavedReview = true;
     }
     return chosen;
@@ -216,6 +222,30 @@
       localStorage.setItem(PATH_REVIEW_STORAGE_KEY, serialized);
     } catch (_) {}
   }
+
+  window.__AI_DOC_DIFF_CUSTOM_NOTES_API__ = {
+    getCustomNotes() {
+      return Array.isArray(reviewState.customNotes) ? reviewState.customNotes.slice() : [];
+    },
+    setCustomNotes(list) {
+      reviewState.customNotes = Array.isArray(list) ? list.slice() : [];
+      reviewWriteRev += 1;
+      persistReviewToLocal();
+      hasUnsavedReview = true;
+      lastSaveWasDownloadCopy = false;
+      updateSaveBtnUI();
+      scheduleAutoSaveReview();
+      if (typeof window.__AI_DOC_DIFF_RENDER_RAIL__ === 'function') {
+        window.__AI_DOC_DIFF_RENDER_RAIL__();
+      }
+      if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
+        window.__AI_DOC_DIFF_SYNC_HANDOFF__();
+      }
+    },
+    showToast(msg) {
+      showSaveToast(msg);
+    },
+  };
 
   function updateSaveBtnUI() {
     if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
@@ -411,8 +441,8 @@
         pill.className = 'mn-status-pill';
         top.appendChild(pill);
       }
-      pill.className = 'mn-status-pill ' + (rec.status === 'approved' ? 'is-approved' : 'is-revise');
-      pill.textContent = rec.status === 'approved' ? '✓ 接受' : '✎ 需修改';
+      pill.className = 'mn-status-pill ' + (rec.status === 'approved' ? 'is-approved' : (rec.status === 'rejected' ? 'is-rejected' : 'is-revise'));
+      pill.textContent = rec.status === 'approved' ? '✓ 接受' : (rec.status === 'rejected' ? '✕ 已拒绝' : '✎ 需修改');
     });
     if (!(opts && opts.skipModuleSync) && typeof syncModuleBarsUI === 'function') {
       syncModuleBarsUI();
@@ -428,13 +458,20 @@
     }
     const btnOk = card.querySelector('.mn-act-approve');
     const btnRev = card.querySelector('.mn-act-revise');
+    const btnRej = card.querySelector('.mn-act-reject');
     const memoWrap = card.querySelector('.mn-memo-wrap');
     const memoInput = card.querySelector('.mn-memo-input');
     if (btnOk) btnOk.classList.toggle('is-approved-on', rec.status === 'approved');
     if (btnRev) btnRev.classList.toggle('is-revise-on', rec.status === 'revise');
-    if (memoWrap) memoWrap.classList.toggle('is-open', rec.status === 'revise' || !!rec.comment);
-    if (memoInput && memoInput.value !== rec.comment) {
-      memoInput.value = rec.comment;
+    if (btnRej) btnRej.classList.toggle('is-reject-on', rec.status === 'rejected');
+    if (memoWrap) memoWrap.classList.toggle('is-open', rec.status === 'revise' || rec.status === 'rejected' || !!rec.comment);
+    if (memoInput) {
+      memoInput.placeholder = rec.status === 'rejected'
+        ? '可选：说明拒绝理由（不填也默认要求 AI 恢复修改前原文）…'
+        : '写下修改意见，供下一轮 AI 读取或发给他人查看…';
+      if (memoInput.value !== rec.comment) {
+        memoInput.value = rec.comment;
+      }
     }
   }
 
@@ -443,15 +480,16 @@
     const cur = getNoteReview(inst);
     const nextStatus = patch.status !== undefined ? patch.status : cur.status;
     const nextComment = patch.comment !== undefined ? patch.comment : cur.comment;
+    const keepGroup = nextStatus === 'revise' || nextStatus === 'rejected';
     const nextBatchGroup = patch.batchGroup !== undefined
       ? String(patch.batchGroup || '')
-      : (nextStatus === 'revise' ? cur.batchGroup : '');
+      : (keepGroup ? cur.batchGroup : '');
     const nextScopeType = patch.scopeType !== undefined
       ? String(patch.scopeType || '')
-      : (nextStatus === 'revise' ? cur.scopeType : '');
+      : (keepGroup ? cur.scopeType : '');
     const nextScopeLabel = patch.scopeLabel !== undefined
       ? String(patch.scopeLabel || '')
-      : (nextStatus === 'revise' ? cur.scopeLabel : '');
+      : (keepGroup ? cur.scopeLabel : '');
     if (!nextStatus && !nextComment.trim()) {
       delete reviewState.notes[key];
     } else {
@@ -567,20 +605,24 @@
   function computeIdsReviewStats(ids) {
     let approvedCnt = 0;
     let reviseCnt = 0;
+    let rejectedCnt = 0;
     ids.forEach(id => {
       const inst = INSTANCE_BY_ID.get(id);
       if (!inst) return;
       const rec = getNoteReview(inst);
       if (rec.status === 'approved') approvedCnt++;
       else if (rec.status === 'revise') reviseCnt++;
+      else if (rec.status === 'rejected') rejectedCnt++;
     });
     const total = ids.length;
     return {
       total,
       approvedCnt,
       reviseCnt,
+      rejectedCnt,
       allApproved: total > 0 && approvedCnt === total,
       hasRevise: reviseCnt > 0,
+      hasRejected: rejectedCnt > 0,
     };
   }
 
@@ -599,6 +641,7 @@
         const parts = [];
         if (st.approvedCnt > 0) parts.push(`${st.approvedCnt}/${st.total} 已接受`);
         if (st.reviseCnt > 0) parts.push(`${st.reviseCnt} 处待修改`);
+        if (st.rejectedCnt > 0) parts.push(`${st.rejectedCnt} 处已拒绝`);
         prog.textContent = parts.length ? parts.join(' · ') : `共 ${st.total} 处`;
       }
     });
@@ -611,13 +654,17 @@
       const modKey = modEl.dataset.modKey || '';
       const prevDone = modEl.dataset.wasDone === '1';
       modEl.classList.toggle('is-mod-done', st.allApproved);
-      modEl.classList.toggle('is-mod-revise', !st.allApproved && st.hasRevise);
+      modEl.classList.toggle('is-mod-rejected', !st.allApproved && st.hasRejected);
+      modEl.classList.toggle('is-mod-revise', !st.allApproved && !st.hasRejected && st.hasRevise);
 
       const badge = modEl.querySelector('.mn-mod-state-badge');
       if (badge) {
         if (st.allApproved) {
           badge.textContent = '✓ 已审完';
           badge.className = 'mn-mod-state-badge is-done';
+        } else if (st.hasRejected) {
+          badge.textContent = `✕ ${st.rejectedCnt} 处拒绝`;
+          badge.className = 'mn-mod-state-badge is-rejected';
         } else if (st.hasRevise) {
           badge.textContent = `✎ ${st.reviseCnt} 处待改`;
           badge.className = 'mn-mod-state-badge is-revise';
@@ -645,7 +692,8 @@
       const ids = String(pill.dataset.noteIds || '').split(',').filter(Boolean);
       const st = computeIdsReviewStats(ids);
       pill.classList.toggle('is-pill-done', st.allApproved);
-      pill.classList.toggle('is-pill-revise', !st.allApproved && st.hasRevise);
+      pill.classList.toggle('is-pill-rejected', !st.allApproved && st.hasRejected);
+      pill.classList.toggle('is-pill-revise', !st.allApproved && !st.hasRejected && st.hasRevise);
     });
 
     // Sync main-body section cards (details.file-card) done badge
@@ -713,7 +761,7 @@
     appBtn.type = 'button';
     appBtn.className = 'mn-mod-btn mn-mod-btn-approve';
     appBtn.textContent = acceptLabel;
-    appBtn.title = '一键接受本组全部修改（已标记「需修改」的卡片会自动跳过保留）';
+    appBtn.title = '一键接受本组全部修改（已标记「需修改」或「拒绝」的卡片会自动跳过保留）';
     appBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const allApproved = items.every(inst => getNoteReview(inst).status === 'approved');
@@ -728,7 +776,7 @@
         let skipped = 0;
         items.forEach(inst => {
           const cur = getNoteReview(inst);
-          if (cur.status === 'revise') {
+          if (cur.status === 'revise' || cur.status === 'rejected') {
             skipped++;
             return;
           }
@@ -739,7 +787,7 @@
         });
         setNotesReviewBatch(updates);
         if (skipped > 0) {
-          showSaveToast(`已接受「${scopeLabel}」中 ${updates.length} 处，保留了 ${skipped} 处已标记需修改的卡片`);
+          showSaveToast(`已接受「${scopeLabel}」中 ${updates.length} 处，保留了 ${skipped} 处已标记需修改/拒绝的卡片`);
         } else {
           showSaveToast(`已接受「${scopeLabel}」全部 ${updates.length} 处修改`);
         }
@@ -874,6 +922,8 @@
             : sharedComment;
         }
         updates.push({ inst, patch: { status: 'revise', comment: nextComment, batchGroup: batchGroupId } });
+      } else if (mode === 'reject') {
+        updates.push({ inst, patch: { status: 'rejected', batchGroup: '' } });
       } else if (mode === 'clear') {
         updates.push({ inst, patch: { status: '', comment: '', batchGroup: '' } });
       }
@@ -887,7 +937,9 @@
     if (updates.length > 0) {
       const msg = mode === 'approve'
         ? `已批量接受 ${updates.length} 张旁注`
-        : (mode === 'revise' ? `已批量标记 ${updates.length} 张旁注为需修改` : `已清除 ${updates.length} 张旁注的审阅状态`);
+        : (mode === 'revise'
+          ? `已批量标记 ${updates.length} 张旁注为需修改`
+          : (mode === 'reject' ? `已批量拒绝 ${updates.length} 张旁注（AI 将恢复修改前原文）` : `已清除 ${updates.length} 张旁注的审阅状态`));
       showSaveToast(msg);
     }
   }
@@ -912,6 +964,8 @@
     });
   }
   if (batchApplyReviseBtn) batchApplyReviseBtn.addEventListener('click', () => applyBatchReview('revise'));
+  const batchRejectBtn = document.getElementById('mn-batch-reject');
+  if (batchRejectBtn) batchRejectBtn.addEventListener('click', () => applyBatchReview('reject'));
   if (batchClearBtn) batchClearBtn.addEventListener('click', () => applyBatchReview('clear'));
   if (batchCancelBtn) {
     batchCancelBtn.addEventListener('click', () => {

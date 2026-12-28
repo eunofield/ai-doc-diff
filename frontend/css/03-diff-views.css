@@ -70,6 +70,8 @@ body.layout-split.margin-notes-off main { max-width: 1520px !important; }
   background: var(--del-bg);
   color: var(--del-fg);
   text-decoration: line-through;
+  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-thickness: 2px;
   padding: 0 2px;
   border-radius: 3px;
 }
@@ -173,6 +175,8 @@ body.clean-read .mn-scope del {
   background: var(--del-bg);
   color: var(--del-fg);
   text-decoration: line-through;
+  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-thickness: 2px;
   padding: 1px 3px;
   border-radius: 3px;
 }
@@ -216,7 +220,7 @@ body.clean-read .mn-scope del {
 .mp-block-move { border-left-color: var(--move-border); background: var(--move-bg); }
 .mp-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .mp-ins { background: var(--ins-bg); color: var(--ins-fg); text-decoration: none; padding: 0 2px; border-radius: 3px; }
-.mp-del { background: var(--del-bg); color: var(--del-fg); text-decoration: line-through; padding: 0 2px; border-radius: 3px; }
+.mp-del { background: var(--del-bg); color: var(--del-fg); text-decoration: line-through; text-decoration-color: var(--mn-del-line, #dc2626); text-decoration-thickness: 2px; padding: 0 2px; border-radius: 3px; }
 .mp-fn { display: inline; font-size: 0.88em; color: var(--muted); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; margin: 0 2px; }
 .mp-math { margin: 6px 0; overflow-x: auto; }
 .mp-quote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; }
@@ -546,7 +550,7 @@ body.clean-read .mn-scope del.mn-inline-mark {
   font-weight: inherit;
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
-  text-decoration-thickness: 1.5px;
+  text-decoration-thickness: 2px;
   border-bottom: none;
   border-radius: 3px;
   padding: 0 2px;
@@ -686,13 +690,15 @@ tr.mp-del-row > th {
   background: var(--del-bg);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
-  opacity: 0.85;
+  text-decoration-thickness: 2px;
+  opacity: 0.88;
 }
 li.mp-del-item {
   background: var(--del-bg);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
-  opacity: 0.85;
+  text-decoration-thickness: 2px;
+  opacity: 0.88;
 }
 
 /* Approved wash for raw split/stack spans and clean-read stack cards */
@@ -972,6 +978,8 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
     background: var(--del-bg);
     color: var(--del-fg);
     text-decoration: line-through;
+    text-decoration-color: var(--mn-del-line, #dc2626);
+    text-decoration-thickness: 2px;
     padding: 0 2px;
     border-radius: 3px;
   }
@@ -1012,6 +1020,8 @@ body.clean-read.layout-stack .mp-split-row.is-review-approved .mp-split-new::bef
     background: var(--del-bg);
     color: var(--del-fg);
     text-decoration: line-through;
+    text-decoration-color: var(--mn-del-line, #dc2626);
+    text-decoration-thickness: 2px;
     padding: 0 2px;
     border-radius: 3px;
   }

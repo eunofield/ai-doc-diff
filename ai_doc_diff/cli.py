@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import platform
@@ -54,7 +55,7 @@ from .parsers import (
 )
 from .render_tex import build_tex_ref_map
 from .review_state import (
-    DEFAULT_REVIEW_STATE,
+    empty_review_state,
     extract_embedded_json_list,
     extract_review_state,
     extract_storage_key,
@@ -270,6 +271,8 @@ def main() -> None:
     parser.add_argument("--rules", type=Path, help="可选：全局可复用批注规则 JSON 文件（省略时自动继承旧审阅 HTML 中的规则）")
     parser.add_argument("--clear-notes", action="store_true", help="显式清空旧审阅 HTML 中已有的精选批注、修改脉络与规则")
     parser.add_argument("--prev-review", type=Path, help="可选：继承上一轮已保存 HTML（或 JSON）中的审阅状态（接受/需修改与批注）")
+    parser.add_argument("--clear-custom-notes", action="store_true", help="与 --prev-review 搭配：清空已全部落实到源文件的作者划词批注与手改建议（并刷新时间戳以防浏览器缓存回滚）")
+    parser.add_argument("--resolve-custom-note", action="append", dest="resolve_custom_notes", default=[], help="与 --prev-review 搭配：按 ID 移除已落实的特定作者划词批注/手改建议（可重复传入）")
     parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
     parser.add_argument("--archive-milestone", type=Path, help="将已定稿的审阅 HTML 归档至历史目录（默认 <stem>.history/）并更新 history.json，不生成新 HTML")
     parser.add_argument("--archive-dir", type=Path, help="可选：指定历史定稿归档目录（默认与输出 HTML 同级 <stem>.history/）")
@@ -688,7 +691,17 @@ def main() -> None:
         if args.strict:
             sys.exit(f"Error: --strict 拦截到批注与修改脉络骤降为零：{warn_msg}")
 
-    review_state = extract_review_state(args.prev_review) if args.prev_review else dict(DEFAULT_REVIEW_STATE)
+    review_state = extract_review_state(args.prev_review) if args.prev_review else empty_review_state()
+    if args.clear_custom_notes or args.resolve_custom_notes:
+        prev_custom = review_state.get("customNotes") if isinstance(review_state.get("customNotes"), list) else []
+        if args.clear_custom_notes:
+            next_custom = []
+        else:
+            drop_ids = {str(x).strip() for x in args.resolve_custom_notes if str(x).strip()}
+            next_custom = [item for item in prev_custom if not (isinstance(item, dict) and str(item.get("id", "")).strip() in drop_ids)]
+        if len(next_custom) != len(prev_custom):
+            review_state["customNotes"] = next_custom
+            review_state["updatedAt"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
     valid_section_ids = {sid for sid, _, _, _, _ in all_aligned}
 
     # Resolve optional file-scoped note bindings ("file" + file-relative "section") so notes survive file reordering

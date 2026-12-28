@@ -125,12 +125,15 @@
       }
     }
     if (!card) {
-      const hadFilter = (searchInput && searchInput.value.trim())
+      const hadFilter = (noteSearchQuery && noteSearchQuery.trim())
+        || (searchInput && searchInput.value.trim())
         || (roundFilter && roundFilter.value !== 'all')
         || activeTimeWindow !== 'all'
         || activeStatusFilter !== 'all';
       if (hadFilter) {
+        noteSearchQuery = '';
         if (searchInput) searchInput.value = '';
+        if (typeof window.__AI_DOC_DIFF_CLEAR_NOTE_SEARCH__ === 'function') window.__AI_DOC_DIFF_CLEAR_NOTE_SEARCH__();
         if (roundFilter) roundFilter.value = 'all';
         activeTimeWindow = 'all';
         activeStatusFilter = 'all';
@@ -376,6 +379,7 @@
     const headBtn = cardEl.querySelector('.mn-card-head-btn');
     if (headBtn) {
       headBtn.addEventListener('click', (e) => {
+        if (window.getSelection && window.getSelection().toString().trim()) return;
         e.stopPropagation();
         if (batchMode) {
           toggleSelectNote(inst.id, e.shiftKey);
@@ -397,6 +401,7 @@
 
     cardEl.addEventListener('click', (e) => {
       if (e.target.closest('button, a, textarea, input, .mn-actions, .mn-memo-wrap, .mn-thread-bar')) return;
+      if (window.getSelection && window.getSelection().toString().trim()) return;
       if (batchMode) {
         toggleSelectNote(inst.id, e.shiftKey);
         return;
@@ -414,12 +419,24 @@
 
     const btnApprove = cardEl.querySelector('.mn-act-approve');
     const btnRevise = cardEl.querySelector('.mn-act-revise');
+    const btnReject = cardEl.querySelector('.mn-act-reject');
     const memoInput = cardEl.querySelector('.mn-memo-input');
     if (btnApprove) {
       btnApprove.addEventListener('click', (e) => {
         e.stopPropagation();
         const cur = getNoteReview(inst);
         setNoteReview(inst, { status: cur.status === 'approved' ? '' : 'approved' });
+      });
+    }
+    if (btnReject) {
+      btnReject.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = getNoteReview(inst);
+        const nextStatus = cur.status === 'rejected' ? '' : 'rejected';
+        setNoteReview(inst, { status: nextStatus });
+        if (nextStatus === 'rejected' && memoInput) {
+          setTimeout(() => memoInput.focus(), 20);
+        }
       });
     }
     if (btnRevise) {
@@ -447,6 +464,7 @@
 
   const MN_ICO_CHECK = '<svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
   const MN_ICO_EDIT = '<svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  const MN_ICO_REJECT = '<svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
   function createNoteCard(inst, opts) {
     const card = document.createElement('article');
@@ -485,6 +503,7 @@
       <div class="mn-actions">
         <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">${MN_ICO_CHECK}<span class="mn-act-lbl">接受</span></button>
         <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">${MN_ICO_EDIT}<span class="mn-act-lbl">需修改</span></button>
+        <button type="button" class="mn-act-btn mn-act-reject" title="拒绝此项修改（要求 AI 撤销改动并恢复修改前原文）">${MN_ICO_REJECT}<span class="mn-act-lbl">拒绝</span></button>
       </div>
       <div class="mn-memo-wrap">
         <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
@@ -525,6 +544,7 @@
       <div class="mn-actions">
         <button type="button" class="mn-act-btn mn-act-approve" title="标记为接受（正文与卡片转为浅灰，后续 AI 不再随意改动）">${MN_ICO_CHECK}<span class="mn-act-lbl">接受</span></button>
         <button type="button" class="mn-act-btn mn-act-revise" title="标记为需修改并填写修改意见">${MN_ICO_EDIT}<span class="mn-act-lbl">需修改</span></button>
+        <button type="button" class="mn-act-btn mn-act-reject" title="拒绝此项修改（要求 AI 撤销改动并恢复修改前原文）">${MN_ICO_REJECT}<span class="mn-act-lbl">拒绝</span></button>
       </div>
       <div class="mn-memo-wrap">
         <textarea class="mn-memo-input" placeholder="写下修改意见，供下一轮 AI 读取或发给他人查看…"></textarea>
@@ -627,8 +647,9 @@
   const activeThreadClearBtn = document.getElementById('mn-active-thread-clear');
 
   let activeTimeWindow = 'all';
-  let activeStatusFilter = 'all';
+  let activeStatusFilter = 'pending';
   let activeThreadId = '';
+  let noteSearchQuery = '';
   const UI_VIEW_STORAGE_KEY = 'ai-doc-diff:view:' + (location.pathname || document.title || 'default');
 
   function loadSavedUiView() {
@@ -654,12 +675,13 @@
   const _savedUiView = loadSavedUiView();
   let activeSearchView = (['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView)) ? _savedUiView.activeSearchView : 'list';
   const _hasSavedSearchView = ['list', 'thread', 'timeline'].includes(_savedUiView.activeSearchView);
+  const _hasSavedStatusFilter = ['all', 'pending', 'revise', 'rejected', 'approved'].includes(_savedUiView.activeStatusFilter);
   let activeThreadChip = _savedUiView.activeThreadChip || 'all';
   let activeTimelineKey = _savedUiView.activeTimelineKey || 'all';
   let timelineSortAsc = !!_savedUiView.timelineSortAsc;
   let activeThreadStepIdx = typeof _savedUiView.activeThreadStepIdx === 'number' ? _savedUiView.activeThreadStepIdx : 0;
   if (typeof _savedUiView.activeThreadId === 'string') activeThreadId = _savedUiView.activeThreadId;
-  if (['all', 'pending', 'revise', 'approved'].includes(_savedUiView.activeStatusFilter)) {
+  if (_hasSavedStatusFilter) {
     activeStatusFilter = _savedUiView.activeStatusFilter;
   }
   let pillsTrayMode = ['window', 'expanded', 'collapsed'].includes(_savedUiView.pillsTrayMode) ? _savedUiView.pillsTrayMode : 'window';
@@ -821,6 +843,14 @@
   const rangeFilterWrapEl = document.getElementById('tb-range-filter-wrap');
   const foldBarEl = document.getElementById('mn-fold-bar');
   const pillsDockEl = document.getElementById('mn-pills-dock');
+  const mnStatusWrap = document.getElementById('tb-mn-status-wrap');
+  const mnStatusToggleBtn = document.getElementById('btn-mn-status-toggle');
+  const mnStatusBtnLbl = document.getElementById('mn-status-btn-lbl');
+  const mnStatusBtnCnt = document.getElementById('mn-status-btn-cnt');
+  const mnModuleWrap = document.getElementById('tb-mn-module-wrap');
+  const mnModuleToggleBtn = document.getElementById('btn-mn-module-toggle');
+  const mnModuleBtnLbl = document.getElementById('mn-module-btn-lbl');
+  const mnModuleMenuEl = document.getElementById('mn-module-menu');
 
   function syncRailPanelGeometry() {
     const rail = Array.from(document.querySelectorAll('.card-margin-rail')).find(el => el.offsetWidth > 0);
@@ -887,25 +917,60 @@
     b.addEventListener('click', () => setTimeout(syncRailPanelGeometry, 60));
   });
 
+  function setMnStatusMenuOpen(open, restoreFocus) {
+    if (!mnStatusWrap || !mnStatusToggleBtn) return;
+    mnStatusWrap.classList.toggle('is-open', !!open);
+    mnStatusToggleBtn.classList.toggle('active', !!open);
+    mnStatusToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const caret = mnStatusToggleBtn.querySelector('.mn-caret');
+    if (caret) caret.textContent = open ? '▴' : '▾';
+    if (!open && restoreFocus) mnStatusToggleBtn.focus();
+  }
+
+  function setMnModuleMenuOpen(open, restoreFocus) {
+    if (!mnModuleWrap || !mnModuleToggleBtn) return;
+    mnModuleWrap.classList.toggle('is-open', !!open);
+    mnModuleToggleBtn.classList.toggle('active', !!open);
+    mnModuleToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const caret = mnModuleToggleBtn.querySelector('.mn-caret');
+    if (caret) caret.textContent = open ? '▴' : '▾';
+    if (!open && restoreFocus) mnModuleToggleBtn.focus();
+  }
+
   function syncStatusPillsUI() {
     if (!statusPillsWrap) return;
-    let total = 0, pending = 0, revise = 0, approved = 0;
+    let total = 0, pending = 0, revise = 0, rejected = 0, approved = 0;
     ALL_INSTANCES.forEach(inst => {
       total++;
       const st = getNoteReview(inst).status;
       if (st === 'approved') approved++;
       else if (st === 'revise') revise++;
+      else if (st === 'rejected') rejected++;
       else pending++;
     });
-    const counts = { all: total, pending, revise, approved };
+    const counts = { all: total, pending, revise, rejected, approved };
+    let activeLabel = '';
     statusPillsWrap.querySelectorAll('.mn-status-pill').forEach(p => {
       const key = p.dataset.statusFilter || 'all';
       const on = key === activeStatusFilter;
       p.classList.toggle('active', on);
       p.setAttribute('aria-pressed', on ? 'true' : 'false');
+      p.setAttribute('aria-checked', on ? 'true' : 'false');
       const cntEl = p.querySelector('.mn-st-cnt');
-      if (cntEl) cntEl.textContent = counts[key] > 0 ? ` ${counts[key]}` : '';
+      if (cntEl) cntEl.textContent = counts[key] > 0 ? String(counts[key]) : '';
+      if (on) {
+        const lblEl = p.querySelector('.mn-st-lbl');
+        activeLabel = lblEl ? lblEl.textContent.trim() : key;
+      }
     });
+    if (mnStatusBtnLbl && activeLabel) mnStatusBtnLbl.textContent = activeLabel;
+    if (mnStatusBtnCnt) {
+      const c = counts[activeStatusFilter] || 0;
+      mnStatusBtnCnt.textContent = c > 0 ? String(c) : '';
+    }
+    if (mnStatusToggleBtn) {
+      mnStatusToggleBtn.classList.toggle('has-filter', activeStatusFilter !== 'all');
+    }
   }
 
   function matchesStatusFilter(inst) {
@@ -913,6 +978,7 @@
     const status = getNoteReview(inst).status;
     if (activeStatusFilter === 'approved') return status === 'approved';
     if (activeStatusFilter === 'revise') return status === 'revise';
+    if (activeStatusFilter === 'rejected') return status === 'rejected';
     if (activeStatusFilter === 'pending') return !status;
     return true;
   }
@@ -920,13 +986,20 @@
   function addSubPill(bar, key, label, cnt, color, activeKey, onSelect, items) {
     const b = document.createElement('button');
     b.type = 'button';
+    b.role = 'menuitemradio';
     b.className = 'mn-sub-pill' + (activeKey === key ? ' active' : '');
+    b.setAttribute('aria-checked', activeKey === key ? 'true' : 'false');
+    b.dataset.moduleKey = String(key);
+    b.dataset.moduleLabel = String(label);
     if (items && items.length) {
       b.dataset.noteIds = items.map(x => String(x.id)).join(',');
     }
     const dotHtml = color !== null && color !== undefined ? `<span class="mn-thread-dot" data-color="${color}"></span>` : '';
-    b.innerHTML = `${dotHtml}<span>${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
-    b.addEventListener('click', () => onSelect(key));
+    b.innerHTML = `${dotHtml}<span class="mn-sub-pill-lbl" title="${escapeHtml(label)}">${escapeHtml(label)}</span><span class="mn-sub-pill-cnt">${cnt}</span>`;
+    b.addEventListener('click', () => {
+      setMnModuleMenuOpen(false, false);
+      onSelect(key);
+    });
     bar.appendChild(b);
   }
 
@@ -960,21 +1033,25 @@
   }
 
   function updateTopFoldToolbar(wrapEl) {
-    if (!foldBarEl) return;
-    foldBarEl.innerHTML = '';
-    if (!wrapEl || wrapEl.children.length < 2) {
+    if (foldBarEl) {
+      foldBarEl.innerHTML = '';
       foldBarEl.style.display = 'none';
-      return;
     }
-    foldBarEl.style.display = 'flex';
+    if (!mnModuleMenuEl || !wrapEl || wrapEl.children.length < 2) return;
+    let foot = mnModuleMenuEl.querySelector('.mn-module-menu-foot');
+    if (!foot) {
+      foot = document.createElement('div');
+      foot.className = 'mn-module-menu-foot';
+      mnModuleMenuEl.appendChild(foot);
+    }
     const mkBtn = (label, tip, fn) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mn-fold-btn';
       btn.textContent = label;
       btn.setAttribute('data-tip', tip);
-      btn.addEventListener('click', fn);
-      foldBarEl.appendChild(btn);
+      btn.addEventListener('click', () => { fn(); setMnModuleMenuOpen(false, false); });
+      foot.appendChild(btn);
     };
     mkBtn('收起已审', '自动折叠已全部接受的模块，展开未审模块', () => {
       wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
@@ -983,14 +1060,14 @@
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, isDone);
       });
     });
-    mkBtn('全折', '折叠当前列表中的全部模块', () => {
-      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+    mkBtn('全部折叠', '折叠当前列表中的全部模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key]').forEach(el => {
         el.classList.add('is-mod-collapsed');
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, true);
       });
     });
-    mkBtn('全展', '展开当前列表中的全部模块', () => {
-      wrapEl.querySelectorAll('[data-mod-key][data-note-ids]').forEach(el => {
+    mkBtn('全部展开', '展开当前列表中的全部模块', () => {
+      wrapEl.querySelectorAll('[data-mod-key]').forEach(el => {
         el.classList.remove('is-mod-collapsed');
         if (el.dataset.modKey) moduleCollapseOverride.set(el.dataset.modKey, false);
       });
@@ -998,77 +1075,40 @@
   }
 
   function clearPillsDock() {
-    if (!pillsDockEl) return;
-    pillsDockEl.innerHTML = '';
-    pillsDockEl.style.display = 'none';
+    if (pillsDockEl) {
+      pillsDockEl.innerHTML = '';
+      pillsDockEl.style.display = 'none';
+    }
+    if (mnModuleMenuEl) mnModuleMenuEl.innerHTML = '';
+    if (mnModuleWrap) mnModuleWrap.style.display = 'none';
+    setMnModuleMenuOpen(false, false);
   }
 
   function appendCollapsiblePillsBar(pillsBar, totalCount, noun) {
-    const host = pillsDockEl || searchListEl;
-    if (pillsDockEl) {
-      pillsDockEl.innerHTML = '';
-      pillsDockEl.style.display = '';
+    if (!mnModuleWrap || !mnModuleMenuEl) return;
+    mnModuleMenuEl.innerHTML = '';
+    const sortBtn = pillsBar.querySelector('.mn-tl-sort-btn');
+    if (sortBtn) sortBtn.remove();
+    Array.from(pillsBar.children).forEach(child => mnModuleMenuEl.appendChild(child));
+    if (sortBtn) {
+      const foot = document.createElement('div');
+      foot.className = 'mn-module-menu-foot';
+      foot.appendChild(sortBtn);
+      mnModuleMenuEl.appendChild(foot);
     }
-    if (totalCount <= 6) {
-      host.appendChild(pillsBar);
-      return;
+    const activeOpt = mnModuleMenuEl.querySelector('.mn-sub-pill.active');
+    const activeKey = activeOpt ? (activeOpt.dataset.moduleKey || 'all') : 'all';
+    const activeLbl = activeOpt ? (activeOpt.dataset.moduleLabel || '全部') : '全部';
+    const isEn = (document.documentElement.lang || 'zh-CN').toLowerCase().startsWith('en');
+    const nounDisplay = isEn ? (noun === '批次' ? 'Batch' : 'Thread') : noun;
+    const allDisplay = isEn ? 'All' : '全部';
+    if (mnModuleBtnLbl) {
+      mnModuleBtnLbl.textContent = activeKey === 'all' ? `${nounDisplay}：${allDisplay}` : activeLbl;
     }
-    const wrap = document.createElement('div');
-    const head = document.createElement('div');
-    head.className = 'mn-pills-dock-head';
-    const titleEl = document.createElement('span');
-    titleEl.className = 'mn-pills-dock-title';
-    const actionsEl = document.createElement('span');
-    actionsEl.className = 'mn-pills-dock-actions';
-    const expandBtn = document.createElement('button');
-    expandBtn.type = 'button';
-    expandBtn.className = 'mn-pills-dock-btn';
-    const foldBtn = document.createElement('button');
-    foldBtn.type = 'button';
-    foldBtn.className = 'mn-pills-dock-btn';
-
-    const syncTrayUI = () => {
-      wrap.className = 'mn-sub-pills-wrap is-mode-' + pillsTrayMode;
-      if (pillsTrayMode === 'collapsed') {
-        titleEl.textContent = `${noun}模块（${totalCount} · 已折叠）`;
-        expandBtn.textContent = '展开全部';
-        expandBtn.setAttribute('data-tip', `展开显示全部 ${totalCount} 个${noun}模块`);
-        foldBtn.textContent = '展开窗口';
-        foldBtn.setAttribute('data-tip', '恢复 3–4 行固定高度可滚动窗口');
-      } else if (pillsTrayMode === 'expanded') {
-        titleEl.textContent = `${noun}模块（${totalCount}）`;
-        expandBtn.textContent = '恢复窗口';
-        expandBtn.setAttribute('data-tip', '恢复为 3–4 行固定高度可滚动窗口');
-        foldBtn.textContent = '折叠';
-        foldBtn.setAttribute('data-tip', `收起整个${noun}模块区，留出更多旁注阅读空间`);
-      } else {
-        titleEl.textContent = `${noun}模块（${totalCount} · 可上下滑动）`;
-        expandBtn.textContent = '展开全部';
-        expandBtn.setAttribute('data-tip', `展开显示全部 ${totalCount} 个${noun}模块`);
-        foldBtn.textContent = '折叠';
-        foldBtn.setAttribute('data-tip', `收起整个${noun}模块区，留出更多旁注阅读空间`);
-      }
-    };
-
-    expandBtn.addEventListener('click', () => {
-      pillsTrayMode = pillsTrayMode === 'expanded' ? 'window' : 'expanded';
-      syncTrayUI();
-      saveUiView();
-    });
-    foldBtn.addEventListener('click', () => {
-      pillsTrayMode = pillsTrayMode === 'collapsed' ? 'window' : 'collapsed';
-      syncTrayUI();
-      saveUiView();
-    });
-
-    actionsEl.appendChild(expandBtn);
-    actionsEl.appendChild(foldBtn);
-    head.appendChild(titleEl);
-    head.appendChild(actionsEl);
-    wrap.appendChild(head);
-    wrap.appendChild(pillsBar);
-    syncTrayUI();
-    host.appendChild(wrap);
+    if (mnModuleToggleBtn) {
+      mnModuleToggleBtn.classList.toggle('has-filter', activeKey !== 'all');
+    }
+    mnModuleWrap.style.display = '';
   }
 
   function renderSearchResults() {
@@ -1079,7 +1119,7 @@
   function _renderSearchResultsCore() {
     saveUiView();
     if (!searchListEl) return;
-    const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+    const q = (searchInput ? searchInput.value : noteSearchQuery).trim().toLowerCase();
     const sortMode = activeSearchView === 'timeline' ? (timelineSortAsc ? 'time-asc' : 'time-desc') : 'doc-order';
     const rKey = roundFilter ? roundFilter.value : 'all';
     const matchesTimeWindow = (inst) => {
@@ -1129,7 +1169,8 @@
     const isFiltered = !!q || rKey !== 'all' || activeTimeWindow !== 'all' || activeStatusFilter !== 'all' || !!activeThreadId;
     const statusFilterLabel = activeStatusFilter === 'pending' ? '未审'
       : (activeStatusFilter === 'revise' ? '需修改'
-      : (activeStatusFilter === 'approved' ? '已接受' : ''));
+      : (activeStatusFilter === 'rejected' ? '已拒绝'
+      : (activeStatusFilter === 'approved' ? '已接受' : '')));
     const fmtPillCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `${curCnt}/${fullCnt}` : String(curCnt);
     const fmtMetaCnt = (curCnt, fullCnt) => (statusFilterLabel && fullCnt > curCnt) ? `（${statusFilterLabel} ${curCnt}/${fullCnt} 处）` : `（${curCnt}处）`;
     if (activeThreadBar) {
@@ -1150,13 +1191,20 @@
     }
     const showIndexList = activeSearchView === 'thread' || activeSearchView === 'timeline';
     if (searchDrawerEl) searchDrawerEl.classList.toggle('show-index-list', showIndexList);
+    const userDockEl = document.getElementById('mn-user-notes-dock');
+    if (userDockEl) userDockEl.classList.toggle('is-hidden-in-thread', activeSearchView === 'thread');
+    const customNotesForThread = (activeSearchView === 'thread'
+      && window.__AI_DOC_DIFF_CUSTOM_NOTES_API__
+      && typeof window.__AI_DOC_DIFF_CUSTOM_NOTES_API__.getCustomNotes === 'function')
+      ? window.__AI_DOC_DIFF_CUSTOM_NOTES_API__.getCustomNotes()
+      : [];
     searchListEl.innerHTML = '';
     clearPillsDock();
     updateTopFoldToolbar(null);
     syncRangeFilterBtnUI();
     syncStatusPillsUI();
 
-    if (!filtered.length) {
+    if (!filtered.length && !(activeSearchView === 'thread' && customNotesForThread.length)) {
       searchListEl.innerHTML = isFiltered
         ? '<div class="mn-search-empty"><div>没有符合当前筛选条件的修改旁注</div><button type="button" class="mn-search-empty-reset" id="mn-empty-reset-btn">恢复显示全部</button></div>'
         : '<div class="mn-search-empty">没有符合当前筛选条件的修改旁注</div>';
@@ -1278,24 +1326,29 @@
         }
       });
       const sortedLocalGroups = Array.from(localGroupMap.values()).sort((a, b) => (b.epoch - a.epoch));
+      const hasCustomBucket = customNotesForThread.length > 0;
       if (activeThreadId && groupMap.has(activeThreadId)) activeThreadChip = activeThreadId;
-      else if (activeThreadChip !== 'all' && activeThreadChip !== '__standalone__' && !groupMap.has(activeThreadChip) && !localGroupMap.has(activeThreadChip)) activeThreadChip = 'all';
+      else if (activeThreadChip !== 'all' && activeThreadChip !== '__standalone__' && activeThreadChip !== '__author_custom__' && !groupMap.has(activeThreadChip) && !localGroupMap.has(activeThreadChip)) activeThreadChip = 'all';
       else if (activeThreadChip === '__standalone__' && !standalone.length) activeThreadChip = 'all';
+      else if (activeThreadChip === '__author_custom__' && !hasCustomBucket) activeThreadChip = 'all';
 
-      const totalBuckets = groupMap.size + sortedLocalGroups.length + (standalone.length ? 1 : 0);
+      const totalBuckets = groupMap.size + sortedLocalGroups.length + (standalone.length ? 1 : 0) + (hasCustomBucket ? 1 : 0);
       if (totalBuckets > 1) {
         const pillsBar = document.createElement('div');
         pillsBar.className = 'mn-sub-pills';
         const onPick = (key) => {
           activeThreadChip = key;
-          if (key === 'all' || key === '__standalone__' || localGroupMap.has(key)) enterThreadAt('', 0, false);
+          if (key === 'all' || key === '__standalone__' || key === '__author_custom__' || localGroupMap.has(key)) enterThreadAt('', 0, false);
           else {
             const targetG = groupMap.get(key);
             if (targetG && targetG.items.length >= 2) enterThreadAt(key, 0, true);
             else enterThreadAt('', 0, false);
           }
         };
-        addSubPill(pillsBar, 'all', '全部', threadSource.length, null, activeThreadChip, onPick);
+        addSubPill(pillsBar, 'all', '全部', threadSource.length + customNotesForThread.length, null, activeThreadChip, onPick);
+        if (hasCustomBucket) {
+          addSubPill(pillsBar, '__author_custom__', '人工批注与待定修改', String(customNotesForThread.length), null, activeThreadChip, onPick);
+        }
         groupMap.forEach(g => addSubPill(pillsBar, g.tid, g.label, fmtPillCnt(g.items.length, fullBucketCounts.get(g.tid) || g.items.length), g.color, activeThreadChip, onPick, g.items));
         sortedLocalGroups.forEach(lg => addSubPill(pillsBar, lg.key, lg.label, fmtPillCnt(lg.items.length, fullBucketCounts.get(lg.key) || lg.items.length), null, activeThreadChip, onPick, lg.items));
         if (standalone.length) addSubPill(pillsBar, '__standalone__', '其他零散修改', fmtPillCnt(standalone.length, fullBucketCounts.get('__standalone__') || standalone.length), null, activeThreadChip, onPick, standalone);
@@ -1335,6 +1388,37 @@
       };
       const wrap = document.createElement('div');
       wrap.className = 'mn-tg-wrap';
+      if (hasCustomBucket && (activeThreadChip === 'all' || activeThreadChip === '__author_custom__')) {
+        const grpEl = document.createElement('div');
+        grpEl.className = 'mn-tg-group mn-tg-group-author';
+        const modKey = 'author:__author_custom__';
+        grpEl.dataset.modKey = modKey;
+        const head = document.createElement('div');
+        head.className = 'mn-tg-head is-collapsible';
+        const caret = document.createElement('span');
+        caret.className = 'mn-mod-caret';
+        caret.setAttribute('aria-hidden', 'true');
+        caret.textContent = '▾';
+        head.appendChild(caret);
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'mn-tg-title';
+        titleSpan.innerHTML = `人工批注与待定修改<span class="mn-tg-meta">（${customNotesForThread.length}处）</span>`;
+        head.appendChild(titleSpan);
+        if (moduleCollapseOverride.get(modKey) === true) grpEl.classList.add('is-mod-collapsed');
+        head.addEventListener('click', (e) => {
+          if (e.target.closest('button, a, input, textarea')) return;
+          const nextCollapsed = !grpEl.classList.contains('is-mod-collapsed');
+          grpEl.classList.toggle('is-mod-collapsed', nextCollapsed);
+          moduleCollapseOverride.set(modKey, nextCollapsed);
+        });
+        const sumEl = buildCollapsibleSummary('你在正文中手动划词新增的人工批注、改写提议与删除提议；交接给 AI 后会先评估风险再处理，点击卡片可定位正文，也可重新修改或撤销。', null);
+        grpEl.appendChild(buildStickyModHeader(head, sumEl, null));
+        const ua = window.__AI_DOC_DIFF_USER_ANNOTATIONS__;
+        if (ua && typeof ua.buildCardEl === 'function') {
+          customNotesForThread.forEach(item => grpEl.appendChild(ua.buildCardEl(item)));
+        }
+        wrap.appendChild(grpEl);
+      }
       groupMap.forEach(g => {
         if (activeThreadChip !== 'all' && activeThreadChip !== g.tid) return;
         const isCur = activeThreadId === g.tid;
@@ -1663,17 +1747,36 @@
       renderSearchResults();
     });
   }
+  if (mnStatusToggleBtn) {
+    mnStatusToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !(mnStatusWrap && mnStatusWrap.classList.contains('is-open'));
+      setMnViewMenuOpen(false, false);
+      setMnModuleMenuOpen(false, false);
+      setMnStatusMenuOpen(willOpen, false);
+    });
+  }
+  if (mnModuleToggleBtn) {
+    mnModuleToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !(mnModuleWrap && mnModuleWrap.classList.contains('is-open'));
+      setMnViewMenuOpen(false, false);
+      setMnStatusMenuOpen(false, false);
+      setMnModuleMenuOpen(willOpen, false);
+    });
+  }
   if (statusPillsWrap) {
     statusPillsWrap.addEventListener('click', (e) => {
       const pill = e.target.closest('.mn-status-pill');
       if (!pill) return;
       activeStatusFilter = pill.dataset.statusFilter || 'all';
+      setMnStatusMenuOpen(false, false);
       syncStatusPillsUI();
       renderSearchResults();
     });
   }
 
-  const MN_VIEW_LABELS = { list: '排序：按章节', thread: '排序：按脉络', timeline: '排序：按时间' };
+  const MN_VIEW_LABELS = { list: '按章节', thread: '按脉络', timeline: '按时间' };
   const mnViewDropdownWrap = document.getElementById('tb-mn-view-wrap');
   const mnViewToggleBtn = document.getElementById('btn-mn-view-toggle');
   function setMnViewMenuOpen(open, restoreFocus) {
@@ -1681,7 +1784,7 @@
     mnViewDropdownWrap.classList.toggle('is-open', !!open);
     mnViewToggleBtn.classList.toggle('active', !!open);
     mnViewToggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    const viewLabel = MN_VIEW_LABELS[activeSearchView] || '排序：按章节';
+    const viewLabel = MN_VIEW_LABELS[activeSearchView] || '按章节';
     const lbl = mnViewToggleBtn.querySelector('.mn-lbl');
     const caret = mnViewToggleBtn.querySelector('.mn-caret');
     if (lbl) {
@@ -1705,13 +1808,28 @@
   if (mnViewToggleBtn) {
     mnViewToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      setMnViewMenuOpen(!(mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open')), false);
+      const willOpen = !(mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open'));
+      setMnStatusMenuOpen(false, false);
+      setMnModuleMenuOpen(false, false);
+      setMnViewMenuOpen(willOpen, false);
     });
   }
   document.addEventListener('click', (e) => {
     if (mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open') && !e.target.closest('#tb-mn-view-wrap')) {
       setMnViewMenuOpen(false, false);
     }
+    if (mnStatusWrap && mnStatusWrap.classList.contains('is-open') && !e.target.closest('#tb-mn-status-wrap')) {
+      setMnStatusMenuOpen(false, false);
+    }
+    if (mnModuleWrap && mnModuleWrap.classList.contains('is-open') && !e.target.closest('#tb-mn-module-wrap')) {
+      setMnModuleMenuOpen(false, false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (mnViewDropdownWrap && mnViewDropdownWrap.classList.contains('is-open')) setMnViewMenuOpen(false, true);
+    if (mnStatusWrap && mnStatusWrap.classList.contains('is-open')) setMnStatusMenuOpen(false, true);
+    if (mnModuleWrap && mnModuleWrap.classList.contains('is-open')) setMnModuleMenuOpen(false, true);
   });
   if (viewToggleWrap) {
     viewToggleWrap.addEventListener('click', (e) => {
@@ -1723,7 +1841,9 @@
     });
   }
   function resetAllNoteFilters() {
+    noteSearchQuery = '';
     if (searchInput) searchInput.value = '';
+    if (typeof window.__AI_DOC_DIFF_CLEAR_NOTE_SEARCH__ === 'function') window.__AI_DOC_DIFF_CLEAR_NOTE_SEARCH__();
     if (roundFilter) roundFilter.value = 'all';
     activeTimeWindow = 'all';
     activeStatusFilter = 'all';
@@ -1733,6 +1853,72 @@
     syncStatusPillsUI();
     renderSearchResults();
   }
+
+  window.__AI_DOC_DIFF_NOTE_SEARCH__ = {
+    setQuery(q) {
+      noteSearchQuery = String(q || '');
+      renderSearchResults();
+    },
+    getQuery() {
+      return noteSearchQuery;
+    },
+    getCounts(rawQ) {
+      const q = String(rawQ !== undefined ? rawQ : noteSearchQuery).trim().toLowerCase();
+      if (!q) return { matched: ALL_INSTANCES.length, total: ALL_INSTANCES.length };
+      const terms = q.split(/\s+/).filter(Boolean);
+      const matched = ALL_INSTANCES.filter(inst => terms.every(t => inst.searchText.indexOf(t) !== -1)).length;
+      return { matched, total: ALL_INSTANCES.length };
+    },
+    renderDropdown(dropdownEl, rawQ, onPicked) {
+      if (!dropdownEl) return;
+      const trimmed = String(rawQ || '').trim();
+      const q = trimmed.toLowerCase();
+      if (!q) {
+        dropdownEl.innerHTML = '';
+        dropdownEl.classList.remove('is-open');
+        return;
+      }
+      const terms = q.split(/\s+/).filter(Boolean);
+      const matched = ALL_INSTANCES.filter(inst => terms.every(t => inst.searchText.indexOf(t) !== -1));
+      if (!matched.length) {
+        dropdownEl.innerHTML = `<div class="search-dd-empty">未在旁注中找到 “${escapeHtml(trimmed)}”</div>`;
+        dropdownEl.classList.add('is-open');
+        return;
+      }
+      const hlText = (str) => {
+        const s = String(str || '');
+        const pos = s.toLowerCase().indexOf(terms[0] || q);
+        if (pos < 0) return escapeHtml(s);
+        const tok = terms[0] || q;
+        return escapeHtml(s.slice(0, pos))
+          + `<mark class="search-kw-hl">${escapeHtml(s.slice(pos, pos + tok.length))}</mark>`
+          + escapeHtml(s.slice(pos + tok.length));
+      };
+      const capped = matched.slice(0, 100);
+      const capNote = matched.length > capped.length ? `（显示前 ${capped.length} 条）` : '';
+      const head = `<div class="search-dd-head"><span>旁注共匹配 ${matched.length} 条${capNote}</span><span>Esc 关闭</span></div>`;
+      const itemsHtml = capped.map(inst => `
+        <button type="button" role="option" class="search-dd-item" data-note-id="${escapeHtml(inst.id)}" data-color="${inst.colorIdx}">
+          <div class="search-dd-meta">
+            <span class="search-dd-badge" style="background:var(--mn-c, #2563eb);color:#fff;">${inst.num}</span>
+            <span class="search-dd-sec">${escapeHtml(inst.secTitle)}</span>
+          </div>
+          <div class="search-dd-title">${hlText(inst.title)}</div>
+          <div class="search-dd-snip">${hlText(inst.reason || inst.action)}</div>
+        </button>
+      `).join('');
+      dropdownEl.innerHTML = head + itemsHtml;
+      dropdownEl.classList.add('is-open');
+      dropdownEl.querySelectorAll('.search-dd-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const inst = INSTANCE_BY_ID.get(String(btn.dataset.noteId));
+          if (inst) jumpToNoteInstance(inst);
+          if (typeof onPicked === 'function') onPicked(inst);
+        });
+      });
+    }
+  };
   if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
 
   if (stepperPrevBtn) stepperPrevBtn.addEventListener('click', () => { if (activeThreadId && activeThreadStepIdx > 0) enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true); });
@@ -1849,6 +2035,10 @@
   if (!_hasSavedSearchView) {
     activeSearchView = THREAD_ORDER.length > 0 ? 'thread' : 'list';
   }
+  if (!_hasSavedStatusFilter) {
+    const hasPending = ALL_INSTANCES.some(inst => !getNoteReview(inst).status);
+    activeStatusFilter = hasPending ? 'pending' : 'all';
+  }
   syncMnViewToggleUI();
   syncStatusPillsUI();
   if (roundFilter && _savedUiView.roundFilter) {
@@ -1903,19 +2093,47 @@
   ALL_INSTANCES.forEach(inst => applyReviewVisualsFor(inst, { skipModuleSync: true }));
   syncModuleBarsUI();
 
+  window.__AI_DOC_DIFF_RENDER_RAIL__ = renderSearchResults;
+  window.__AI_DOC_DIFF_FOCUS_CUSTOM_THREAD__ = function (noteId) {
+    if (activeSearchView !== 'thread') return false;
+    activeThreadChip = '__author_custom__';
+    activeThreadId = '';
+    moduleCollapseOverride.set('author:__author_custom__', false);
+    renderSearchResults();
+    updateThreadStepperUI();
+    const escId = (window.CSS && CSS.escape) ? CSS.escape(String(noteId)) : String(noteId).replace(/"/g, '\"');
+    const cardEl = searchListEl ? searchListEl.querySelector(`.mn-user-card[data-custom-id="${escId}"]`) : null;
+    if (cardEl && cardEl.scrollIntoView) {
+      cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    return true;
+  };
   window.__AI_DOC_DIFF_GET_REVIEW_STATS__ = function () {
-    let total = 0, approved = 0, revise = 0;
+    let total = 0, approved = 0, revise = 0, rejected = 0;
     ALL_INSTANCES.forEach(inst => {
       total += 1;
       const r = getNoteReview(inst);
       if (r.status === 'approved') approved += 1;
       else if (r.status === 'revise') revise += 1;
+      else if (r.status === 'rejected') rejected += 1;
     });
-    return { total, approved, revise, pending: Math.max(0, total - approved - revise), downloadCopy: lastSaveWasDownloadCopy };
+    const cList = Array.isArray(reviewState.customNotes) ? reviewState.customNotes : [];
+    const customEdits = cList.filter(n => n && !n.isDeletedRef && (n.isDeleteProposal || String(n.replacement || '').trim())).length;
+    return {
+      total,
+      approved,
+      revise,
+      rejected,
+      pending: Math.max(0, total - approved - revise - rejected),
+      customNotes: cList.length,
+      customEdits,
+      downloadCopy: lastSaveWasDownloadCopy,
+    };
   };
   window.__AI_DOC_DIFF_GET_REVIEW_EXPORT__ = function () {
     const ordered = ALL_INSTANCES.slice().sort((a, b) => a.docOrder - b.docOrder);
     const reviseItems = [];
+    const rejectedItems = [];
     const approvedItems = [];
     const pendingItems = [];
     ordered.forEach(inst => {
@@ -1931,17 +2149,22 @@
         scopeLabel: r.scopeLabel || '',
       };
       if (r.status === 'revise') reviseItems.push(base);
+      else if (r.status === 'rejected') rejectedItems.push(base);
       else if (r.status === 'approved') approvedItems.push(base);
       else pendingItems.push(base);
     });
+    const customNotes = Array.isArray(reviewState.customNotes) ? reviewState.customNotes.slice() : [];
     return {
       total: ordered.length,
       approved: approvedItems.length,
       revise: reviseItems.length,
+      rejected: rejectedItems.length,
       pending: pendingItems.length,
       reviseItems,
+      rejectedItems,
       approvedItems,
       pendingItems,
+      customNotes,
     };
   };
   window.__AI_DOC_DIFF_HAS_UNSAVED__ = function () { return !!hasUnsavedReview; };

@@ -74,15 +74,22 @@
             <button type="button" class="btn" data-mode="full" data-tip="显示改动所在的整段源码">看整段源码</button>
           </div>
         </span>
-        <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文搜索" data-tip="在左侧正文中检索关键词，按 Enter 逐条定位（自动展开折叠章节）">
-          <input type="text" class="body-search-input" id="body-search-input" placeholder="🔍 搜正文…" autocomplete="off" aria-controls="body-search-dropdown" aria-expanded="false">
+        <div class="tb-body-search" id="body-search-bar" role="search" aria-label="正文与旁注搜索" data-tip="切换搜索「正文」或「旁注」，按 Enter 逐条定位（自动展开折叠章节）">
+          <div class="search-scope-wrap" id="search-scope-wrap">
+            <button type="button" class="search-scope-btn" id="search-scope-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="切换搜索范围"><span class="search-scope-lbl" id="search-scope-lbl">正文</span><span class="search-scope-caret" aria-hidden="true">▾</span></button>
+            <div class="search-scope-menu" id="search-scope-menu" role="listbox" aria-label="搜索范围">
+              <button type="button" class="search-scope-opt active" role="option" aria-selected="true" data-scope="body">搜正文</button>
+              <button type="button" class="search-scope-opt" role="option" aria-selected="false" data-scope="notes">搜旁注</button>
+            </div>
+          </div>
+          <input type="text" class="body-search-input" id="body-search-input" placeholder="搜索正文…" autocomplete="off" aria-controls="body-search-dropdown" aria-expanded="false">
           <span class="body-search-nav">
             <span class="body-search-count" id="body-search-count">0/0</span>
             <button type="button" class="body-search-btn" id="body-search-prev" aria-label="上一处">▲</button>
             <button type="button" class="body-search-btn" id="body-search-next" aria-label="下一处">▼</button>
-            <button type="button" class="body-search-btn" id="body-search-close" aria-label="清空正文搜索">✕</button>
+            <button type="button" class="body-search-btn" id="body-search-close" aria-label="清空搜索">✕</button>
           </span>
-          <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="正文搜索匹配列表"></div>
+          <div class="search-dropdown" id="body-search-dropdown" role="listbox" aria-label="搜索匹配列表"></div>
         </div>
       </div>
       <div class="tb-group tb-actions">
@@ -118,7 +125,7 @@
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
   <div class="mn-drawer-controls" id="mn-drawer-controls">
     <div class="tb-layout-wrap" id="tb-mn-view-wrap">
-      <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排序方式：按章节、按脉络或按时间"><svg class="mn-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/></svg><span class="mn-lbl">排序：按章节</span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换右侧旁注的排序方式：按章节、按脉络或按时间"><svg class="mn-ico" viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/></svg><span class="mn-lbl">按章节</span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="tb-layout-menu" id="mn-view-toggle" role="menu" aria-label="旁注排序方式">
         <button type="button" class="tb-layout-opt mn-view-btn active" role="menuitemradio" aria-checked="true" data-view="list">
           <span class="tb-layout-opt-name">按章节</span>
@@ -134,8 +141,22 @@
         </button>
       </div>
     </div>
+    <div class="tb-layout-wrap" id="tb-mn-status-wrap">
+      <button type="button" class="mn-status-trigger" id="btn-mn-status-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="按审阅状态筛选旁注（默认显示未审）"><span class="mn-lbl" id="mn-status-btn-lbl">未审</span><span class="mn-st-cnt" id="mn-status-btn-cnt"></span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <div class="tb-layout-menu mn-status-menu" id="mn-status-pills" role="menu" aria-label="按审阅状态筛选">
+        <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="pending" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="mn-st-lbl">未审</span><span class="mn-st-cnt"></span></button>
+        <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="revise" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-st-lbl">需修改</span><span class="mn-st-cnt"></span></button>
+        <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="rejected" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span class="mn-st-lbl">已拒绝</span><span class="mn-st-cnt"></span></button>
+        <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="approved" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span class="mn-st-lbl">已接受</span><span class="mn-st-cnt"></span></button>
+        <button type="button" class="mn-status-pill active" role="menuitemradio" data-status-filter="all" aria-pressed="true"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg><span class="mn-st-lbl">全部</span><span class="mn-st-cnt"></span></button>
+      </div>
+    </div>
+    <div class="tb-layout-wrap mn-module-wrap" id="tb-mn-module-wrap" style="display:none;">
+      <button type="button" class="mn-module-trigger" id="btn-mn-module-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换当前查看的脉络或修订批次"><span class="mn-lbl" id="mn-module-btn-lbl">脉络：全部</span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <div class="tb-layout-menu mn-module-menu" id="mn-module-menu" role="menu" aria-label="切换脉络或批次"></div>
+    </div>
     <div class="tb-filter-wrap" id="tb-range-filter-wrap">
-      <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围"><svg class="mn-ico" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="mn-lbl">修订范围</span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="mn-filter-toggle-btn" id="mn-filter-toggle" aria-expanded="false" aria-controls="mn-rail-expandable" data-tip="按修改阶段或修改批次缩小显示范围"><svg class="mn-ico" viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg><span class="mn-lbl">修订范围</span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="mn-rail-expandable" id="mn-rail-expandable">
         <label class="mn-field" id="mn-stage-field">
           <span class="mn-field-label">修改阶段</span>
@@ -154,36 +175,20 @@
         </div>
       </div>
     </div>
-    <div class="tb-mn-search" role="search" aria-label="旁注搜索" data-tip="在右侧旁注理由、标题与轮次中检索">
-      <div class="mn-search-input-wrap">
-        <input type="text" class="mn-search-input" id="mn-search-input" placeholder="🔍 搜旁注…" autocomplete="off" aria-controls="mn-search-dropdown" aria-expanded="false">
-        <button type="button" class="mn-search-clear" id="mn-search-clear" aria-label="清空旁注搜索">✕</button>
-      </div>
-      <span class="mn-rail-count-pill" id="mn-search-count" data-tip="当前筛选条件下显示的旁注总数">0 条</span>
-      <div class="search-dropdown" id="mn-search-dropdown" role="listbox" aria-label="旁注搜索匹配列表"></div>
-    </div>
     <button type="button" class="mn-drawer-mobile-close" id="btn-mn-mobile-close" aria-label="收起旁注面板">✕</button>
   </div>
-  <div class="mn-drawer-topbar" id="mn-drawer-topbar">
-    <div class="mn-status-pills" id="mn-status-pills" role="group" aria-label="按审阅状态查看">
-      <button type="button" class="mn-status-pill active" data-status-filter="all" aria-pressed="true"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.1" fill="currentColor" stroke="none"/></svg><span class="mn-st-lbl">全部</span><span class="mn-st-cnt"></span></button>
-      <button type="button" class="mn-status-pill" data-status-filter="pending" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="mn-st-lbl">未审</span><span class="mn-st-cnt"></span></button>
-      <button type="button" class="mn-status-pill" data-status-filter="revise" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-st-lbl">需修改</span><span class="mn-st-cnt"></span></button>
-      <button type="button" class="mn-status-pill" data-status-filter="approved" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="11.5" height="11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span class="mn-st-lbl">已接受</span><span class="mn-st-cnt"></span></button>
-    </div>
-    <div class="mn-fold-bar" id="mn-fold-bar" style="display:none;"></div>
-  </div>
-  <div class="mn-pills-dock" id="mn-pills-dock" style="display:none;" role="region" aria-label="模块快捷切换"></div>
   <div class="mn-active-thread-bar" id="mn-active-thread-bar" style="margin: 8px 8px 0;">
     <span id="mn-active-thread-label"></span>
     <button type="button" class="mn-active-thread-clear" id="mn-active-thread-clear">退出 ✕</button>
   </div>
+  <div class="mn-user-notes-dock" id="mn-user-notes-dock" style="display:none;" role="region" aria-label="人工批注与待定修改"></div>
   <div class="mn-search-list" id="mn-search-list"></div>
   <div class="mn-batch-bar" id="mn-batch-bar" role="region" aria-label="批量审阅操作栏">
     <div class="mn-batch-bar-row">
       <span class="mn-batch-count" id="mn-batch-count">已选 0 张</span>
       <button type="button" class="mn-batch-btn mn-batch-btn-approve" id="mn-batch-approve"><svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span class="mn-act-lbl">批量接受</span></button>
       <button type="button" class="mn-batch-btn mn-batch-btn-revise" id="mn-batch-revise"><svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-act-lbl">批量需修改</span></button>
+      <button type="button" class="mn-batch-btn mn-batch-btn-reject" id="mn-batch-reject"><svg class="mn-act-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span class="mn-act-lbl">批量拒绝</span></button>
       <button type="button" class="mn-batch-btn" id="mn-batch-clear-status" title="清除所选旁注的审阅状态与意见">清除状态</button>
       <button type="button" class="mn-batch-btn" id="mn-batch-cancel">取消</button>
     </div>

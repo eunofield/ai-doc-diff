@@ -1,4 +1,4 @@
-/* === 07-body-search.js: Unified/Split/Stack/Source body-text search with fold auto-expansion === */
+/* === 07-body-search.js: Unified body-text & margin-note search with scope dropdown and fold auto-expansion === */
   (function initBodySearch() {
     const bar = document.getElementById('body-search-bar');
     const input = document.getElementById('body-search-input');
@@ -7,11 +7,42 @@
     const nextBtn = document.getElementById('body-search-next');
     const closeBtn = document.getElementById('body-search-close');
     const dropdown = document.getElementById('body-search-dropdown');
+    const scopeWrap = document.getElementById('search-scope-wrap');
+    const scopeBtn = document.getElementById('search-scope-btn');
+    const scopeLbl = document.getElementById('search-scope-lbl');
+    const scopeMenu = document.getElementById('search-scope-menu');
     if (!bar || !input) return;
 
+    const isEn = (document.documentElement.lang || 'zh-CN').toLowerCase().startsWith('en');
+    let activeScope = 'body'; // 'body' | 'notes'
     let hits = [];
     let idx = -1;
     let lastQuery = '';
+
+    const setScopeMenuOpen = (open) => {
+      if (!scopeWrap || !scopeBtn) return;
+      scopeWrap.classList.toggle('is-open', !!open);
+      scopeBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    const syncScopeUI = () => {
+      bar.classList.toggle('is-notes-scope', activeScope === 'notes');
+      if (scopeLbl) {
+        scopeLbl.textContent = activeScope === 'notes'
+          ? (isEn ? 'Notes' : '旁注')
+          : (isEn ? 'Text' : '正文');
+      }
+      input.placeholder = activeScope === 'notes'
+        ? (isEn ? 'Search notes…' : '搜索旁注…')
+        : (isEn ? 'Search text…' : '搜索正文…');
+      if (scopeMenu) {
+        scopeMenu.querySelectorAll('.search-scope-opt').forEach(opt => {
+          const on = opt.dataset.scope === activeScope;
+          opt.classList.toggle('active', on);
+          opt.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+      }
+    };
 
     const buildSnippetHtml = (text, q) => {
       const clean = String(text || '').replace(/\s+/g, ' ').trim();
@@ -127,7 +158,6 @@
       const target = hits[idx];
       const sec = target.closest('details.file-card');
       if (sec && !sec.open) sec.open = true;
-      // Also expand any folded unchanged-paragraph <details class="mp-fold"> ancestor!
       let p = target.parentElement;
       while (p) {
         if (p.tagName === 'DETAILS' && !p.open) p.open = true;
@@ -154,17 +184,35 @@
         if (isSplit) return '.diff-body.mode-split .sp-cell, .diff-body.mode-split .sp-fold-para';
         return document.body.classList.contains('show-full') ? '.diff-body.mode-full' : '.diff-body.mode-compact';
       }
-      // P0-4 FIX: Default unified view uses .mp-unified (never rely on missing layout-unified class)
       return isSplit
         ? '.math-preview .mp-split p, .math-preview .mp-split li, .math-preview .mp-split h3, .math-preview .mp-split h4, .math-preview .mp-split td, .math-preview .mp-split blockquote, .math-preview .mp-split pre'
         : '.math-preview .mp-unified p, .math-preview .mp-unified li, .math-preview .mp-unified h3, .math-preview .mp-unified h4, .math-preview .mp-unified td, .math-preview .mp-unified blockquote, .math-preview .mp-unified pre';
     };
 
     const runSearch = () => {
-      clearHits();
-      const q = input.value.trim().toLowerCase();
-      lastQuery = q;
+      const rawQ = input.value;
+      const q = rawQ.trim().toLowerCase();
       bar.classList.toggle('has-query', !!q);
+      if (activeScope === 'notes') {
+        clearHits();
+        lastQuery = q;
+        const api = window.__AI_DOC_DIFF_NOTE_SEARCH__;
+        if (api) {
+          api.setQuery(rawQ);
+          if (q) {
+            const c = api.getCounts(rawQ);
+            if (countEl) countEl.textContent = `${c.matched}/${c.total}`;
+            api.renderDropdown(dropdown, rawQ, () => closeDropdown());
+            input.setAttribute('aria-expanded', 'true');
+          } else {
+            if (countEl) countEl.textContent = '0/0';
+            closeDropdown();
+          }
+        }
+        return;
+      }
+      clearHits();
+      lastQuery = q;
       if (!q) return;
       const scope = getBodySearchSelector();
       const nodes = document.querySelectorAll(`details.file-card .card-diff-col ${scope}`);
@@ -182,14 +230,59 @@
       input.value = '';
       bar.classList.remove('has-query');
       clearHits();
+      if (activeScope === 'notes' && window.__AI_DOC_DIFF_NOTE_SEARCH__) {
+        window.__AI_DOC_DIFF_NOTE_SEARCH__.setQuery('');
+      }
       input.blur();
     };
+
+    window.__AI_DOC_DIFF_CLEAR_NOTE_SEARCH__ = () => {
+      if (activeScope === 'notes') {
+        input.value = '';
+        bar.classList.remove('has-query');
+        lastQuery = '';
+        if (countEl) countEl.textContent = '0/0';
+        closeDropdown();
+      }
+    };
+
+    const switchScope = (nextScope) => {
+      if (nextScope !== 'body' && nextScope !== 'notes') return;
+      if (nextScope === activeScope) { setScopeMenuOpen(false); return; }
+      if (activeScope === 'notes' && window.__AI_DOC_DIFF_NOTE_SEARCH__) {
+        window.__AI_DOC_DIFF_NOTE_SEARCH__.setQuery('');
+      } else {
+        clearHits();
+      }
+      activeScope = nextScope;
+      syncScopeUI();
+      setScopeMenuOpen(false);
+      if (input.value.trim()) runSearch();
+      input.focus();
+    };
+
+    if (scopeBtn) {
+      scopeBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeDropdown();
+        setScopeMenuOpen(!(scopeWrap && scopeWrap.classList.contains('is-open')));
+      });
+    }
+    if (scopeMenu) {
+      scopeMenu.addEventListener('click', (e) => {
+        const opt = e.target.closest('.search-scope-opt');
+        if (!opt) return;
+        e.stopPropagation();
+        switchScope(opt.dataset.scope || 'body');
+      });
+    }
 
     if (closeBtn) closeBtn.addEventListener('click', resetSearch);
     if (nextBtn) nextBtn.addEventListener('click', () => focusHit(idx < 0 ? 0 : idx + 1, true));
     if (prevBtn) prevBtn.addEventListener('click', () => focusHit(idx < 0 ? hits.length - 1 : idx - 1, true));
     input.addEventListener('input', debounce(runSearch, 120));
     input.addEventListener('focus', () => {
+      setScopeMenuOpen(false);
       if (lastQuery && dropdown && dropdown.innerHTML) {
         dropdown.classList.add('is-open');
         input.setAttribute('aria-expanded', 'true');
@@ -198,7 +291,10 @@
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
-        if (hits.length) {
+        if (activeScope === 'notes') {
+          const first = dropdown && dropdown.querySelector('.search-dd-item');
+          if (first) first.click();
+        } else if (hits.length) {
           focusHit(idx < 0 ? 0 : (e.shiftKey ? idx - 1 : idx + 1), true);
           closeDropdown();
         }
@@ -207,7 +303,10 @@
         const first = dropdown.querySelector('.search-dd-item');
         if (first) first.focus();
       } else if (e.key === 'Escape') {
-        if (dropdown && dropdown.classList.contains('is-open')) {
+        if (scopeWrap && scopeWrap.classList.contains('is-open')) {
+          e.stopPropagation();
+          setScopeMenuOpen(false);
+        } else if (dropdown && dropdown.classList.contains('is-open')) {
           e.stopPropagation();
           closeDropdown();
         } else if (lastQuery) {
@@ -217,12 +316,15 @@
       }
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#body-search-bar')) closeDropdown();
+      if (!e.target.closest('#body-search-bar')) {
+        closeDropdown();
+        setScopeMenuOpen(false);
+      }
     });
-    // Re-run active search when switching layout or raw-source mode
     document.querySelectorAll('[data-layout], #btn-show-source, [data-mode]').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (lastQuery) setTimeout(runSearch, 20);
+        if (lastQuery && activeScope === 'body') setTimeout(runSearch, 20);
       });
     });
+    syncScopeUI();
   })();

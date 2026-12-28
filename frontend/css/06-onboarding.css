@@ -151,39 +151,157 @@
     font-weight: 700;
     color: var(--text);
   }
-  .ob-help-modules {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .ob-scenario-list {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
     margin-bottom: 6px;
   }
-  .ob-mod-btn {
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding: 10px 12px;
-    border-radius: 9px;
+  .ob-scenario {
+    border-radius: 10px;
     border: 1px solid var(--border);
     background: var(--surface-2);
-    color: var(--text);
-    cursor: pointer;
-    font-family: inherit;
     transition: border-color 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .ob-mod-btn:hover {
-    border-color: var(--accent);
-    background: var(--badge-bg);
+  .ob-scenario[open] {
+    border-color: rgba(23, 69, 54, 0.38);
+    background: var(--surface);
+  }
+  .ob-scenario-sum {
+    list-style: none;
+    cursor: pointer;
+    padding: 10px 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    user-select: none;
+  }
+  .ob-scenario-sum::-webkit-details-marker { display: none; }
+  .ob-scenario-sum-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
   }
   .ob-mod-title {
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
+    line-height: 1.35;
   }
   .ob-mod-desc {
     font-size: 12px;
     line-height: 1.45;
     color: var(--muted);
+  }
+  .ob-scenario-caret {
+    flex: 0 0 auto;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ob-scenario[open] .ob-scenario-caret {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+  .ob-scenario-body {
+    padding: 0 12px 12px;
+    border-top: 1px solid var(--border);
+  }
+  .ob-scenario-points {
+    margin: 10px 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .ob-scenario-points strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .ob-scenario-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ob-mod-btn {
+    border: 1px solid var(--accent);
+    background: var(--badge-bg);
+    color: var(--badge-fg);
+    border-radius: 7px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ob-mod-btn:hover {
+    background: var(--accent);
+    color: #fff;
+  }
+  .ob-scenario-note {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .ob-scenario-note.is-warn {
+    color: #b45309;
+    font-weight: 500;
+  }
+  [data-theme="dark"] .ob-scenario-note.is-warn {
+    color: #fbbf24;
+  }
+
+  /* Restrained 1-Time Contextual Micro-Tips */
+  .ob-micro-tip {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 6px 8px 2px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--badge-bg);
+    border: 1px solid rgba(23, 69, 54, 0.24);
+    color: var(--badge-fg);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .ob-micro-tip-text {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .ob-micro-tip-close {
+    flex: 0 0 auto;
+    border: 0;
+    background: transparent;
+    color: var(--badge-fg);
+    opacity: 0.78;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 1px 4px;
+    border-radius: 5px;
+    font-family: inherit;
+    white-space: nowrap;
+    transition: opacity 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .ob-micro-tip-close:hover {
+    opacity: 1;
+    background: rgba(23, 69, 54, 0.12);
+  }
+  [data-theme="eyecare"] .ob-micro-tip {
+    background: #e6efe9;
+    border-color: rgba(23, 69, 54, 0.3);
+    color: #174536;
   }
   .ob-checklist {
     display: grid;
@@ -446,7 +564,6 @@
   }
 
   @media (max-width: 640px) {
-    .ob-help-modules,
     .ob-checklist,
     .ob-shortcuts {
       grid-template-columns: 1fr;
@@ -463,5 +580,5 @@
     .ob-beacon::after { animation: none !important; }
   }
   @media print {
-    .btn-tb-guide, .ob-backdrop, .ob-tour-layer { display: none !important; }
+    .btn-tb-guide, .ob-backdrop, .ob-tour-layer, .ob-micro-tip { display: none !important; }
   }
