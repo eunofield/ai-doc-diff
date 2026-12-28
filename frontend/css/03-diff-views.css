@@ -67,7 +67,7 @@ body.layout-split.margin-notes-off main { max-width: 1520px !important; }
   opacity: 0.78;
 }
 .sp-del {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   color: var(--del-fg);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
@@ -172,7 +172,7 @@ body.clean-read .mn-scope ins {
   border-radius: 3px;
 }
 body.clean-read .mn-scope del {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   color: var(--del-fg);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
@@ -203,7 +203,7 @@ body.clean-read .mn-scope del {
   border-radius: 4px;
 }
 .mp-math-del {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   border-left: 3px solid #ef4444;
   padding: 4px 8px;
   border-radius: 4px;
@@ -220,7 +220,7 @@ body.clean-read .mn-scope del {
 .mp-block-move { border-left-color: var(--move-border); background: var(--move-bg); }
 .mp-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .mp-ins { background: var(--ins-bg); color: var(--ins-fg); text-decoration: none; padding: 0 2px; border-radius: 3px; }
-.mp-del { background: var(--del-bg); color: var(--del-fg); text-decoration: line-through; text-decoration-color: var(--mn-del-line, #dc2626); text-decoration-thickness: 2px; padding: 0 2px; border-radius: 3px; }
+.mp-del { background: color-mix(in srgb, var(--del-bg) 48%, transparent); color: var(--del-fg); text-decoration: line-through; text-decoration-color: var(--mn-del-line, #dc2626); text-decoration-thickness: 2px; padding: 0 2px; border-radius: 3px; }
 .mp-fn { display: inline; font-size: 0.88em; color: var(--muted); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; margin: 0 2px; }
 .mp-math { margin: 6px 0; overflow-x: auto; }
 .mp-quote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; }
@@ -246,7 +246,7 @@ body.clean-read .mn-scope del {
   box-shadow: 0 0 0 2px var(--mn-c, #64748b);
 }
 .mn-scope del {
-  background: rgba(239, 68, 68, 0.13);
+  background: rgba(239, 68, 68, 0.07);
   border-radius: 3px;
   padding: 0 2px;
 }
@@ -545,8 +545,8 @@ body.clean-read .mn-scope ins.mn-inline-mark {
 }
 body.clean-read .mn-scope del[data-color],
 body.clean-read .mn-scope del.mn-inline-mark {
-  background: var(--mn-bg);
-  color: inherit;
+  background: color-mix(in srgb, var(--mn-bg) 42%, transparent);
+  color: color-mix(in srgb, var(--text) 78%, transparent);
   font-weight: inherit;
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
@@ -555,13 +555,14 @@ body.clean-read .mn-scope del.mn-inline-mark {
   border-radius: 3px;
   padding: 0 2px;
   cursor: pointer;
-  transition: background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
 }
 body.clean-read .mn-scope ins.is-active,
 body.clean-read .mn-scope ins:hover,
 body.clean-read .mn-scope del.is-active,
 body.clean-read .mn-scope del:hover {
   background: var(--mn-bg-hi) !important;
+  color: inherit;
   box-shadow: 0 0 0 1.5px var(--mn-c);
 }
 body.clean-read .mn-scope .mp-math-ins {
@@ -569,7 +570,7 @@ body.clean-read .mn-scope .mp-math-ins {
   border-left: 3px solid var(--mn-c, #10b981);
 }
 body.clean-read .mn-scope .mp-math-del {
-  background: var(--mn-bg, var(--del-bg));
+  background: color-mix(in srgb, var(--mn-bg, var(--del-bg)) 42%, transparent);
   border-left: 3px solid var(--mn-del-line, #dc2626);
   opacity: 1;
 }
@@ -687,14 +688,14 @@ body.clean-read.layout-stack .mp-split-new::before {
 }
 tr.mp-del-row > td,
 tr.mp-del-row > th {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
   text-decoration-thickness: 2px;
   opacity: 0.88;
 }
 li.mp-del-item {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
   text-decoration-thickness: 2px;

@@ -2222,7 +2222,7 @@ body.layout-split.margin-notes-off main { max-width: 1520px !important; }
   opacity: 0.78;
 }
 .sp-del {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   color: var(--del-fg);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
@@ -2327,7 +2327,7 @@ body.clean-read .mn-scope ins {
   border-radius: 3px;
 }
 body.clean-read .mn-scope del {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   color: var(--del-fg);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
@@ -2358,7 +2358,7 @@ body.clean-read .mn-scope del {
   border-radius: 4px;
 }
 .mp-math-del {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   border-left: 3px solid #ef4444;
   padding: 4px 8px;
   border-radius: 4px;
@@ -2375,7 +2375,7 @@ body.clean-read .mn-scope del {
 .mp-block-move { border-left-color: var(--move-border); background: var(--move-bg); }
 .mp-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .mp-ins { background: var(--ins-bg); color: var(--ins-fg); text-decoration: none; padding: 0 2px; border-radius: 3px; }
-.mp-del { background: var(--del-bg); color: var(--del-fg); text-decoration: line-through; text-decoration-color: var(--mn-del-line, #dc2626); text-decoration-thickness: 2px; padding: 0 2px; border-radius: 3px; }
+.mp-del { background: color-mix(in srgb, var(--del-bg) 48%, transparent); color: var(--del-fg); text-decoration: line-through; text-decoration-color: var(--mn-del-line, #dc2626); text-decoration-thickness: 2px; padding: 0 2px; border-radius: 3px; }
 .mp-fn { display: inline; font-size: 0.88em; color: var(--muted); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; margin: 0 2px; }
 .mp-math { margin: 6px 0; overflow-x: auto; }
 .mp-quote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; }
@@ -2401,7 +2401,7 @@ body.clean-read .mn-scope del {
   box-shadow: 0 0 0 2px var(--mn-c, #64748b);
 }
 .mn-scope del {
-  background: rgba(239, 68, 68, 0.13);
+  background: rgba(239, 68, 68, 0.07);
   border-radius: 3px;
   padding: 0 2px;
 }
@@ -2700,8 +2700,8 @@ body.clean-read .mn-scope ins.mn-inline-mark {
 }
 body.clean-read .mn-scope del[data-color],
 body.clean-read .mn-scope del.mn-inline-mark {
-  background: var(--mn-bg);
-  color: inherit;
+  background: color-mix(in srgb, var(--mn-bg) 42%, transparent);
+  color: color-mix(in srgb, var(--text) 78%, transparent);
   font-weight: inherit;
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
@@ -2710,13 +2710,14 @@ body.clean-read .mn-scope del.mn-inline-mark {
   border-radius: 3px;
   padding: 0 2px;
   cursor: pointer;
-  transition: background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
 }
 body.clean-read .mn-scope ins.is-active,
 body.clean-read .mn-scope ins:hover,
 body.clean-read .mn-scope del.is-active,
 body.clean-read .mn-scope del:hover {
   background: var(--mn-bg-hi) !important;
+  color: inherit;
   box-shadow: 0 0 0 1.5px var(--mn-c);
 }
 body.clean-read .mn-scope .mp-math-ins {
@@ -2724,7 +2725,7 @@ body.clean-read .mn-scope .mp-math-ins {
   border-left: 3px solid var(--mn-c, #10b981);
 }
 body.clean-read .mn-scope .mp-math-del {
-  background: var(--mn-bg, var(--del-bg));
+  background: color-mix(in srgb, var(--mn-bg, var(--del-bg)) 42%, transparent);
   border-left: 3px solid var(--mn-del-line, #dc2626);
   opacity: 1;
 }
@@ -2842,14 +2843,14 @@ body.clean-read.layout-stack .mp-split-new::before {
 }
 tr.mp-del-row > td,
 tr.mp-del-row > th {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
   text-decoration-thickness: 2px;
   opacity: 0.88;
 }
 li.mp-del-item {
-  background: var(--del-bg);
+  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
   text-decoration: line-through;
   text-decoration-color: var(--mn-del-line, #dc2626);
   text-decoration-thickness: 2px;
@@ -6032,34 +6033,46 @@ details.file-card.is-sec-done > summary {
   }
   .ss-support-body { flex: 1 1 auto; min-width: 0; }
   .ss-hint {
-    margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: var(--text); font-weight: 500;
+    margin: 0 0 8px; font-size: 12.5px; line-height: 1.55; color: var(--text); font-weight: 500;
+  }
+  .ss-pay-link-row {
+    margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted);
   }
   .ss-afdian-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    padding: 7px 15px; border-radius: 999px;
-    border: 1px solid rgba(180, 83, 9, 0.35);
-    background: rgba(245, 158, 11, 0.12); color: #92400e;
-    font-size: 13px; font-weight: 600; text-decoration: none;
-    box-sizing: border-box;
-    transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    display: inline; padding: 0; border: 0; border-radius: 0;
+    background: transparent; color: var(--accent);
+    font-size: 12px; font-weight: 500;
+    text-decoration: underline; text-underline-offset: 2px;
+    transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .ss-afdian-btn:hover {
-    background: rgba(245, 158, 11, 0.22); border-color: rgba(180, 83, 9, 0.55);
-  }
-  [data-theme="dark"] .ss-afdian-btn {
-    color: #fcd34d; background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.35);
+    opacity: 0.8;
   }
   .ss-pay-meta {
-    margin: 10px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted);
+    margin: 8px 0 0; font-size: 11.5px; line-height: 1.55; color: var(--muted);
   }
   .ss-en-alt {
     margin: 12px 0 0; padding-top: 10px; border-top: 1px solid var(--border);
     font-size: 12px; line-height: 1.55; color: var(--muted);
   }
   @media (max-width: 540px) {
-    .ss-pay-panel.is-open { flex-direction: column-reverse; align-items: stretch; }
-    .ss-afdian-btn { width: 100%; padding: 10px 16px; font-size: 14px; }
-    .ss-qr { align-self: center; width: 148px; height: 148px; }
+    .ss-pay-panel.is-open { flex-direction: column; align-items: stretch; }
+    .ss-qr, .ss-desktop-prefix { display: none; }
+    .ss-afdian-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 100%; padding: 10px 16px; border-radius: 999px;
+      border: 1px solid rgba(180, 83, 9, 0.35);
+      background: rgba(245, 158, 11, 0.12); color: #92400e;
+      font-size: 14px; font-weight: 600; text-decoration: none;
+      box-sizing: border-box;
+      transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ss-afdian-btn:hover {
+      opacity: 1; background: rgba(245, 158, 11, 0.22); border-color: rgba(180, 83, 9, 0.55);
+    }
+    [data-theme="dark"] .ss-afdian-btn {
+      color: #fcd34d; background: rgba(245, 158, 11, 0.14); border-color: rgba(251, 191, 36, 0.35);
+    }
     .ss-other-row { text-align: center; }
   }
   .ss-inline-link {
@@ -6207,9 +6220,7 @@ details.file-card.is-sec-done > summary {
       max-width: none;
     }
   }
-  @media (max-width: 480px) {
-    .ss-pay-panel { flex-direction: column; align-items: flex-start; }
-  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto !important; }
     *, *::before, *::after {
@@ -8336,9 +8347,9 @@ details.file-card.is-sec-done > summary {
           <div class="ss-pay-panel" id="ss-pay-panel">
             <img class="ss-qr" id="ss-qr-img" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNyAzNyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB3aWR0aD0iMzciIGhlaWdodD0iMzciIGZpbGw9IiNmZmYiLz48cGF0aCBzdHJva2U9IiMxNDIxMUMiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAuNSkiIGQ9Ik0yIDJoN20xIDBoM20xIDBoMW0xIDBoMW0zIDBoMW0yIDBoMm0zIDBoN20tMzMgMWgxbTUgMGgxbTQgMGgxbTEgMGgybTEgMGgzbTIgMGgxbTIgMGgxbTEgMGgxbTUgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMiAwaDFtMiAwaDNtMSAwaDJtMSAwaDFtMSAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTMzIDFoMW0xIDBoM20xIDBoMW0zIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0zIDBoMW0zIDBoMW0xIDBoM20xIDBoMW0tMzMgMWgxbTEgMGgzbTEgMGgxbTMgMGgybTEgMGg4bTIgMGgybTEgMGgxbTEgMGgzbTEgMGgxbS0zMyAxaDFtNSAwaDFtMSAwaDJtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMiAwaDRtMSAwaDFtNSAwaDFtLTMzIDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjMgMWgzbTEgMGgxbTMgMGgxbS0xOSAxaDFtMSAwaDFtMyAwaDJtMSAwaDFtNCAwaDNtMiAwaDFtMiAwaDNtMiAwaDFtMiAwaDFtMSAwaDFtLTI2IDFoMW0xIDBoMm0zIDBoM20yIDBoM20xIDBoMm0xIDBoMW0yIDBoMW0yIDBoMW0tMzMgMWgxbTMgMGg1bTMgMGg0bTEgMGgzbTEgMGgzbTIgMGgxbTIgMGgybTEgMGgxbS0zMyAxaDJtMSAwaDJtMiAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMyAwaDFtMyAwaDRtMiAwaDFtLTMzIDFoNG0yIDBoMW0xIDBoMW0zIDBoN20xIDBoM20xIDBoNG00IDBoMW0tMzIgMWg0bTQgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTIgMGgxbTIgMGg0bTEgMGgxbTEgMGgybS0zMyAxaDFtMyAwaDFtMSAwaDJtMiAwaDFtMiAwaDJtMSAwaDJtNiAwaDFtMyAwaDFtMSAwaDFtMSAwaDFtLTMzIDFoMW0yIDBoM20yIDBoMW0yIDBoMm0xIDBoM20xIDBoMW00IDBoMW0xIDBoMm0tMjYgMWgybTEgMGgxbTEgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTMgMGgxbTEgMGgybTMgMGgxbS0zMiAxaDRtMyAwaDFtNCAwaDFtMiAwaDNtMSAwaDNtMSAwaDJtMSAwaDFtMiAwaDFtMiAwaDFtLTMzIDFoMm0yIDBoMW0xIDBoMW0zIDBoMW0xIDBoNW0yIDBoMW0xIDBoMW0xIDBoNW0xIDBoMm0xIDBoMW0tMjkgMWgybTEgMGgybTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTEgMGgybTIgMGgybTIgMGgxbS0zMyAxaDJtMSAwaDJtMSAwaDFtMiAwaDJtMSAwaDFtMSAwaDJtMSAwaDFtMyAwaDNtMiAwaDFtNSAwaDFtLTMxIDFoMW0xIDBoMm0xIDBoMW0yIDBoMW0yIDBoMW0zIDBoMW0xIDBoMW0zIDBoMW0yIDBoMW0yIDBoMW0yIDBoMW0tMzMgMWgybTEgMGgxbTEgMGgybTEgMGgxbTEgMGg0bTEgMGgxbTQgMGgxbTEgMGg1bTEgMGgxbTMgMGgxbS0zMSAxaDFtMiAwaDFtMSAwaDJtMiAwaDFtMSAwaDJtMyAwaDFtMyAwaDFtMiAwaDFtMyAwaDFtMSAwaDFtLTMyIDFoM20yIDBoMm0yIDBoMW0xIDBoMW0xIDBoNG0yIDBoMm0yIDBoN20xIDBoMW0tMjQgMWgybTEgMGgxbTMgMGgybTIgMGgxbTQgMGgxbTMgMGgxbTIgMGgybS0zMyAxaDdtMSAwaDRtMSAwaDFtMSAwaDVtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDVtLTMzIDFoMW01IDBoMW0yIDBoMW0xIDBoMm0zIDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0zIDBoMm0yIDBoMW0tMzMgMWgxbTEgMGgzbTEgMGgxbTIgMGgxbTIgMGgxbTEgMGg1bTEgMGgybTEgMGg2bTMgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtMyAwaDFtMSAwaDFtMyAwaDFtMSAwaDFtMiAwaDFtMiAwaDJtMSAwaDJtMyAwaDFtLTMzIDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMm00IDBoMW0xIDBoM20zIDBoMm0xIDBoMm0yIDBoMm0tMzMgMWgxbTUgMGgxbTIgMGgybTQgMGgybTIgMGgxbTIgMGgybTMgMGgybS0yOSAxaDdtMSAwaDFtMSAwaDRtMiAwaDFtMiAwaDJtMiAwaDNtMSAwaDJtMyAwaDEiLz48L3N2Zz4=" data-fallback-src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNyAzNyIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB3aWR0aD0iMzciIGhlaWdodD0iMzciIGZpbGw9IiNmZmYiLz48cGF0aCBzdHJva2U9IiMxNDIxMUMiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAuNSkiIGQ9Ik0yIDJoN20xIDBoM20xIDBoMW0xIDBoMW0zIDBoMW0yIDBoMm0zIDBoN20tMzMgMWgxbTUgMGgxbTQgMGgxbTEgMGgybTEgMGgzbTIgMGgxbTIgMGgxbTEgMGgxbTUgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtMSAwaDFtMiAwaDFtMiAwaDNtMSAwaDJtMSAwaDFtMSAwaDJtMSAwaDFtMSAwaDNtMSAwaDFtLTMzIDFoMW0xIDBoM20xIDBoMW0zIDBoM20xIDBoMW0xIDBoMW0xIDBoMW0zIDBoMW0zIDBoMW0xIDBoM20xIDBoMW0tMzMgMWgxbTEgMGgzbTEgMGgxbTMgMGgybTEgMGg4bTIgMGgybTEgMGgxbTEgMGgzbTEgMGgxbS0zMyAxaDFtNSAwaDFtMSAwaDJtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMiAwaDRtMSAwaDFtNSAwaDFtLTMzIDFoN20xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoMW0xIDBoN20tMjMgMWgzbTEgMGgxbTMgMGgxbS0xOSAxaDFtMSAwaDFtMyAwaDJtMSAwaDFtNCAwaDNtMiAwaDFtMiAwaDNtMiAwaDFtMiAwaDFtMSAwaDFtLTI2IDFoMW0xIDBoMm0zIDBoM20yIDBoM20xIDBoMm0xIDBoMW0yIDBoMW0yIDBoMW0tMzMgMWgxbTMgMGg1bTMgMGg0bTEgMGgzbTEgMGgzbTIgMGgxbTIgMGgybTEgMGgxbS0zMyAxaDJtMSAwaDJtMiAwaDFtMiAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMSAwaDFtMyAwaDFtMyAwaDRtMiAwaDFtLTMzIDFoNG0yIDBoMW0xIDBoMW0zIDBoN20xIDBoM20xIDBoNG00IDBoMW0tMzIgMWg0bTQgMGgxbTEgMGgybTEgMGgxbTEgMGgzbTIgMGgxbTIgMGg0bTEgMGgxbTEgMGgybS0zMyAxaDFtMyAwaDFtMSAwaDJtMiAwaDFtMiAwaDJtMSAwaDJtNiAwaDFtMyAwaDFtMSAwaDFtMSAwaDFtLTMzIDFoMW0yIDBoM20yIDBoMW0yIDBoMm0xIDBoM20xIDBoMW00IDBoMW0xIDBoMm0tMjYgMWgybTEgMGgxbTEgMGgzbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgxbTEgMGgzbTMgMGgxbTEgMGgybTMgMGgxbS0zMiAxaDRtMyAwaDFtNCAwaDFtMiAwaDNtMSAwaDNtMSAwaDJtMSAwaDFtMiAwaDFtMiAwaDFtLTMzIDFoMm0yIDBoMW0xIDBoMW0zIDBoMW0xIDBoNW0yIDBoMW0xIDBoMW0xIDBoNW0xIDBoMm0xIDBoMW0tMjkgMWgybTEgMGgybTEgMGgxbTIgMGgxbTEgMGgxbTEgMGgxbTEgMGgybTEgMGgxbTEgMGgybTIgMGgybTIgMGgxbS0zMyAxaDJtMSAwaDJtMSAwaDFtMiAwaDJtMSAwaDFtMSAwaDJtMSAwaDFtMyAwaDNtMiAwaDFtNSAwaDFtLTMxIDFoMW0xIDBoMm0xIDBoMW0yIDBoMW0yIDBoMW0zIDBoMW0xIDBoMW0zIDBoMW0yIDBoMW0yIDBoMW0yIDBoMW0tMzMgMWgybTEgMGgxbTEgMGgybTEgMGgxbTEgMGg0bTEgMGgxbTQgMGgxbTEgMGg1bTEgMGgxbTMgMGgxbS0zMSAxaDFtMiAwaDFtMSAwaDJtMiAwaDFtMSAwaDJtMyAwaDFtMyAwaDFtMiAwaDFtMyAwaDFtMSAwaDFtLTMyIDFoM20yIDBoMm0yIDBoMW0xIDBoMW0xIDBoNG0yIDBoMm0yIDBoN20xIDBoMW0tMjQgMWgybTEgMGgxbTMgMGgybTIgMGgxbTQgMGgxbTMgMGgxbTIgMGgybS0zMyAxaDdtMSAwaDRtMSAwaDFtMSAwaDVtMSAwaDFtMiAwaDFtMSAwaDFtMSAwaDVtLTMzIDFoMW01IDBoMW0yIDBoMW0xIDBoMm0zIDBoMW0xIDBoMW0xIDBoMm0xIDBoMm0zIDBoMm0yIDBoMW0tMzMgMWgxbTEgMGgzbTEgMGgxbTIgMGgxbTIgMGgxbTEgMGg1bTEgMGgybTEgMGg2bTMgMGgxbS0zMyAxaDFtMSAwaDNtMSAwaDFtMyAwaDFtMSAwaDFtMyAwaDFtMSAwaDFtMiAwaDFtMiAwaDJtMSAwaDJtMyAwaDFtLTMzIDFoMW0xIDBoM20xIDBoMW0xIDBoMW0xIDBoMm00IDBoMW0xIDBoM20zIDBoMm0xIDBoMm0yIDBoMm0tMzMgMWgxbTUgMGgxbTIgMGgybTQgMGgybTIgMGgxbTIgMGgybTMgMGgybS0yOSAxaDdtMSAwaDFtMSAwaDRtMiAwaDFtMiAwaDJtMiAwaDNtMSAwaDJtMyAwaDEiLz48L3N2Zz4=" alt="Eunofield · 晴旷之野 爱发电支付二维码" width="132" height="132">
             <div class="ss-support-body">
-              <p class="ss-hint" id="ss-pay-hint">微信 / 支付宝扫码支付：</p>
-              <a class="ss-afdian-btn" id="ss-afdian-btn" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">前往爱发电支付 ↗</a>
-              <p class="ss-pay-meta" id="ss-pay-meta">由爱发电合规代收（单次赞赏、不自动续费），扫码后需手机号或邮箱简单验证。</p>
+              <p class="ss-hint" id="ss-pay-hint">推荐使用微信扫码支付（也支持支付宝）：</p>
+              <p class="ss-pay-link-row"><span class="ss-desktop-prefix">无法扫码？</span><a class="ss-afdian-btn" id="ss-afdian-btn" href="https://afdian.com/item/bdbeae66fe7c11f1b70552540083324c" target="_blank" rel="noopener noreferrer">前往爱发电支付 ↗</a></p>
+              <p class="ss-pay-meta" id="ss-pay-meta">由爱发电合规代收（单次赞赏、不自动续费）；推荐使用微信扫码，通常可一键登录。</p>
             </div>
           </div>
         </div>
@@ -8728,8 +8739,8 @@ function selectSupportTier(amount) {
   if (ssPayHint) {
     const lbl = activeBtn.getAttribute('data-ss-label') || '';
     ssPayHint.textContent = lbl
-      ? `已选 ¥${amount}（${lbl} · 单次赞赏），微信 / 支付宝扫码支付：`
-      : `已选 ¥${amount}（单次赞赏），微信 / 支付宝扫码支付：`;
+      ? `已选 ¥${amount}（${lbl} · 单次赞赏），推荐使用微信扫码支付（也支持支付宝）：`
+      : `已选 ¥${amount}（单次赞赏），推荐使用微信扫码支付（也支持支付宝）：`;
   }
   ssPayPanel.classList.add('is-open');
 }

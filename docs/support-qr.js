@@ -40,9 +40,10 @@
       amountGroup: "赞赏金额",
       otherLink: "其他金额或了解更多支持方式 →",
       payHint: function (tier) {
-        return "已选 ¥" + tier.amount + "（" + tier.label + " · 单次赞赏），微信 / 支付宝扫码支付：";
+        return "已选 ¥" + tier.amount + "（" + tier.label + " · 单次赞赏），推荐使用微信扫码支付（也支持支付宝）：";
       },
-      payMeta: "由爱发电合规代收（单次赞赏、不自动续费），扫码后需手机号或邮箱简单验证。",
+      payMeta: "由爱发电合规代收（单次赞赏、不自动续费）；推荐使用微信扫码，通常可一键登录。",
+      openBtnDesktopPrefix: "无法扫码？",
       openBtn: "前往爱发电支付 ↗"
     },
     en: {
@@ -259,6 +260,8 @@
       var otherLink = overlay.querySelector(".ef-qr-other-link");
       otherLink.textContent = t.otherLink;
       otherLink.href = SUPPORT_URL + "?lang=zh";
+      var prefixEl = overlay.querySelector('[data-ss="openBtnDesktopPrefix"]');
+      if (prefixEl) prefixEl.textContent = t.openBtnDesktopPrefix;
       overlay.querySelector(".ef-qr-btn").textContent = t.openBtn;
       overlay.querySelector(".ef-qr-pay-meta").textContent = t.payMeta;
       if (selected) overlay.querySelector(".ef-qr-pay-hint").textContent = t.payHint(selected);
@@ -351,7 +354,7 @@
       '<img class="ef-qr-img" width="136" height="136" alt="">' +
       '<div class="ef-qr-pay-body">' +
       '<p class="ef-qr-pay-hint"></p>' +
-      '<a class="ef-qr-btn" data-no-qr="1" target="_blank" rel="noopener noreferrer"></a>' +
+      '<p class="ef-qr-pay-link-row"><span class="ef-qr-desktop-prefix" data-ss="openBtnDesktopPrefix"></span><a class="ef-qr-btn" data-no-qr="1" target="_blank" rel="noopener noreferrer"></a></p>' +
       '<p class="ef-qr-pay-meta"></p>' +
       "</div>" +
       "</div>" +

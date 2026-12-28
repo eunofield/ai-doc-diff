@@ -304,8 +304,8 @@ function selectSupportTier(amount) {
   if (ssPayHint) {
     const lbl = activeBtn.getAttribute('data-ss-label') || '';
     ssPayHint.textContent = lbl
-      ? `已选 ¥${amount}（${lbl} · 单次赞赏），微信 / 支付宝扫码支付：`
-      : `已选 ¥${amount}（单次赞赏），微信 / 支付宝扫码支付：`;
+      ? `已选 ¥${amount}（${lbl} · 单次赞赏），推荐使用微信扫码支付（也支持支付宝）：`
+      : `已选 ¥${amount}（单次赞赏），推荐使用微信扫码支付（也支持支付宝）：`;
   }
   ssPayPanel.classList.add('is-open');
 }
