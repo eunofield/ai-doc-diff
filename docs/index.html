@@ -107,17 +107,17 @@
         <div class="section-head">
           <h2 class="section-title" data-i18n="howto_title">不用懂代码，在写稿对话里把这段话发给 AI 助手就行</h2>
           <p class="section-lead" data-i18n="howto_lead">
-            只需要一个能读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。无需另开配置窗口，直接在当前写稿对话里发送下面这段通用指令：没装过会自动安装并检测环境，已装过会复用本机工具并检查更新，刚改完稿还会直接生成审校网页。
+            只需要一个能读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。无需另开配置窗口，直接在当前写稿对话里发送下面这段通用指令：未安装时自动安装并检测环境，已安装时直接复用并检查更新，刚改完稿还会直接生成审校网页。
           </p>
         </div>
 
         <div class="prompt-panel">
           <div class="prompt-head">
-            <span class="prompt-label" data-i18n="prompt_label">通用启用指令（首次安装 / 新项目接入 / 更新通用）</span>
+            <span class="prompt-label" data-i18n="prompt_label">通用启用指令（适用于首次安装、新项目接入与版本更新）</span>
             <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
           </div>
           <pre id="agent-prompt-text" class="prompt-box">请为当前写作项目启用 ai-doc-diff（协议文档：https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md）：1）安装或复用并保持最新：先检查本机是否已安装 ai-doc-diff（优先查找 ~/.tools/ai-doc-diff 等独立工具目录，不要把工具文件混入我的文章项目）。尚未安装则克隆到 ~/.tools/ai-doc-diff 并运行 --check-env（无法直连 GitHub 时请提醒我下载压缩包后指定本地目录）；已安装则直接复用并运行 --check-update，有新版本时执行 --upgrade 升级并重读最新 SKILL.md（离线时直接沿用本机版本）。2）接入当前项目并立即协作：按 SKILL.md 确认当前项目的对比起点。若本轮对话或工作区已有改动文稿，请立即用 --list-sections 核对章节 ID、撰写 notes.json 并通过 --strict 质检，直接生成单文件 HTML 审校网页发给我（macOS 下可加 --reload-tab 原地刷新）；若尚未开始改稿，简短确认已就绪即可。此后每次改稿后自动重生成审校页，并按 SKILL.md 读取我的「接受 / 需修改 / 拒绝」与「考虑删除 / 考虑改写」批注（落盘前先评估风险，保留已接受段落不动），用 --prev-review 继承进度。</pre>
-          <p class="prompt-hint" data-i18n="prompt_hint">换新项目或新对话时直接重发同一段即可，不会重复安装；方框里的参数是写给 AI 看的，原样复制即可。如无法直连 GitHub，可先下载压缩包解压并把文件夹路径告诉 AI。</p>
+          <p class="prompt-hint" data-i18n="prompt_hint">换新项目或新对话时直接重发同一段，不会重复安装；方框里的参数是写给 AI 看的，原样复制发送即可。如无法直连 GitHub，可先下载压缩包解压并把文件夹路径告诉 AI。</p>
         </div>
 
         <div class="loop-block">
@@ -140,7 +140,7 @@
             </li>
             <li class="loop-item">
               <h4 data-i18n="loop4_title">复制「AI 交接指令」，只改需要改的地方</h4>
-              <p data-i18n="loop4_desc">审完直接点顶栏「AI 交接指令」，指令里已自动带上全部「✎ 需修改」意见与准确进度统计。一键复制发回 AI，明确要求保留已接受段落不动；全审通过后一键留好阶段底稿，作为下一轮对比起点。</p>
+              <p data-i18n="loop4_desc">审完直接点顶栏「AI 交接指令」，指令里已自动带上全部「✎ 需修改」意见与准确进度统计。一键复制发回 AI，明确要求保留已接受段落不动；全审通过后即可留好阶段底稿，作为下一轮对比起点。</p>
             </li>
           </ol>
         </div>
@@ -178,11 +178,11 @@
         <div class="editorial-grid">
           <article class="editorial-item">
             <h3 data-i18n="feat1_t">整篇文章连贯阅读，三种对照版式与护眼纸色</h3>
-            <p data-i18n="feat1_d">可在「行内标改」「左右分栏」「上下对照」间一键切换，支持切换暖纸「护眼」主题与查看「源码」；全界面配齐线性图标与三层按钮底色层级，只高亮真正改动的字词句，删掉的文字统一用红色删除线标出，电脑与手机端都能顺畅审阅。</p>
+            <p data-i18n="feat1_d">可在「行内标改」「左右分栏」「上下对照」间一键切换，支持切换暖纸「护眼」主题与查看「源码」；界面控件层次清晰，只高亮真正改动的字词句，修改前以较浅同色底加红色删除线标出，修改后以饱满同色底突出，电脑与手机端都能顺畅审阅。</p>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat2_t">6 色荧光旁注、单行紧凑筛选与划词批注</h3>
-            <p data-i18n="feat2_d">6 种荧光色把正文改动和右侧理由一一对应；搜索统一收在顶栏（支持切换正文/旁注），右侧旁注栏顶部收敛为单行三下拉（视角、默认「未审」的状态筛选与脉络筛选），正文拖选即可直接标记「考虑删除」或「批注 / 改写」。</p>
+            <p data-i18n="feat2_d">6 种荧光色把正文改动和右侧理由一一对应；搜索统一收在顶栏（支持切换正文/旁注），右侧旁注栏顶部可按视角、审阅状态（默认只看「未审」）和修改脉络快速筛选，正文拖选即可直接标记「考虑删除」或「批注 / 改写」。</p>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
@@ -285,7 +285,7 @@
           </div>
           <div class="faq-item">
             <dt data-i18n="faq3_q">需要我自己提前安装 Python 或其他软件吗？</dt>
-            <dd data-i18n="faq3_a">不用提前折腾。首次把配置指令发给 AI 助手后，它会自动检测本机环境，缺少运行环境时直接提醒并协助你装好（macOS 与 Windows 均可）。</dd>
+            <dd data-i18n="faq3_a">不用提前折腾。首次把启用指令发给 AI 助手后，它会自动检测本机环境，缺少运行环境时直接提醒并协助你装好（macOS 与 Windows 均可）。</dd>
           </div>
           <div class="faq-item">
             <dt data-i18n="faq4_q">如果没有能读写本地文件的 AI 助手，能用吗？</dt>
@@ -307,7 +307,7 @@
       <div class="container">
         <div class="section-head">
           <h2 class="section-title" data-i18n="support_sec_title">免费使用与支持</h2>
-          <p class="section-desc" data-i18n="support_sec_body">本项目免费提供，不设付费门槛（限个人及非商业使用），不希望费用成为思考、学习与创作的阻碍。如果对你有所帮助，欢迎分享给有需要的人，也感谢你的支持与赞赏，助力作者持续开发与维护更多优质作品，让更多人受益。</p>
+          <p class="section-desc" data-i18n="support_sec_body">本项目免费提供，不设付费门槛（限个人及非商业使用），不希望费用成为思考、学习与创作的阻碍。如果对你有所帮助，欢迎分享给有需要的人，也感谢你的支持与赞赏，支持作者持续开发和维护更多免费作品，让更多人受益。</p>
         </div>
         <p><a class="btn btn-secondary" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="support_sec_cta">了解支持与赞赏方式 →</a></p>
       </div>
