@@ -256,24 +256,25 @@
 }
 .mn-user-mark.is-comment:hover,
 .mn-user-mark.is-comment.is-active {
-  background: rgba(217, 119, 6, 0.26);
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+  background: rgba(217, 119, 6, 0.24);
+  box-shadow: none;
 }
 .mn-user-mark.is-replace {
   background: rgba(23, 69, 54, 0.06);
   padding: 1px 3px;
   border-radius: 4px;
-  border: 1px solid rgba(23, 69, 54, 0.24);
+  border: none;
 }
 .mn-user-mark.is-replace:hover,
 .mn-user-mark.is-replace.is-active {
-  box-shadow: 0 0 0 2.5px rgba(23, 69, 54, 0.28);
+  background: rgba(23, 69, 54, 0.12);
+  box-shadow: none;
 }
 .mn-user-rep-del {
-  background: var(--del-bg, #fde8e8);
-  color: var(--del-fg, #9b1c1c);
+  background: color-mix(in srgb, var(--del-bg, #fde8e8) 28%, transparent);
+  color: color-mix(in srgb, var(--del-fg, #9b1c1c) 72%, transparent);
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
   padding: 0 2px;
   border-radius: 2px;

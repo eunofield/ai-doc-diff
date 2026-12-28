@@ -916,11 +916,11 @@ body.clean-read .mn-scope .cite ins.mn-inline-mark {
 }
 body.clean-read .mn-scope .cite del[data-color],
 body.clean-read .mn-scope .cite del.mn-inline-mark {
-  background: var(--mn-bg);
-  color: var(--text);
+  background: color-mix(in srgb, var(--mn-bg) 18%, transparent);
+  color: color-mix(in srgb, var(--text) 56%, transparent);
   font-weight: inherit;
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
 }
 
@@ -2222,10 +2222,10 @@ body.layout-split.margin-notes-off main { max-width: 1520px !important; }
   opacity: 0.78;
 }
 .sp-del {
-  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
-  color: var(--del-fg);
+  background: color-mix(in srgb, var(--del-bg) 25%, transparent);
+  color: color-mix(in srgb, var(--del-fg) 72%, transparent);
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
   padding: 0 2px;
   border-radius: 3px;
@@ -2306,7 +2306,7 @@ body.clean-read .mn-scope {
 }
 body.clean-read .mn-scope.is-active {
   background: var(--mn-bg, rgba(37, 99, 235, 0.06));
-  box-shadow: 0 0 0 1.5px var(--mn-c, #64748b);
+  box-shadow: none;
 }
 body.clean-read .mp-block,
 body.clean-read .mp-block-mod,
@@ -2327,10 +2327,10 @@ body.clean-read .mn-scope ins {
   border-radius: 3px;
 }
 body.clean-read .mn-scope del {
-  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
-  color: var(--del-fg);
+  background: color-mix(in srgb, var(--del-bg) 24%, transparent);
+  color: color-mix(in srgb, var(--text) 56%, transparent);
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
   padding: 1px 3px;
   border-radius: 3px;
@@ -2358,11 +2358,11 @@ body.clean-read .mn-scope del {
   border-radius: 4px;
 }
 .mp-math-del {
-  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
+  background: color-mix(in srgb, var(--del-bg) 24%, transparent);
   border-left: 3px solid #ef4444;
   padding: 4px 8px;
   border-radius: 4px;
-  opacity: 0.85;
+  opacity: 0.82;
 }
 @media (max-width: 820px) {
   .mp-split-head, .sp-grid-head { display: none; }
@@ -2370,12 +2370,12 @@ body.clean-read .mn-scope del {
 }
 .mp-block { margin: 8px 0; padding: 8px 10px; border-radius: 7px; border-left: 3px solid var(--border); background: var(--surface); }
 .mp-block-ins { border-left-color: #10b981; background: color-mix(in srgb, var(--ins-bg) 35%, var(--surface)); }
-.mp-block-del { border-left-color: #ef4444; background: color-mix(in srgb, var(--del-bg) 30%, var(--surface)); opacity: 0.88; }
+.mp-block-del { border-left-color: #ef4444; background: color-mix(in srgb, var(--del-bg) 22%, var(--surface)); opacity: 0.88; }
 .mp-block-mod { border-left-color: #f59e0b; }
 .mp-block-move { border-left-color: var(--move-border); background: var(--move-bg); }
 .mp-block-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .mp-ins { background: var(--ins-bg); color: var(--ins-fg); text-decoration: none; padding: 0 2px; border-radius: 3px; }
-.mp-del { background: color-mix(in srgb, var(--del-bg) 48%, transparent); color: var(--del-fg); text-decoration: line-through; text-decoration-color: var(--mn-del-line, #dc2626); text-decoration-thickness: 2px; padding: 0 2px; border-radius: 3px; }
+.mp-del { background: color-mix(in srgb, var(--del-bg) 24%, transparent); color: color-mix(in srgb, var(--del-fg) 72%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent); text-decoration-thickness: 2px; padding: 0 2px; border-radius: 3px; }
 .mp-fn { display: inline; font-size: 0.88em; color: var(--muted); background: var(--surface-2); padding: 1px 5px; border-radius: 4px; margin: 0 2px; }
 .mp-math { margin: 6px 0; overflow-x: auto; }
 .mp-quote { margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 4px; }
@@ -2390,18 +2390,18 @@ body.clean-read .mn-scope del {
   border-left: 4px solid var(--mn-c, #64748b);
   background: var(--mn-bg, rgba(100, 116, 139, 0.06));
   border-radius: 6px;
-  transition: background-color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease;
   scroll-margin-top: 90px;
 }
 .mn-scope.is-inview {
-  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+  box-shadow: none;
 }
 .mn-scope.is-active {
   background: var(--mn-bg-hi, rgba(100, 116, 139, 0.14));
-  box-shadow: 0 0 0 2px var(--mn-c, #64748b);
+  box-shadow: none;
 }
 .mn-scope del {
-  background: rgba(239, 68, 68, 0.07);
+  background: rgba(239, 68, 68, 0.05);
   border-radius: 3px;
   padding: 0 2px;
 }
@@ -2513,12 +2513,17 @@ del.is-review-approved {
 .mn-inline-mark {
   cursor: pointer;
   border-bottom: none;
-  transition: box-shadow 0.15s ease, background-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 .mn-inline-mark:hover,
 .mn-inline-mark.is-active {
-  box-shadow: 0 0 0 2px var(--mn-c, var(--accent));
+  box-shadow: none;
   background: var(--mn-bg-hi, var(--ins-bg)) !important;
+}
+del.mn-inline-mark:hover,
+del.mn-inline-mark.is-active {
+  box-shadow: none;
+  background: color-mix(in srgb, var(--mn-bg-hi, var(--del-bg)) 30%, transparent) !important;
 }
 
 /* === 连续手稿排版 + 同底色标注 + 上标编号 + 动态引线（覆盖行内 / 分栏 / 上下全部渲染视图） === */
@@ -2696,38 +2701,42 @@ body.clean-read .mn-scope ins.mn-inline-mark {
   border-radius: 3px;
   padding: 0 2px;
   cursor: pointer;
-  transition: background-color 0.14s ease, box-shadow 0.14s ease;
+  transition: background-color 0.14s ease;
 }
 body.clean-read .mn-scope del[data-color],
 body.clean-read .mn-scope del.mn-inline-mark {
-  background: color-mix(in srgb, var(--mn-bg) 42%, transparent);
-  color: color-mix(in srgb, var(--text) 78%, transparent);
+  background: color-mix(in srgb, var(--mn-bg) 18%, transparent);
+  color: color-mix(in srgb, var(--text) 56%, transparent);
   font-weight: inherit;
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
   border-bottom: none;
   border-radius: 3px;
   padding: 0 2px;
   cursor: pointer;
-  transition: background-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+  transition: background-color 0.14s ease, color 0.14s ease;
 }
 body.clean-read .mn-scope ins.is-active,
-body.clean-read .mn-scope ins:hover,
-body.clean-read .mn-scope del.is-active,
-body.clean-read .mn-scope del:hover {
+body.clean-read .mn-scope ins:hover {
   background: var(--mn-bg-hi) !important;
   color: inherit;
-  box-shadow: 0 0 0 1.5px var(--mn-c);
+  box-shadow: none;
+}
+body.clean-read .mn-scope del.is-active,
+body.clean-read .mn-scope del:hover {
+  background: color-mix(in srgb, var(--mn-bg-hi) 30%, transparent) !important;
+  color: color-mix(in srgb, var(--text) 76%, transparent);
+  box-shadow: none;
 }
 body.clean-read .mn-scope .mp-math-ins {
   background: var(--mn-bg, var(--ins-bg));
   border-left: 3px solid var(--mn-c, #10b981);
 }
 body.clean-read .mn-scope .mp-math-del {
-  background: color-mix(in srgb, var(--mn-bg, var(--del-bg)) 42%, transparent);
+  background: color-mix(in srgb, var(--mn-bg, var(--del-bg)) 18%, transparent);
   border-left: 3px solid var(--mn-del-line, #dc2626);
-  opacity: 1;
+  opacity: 0.85;
 }
 body.clean-read .mn-sup-pin {
   display: none !important;
@@ -2843,18 +2852,18 @@ body.clean-read.layout-stack .mp-split-new::before {
 }
 tr.mp-del-row > td,
 tr.mp-del-row > th {
-  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
+  background: color-mix(in srgb, var(--del-bg) 24%, transparent);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
-  opacity: 0.88;
 }
 li.mp-del-item {
-  background: color-mix(in srgb, var(--del-bg) 48%, transparent);
+  background: color-mix(in srgb, var(--del-bg) 24%, transparent);
+  color: color-mix(in srgb, var(--text) 62%, transparent);
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
-  opacity: 0.88;
 }
 
 /* Approved wash for raw split/stack spans and clean-read stack cards */
@@ -7166,24 +7175,25 @@ details.file-card.is-sec-done > summary {
 }
 .mn-user-mark.is-comment:hover,
 .mn-user-mark.is-comment.is-active {
-  background: rgba(217, 119, 6, 0.26);
-  box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.22);
+  background: rgba(217, 119, 6, 0.24);
+  box-shadow: none;
 }
 .mn-user-mark.is-replace {
   background: rgba(23, 69, 54, 0.06);
   padding: 1px 3px;
   border-radius: 4px;
-  border: 1px solid rgba(23, 69, 54, 0.24);
+  border: none;
 }
 .mn-user-mark.is-replace:hover,
 .mn-user-mark.is-replace.is-active {
-  box-shadow: 0 0 0 2.5px rgba(23, 69, 54, 0.28);
+  background: rgba(23, 69, 54, 0.12);
+  box-shadow: none;
 }
 .mn-user-rep-del {
-  background: var(--del-bg, #fde8e8);
-  color: var(--del-fg, #9b1c1c);
+  background: color-mix(in srgb, var(--del-bg, #fde8e8) 28%, transparent);
+  color: color-mix(in srgb, var(--del-fg, #9b1c1c) 72%, transparent);
   text-decoration: line-through;
-  text-decoration-color: var(--mn-del-line, #dc2626);
+  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 78%, transparent);
   text-decoration-thickness: 2px;
   padding: 0 2px;
   border-radius: 2px;
