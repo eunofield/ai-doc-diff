@@ -55,7 +55,7 @@
           </p>
           <p class="hero-trust" data-i18n="hero_trust">全程本机运行，文稿不上传 · 个人及非商业使用免费</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#howto" data-i18n="cta_howto">让 AI 帮你配好 ↓</a>
+            <a class="btn btn-primary" href="#howto" data-i18n="cta_howto">让 AI 帮你启用 ↓</a>
           </div>
         </div>
       </div>
@@ -92,7 +92,7 @@
             <iframe
               id="live-demo-frame"
               class="stage-frame"
-              src="./demo.html?embed=1&v=20261225a"
+              src="./demo.html?embed=1&v=20261227a"
               title="AI Doc Diff 交互审校演示"
               loading="eager"
               sandbox="allow-scripts allow-downloads allow-popups"
@@ -105,19 +105,19 @@
     <section id="howto" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" data-i18n="howto_title">不用懂代码，把下面这段话发给你的 AI 助手就行</h2>
+          <h2 class="section-title" data-i18n="howto_title">不用懂代码，在写稿对话里把这段话发给 AI 助手就行</h2>
           <p class="section-lead" data-i18n="howto_lead">
-            只需要一个能帮你读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。把下面这段话原样发给它一次，它会自动检测本机运行环境，缺什么都会直接提醒并帮你装好。
+            只需要一个能读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。无需另开配置窗口，直接在当前写稿对话里发送下面这段通用指令：没装过会自动安装并检测环境，已装过会复用本机工具并检查更新，刚改完稿还会直接生成审校网页。
           </p>
         </div>
 
         <div class="prompt-panel">
           <div class="prompt-head">
-            <span class="prompt-label" data-i18n="prompt_label">首次配置指令（发给 AI 助手一次即可）</span>
+            <span class="prompt-label" data-i18n="prompt_label">通用启用指令（首次安装 / 新项目接入 / 更新通用）</span>
             <button type="button" class="copy-btn" data-copy-target="agent-prompt-text" data-i18n="btn_copy">一键复制这段话</button>
           </div>
-          <pre id="agent-prompt-text" class="prompt-box">请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT、PDF 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并同步写回同一份 HTML 后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。后续如收到新版本提醒，请按 SKILL.md 的更新流程升级工具并重读最新说明。</pre>
-          <p class="prompt-hint" data-i18n="prompt_hint">方框里的参数和文件名是写给 AI 助手看的，你不用逐字理解，原样复制发给它就行。如果电脑打不开 GitHub，也可以先下载压缩包解压，直接把文件夹路径告诉 AI。</p>
+          <pre id="agent-prompt-text" class="prompt-box">请为当前写作项目启用 ai-doc-diff（协议文档：https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md）：1）安装或复用并保持最新：先检查本机是否已安装 ai-doc-diff（优先查找 ~/.tools/ai-doc-diff 等独立工具目录，不要把工具文件混入我的文章项目）。尚未安装则克隆到 ~/.tools/ai-doc-diff 并运行 --check-env（无法直连 GitHub 时请提醒我下载压缩包后指定本地目录）；已安装则直接复用并运行 --check-update，有新版本时执行 --upgrade 升级并重读最新 SKILL.md（离线时直接沿用本机版本）。2）接入当前项目并立即协作：按 SKILL.md 确认当前项目的对比起点。若本轮对话或工作区已有改动文稿，请立即用 --list-sections 核对章节 ID、撰写 notes.json 并通过 --strict 质检，直接生成单文件 HTML 审校网页发给我（macOS 下可加 --reload-tab 原地刷新）；若尚未开始改稿，简短确认已就绪即可。此后每次改稿后自动重生成审校页，并按 SKILL.md 读取我的「接受 / 需修改 / 拒绝」与「考虑删除 / 考虑改写」批注（落盘前先评估风险，保留已接受段落不动），用 --prev-review 继承进度。</pre>
+          <p class="prompt-hint" data-i18n="prompt_hint">换新项目或新对话时直接重发同一段即可，不会重复安装；方框里的参数是写给 AI 看的，原样复制即可。如无法直连 GitHub，可先下载压缩包解压并把文件夹路径告诉 AI。</p>
         </div>
 
         <div class="loop-block">
@@ -181,8 +181,8 @@
             <p data-i18n="feat1_d">可在「行内标改」「左右分栏」「上下对照」间一键切换，支持切换暖纸「护眼」主题与查看「源码」；全界面配齐线性图标与三层按钮底色层级，只高亮真正改动的字词句，删掉的文字统一用红色删除线标出，电脑与手机端都能顺畅审阅。</p>
           </article>
           <article class="editorial-item">
-            <h3 data-i18n="feat2_t">6 色荧光旁注，排序筛选与搜索收在旁注栏</h3>
-            <p data-i18n="feat2_d">6 种荧光色把正文改动和右侧理由一一对应；右侧旁注栏顶部集成「排序：按章节 / 按脉络 / 按修订时间」、「修订范围」筛选、「全部 / 未审 / 需修改 / 已接受」状态过滤与「搜旁注」，长文审校条理清晰。</p>
+            <h3 data-i18n="feat2_t">6 色荧光旁注、单行紧凑筛选与划词批注</h3>
+            <p data-i18n="feat2_d">6 种荧光色把正文改动和右侧理由一一对应；搜索统一收在顶栏（支持切换正文/旁注），右侧旁注栏顶部收敛为单行三下拉（视角、默认「未审」的状态筛选与脉络筛选），正文拖选即可直接标记「考虑删除」或「批注 / 改写」。</p>
           </article>
           <article class="editorial-item">
             <h3 data-i18n="feat3_t">整段删掉或挪到别处，点一下就能核实</h3>
@@ -297,7 +297,7 @@
           </div>
           <div class="faq-item">
             <dt data-i18n="faq6_q">以后有新功能怎么更新？</dt>
-            <dd data-i18n="faq6_a">点击审校网页左上角「AI Doc Diff | 文稿对照 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；直接告诉你的 AI 助手“帮我更新 AI Doc Diff”即可升级，不会影响已有的文稿和批注。</dd>
+            <dd data-i18n="faq6_a">点击审校网页左上角「AI Doc Diff | 文稿对照 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；也可以直接在任意对话里重发上面的通用启用指令，或告诉 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响已有的文稿和批注。</dd>
           </div>
         </dl>
       </div>
@@ -330,7 +330,7 @@
     </div>
   </footer>
 
-  <script src="./main.js?v=20261225a"></script>
+  <script src="./main.js?v=20261227a"></script>
   <script src="./support-qr.js?v=20261226c" data-qr="./" defer></script>
 </body>
 </html>

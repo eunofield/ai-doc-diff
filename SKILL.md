@@ -7,18 +7,29 @@ description: Generate a standalone HTML diff and margin-note review panel for AI
 
 Use this skill whenever the user asks you to configure `ai-doc-diff`, revise or polish a document in any supported format (**Word `.docx`/`.doc`**, `.odt`, `.rtf`, `.html`/`.htm`/`.xhtml`, `.epub`, `.md`/`.qmd`/`.rmd`/`.mdx`, `.tex`/`.ltx`, `.rst`, `.adoc`, `.org`, `.txt` in UTF-8/UTF-16/GB18030, optional `.pdf`, or **cross-format pairs** like `.docx` vs `.md`) and present changes in an interactive HTML diff + margin-note review panel, or read saved review feedback from an HTML review file for the next round.
 
-## 1. One-Time Local Setup (Agent-Agnostic & Tool Isolation)
+## 1. Universal Setup, New-Project Intake & Auto-Update (Idempotent)
 
-Works with **any AI assistant that can read/write local files and run Python 3.9+** (including WorkBuddy, CodeBuddy, Trae, Tongyi Lingma, Wenxin Comate, Cursor, Claude Code, Codex, Antigravity, etc.). No platform-specific skill loader is required.
+Works with **any AI assistant that can read/write local files and run Python 3.9+** (including WorkBuddy, CodeBuddy, Trae, Tongyi Lingma, Wenxin Comate, Cursor, Claude Code, Codex, Antigravity, etc.). No platform-specific skill loader is required, and users do **not** need a separate setup session—they can paste the universal enable prompt directly inside any active writing conversation.
 
-1. Clone this repository into a standalone local tool directory (for example `~/.tools/ai-doc-diff` or `~/dev_projects/ai-doc-diff`). If GitHub is unreachable on the user's network, ask the user to download and unzip the archive locally and point to that folder. **Do not** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
-2. **Automatically check the local environment** (zero third-party Python packages / no `pip install` needed):
-   ```bash
-   python3 <tool_dir>/generate_diff.py --check-env
-   ```
-   - **If `python3` is missing or `< 3.9`**: Explain briefly in plain language (no technical jargon) and offer to help install Python 3.9+ after user confirmation.
-   - **If optional tools are missing** (e.g., `pdftotext` for `.pdf` comparison): **Do not** interrupt first-time setup to force-install them. Simply report that core formats (Word `.docx`, Markdown, LaTeX, HTML, EPUB, RTF, TXT, etc.) are ready to use right away; only prompt and offer to install `pdftotext` on demand when the user actually compares a `.pdf` file.
-3. Optional: record `<tool_dir>` in your local rules, memory, or custom instructions so future sessions reuse it automatically.
+Whenever the user asks to set up, enable, or update `ai-doc-diff`, follow this deterministic 4-step idempotent routine:
+
+1. **Detect an existing local installation first (never re-clone)**:
+   - Check the canonical standalone tool directory `~/.tools/ai-doc-diff` first, then common standalone paths (`~/Projects/ai-doc-diff`, `~/dev_projects/ai-doc-diff`) or any path already saved in your rules/memory.
+   - **Do not** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
+2. **Install or safely upgrade**:
+   - **If not installed**: Clone `https://github.com/eunofield/ai-doc-diff` into `~/.tools/ai-doc-diff` (if GitHub is unreachable, ask the user to download and unzip the archive locally and point you to that folder), then run:
+     ```bash
+     python3 <tool_dir>/generate_diff.py --check-env
+     ```
+     - **If `python3` is missing or `< 3.9`**: Explain briefly in plain language (no technical jargon) and offer to help install Python 3.9+ after user confirmation.
+     - **If optional tools are missing** (e.g., `pdftotext` for `.pdf` comparison): **Do not** interrupt setup to force-install them. Core formats (Word `.docx`, Markdown, LaTeX, HTML, EPUB, RTF, TXT, etc.) work right away; only offer to install `pdftotext` on demand when the user actually compares a `.pdf` file.
+   - **If already installed**: Reuse `<tool_dir>` directly and run `python3 <tool_dir>/generate_diff.py --check-update`. If a newer version is available, run `python3 <tool_dir>/generate_diff.py --upgrade` (`git pull --ff-only` strictly inside `<tool_dir>`) and re-read `<tool_dir>/SKILL.md` so new flags and rules take effect immediately. If offline or already up to date, continue directly with the local copy.
+3. **Bind to the current writing project**:
+   - Confirm the comparison baseline for the current manuscript folder per the *Version Checkpointing & Baseline Progression* protocol (`.git` or `.review-baselines/`).
+   - Optional: record `<tool_dir>` in local rules, memory, or custom instructions so future sessions reuse it automatically.
+4. **Act immediately inside the current conversation**:
+   - If the user has already revised a document in this conversation (or uncommitted edits / a before-and-after pair already exist in the workspace), **immediately** run `--list-sections`, author `notes.json`, pass `--strict`, and generate the standalone HTML review panel rather than stopping at a bare "setup complete" message.
+   - If no edit has happened yet, confirm in one brief sentence that `ai-doc-diff` (with version number) is ready, and proceed directly with the user's writing or revision task.
 
 ## 2. Standard Editing & Multi-Round Review Loop
 

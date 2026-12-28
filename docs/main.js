@@ -1,8 +1,8 @@
 (function () {
   var STORAGE_KEY = "ai_doc_diff_site_lang";
   var PROMPTS = {
-    zh: "请阅读 https://github.com/eunofield/ai-doc-diff 中的 SKILL.md，在本机独立工具目录克隆并配置好 ai-doc-diff（不要把工具文件混入我的文章仓库；如无法直连 GitHub，请提醒我下载压缩包后指定本地目录）。以后每次对我改写或润色各类文档（包括 Word .docx/.doc、Markdown、LaTeX、HTML、RTF、EPUB、TXT、PDF 等）后，先用 --list-sections 核对章节 ID，再严格按 SKILL.md 的格式生成 notes.json（及可选 rules.json），运行 --strict 质检通过后自动重生成单文件 HTML 审校面板（macOS 下如浏览器已打开该页可加 --reload-tab 原地刷新），并引导我打开审阅；当我在网页中标记「✓ 接受」/「✎ 需修改」并同步写回同一份 HTML 后，请用 --read-review 读取这份 HTML 中的审阅意见（不要随意改动已接受段落），每次完成修改后立即通过 --prev-review 继承审阅状态自动重生成新一轮审校页。后续如收到新版本提醒，请按 SKILL.md 的更新流程升级工具并重读最新说明。",
-    en: "Please read SKILL.md in https://github.com/eunofield/ai-doc-diff and clone/configure ai-doc-diff in a standalone local tool directory on this machine (do not mix tool files into my manuscript repo; if GitHub is unreachable, let me download the ZIP and point you to the folder). Whenever you revise or polish any document for me (Word .docx/.doc, Markdown, LaTeX, HTML, RTF, EPUB, TXT, PDF, etc.), first run --list-sections to inspect exact section IDs, author notes.json (and optional rules.json) per SKILL.md, pass --strict validation to auto-regenerate the single-file HTML review panel after every edit (add --reload-tab on macOS to refresh the open browser tab in place), and share the path so I can review it. After I mark notes as Approved or Revise and sync them back to the HTML file, run --read-review on that HTML to read my feedback (keeping approved passages intact), then pass --prev-review to automatically regenerate the next round's review page as soon as edits finish. Whenever an update notice appears, follow SKILL.md to upgrade the tool and re-read the latest instructions."
+    zh: "请为当前写作项目启用 ai-doc-diff（协议文档：https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md）：1）安装或复用并保持最新：先检查本机是否已安装 ai-doc-diff（优先查找 ~/.tools/ai-doc-diff 等独立工具目录，不要把工具文件混入我的文章项目）。尚未安装则克隆到 ~/.tools/ai-doc-diff 并运行 --check-env（无法直连 GitHub 时请提醒我下载压缩包后指定本地目录）；已安装则直接复用并运行 --check-update，有新版本时执行 --upgrade 升级并重读最新 SKILL.md（离线时直接沿用本机版本）。2）接入当前项目并立即协作：按 SKILL.md 确认当前项目的对比起点。若本轮对话或工作区已有改动文稿，请立即用 --list-sections 核对章节 ID、撰写 notes.json 并通过 --strict 质检，直接生成单文件 HTML 审校网页发给我（macOS 下可加 --reload-tab 原地刷新）；若尚未开始改稿，简短确认已就绪即可。此后每次改稿后自动重生成审校页，并按 SKILL.md 读取我的「接受 / 需修改 / 拒绝」与「考虑删除 / 考虑改写」批注（落盘前先评估风险，保留已接受段落不动），用 --prev-review 继承进度。",
+    en: "Please enable ai-doc-diff for this writing project (protocol: https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md): 1) Install or reuse and keep current: first check whether ai-doc-diff is already installed on this machine (prefer ~/.tools/ai-doc-diff or another standalone tool directory; never mix tool files into my manuscript repo). If missing, clone into ~/.tools/ai-doc-diff and run --check-env (if GitHub is unreachable, let me download the ZIP and share the folder path). If already installed, reuse it, run --check-update, and if a newer release exists run --upgrade and re-read SKILL.md (continue with the local copy if offline). 2) Bind to this project and act immediately: confirm the comparison baseline per SKILL.md. If this conversation or workspace already has revised text, run --list-sections, author notes.json, pass --strict, and generate the standalone HTML review page right away (add --reload-tab on macOS); otherwise confirm briefly that it is ready. After every future edit, auto-regenerate the review page, read my Accept / Revise / Reject marks and Consider Deleting / Consider Rewriting notes (evaluating risks before applying, leaving approved passages intact), and carry progress forward with --prev-review."
   };
 
   var DEMOS = [
@@ -48,7 +48,7 @@
       hero_title: "让 AI 改稿走出黑箱，每一轮推进都清晰可控。",
       hero_subtitle: "AI 改长文常会顺手改乱不想动的地方。AI Doc Diff 把修改前后的文稿变成一个本地审校网页：左看正文增删，右看修改理由；改对的一键确认保留，不满意的直接标出重来，把决定权留在你手里。",
       hero_trust: "全程本机运行，文稿不上传 · 个人及非商业使用免费",
-      cta_howto: "让 AI 帮你配好 ↓",
+      cta_howto: "让 AI 帮你启用 ↓",
       demo1_t: "综合长文改稿",
       demo2_t: "Word 商业方案",
       demo3_t: "学术论文 LaTeX",
@@ -56,10 +56,10 @@
       demo2_cap: "原生解析 Word 标题、列表、预算表格与修订定稿，内置多轮批注示例",
       demo3_cap: "真实 LaTeX 源码对照，展示计量公式、回归表格与跨节论证拆分跳转",
       stage_open: "新窗口全屏打开 ↗",
-      howto_title: "不用懂代码，把下面这段话发给你的 AI 助手就行",
-      howto_lead: "只需要一个能帮你读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。把下面这段话原样发给它一次，它会自动检测本机运行环境，缺什么都会直接提醒并帮你装好。",
-      prompt_label: "首次配置指令（发给 AI 助手一次即可）",
-      prompt_hint: "方框里的参数和文件名是写给 AI 助手看的，你不用逐字理解，原样复制发给它就行。如果电脑打不开 GitHub，也可以先下载压缩包解压，直接把文件夹路径告诉 AI。",
+      howto_title: "不用懂代码，在写稿对话里把这段话发给 AI 助手就行",
+      howto_lead: "只需要一个能读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。无需另开配置窗口，直接在当前写稿对话里发送下面这段通用指令：没装过会自动安装并检测环境，已装过会复用本机工具并检查更新，刚改完稿还会直接生成审校网页。",
+      prompt_label: "通用启用指令（首次安装 / 新项目接入 / 更新通用）",
+      prompt_hint: "换新项目或新对话时直接重发同一段即可，不会重复安装；方框里的参数是写给 AI 看的，原样复制即可。如无法直连 GitHub，可先下载压缩包解压并把文件夹路径告诉 AI。",
       btn_copy: "一键复制这段话",
       btn_copy_short: "复制",
       copied: "已复制 ✓",
@@ -84,8 +84,8 @@
       feat_lead: "既充分借助 AI 改稿提效，又不错漏任何一处擅自改动，专为长文多轮审校设计。",
       feat1_t: "整篇文章连贯阅读，三种对照版式与护眼纸色",
       feat1_d: "可在「行内标改」「左右分栏」「上下对照」间一键切换，支持切换暖纸「护眼」主题与查看「源码」；全界面配齐线性图标与三层按钮底色层级，只高亮真正改动的字词句，删掉的文字统一用红色删除线标出，电脑与手机端都能顺畅审阅。",
-      feat2_t: "6 色荧光旁注，排序筛选与搜索收在旁注栏",
-      feat2_d: "6 种荧光色把正文改动和右侧理由一一对应；右侧旁注栏顶部集成「排序：按章节 / 按脉络 / 按修订时间」、「修订范围」筛选、「全部 / 未审 / 需修改 / 已接受」状态过滤与「搜旁注」，长文审校条理清晰。",
+      feat2_t: "6 色荧光旁注、单行紧凑筛选与划词批注",
+      feat2_d: "6 种荧光色把正文改动和右侧理由一一对应；搜索统一收在顶栏（支持切换正文/旁注），右侧旁注栏顶部收敛为单行三下拉（视角、默认「未审」的状态筛选与脉络筛选），正文拖选即可直接标记「考虑删除」或「批注 / 改写」。",
       feat3_t: "整段删掉或挪到别处，点一下就能核实",
       feat3_d: "如果 AI 删掉一整段、新写了一段，或把某段拆分挪到了后面的章节，旁注卡片都会写明去向和由来；点一下直接跳过去核实，看完还能一键回到原处。",
       feat4_t: "表格、插图、引用与多文件整书同页对照",
@@ -128,7 +128,7 @@
       faq5_q: "对比 PDF 有什么限制？",
       faq5_a: "支持提取并对比文字型 PDF；如本机尚未安装解析组件，首次对比 PDF 时 AI 会自动提醒安装。纯图片扫描版 PDF 需先做文字识别（OCR）。",
       faq6_q: "以后有新功能怎么更新？",
-      faq6_a: "点击审校网页左上角「AI Doc Diff | 文稿对照 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；直接告诉你的 AI 助手“帮我更新 AI Doc Diff”即可升级，不会影响已有的文稿和批注。",
+      faq6_a: "点击审校网页左上角「AI Doc Diff | 文稿对照 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；也可以直接在任意对话里重发上面的通用启用指令，或告诉 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响已有的文稿和批注。",
       footer_copy: "© 2026 Eunofield · 晴旷之野 · 文稿对照 (PolyForm Noncommercial 1.0.0)",
       footer_stage: "在线体验",
       footer_demo: "全屏交互演示",
@@ -170,7 +170,7 @@
       hero_title: "Keep AI writing out of the black box. Review every round with confidence.",
       hero_subtitle: "When AI edits a long draft, it often alters wording or structure you wanted to keep. AI Doc Diff turns before-and-after files into a local review web page: see exact edits on the left and reasons on the right, confirm what works, and flag what needs another pass.",
       hero_trust: "Runs 100% locally, files never uploaded · Free for personal & noncommercial use",
-      cta_howto: "Set up with your AI ↓",
+      cta_howto: "Enable with your AI ↓",
       demo1_t: "Long-Form Essay",
       demo2_t: "Word Proposal",
       demo3_t: "LaTeX Paper",
@@ -178,10 +178,10 @@
       demo2_cap: "Native Word headings, lists, KPI tables, and Track Changes with pre-loaded review notes",
       demo3_cap: "Real LaTeX source diff with econometric equations, regression tables, and cross-section jumps",
       stage_open: "Open Full Screen ↗",
-      howto_title: "No coding required: send this one message to your AI assistant",
-      howto_lead: "All you need is an AI assistant that can read and write local files (Cursor, Claude Code, Codex, WorkBuddy, Trae, Tongyi Lingma, and more). Send the message below once, and your AI will check your local environment and help install anything missing.",
-      prompt_label: "One-time setup message (send to your AI assistant once)",
-      prompt_hint: "The flags and filenames inside the box are written for your AI assistant, so just copy and send as-is. If GitHub is unreachable, download the ZIP and tell your AI the folder path.",
+      howto_title: "No coding required: paste this prompt right inside your writing chat",
+      howto_lead: "Works with any AI assistant that can read and write local files (Cursor, Claude Code, Codex, WorkBuddy, Trae, Tongyi Lingma, and more). No separate setup window needed: if not yet installed it sets up the local tool, if already installed it reuses the tool and checks for updates, and if edits already exist it builds the review page immediately.",
+      prompt_label: "Universal enable prompt (first-time setup, new projects, or updates)",
+      prompt_hint: "Reuse this same prompt in any new writing project or chat without re-installing. The flags inside are for your AI assistant, so copy and send as-is. If GitHub is unreachable, download the ZIP and share the folder path.",
       btn_copy: "Copy Message",
       btn_copy_short: "Copy",
       copied: "Copied ✓",
@@ -206,8 +206,8 @@
       feat_lead: "Get the speed of AI drafting without losing control of your voice, terms, or structure.",
       feat1_t: "Continuous reading across three layouts and eye-care paper mode",
       feat1_d: "Switch between Inline, Side-by-Side, and Top-Bottom views, toggle warm-paper Eye-Care mode, or inspect raw Source. Linear SVG icons and a three-tier button surface hierarchy keep controls distinct; only actual changed words are highlighted, with red strikethrough for deletions.",
-      feat2_t: "Six-color margin notes with rail sorting, scope, and search",
-      feat2_d: "Six distinct highlight colors pair body edits with margin reasons. Sort by section, thread, or round, filter by scope or All / Unreviewed / Revise / Approved status, and search notes right at the top of the margin rail.",
+      feat2_t: "Six-color margin notes, compact single-row rail, and drag-select notes",
+      feat2_d: "Six highlight colors pair body edits with margin reasons. Search lives in one top-bar box (body or notes), the margin rail fits view, status (Pending by default), and thread filters into a single row, and selecting any body text lets you flag Consider Deleting or Add Note / Rewrite.",
       feat3_t: "Verify deleted or moved paragraphs in one click",
       feat3_d: "Whole-paragraph deletions, additions, and cross-section moves state where they came from or went. Click once to jump and verify, then jump right back.",
       feat4_t: "Compare tables, figures, citations, and multi-file books in one page",
@@ -250,7 +250,7 @@
       faq5_q: "What are the limits for comparing PDFs?",
       faq5_a: "Text-based PDFs are supported directly. If the local PDF parser is missing, your AI offers to install it the first time you compare a PDF. Image-only scanned PDFs need OCR first.",
       faq6_q: "How do I update when new features arrive?",
-      faq6_a: "Review pages notify you automatically when a newer version is available. Just ask your AI assistant to update AI Doc Diff, and your existing manuscripts and review notes stay untouched.",
+      faq6_a: "Review pages notify you automatically when a newer version is available. Re-paste the universal enable prompt in any chat or ask your AI assistant to update AI Doc Diff, and your existing manuscripts and review notes stay untouched.",
       footer_copy: "© 2026 Eunofield · AI Doc Diff (PolyForm Noncommercial 1.0.0)",
       footer_stage: "Live Demo",
       footer_demo: "Full-Screen Demo",
@@ -284,7 +284,7 @@
     var frame = document.getElementById("live-demo-frame");
     var openLink = document.getElementById("stage-open-link");
     var caption = document.getElementById("stage-caption");
-    var embedSrc = item.src + "?embed=1&v=20261225a";
+    var embedSrc = item.src + "?embed=1&v=20261227a";
     if (frame && frame.getAttribute("src") !== embedSrc) {
       frame.setAttribute("src", embedSrc);
     }
@@ -577,7 +577,7 @@
     tourStep = stepIdx;
     var item = TOUR_STEPS[tourStep];
     var frame = document.getElementById("live-demo-frame");
-    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1&v=20261225a";
+    var targetEmbedSrc = DEMOS[item.demoIdx].src + "?embed=1&v=20261227a";
     var needReload = frame && frame.getAttribute("src") !== targetEmbedSrc;
     if (needReload) {
       pendingTourAction = { action: item.action, idx: tourStep };
