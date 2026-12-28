@@ -1688,9 +1688,6 @@ body.margin-notes-off .tb-rail-tabs {
   .table-wrap {
     -webkit-overflow-scrolling: touch;
   }
-  .diff-split {
-    grid-template-columns: 1fr !important;
-  }
   #ai-ready-banner {
     left: 8px;
     right: 8px;

@@ -21,7 +21,7 @@ body.layout-split main { max-width: 1680px !important; }
 body.layout-split.margin-notes-off main { max-width: 1520px !important; }
 .mp-split-head, .sp-grid-head {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   margin: 4px 0 8px;
   padding: 5px 10px;
@@ -34,7 +34,7 @@ body.layout-split.margin-notes-off main { max-width: 1520px !important; }
 }
 .mp-split-row, .sp-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   margin: 8px 0;
   align-items: stretch;
@@ -209,151 +209,48 @@ body.clean-read .mn-scope del {
   border-radius: 4px;
   opacity: 0.82;
 }
-/* 窗口较窄时，左右分栏自动降级为上下对照（不挤压正文宽度） */
-@media (max-width: 1120px) {
-  body.layout-split.margin-notes-on .mp-split-head,
-  body.layout-split.margin-notes-on .sp-grid-head { display: none; }
-  body.layout-split.margin-notes-on .mp-split-row,
-  body.layout-split.margin-notes-on .sp-row { grid-template-columns: 1fr; gap: 6px; }
-  body.layout-split.margin-notes-on .mp-split-empty,
-  body.layout-split.margin-notes-on .sp-cell-empty { display: none; }
-  body.layout-split.margin-notes-on .sp-cell-old::before,
-  body.layout-split.margin-notes-on .sp-cell-new::before {
-    display: inline-block;
-    margin-right: 6px;
-    padding: 0 6px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
+/* 窄窗口下保持左右两栏对照，仅收紧栏间距与内边距以确保紧凑可读 */
+@media (max-width: 980px) {
+  body.clean-read.layout-split:not(.layout-stack) .mp-split-head,
+  body.clean-read.layout-split:not(.layout-stack) .mp-split-row {
+    gap: 14px;
   }
-  body.layout-split.margin-notes-on .sp-cell-old::before {
-    content: "修改前";
-    background: var(--del-bg);
-    color: var(--del-fg);
+  body.clean-read.layout-split:not(.layout-stack) .mp-split-new {
+    padding-left: 12px;
   }
-  body.layout-split.margin-notes-on .sp-cell-new::before {
-    content: "修改后";
-    background: var(--ins-bg);
-    color: var(--ins-fg);
+  body.layout-split:not(.layout-stack) .mp-split-head,
+  body.layout-split:not(.layout-stack) .sp-grid-head,
+  body.layout-split:not(.layout-stack) .mp-split-row,
+  body.layout-split:not(.layout-stack) .sp-row {
+    gap: 8px;
   }
-  body.clean-read.layout-split.margin-notes-on .mp-split-row {
-    gap: 0;
-    margin: 0 0 18px;
-    border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-    border-radius: 8px;
-    overflow: hidden;
-  }
-  body.clean-read.layout-split.margin-notes-on .mp-split-cell {
-    border: none;
-    border-radius: 0;
-    padding: 10px 14px 10px 15px;
-    font-size: 15px;
-    line-height: 1.85;
-  }
-  body.clean-read.layout-split.margin-notes-on .mp-split-old {
-    border-left: 3px solid color-mix(in srgb, #ef4444 65%, var(--border));
-    border-bottom: 1px dashed color-mix(in srgb, var(--border) 78%, transparent);
-    background: color-mix(in srgb, var(--del-bg) 26%, var(--surface));
-  }
-  body.clean-read.layout-split.margin-notes-on .mp-split-new {
-    border-left: 3px solid var(--mn-c, #10b981);
-    padding-left: 15px;
-    background: var(--surface);
-  }
-  body.clean-read.layout-split.margin-notes-on .mp-split-old::before,
-  body.clean-read.layout-split.margin-notes-on .mp-split-new::before {
-    display: block;
-    width: fit-content;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.3;
-    padding: 1px 7px;
-    border-radius: 999px;
-    margin-bottom: 6px;
-    letter-spacing: 0.03em;
-  }
-  body.clean-read.layout-split.margin-notes-on .mp-split-old::before {
-    content: "修改前";
-    background: var(--del-bg);
-    color: var(--del-fg);
-  }
-  body.clean-read.layout-split.margin-notes-on .mp-split-new::before {
-    content: "修改后";
-    background: var(--ins-bg);
-    color: var(--ins-fg);
+  body.layout-split:not(.layout-stack) .mp-split-cell,
+  body.layout-split:not(.layout-stack) .sp-cell {
+    padding: 7px 8px;
   }
 }
-@media (max-width: 980px) {
-  body.layout-split .mp-split-head,
-  body.layout-split .sp-grid-head { display: none; }
-  body.layout-split .mp-split-row,
-  body.layout-split .sp-row { grid-template-columns: 1fr; gap: 6px; }
-  body.layout-split .mp-split-empty,
-  body.layout-split .sp-cell-empty { display: none; }
-  body.layout-split .sp-cell-old::before,
-  body.layout-split .sp-cell-new::before {
-    display: inline-block;
-    margin-right: 6px;
-    padding: 0 6px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
+@media (max-width: 640px) {
+  body.clean-read.layout-split:not(.layout-stack) .mp-split-head,
+  body.clean-read.layout-split:not(.layout-stack) .mp-split-row {
+    gap: 10px;
   }
-  body.layout-split .sp-cell-old::before {
-    content: "修改前";
-    background: var(--del-bg);
-    color: var(--del-fg);
+  body.clean-read.layout-split:not(.layout-stack) .mp-split-new {
+    padding-left: 9px;
   }
-  body.layout-split .sp-cell-new::before {
-    content: "修改后";
-    background: var(--ins-bg);
-    color: var(--ins-fg);
+  body.clean-read.layout-split:not(.layout-stack) .mp-split-cell {
+    font-size: max(12.5px, calc(var(--doc-body-fs, 15.5px) - 2px));
+    line-height: 1.72;
   }
-  body.clean-read.layout-split .mp-split-row {
-    gap: 0;
-    margin: 0 0 18px;
-    border: 1px solid color-mix(in srgb, var(--border) 72%, transparent);
-    border-radius: 8px;
-    overflow: hidden;
+  body.layout-split:not(.layout-stack) .mp-split-head,
+  body.layout-split:not(.layout-stack) .sp-grid-head,
+  body.layout-split:not(.layout-stack) .mp-split-row,
+  body.layout-split:not(.layout-stack) .sp-row {
+    gap: 6px;
   }
-  body.clean-read.layout-split .mp-split-cell {
-    border: none;
-    border-radius: 0;
-    padding: 10px 14px 10px 15px;
-    font-size: 15px;
-    line-height: 1.85;
-  }
-  body.clean-read.layout-split .mp-split-old {
-    border-left: 3px solid color-mix(in srgb, #ef4444 65%, var(--border));
-    border-bottom: 1px dashed color-mix(in srgb, var(--border) 78%, transparent);
-    background: color-mix(in srgb, var(--del-bg) 26%, var(--surface));
-  }
-  body.clean-read.layout-split .mp-split-new {
-    border-left: 3px solid var(--mn-c, #10b981);
-    padding-left: 15px;
-    background: var(--surface);
-  }
-  body.clean-read.layout-split .mp-split-old::before,
-  body.clean-read.layout-split .mp-split-new::before {
-    display: block;
-    width: fit-content;
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.3;
-    padding: 1px 7px;
-    border-radius: 999px;
-    margin-bottom: 6px;
-    letter-spacing: 0.03em;
-  }
-  body.clean-read.layout-split .mp-split-old::before {
-    content: "修改前";
-    background: var(--del-bg);
-    color: var(--del-fg);
-  }
-  body.clean-read.layout-split .mp-split-new::before {
-    content: "修改后";
-    background: var(--ins-bg);
-    color: var(--ins-fg);
+  body.layout-split:not(.layout-stack) .mp-split-cell,
+  body.layout-split:not(.layout-stack) .sp-cell {
+    padding: 6px 7px;
+    font-size: 12px;
   }
 }
 .mp-block { margin: 8px 0; padding: 8px 10px; border-radius: 7px; border-left: 3px solid var(--border); background: var(--surface); }
