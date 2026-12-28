@@ -552,11 +552,11 @@ body.clean-read .mn-scope ins.mn-inline-mark {
 }
 body.clean-read .mn-scope del[data-color],
 body.clean-read .mn-scope del.mn-inline-mark {
-  background: var(--mn-bg-del, color-mix(in srgb, var(--del-bg) 42%, transparent));
-  color: color-mix(in srgb, var(--text) 68%, transparent);
+  background: var(--mn-bg-del, color-mix(in srgb, var(--del-bg) 52%, transparent));
+  color: color-mix(in srgb, var(--text) 82%, transparent);
   font-weight: inherit;
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 82%, transparent);
+  text-decoration-color: var(--mn-del-line, #dc2626);
   text-decoration-thickness: 2px;
   border-bottom: none;
   border-radius: 3px;
@@ -572,8 +572,8 @@ body.clean-read .mn-scope ins:hover {
 }
 body.clean-read .mn-scope del.is-active,
 body.clean-read .mn-scope del:hover {
-  background: var(--mn-bg-del-hi, color-mix(in srgb, var(--del-bg) 56%, transparent)) !important;
-  color: color-mix(in srgb, var(--text) 82%, transparent);
+  background: var(--mn-bg-del-hi, color-mix(in srgb, var(--del-bg) 66%, transparent)) !important;
+  color: inherit;
   box-shadow: none;
 }
 body.clean-read .mn-scope .mp-math-ins {

@@ -803,11 +803,11 @@ body.clean-read .mn-scope .cite ins.mn-inline-mark {
 }
 body.clean-read .mn-scope .cite del[data-color],
 body.clean-read .mn-scope .cite del.mn-inline-mark {
-  background: var(--mn-bg-del, color-mix(in srgb, var(--del-bg) 42%, transparent));
-  color: color-mix(in srgb, var(--text) 68%, transparent);
+  background: var(--mn-bg-del, color-mix(in srgb, var(--del-bg) 52%, transparent));
+  color: color-mix(in srgb, var(--text) 82%, transparent);
   font-weight: inherit;
   text-decoration: line-through;
-  text-decoration-color: color-mix(in srgb, var(--mn-del-line, #dc2626) 82%, transparent);
+  text-decoration-color: var(--mn-del-line, #dc2626);
   text-decoration-thickness: 2px;
 }
 
