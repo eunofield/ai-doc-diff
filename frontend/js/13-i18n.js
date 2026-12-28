@@ -203,12 +203,18 @@
   setAttr('#mn-batch-comment-input', 'placeholder', 'Write a shared revision note for all selected cards…');
   setText('#mn-batch-apply-revise', 'Apply to selected');
 
-  // Stepper
-  setText('#mn-stepper-summary-btn', 'Overview');
-  setText('#mn-stepper-prev', '← Prev');
-  setText('#mn-stepper-next', 'Next →');
-  setText('#mn-stepper-next-thread', 'Next thread ⏭');
-  setText('#mn-stepper-exit', 'Exit ✕');
+  // Font size popover, search toggle & rail resizer
+  setText('#btn-font-size', 'Size');
+  setAttr('#btn-font-size', 'aria-label', 'Adjust body and margin note font sizes');
+  setAttr('#btn-font-size', 'data-tip', 'Adjust body text and margin note font sizes independently');
+  const fontLabels = document.querySelectorAll('#tb-font-menu .tb-font-label');
+  if (fontLabels[0]) fontLabels[0].textContent = 'Body text';
+  if (fontLabels[1]) fontLabels[1].textContent = 'Margin notes';
+  setText('#btn-fs-reset', 'Reset');
+  setAttr('#btn-body-search-toggle', 'aria-label', 'Search body text or margin notes');
+  setAttr('#btn-body-search-toggle', 'data-tip', 'Search body text or margin notes');
+  setAttr('#mn-rail-resizer', 'aria-label', 'Drag to resize margin notes panel; double-click to reset');
+  setAttr('#mn-rail-resizer', 'data-tip', 'Drag to resize margin notes panel (double-click to reset)');
 
   // About, Share & Support modal (English)
   setText('#share-support-title', '♡ Support the author');

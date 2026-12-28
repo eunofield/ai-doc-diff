@@ -1300,7 +1300,12 @@ body.margin-notes-off .tb-rail-tabs {
   top: calc(100% + 6px);
   left: 0;
   z-index: 965;
-  min-width: 256px;
+  min-width: 236px;
+  max-width: calc(100vw - 16px);
+  max-height: min(72vh, 460px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1459,7 +1464,7 @@ body.margin-notes-off .tb-rail-tabs {
   gap: 0 !important;
 }
 /* 字号调节弹出面板（正文 / 旁注独立调节） */
-.tb-font-wrap .tb-font-menu {
+#tb-font-wrap .tb-font-menu {
   min-width: 224px;
   padding: 8px 10px;
   gap: 7px;
@@ -1470,18 +1475,18 @@ body.margin-notes-off .tb-rail-tabs {
   justify-content: space-between;
   gap: 10px;
 }
-.tb-font-lbl {
+.tb-font-label {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
 }
-.tb-font-ctrl {
+.tb-font-stepper {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.tb-font-step {
+.tb-font-btn {
   appearance: none;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -1495,11 +1500,11 @@ body.margin-notes-off .tb-rail-tabs {
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
-.tb-font-step:hover:not(:disabled) {
+.tb-font-btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
-.tb-font-step:disabled {
+.tb-font-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
@@ -5524,10 +5529,6 @@ body.mn-rail-narrow .mn-mod-progress {
     gap: 4px;
     padding: 6px;
   }
-  .mn-drawer-controls .mn-module-menu {
-    width: min(260px, calc(var(--mn-rail-w, 260px) - 12px));
-    min-width: 196px;
-  }
 }
 
 /* Last-resort ultra-narrow / mobile (<= 720px): true horizontal-axis bottom dock
@@ -5595,21 +5596,23 @@ body.mn-rail-narrow .mn-mod-progress {
     font-size: 11.5px;
     border-radius: 6px;
   }
-  /* Open filter dropdowns upward & left-aligned so they are never clipped */
+  /* Open filter dropdowns fixed above the bottom dock so they are never clipped */
   #mn-search-drawer .mn-drawer-controls .tb-layout-menu,
+  #mn-search-drawer .mn-drawer-controls .mn-module-menu,
   #mn-search-drawer .mn-drawer-controls .mn-rail-expandable,
   #mn-search-drawer .mn-drawer-controls .search-dropdown {
-    left: 0 !important;
-    right: auto !important;
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
     top: auto !important;
-    bottom: calc(100% + 6px) !important;
-    max-width: calc(100vw - 16px);
-    max-height: min(52vh, 340px);
-  }
-  #mn-search-drawer .mn-drawer-controls .mn-module-menu {
-    left: 0 !important;
-    right: auto !important;
-    width: min(290px, calc(100vw - 16px));
+    bottom: calc(var(--mn-bottom-dock-h, 232px) + 8px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: min(55vh, 360px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
   }
   /* Float active-thread & batch bars cleanly above the bottom dock so the row axis stays intact */
   #mn-search-drawer #mn-active-thread-bar {
@@ -5923,18 +5926,30 @@ body.mn-rail-narrow .mn-mod-progress {
   left: auto;
   right: 0;
   transform: none;
-  width: 264px;
-  max-width: calc(var(--mn-rail-w, 340px) - 20px);
+  min-width: 0;
+  width: min(264px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
+  max-width: calc(var(--mn-rail-w, 340px) - 16px);
+  max-height: min(60vh, 380px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 .mn-drawer-controls .tb-layout-menu {
   left: 0;
   right: auto;
-  min-width: 220px;
+  min-width: 0;
+  width: min(240px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
   max-width: calc(var(--mn-rail-w, 340px) - 16px);
+  max-height: min(60vh, 380px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 /* Status dropdown menu */
 .mn-drawer-controls .mn-status-menu {
-  min-width: 158px;
+  min-width: 0;
+  width: min(176px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
+  max-width: calc(var(--mn-rail-w, 340px) - 16px);
   padding: 5px;
   gap: 2px;
 }
@@ -5989,11 +6004,14 @@ body.mn-rail-narrow .mn-mod-progress {
 .mn-drawer-controls .mn-module-menu {
   left: auto;
   right: 0;
-  min-width: 248px;
-  width: min(290px, calc(var(--mn-rail-w, 340px) - 16px));
-  max-height: 62vh;
+  min-width: 0;
+  width: min(290px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
+  max-width: calc(var(--mn-rail-w, 340px) - 16px);
+  max-height: min(60vh, 380px);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  box-sizing: border-box;
   padding: 5px;
   gap: 2px;
 }
@@ -6330,6 +6348,12 @@ details.file-card.is-sec-done > summary {
 .mn-card-head-btn {
   user-select: text;
   -webkit-user-select: text;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-rail-resizer::after,
+  .mn-card {
+    transition: none;
+  }
 }
 
 /* === AI Handoff Modal, Update Banner, Reduced Motion & Print Styles === */
@@ -8424,7 +8448,7 @@ window.MathJax = {
               </div>
             </div>
             <div class="tb-font-foot">
-              <button type="button" class="tb-font-reset" id="btn-fs-reset">恢复默认字号</button>
+              <button type="button" class="tb-font-reset" id="btn-fs-reset">恢复默认</button>
             </div>
           </div>
         </div>
@@ -8582,7 +8606,7 @@ window.MathJax = {
 </div>
 
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
-  <div class="mn-rail-resizer" id="mn-rail-resizer" role="separator" aria-orientation="vertical" aria-label="拖动调整旁注栏宽度" data-tip="拖动调整旁注栏宽度（双击恢复默认）"></div>
+  <div class="mn-rail-resizer" id="mn-rail-resizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖动调整旁注栏宽度" data-tip="拖动调整旁注栏宽度（双击恢复默认）"></div>
   <div class="mn-drawer-controls" id="mn-drawer-controls">
     <div class="tb-layout-wrap" id="tb-mn-view-wrap">
       <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换旁注的排序方式：按章节、按脉络或按时间"><svg class="mn-ico" viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/></svg><span class="mn-lbl">按章节</span><span class="mn-caret" aria-hidden="true">▾</span></button>
@@ -8602,7 +8626,7 @@ window.MathJax = {
       </div>
     </div>
     <div class="tb-layout-wrap" id="tb-mn-status-wrap">
-      <button type="button" class="mn-status-trigger" id="btn-mn-status-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="按审阅状态筛选旁注（默认显示未审）"><span class="mn-st-trigger-ico" id="mn-status-btn-ico" aria-hidden="true"><svg class="mn-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></span><span class="mn-lbl" id="mn-status-btn-lbl">未审</span><span class="mn-st-cnt" id="mn-status-btn-cnt"></span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="mn-status-trigger" id="btn-mn-status-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="按审阅状态筛选旁注"><span class="mn-st-trigger-ico" id="mn-status-btn-ico" aria-hidden="true"><svg class="mn-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></span><span class="mn-lbl" id="mn-status-btn-lbl">未审</span><span class="mn-st-cnt" id="mn-status-btn-cnt"></span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="tb-layout-menu mn-status-menu" id="mn-status-pills" role="menu" aria-label="按审阅状态筛选">
         <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="pending" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="mn-st-lbl">未审</span><span class="mn-st-cnt"></span></button>
         <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="revise" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-st-lbl">需修改</span><span class="mn-st-cnt"></span></button>
@@ -8661,18 +8685,8 @@ window.MathJax = {
   </div>
 </section>
 
-<div class="mn-stepper-summary-pop" id="mn-stepper-summary-pop" role="region" aria-label="当前脉络整合总述"></div>
 <div class="mn-jump-return" id="mn-jump-return" role="status" aria-live="polite"></div>
 <div class="mn-save-toast" id="mn-save-toast" role="status" aria-live="polite"></div>
-<div class="mn-thread-stepper" id="mn-thread-stepper" role="region" aria-label="脉络顺序浏览导航">
-  <span class="mn-stepper-info" id="mn-stepper-info" data-tip="点击返回全部修改脉络列表"></span>
-  <span class="mn-stepper-count" id="mn-stepper-count"></span>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" data-tip="查看或收起本条修改主线的总览说明">本脉络总览</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" data-tip="跳到上一处（快捷键 [）">← 上一处</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next" data-tip="跳到下一处（快捷键 ]）">下一处 →</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" data-tip="切换到下一条修改脉络" style="display:none;">下一条脉络 ⏭</button>
-  <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" data-tip="退出当前脉络顺序浏览">退出 ✕</button>
-</div>
 
 <script id="margin-notes-data" type="application/json">
 [
@@ -9944,6 +9958,27 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
       applyRailWidth();
     });
+    resizerEl.addEventListener('keydown', (e) => {
+      if (window.innerWidth <= 720) return;
+      const maxAllowed = Math.max(240, Math.min(560, Math.round(window.innerWidth * 0.55)));
+      const curW = customRailW !== null ? customRailW : Math.round(drawerElForDock.getBoundingClientRect().width || 340);
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        customRailW = Math.min(maxAllowed, curW + 20);
+        applyRailWidth();
+        try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        customRailW = Math.max(220, curW - 20);
+        applyRailWidth();
+        try { localStorage.setItem(RAIL_W_KEY, String(customRailW)); } catch (_) {}
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        customRailW = null;
+        try { localStorage.removeItem(RAIL_W_KEY); } catch (_) {}
+        applyRailWidth();
+      }
+    });
   }
 
   if (window.ResizeObserver && drawerElForDock) {
@@ -10386,6 +10421,9 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
       window.__AI_DOC_DIFF_SYNC_HANDOFF__();
     }
+    if (typeof window.__AI_DOC_DIFF_CHECK_THREAD_COMPLETE__ === 'function') {
+      window.__AI_DOC_DIFF_CHECK_THREAD_COMPLETE__();
+    }
   }
 
   function setNotesReviewBatch(updates) {
@@ -10401,6 +10439,9 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     scheduleAutoSaveReview();
     if (typeof window.__AI_DOC_DIFF_SYNC_HANDOFF__ === 'function') {
       window.__AI_DOC_DIFF_SYNC_HANDOFF__();
+    }
+    if (typeof window.__AI_DOC_DIFF_CHECK_THREAD_COMPLETE__ === 'function') {
+      window.__AI_DOC_DIFF_CHECK_THREAD_COMPLETE__();
     }
   }
 
@@ -12300,16 +12341,6 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     try { sessionStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
   }
 
-  const stepperEl = document.getElementById('mn-thread-stepper');
-  const stepperInfoEl = document.getElementById('mn-stepper-info');
-  const stepperCountEl = document.getElementById('mn-stepper-count');
-  const stepperSummaryBtn = document.getElementById('mn-stepper-summary-btn');
-  const stepperSummaryPop = document.getElementById('mn-stepper-summary-pop');
-  const stepperPrevBtn = document.getElementById('mn-stepper-prev');
-  const stepperNextBtn = document.getElementById('mn-stepper-next');
-  const stepperNextThreadBtn = document.getElementById('mn-stepper-next-thread');
-  const stepperExitBtn = document.getElementById('mn-stepper-exit');
-
   function getThreadMembers(tid) {
     if (!tid) return [];
     const meta = THREAD_META.get(tid);
@@ -12317,47 +12348,47 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   }
 
   function updateThreadStepperUI() {
-    if (!stepperEl) return;
-    if (!activeThreadId) {
-      stepperEl.classList.remove('visible');
-      document.body.classList.remove('mn-stepper-open');
-      if (stepperSummaryPop) stepperSummaryPop.classList.remove('visible');
-      return;
-    }
-    const members = getThreadMembers(activeThreadId);
-    if (!members.length) {
-      stepperEl.classList.remove('visible');
-      document.body.classList.remove('mn-stepper-open');
-      if (stepperSummaryPop) stepperSummaryPop.classList.remove('visible');
-      return;
-    }
-    if (activeThreadStepIdx < 0) activeThreadStepIdx = 0;
-    if (activeThreadStepIdx >= members.length) activeThreadStepIdx = members.length - 1;
-    const tColor = THREAD_COLORS.has(activeThreadId) ? THREAD_COLORS.get(activeThreadId) : 0;
-    const tLabel = members[0].threadLabel || activeThreadId;
-    const tSummary = (members.find(m => m.threadSummary) || {}).threadSummary || '';
-    if (stepperInfoEl) {
-      stepperInfoEl.innerHTML = `<span class="mn-thread-dot" data-color="${tColor}"></span>${escapeHtml(tLabel)}`;
-      stepperInfoEl.setAttribute('data-tip', `${tLabel}（点击返回修改脉络列表）`);
-      stepperInfoEl.removeAttribute('title');
-    }
-    if (stepperCountEl) stepperCountEl.textContent = `${activeThreadStepIdx + 1} / ${members.length}`;
-    if (stepperSummaryBtn) stepperSummaryBtn.style.display = tSummary ? '' : 'none';
-    if (stepperSummaryPop) {
-      stepperSummaryPop.dataset.color = String(tColor);
-      stepperSummaryPop.innerHTML = tSummary
-        ? `<div class="mn-stepper-summary-head"><span><span class="mn-thread-dot" data-color="${tColor}"></span>${escapeHtml(tLabel)} · 整合总述（共 ${members.length} 处）</span><button type="button" class="mn-stepper-exit" id="mn-stepper-summary-close">✕</button></div><div>${escapeHtml(tSummary)}</div>`
-        : '';
-      const closeBtn = stepperSummaryPop.querySelector('#mn-stepper-summary-close');
-      if (closeBtn) closeBtn.addEventListener('click', () => stepperSummaryPop.classList.remove('visible'));
-      if (!tSummary) stepperSummaryPop.classList.remove('visible');
-    }
-    if (stepperPrevBtn) stepperPrevBtn.disabled = activeThreadStepIdx <= 0;
-    if (stepperNextBtn) stepperNextBtn.disabled = activeThreadStepIdx >= members.length - 1;
-    if (stepperNextThreadBtn) stepperNextThreadBtn.style.display = THREAD_ORDER.length > 1 ? '' : 'none';
-    stepperEl.classList.add('visible');
-    document.body.classList.add('mn-stepper-open');
+    document.body.classList.remove('mn-stepper-open');
   }
+
+  window.__AI_DOC_DIFF_CHECK_THREAD_COMPLETE__ = function () {
+    if (activeSearchView !== 'thread') return;
+    const curTid = activeThreadId || (THREAD_META.has(activeThreadChip) ? activeThreadChip : '');
+    if (!curTid || !THREAD_META.has(curTid)) return;
+    const curMeta = THREAD_META.get(curTid);
+    if (!curMeta || !curMeta.members || !curMeta.members.length) return;
+    const allApproved = curMeta.members.every(m => getNoteReview(m).status === 'approved');
+    if (!allApproved) return;
+
+    const order = THREAD_ORDER.length ? THREAD_ORDER : Array.from(THREAD_META.keys());
+    const curPos = order.indexOf(curTid);
+    let nextTid = '';
+    for (let offset = 1; offset < order.length; offset++) {
+      const cand = order[(Math.max(0, curPos) + offset) % order.length];
+      if (cand === curTid) continue;
+      const meta = THREAD_META.get(cand);
+      if (meta && meta.members.some(m => getNoteReview(m).status !== 'approved')) {
+        nextTid = cand;
+        break;
+      }
+    }
+    if (nextTid) {
+      const nextMeta = THREAD_META.get(nextTid);
+      activeThreadChip = nextTid;
+      activeThreadId = nextMeta && nextMeta.members.length >= 2 ? nextTid : '';
+      activeThreadStepIdx = 0;
+      renderSearchResults();
+      const firstPending = nextMeta.members.find(m => getNoteReview(m).status !== 'approved') || nextMeta.members[0];
+      if (firstPending) jumpToNoteInstance(firstPending);
+      showSaveToast(`本脉络已审完，已自动切到下一条脉络：「${nextMeta.label}」`);
+    } else {
+      activeThreadChip = 'all';
+      activeThreadId = '';
+      activeThreadStepIdx = 0;
+      renderSearchResults();
+      showSaveToast('全部修改脉络已审完');
+    }
+  };
 
   function enterThreadAt(tid, stepIdx, shouldJump) {
     activeThreadId = tid || '';
@@ -13517,53 +13548,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   };
   if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
 
-  if (stepperPrevBtn) stepperPrevBtn.addEventListener('click', () => { if (activeThreadId && activeThreadStepIdx > 0) enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true); });
-  if (stepperNextBtn) {
-    stepperNextBtn.addEventListener('click', () => {
-      if (!activeThreadId) return;
-      const members = getThreadMembers(activeThreadId);
-      if (activeThreadStepIdx < members.length - 1) enterThreadAt(activeThreadId, activeThreadStepIdx + 1, true);
-    });
-  }
-  if (stepperNextThreadBtn) {
-    stepperNextThreadBtn.addEventListener('click', () => {
-      if (!activeThreadId || THREAD_ORDER.length < 2) return;
-      const curPos = THREAD_ORDER.indexOf(activeThreadId);
-      enterThreadAt(THREAD_ORDER[(curPos + 1) % THREAD_ORDER.length], 0, true);
-    });
-  }
-  if (stepperSummaryBtn && stepperSummaryPop) stepperSummaryBtn.addEventListener('click', () => stepperSummaryPop.classList.toggle('visible'));
-  if (stepperInfoEl) {
-    stepperInfoEl.addEventListener('click', () => {
-      activeSearchView = 'thread';
-      syncMnViewToggleUI();
-      renderSearchResults();
-    });
-  }
-  if (stepperExitBtn) {
-    stepperExitBtn.addEventListener('click', () => {
-      if (activeSearchView === 'thread') {
-        activeThreadChip = 'all';
-      }
-      enterThreadAt('', 0, false);
-    });
-  }
 
-  document.addEventListener('keydown', (e) => {
-    if (!activeThreadId) return;
-    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.key === '[' && activeThreadStepIdx > 0) {
-      e.preventDefault();
-      enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true);
-    } else if (e.key === ']') {
-      const members = getThreadMembers(activeThreadId);
-      if (activeThreadStepIdx < members.length - 1) {
-        e.preventDefault();
-        enterThreadAt(activeThreadId, activeThreadStepIdx + 1, true);
-      }
-    }
-  });
 
   // Narrow-screen popover
   const floatPop = document.createElement('div');
@@ -14095,7 +14080,22 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
         }
       }
     });
+    const closeOtherToolbarPopovers = (exceptId) => {
+      ['tb-layout-wrap', 'tb-about-wrap', 'tb-font-wrap'].forEach(id => {
+        if (id === exceptId) return;
+        const el = document.getElementById(id);
+        if (el && el.classList.contains('is-open')) {
+          el.classList.remove('is-open');
+          const trig = el.querySelector('button[aria-expanded]');
+          if (trig) {
+            trig.classList.remove('active');
+            trig.setAttribute('aria-expanded', 'false');
+          }
+        }
+      });
+    };
     const setPopSearchOpen = (open) => {
+      if (open) closeOtherToolbarPopovers('body-search-bar');
       bar.classList.toggle('is-pop-open', !!open);
       if (toggleBtn) {
         toggleBtn.classList.toggle('active', !!open);
@@ -14170,6 +14170,22 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       }
     };
     const setOpen = (open) => {
+      if (open) {
+        ['tb-layout-wrap', 'tb-about-wrap'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains('is-open')) {
+            el.classList.remove('is-open');
+            const trig = el.querySelector('button[aria-expanded]');
+            if (trig) { trig.classList.remove('active'); trig.setAttribute('aria-expanded', 'false'); }
+          }
+        });
+        const searchBar = document.getElementById('body-search-bar');
+        const searchTog = document.getElementById('btn-body-search-toggle');
+        if (searchBar && searchBar.classList.contains('is-pop-open')) {
+          searchBar.classList.remove('is-pop-open');
+          if (searchTog) { searchTog.classList.remove('active'); searchTog.setAttribute('aria-expanded', 'false'); }
+        }
+      }
       wrap.classList.toggle('is-open', !!open);
       btn.classList.toggle('active', !!open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -15597,12 +15613,18 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   setAttr('#mn-batch-comment-input', 'placeholder', 'Write a shared revision note for all selected cards…');
   setText('#mn-batch-apply-revise', 'Apply to selected');
 
-  // Stepper
-  setText('#mn-stepper-summary-btn', 'Overview');
-  setText('#mn-stepper-prev', '← Prev');
-  setText('#mn-stepper-next', 'Next →');
-  setText('#mn-stepper-next-thread', 'Next thread ⏭');
-  setText('#mn-stepper-exit', 'Exit ✕');
+  // Font size popover, search toggle & rail resizer
+  setText('#btn-font-size', 'Size');
+  setAttr('#btn-font-size', 'aria-label', 'Adjust body and margin note font sizes');
+  setAttr('#btn-font-size', 'data-tip', 'Adjust body text and margin note font sizes independently');
+  const fontLabels = document.querySelectorAll('#tb-font-menu .tb-font-label');
+  if (fontLabels[0]) fontLabels[0].textContent = 'Body text';
+  if (fontLabels[1]) fontLabels[1].textContent = 'Margin notes';
+  setText('#btn-fs-reset', 'Reset');
+  setAttr('#btn-body-search-toggle', 'aria-label', 'Search body text or margin notes');
+  setAttr('#btn-body-search-toggle', 'data-tip', 'Search body text or margin notes');
+  setAttr('#mn-rail-resizer', 'aria-label', 'Drag to resize margin notes panel; double-click to reset');
+  setAttr('#mn-rail-resizer', 'data-tip', 'Drag to resize margin notes panel (double-click to reset)');
 
   // About, Share & Support modal (English)
   setText('#share-support-title', '♡ Support the author');

@@ -710,16 +710,6 @@
     try { sessionStorage.setItem(UI_VIEW_STORAGE_KEY, serialized); } catch (_) {}
   }
 
-  const stepperEl = document.getElementById('mn-thread-stepper');
-  const stepperInfoEl = document.getElementById('mn-stepper-info');
-  const stepperCountEl = document.getElementById('mn-stepper-count');
-  const stepperSummaryBtn = document.getElementById('mn-stepper-summary-btn');
-  const stepperSummaryPop = document.getElementById('mn-stepper-summary-pop');
-  const stepperPrevBtn = document.getElementById('mn-stepper-prev');
-  const stepperNextBtn = document.getElementById('mn-stepper-next');
-  const stepperNextThreadBtn = document.getElementById('mn-stepper-next-thread');
-  const stepperExitBtn = document.getElementById('mn-stepper-exit');
-
   function getThreadMembers(tid) {
     if (!tid) return [];
     const meta = THREAD_META.get(tid);
@@ -727,47 +717,47 @@
   }
 
   function updateThreadStepperUI() {
-    if (!stepperEl) return;
-    if (!activeThreadId) {
-      stepperEl.classList.remove('visible');
-      document.body.classList.remove('mn-stepper-open');
-      if (stepperSummaryPop) stepperSummaryPop.classList.remove('visible');
-      return;
-    }
-    const members = getThreadMembers(activeThreadId);
-    if (!members.length) {
-      stepperEl.classList.remove('visible');
-      document.body.classList.remove('mn-stepper-open');
-      if (stepperSummaryPop) stepperSummaryPop.classList.remove('visible');
-      return;
-    }
-    if (activeThreadStepIdx < 0) activeThreadStepIdx = 0;
-    if (activeThreadStepIdx >= members.length) activeThreadStepIdx = members.length - 1;
-    const tColor = THREAD_COLORS.has(activeThreadId) ? THREAD_COLORS.get(activeThreadId) : 0;
-    const tLabel = members[0].threadLabel || activeThreadId;
-    const tSummary = (members.find(m => m.threadSummary) || {}).threadSummary || '';
-    if (stepperInfoEl) {
-      stepperInfoEl.innerHTML = `<span class="mn-thread-dot" data-color="${tColor}"></span>${escapeHtml(tLabel)}`;
-      stepperInfoEl.setAttribute('data-tip', `${tLabel}（点击返回修改脉络列表）`);
-      stepperInfoEl.removeAttribute('title');
-    }
-    if (stepperCountEl) stepperCountEl.textContent = `${activeThreadStepIdx + 1} / ${members.length}`;
-    if (stepperSummaryBtn) stepperSummaryBtn.style.display = tSummary ? '' : 'none';
-    if (stepperSummaryPop) {
-      stepperSummaryPop.dataset.color = String(tColor);
-      stepperSummaryPop.innerHTML = tSummary
-        ? `<div class="mn-stepper-summary-head"><span><span class="mn-thread-dot" data-color="${tColor}"></span>${escapeHtml(tLabel)} · 整合总述（共 ${members.length} 处）</span><button type="button" class="mn-stepper-exit" id="mn-stepper-summary-close">✕</button></div><div>${escapeHtml(tSummary)}</div>`
-        : '';
-      const closeBtn = stepperSummaryPop.querySelector('#mn-stepper-summary-close');
-      if (closeBtn) closeBtn.addEventListener('click', () => stepperSummaryPop.classList.remove('visible'));
-      if (!tSummary) stepperSummaryPop.classList.remove('visible');
-    }
-    if (stepperPrevBtn) stepperPrevBtn.disabled = activeThreadStepIdx <= 0;
-    if (stepperNextBtn) stepperNextBtn.disabled = activeThreadStepIdx >= members.length - 1;
-    if (stepperNextThreadBtn) stepperNextThreadBtn.style.display = THREAD_ORDER.length > 1 ? '' : 'none';
-    stepperEl.classList.add('visible');
-    document.body.classList.add('mn-stepper-open');
+    document.body.classList.remove('mn-stepper-open');
   }
+
+  window.__AI_DOC_DIFF_CHECK_THREAD_COMPLETE__ = function () {
+    if (activeSearchView !== 'thread') return;
+    const curTid = activeThreadId || (THREAD_META.has(activeThreadChip) ? activeThreadChip : '');
+    if (!curTid || !THREAD_META.has(curTid)) return;
+    const curMeta = THREAD_META.get(curTid);
+    if (!curMeta || !curMeta.members || !curMeta.members.length) return;
+    const allApproved = curMeta.members.every(m => getNoteReview(m).status === 'approved');
+    if (!allApproved) return;
+
+    const order = THREAD_ORDER.length ? THREAD_ORDER : Array.from(THREAD_META.keys());
+    const curPos = order.indexOf(curTid);
+    let nextTid = '';
+    for (let offset = 1; offset < order.length; offset++) {
+      const cand = order[(Math.max(0, curPos) + offset) % order.length];
+      if (cand === curTid) continue;
+      const meta = THREAD_META.get(cand);
+      if (meta && meta.members.some(m => getNoteReview(m).status !== 'approved')) {
+        nextTid = cand;
+        break;
+      }
+    }
+    if (nextTid) {
+      const nextMeta = THREAD_META.get(nextTid);
+      activeThreadChip = nextTid;
+      activeThreadId = nextMeta && nextMeta.members.length >= 2 ? nextTid : '';
+      activeThreadStepIdx = 0;
+      renderSearchResults();
+      const firstPending = nextMeta.members.find(m => getNoteReview(m).status !== 'approved') || nextMeta.members[0];
+      if (firstPending) jumpToNoteInstance(firstPending);
+      showSaveToast(`本脉络已审完，已自动切到下一条脉络：「${nextMeta.label}」`);
+    } else {
+      activeThreadChip = 'all';
+      activeThreadId = '';
+      activeThreadStepIdx = 0;
+      renderSearchResults();
+      showSaveToast('全部修改脉络已审完');
+    }
+  };
 
   function enterThreadAt(tid, stepIdx, shouldJump) {
     activeThreadId = tid || '';
@@ -1927,53 +1917,7 @@
   };
   if (activeThreadClearBtn) activeThreadClearBtn.addEventListener('click', () => { activeThreadId = ''; activeThreadChip = 'all'; renderSearchResults(); });
 
-  if (stepperPrevBtn) stepperPrevBtn.addEventListener('click', () => { if (activeThreadId && activeThreadStepIdx > 0) enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true); });
-  if (stepperNextBtn) {
-    stepperNextBtn.addEventListener('click', () => {
-      if (!activeThreadId) return;
-      const members = getThreadMembers(activeThreadId);
-      if (activeThreadStepIdx < members.length - 1) enterThreadAt(activeThreadId, activeThreadStepIdx + 1, true);
-    });
-  }
-  if (stepperNextThreadBtn) {
-    stepperNextThreadBtn.addEventListener('click', () => {
-      if (!activeThreadId || THREAD_ORDER.length < 2) return;
-      const curPos = THREAD_ORDER.indexOf(activeThreadId);
-      enterThreadAt(THREAD_ORDER[(curPos + 1) % THREAD_ORDER.length], 0, true);
-    });
-  }
-  if (stepperSummaryBtn && stepperSummaryPop) stepperSummaryBtn.addEventListener('click', () => stepperSummaryPop.classList.toggle('visible'));
-  if (stepperInfoEl) {
-    stepperInfoEl.addEventListener('click', () => {
-      activeSearchView = 'thread';
-      syncMnViewToggleUI();
-      renderSearchResults();
-    });
-  }
-  if (stepperExitBtn) {
-    stepperExitBtn.addEventListener('click', () => {
-      if (activeSearchView === 'thread') {
-        activeThreadChip = 'all';
-      }
-      enterThreadAt('', 0, false);
-    });
-  }
 
-  document.addEventListener('keydown', (e) => {
-    if (!activeThreadId) return;
-    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-    if (e.key === '[' && activeThreadStepIdx > 0) {
-      e.preventDefault();
-      enterThreadAt(activeThreadId, activeThreadStepIdx - 1, true);
-    } else if (e.key === ']') {
-      const members = getThreadMembers(activeThreadId);
-      if (activeThreadStepIdx < members.length - 1) {
-        e.preventDefault();
-        enterThreadAt(activeThreadId, activeThreadStepIdx + 1, true);
-      }
-    }
-  });
 
   // Narrow-screen popover
   const floatPop = document.createElement('div');

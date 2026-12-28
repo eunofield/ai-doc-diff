@@ -316,7 +316,22 @@
         }
       }
     });
+    const closeOtherToolbarPopovers = (exceptId) => {
+      ['tb-layout-wrap', 'tb-about-wrap', 'tb-font-wrap'].forEach(id => {
+        if (id === exceptId) return;
+        const el = document.getElementById(id);
+        if (el && el.classList.contains('is-open')) {
+          el.classList.remove('is-open');
+          const trig = el.querySelector('button[aria-expanded]');
+          if (trig) {
+            trig.classList.remove('active');
+            trig.setAttribute('aria-expanded', 'false');
+          }
+        }
+      });
+    };
     const setPopSearchOpen = (open) => {
+      if (open) closeOtherToolbarPopovers('body-search-bar');
       bar.classList.toggle('is-pop-open', !!open);
       if (toggleBtn) {
         toggleBtn.classList.toggle('active', !!open);
@@ -391,6 +406,22 @@
       }
     };
     const setOpen = (open) => {
+      if (open) {
+        ['tb-layout-wrap', 'tb-about-wrap'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.classList.contains('is-open')) {
+            el.classList.remove('is-open');
+            const trig = el.querySelector('button[aria-expanded]');
+            if (trig) { trig.classList.remove('active'); trig.setAttribute('aria-expanded', 'false'); }
+          }
+        });
+        const searchBar = document.getElementById('body-search-bar');
+        const searchTog = document.getElementById('btn-body-search-toggle');
+        if (searchBar && searchBar.classList.contains('is-pop-open')) {
+          searchBar.classList.remove('is-pop-open');
+          if (searchTog) { searchTog.classList.remove('active'); searchTog.setAttribute('aria-expanded', 'false'); }
+        }
+      }
       wrap.classList.toggle('is-open', !!open);
       btn.classList.toggle('active', !!open);
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');

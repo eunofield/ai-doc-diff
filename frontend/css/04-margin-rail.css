@@ -1951,10 +1951,6 @@ body.mn-rail-narrow .mn-mod-progress {
     gap: 4px;
     padding: 6px;
   }
-  .mn-drawer-controls .mn-module-menu {
-    width: min(260px, calc(var(--mn-rail-w, 260px) - 12px));
-    min-width: 196px;
-  }
 }
 
 /* Last-resort ultra-narrow / mobile (<= 720px): true horizontal-axis bottom dock
@@ -2022,21 +2018,23 @@ body.mn-rail-narrow .mn-mod-progress {
     font-size: 11.5px;
     border-radius: 6px;
   }
-  /* Open filter dropdowns upward & left-aligned so they are never clipped */
+  /* Open filter dropdowns fixed above the bottom dock so they are never clipped */
   #mn-search-drawer .mn-drawer-controls .tb-layout-menu,
+  #mn-search-drawer .mn-drawer-controls .mn-module-menu,
   #mn-search-drawer .mn-drawer-controls .mn-rail-expandable,
   #mn-search-drawer .mn-drawer-controls .search-dropdown {
-    left: 0 !important;
-    right: auto !important;
+    position: fixed !important;
+    left: 8px !important;
+    right: 8px !important;
     top: auto !important;
-    bottom: calc(100% + 6px) !important;
-    max-width: calc(100vw - 16px);
-    max-height: min(52vh, 340px);
-  }
-  #mn-search-drawer .mn-drawer-controls .mn-module-menu {
-    left: 0 !important;
-    right: auto !important;
-    width: min(290px, calc(100vw - 16px));
+    bottom: calc(var(--mn-bottom-dock-h, 232px) + 8px) !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    max-height: min(55vh, 360px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    box-sizing: border-box !important;
   }
   /* Float active-thread & batch bars cleanly above the bottom dock so the row axis stays intact */
   #mn-search-drawer #mn-active-thread-bar {
@@ -2350,18 +2348,30 @@ body.mn-rail-narrow .mn-mod-progress {
   left: auto;
   right: 0;
   transform: none;
-  width: 264px;
-  max-width: calc(var(--mn-rail-w, 340px) - 20px);
+  min-width: 0;
+  width: min(264px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
+  max-width: calc(var(--mn-rail-w, 340px) - 16px);
+  max-height: min(60vh, 380px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 .mn-drawer-controls .tb-layout-menu {
   left: 0;
   right: auto;
-  min-width: 220px;
+  min-width: 0;
+  width: min(240px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
   max-width: calc(var(--mn-rail-w, 340px) - 16px);
+  max-height: min(60vh, 380px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 /* Status dropdown menu */
 .mn-drawer-controls .mn-status-menu {
-  min-width: 158px;
+  min-width: 0;
+  width: min(176px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
+  max-width: calc(var(--mn-rail-w, 340px) - 16px);
   padding: 5px;
   gap: 2px;
 }
@@ -2416,11 +2426,14 @@ body.mn-rail-narrow .mn-mod-progress {
 .mn-drawer-controls .mn-module-menu {
   left: auto;
   right: 0;
-  min-width: 248px;
-  width: min(290px, calc(var(--mn-rail-w, 340px) - 16px));
-  max-height: 62vh;
+  min-width: 0;
+  width: min(290px, calc(var(--mn-rail-w, 340px) - 16px), calc(100vw - 24px));
+  max-width: calc(var(--mn-rail-w, 340px) - 16px);
+  max-height: min(60vh, 380px);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  box-sizing: border-box;
   padding: 5px;
   gap: 2px;
 }
@@ -2757,4 +2770,10 @@ details.file-card.is-sec-done > summary {
 .mn-card-head-btn {
   user-select: text;
   -webkit-user-select: text;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mn-rail-resizer::after,
+  .mn-card {
+    transition: none;
+  }
 }

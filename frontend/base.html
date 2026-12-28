@@ -114,7 +114,7 @@
               </div>
             </div>
             <div class="tb-font-foot">
-              <button type="button" class="tb-font-reset" id="btn-fs-reset">恢复默认字号</button>
+              <button type="button" class="tb-font-reset" id="btn-fs-reset">恢复默认</button>
             </div>
           </div>
         </div>
@@ -148,7 +148,7 @@
 </div>
 
 <section class="mn-search-drawer" id="mn-search-drawer" aria-label="旁注卡片面板">
-  <div class="mn-rail-resizer" id="mn-rail-resizer" role="separator" aria-orientation="vertical" aria-label="拖动调整旁注栏宽度" data-tip="拖动调整旁注栏宽度（双击恢复默认）"></div>
+  <div class="mn-rail-resizer" id="mn-rail-resizer" role="separator" aria-orientation="vertical" tabindex="0" aria-label="拖动调整旁注栏宽度" data-tip="拖动调整旁注栏宽度（双击恢复默认）"></div>
   <div class="mn-drawer-controls" id="mn-drawer-controls">
     <div class="tb-layout-wrap" id="tb-mn-view-wrap">
       <button type="button" class="mn-view-trigger" id="btn-mn-view-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="切换旁注的排序方式：按章节、按脉络或按时间"><svg class="mn-ico" viewBox="0 0 24 24" width="12.5" height="12.5" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M6 12h12"/><path d="M9 18h6"/></svg><span class="mn-lbl">按章节</span><span class="mn-caret" aria-hidden="true">▾</span></button>
@@ -168,7 +168,7 @@
       </div>
     </div>
     <div class="tb-layout-wrap" id="tb-mn-status-wrap">
-      <button type="button" class="mn-status-trigger" id="btn-mn-status-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="按审阅状态筛选旁注（默认显示未审）"><span class="mn-st-trigger-ico" id="mn-status-btn-ico" aria-hidden="true"><svg class="mn-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></span><span class="mn-lbl" id="mn-status-btn-lbl">未审</span><span class="mn-st-cnt" id="mn-status-btn-cnt"></span><span class="mn-caret" aria-hidden="true">▾</span></button>
+      <button type="button" class="mn-status-trigger" id="btn-mn-status-toggle" aria-haspopup="menu" aria-expanded="false" data-tip="按审阅状态筛选旁注"><span class="mn-st-trigger-ico" id="mn-status-btn-ico" aria-hidden="true"><svg class="mn-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></span><span class="mn-lbl" id="mn-status-btn-lbl">未审</span><span class="mn-st-cnt" id="mn-status-btn-cnt"></span><span class="mn-caret" aria-hidden="true">▾</span></button>
       <div class="tb-layout-menu mn-status-menu" id="mn-status-pills" role="menu" aria-label="按审阅状态筛选">
         <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="pending" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg><span class="mn-st-lbl">未审</span><span class="mn-st-cnt"></span></button>
         <button type="button" class="mn-status-pill" role="menuitemradio" data-status-filter="revise" aria-pressed="false"><svg class="mn-st-ico" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span class="mn-st-lbl">需修改</span><span class="mn-st-cnt"></span></button>
@@ -227,18 +227,8 @@
   </div>
 </section>
 
-<div class="mn-stepper-summary-pop" id="mn-stepper-summary-pop" role="region" aria-label="当前脉络整合总述"></div>
 <div class="mn-jump-return" id="mn-jump-return" role="status" aria-live="polite"></div>
 <div class="mn-save-toast" id="mn-save-toast" role="status" aria-live="polite"></div>
-<div class="mn-thread-stepper" id="mn-thread-stepper" role="region" aria-label="脉络顺序浏览导航">
-  <span class="mn-stepper-info" id="mn-stepper-info" data-tip="点击返回全部修改脉络列表"></span>
-  <span class="mn-stepper-count" id="mn-stepper-count"></span>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-summary-btn" data-tip="查看或收起本条修改主线的总览说明">本脉络总览</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-prev" data-tip="跳到上一处（快捷键 [）">← 上一处</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next" data-tip="跳到下一处（快捷键 ]）">下一处 →</button>
-  <button type="button" class="mn-stepper-btn" id="mn-stepper-next-thread" data-tip="切换到下一条修改脉络" style="display:none;">下一条脉络 ⏭</button>
-  <button type="button" class="mn-stepper-exit" id="mn-stepper-exit" data-tip="退出当前脉络顺序浏览">退出 ✕</button>
-</div>
 
 <script id="margin-notes-data" type="application/json">
 {{MARGIN_NOTES_JSON}}

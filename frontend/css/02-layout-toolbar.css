@@ -1185,7 +1185,12 @@ body.margin-notes-off .tb-rail-tabs {
   top: calc(100% + 6px);
   left: 0;
   z-index: 965;
-  min-width: 256px;
+  min-width: 236px;
+  max-width: calc(100vw - 16px);
+  max-height: min(72vh, 460px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box;
   padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -1344,7 +1349,7 @@ body.margin-notes-off .tb-rail-tabs {
   gap: 0 !important;
 }
 /* 字号调节弹出面板（正文 / 旁注独立调节） */
-.tb-font-wrap .tb-font-menu {
+#tb-font-wrap .tb-font-menu {
   min-width: 224px;
   padding: 8px 10px;
   gap: 7px;
@@ -1355,18 +1360,18 @@ body.margin-notes-off .tb-rail-tabs {
   justify-content: space-between;
   gap: 10px;
 }
-.tb-font-lbl {
+.tb-font-label {
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text);
   white-space: nowrap;
 }
-.tb-font-ctrl {
+.tb-font-stepper {
   display: inline-flex;
   align-items: center;
   gap: 4px;
 }
-.tb-font-step {
+.tb-font-btn {
   appearance: none;
   border: 1px solid var(--border);
   background: var(--surface-2);
@@ -1380,11 +1385,11 @@ body.margin-notes-off .tb-rail-tabs {
   cursor: pointer;
   transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
-.tb-font-step:hover:not(:disabled) {
+.tb-font-btn:hover:not(:disabled) {
   border-color: var(--accent);
   color: var(--accent);
 }
-.tb-font-step:disabled {
+.tb-font-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
