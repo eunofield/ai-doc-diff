@@ -1569,6 +1569,167 @@ class MultiFormatTests(unittest.TestCase):
         self.assertEqual([x["id"] for x in summary["rejected"]], ["n-3", "n-4"])
         self.assertEqual(summary["rejected"][0]["comment"], "恢复旧表述")
 
+    def test_agent_collaboration_guardrails(self) -> None:
+        # 1. audit_notes_and_rules catches empty section, rule- prefix on curated note id,
+        # boilerplate action/reason, threadLabel without thread, missing threadLabel, and conflicting threadLabel
+        drift_notes = [
+            {
+                "id": "rule-oops",
+                "section": "",
+                "round": "精修",
+                "kind": "style",
+                "title": "标题1",
+                "anchors": ["甲"],
+                "action": "局部措辞与衔接微调",
+                "reason": "TBD",
+                "threadLabel": "孤立标签",
+            },
+            {
+                "id": "n-t1",
+                "section": "sec-1",
+                "round": "精修",
+                "kind": "mod",
+                "title": "标题2",
+                "anchors": ["乙"],
+                "action": "原词 → 新词",
+                "reason": "具体理由一",
+                "thread": "t-raw-only",
+            },
+            {
+                "id": "n-t2a",
+                "section": "sec-1",
+                "round": "精修",
+                "kind": "mod",
+                "title": "标题3",
+                "anchors": ["丙"],
+                "action": "旧句A → 新句A",
+                "reason": "具体理由二",
+                "thread": "t-conflict",
+                "threadLabel": "逻辑加固",
+            },
+            {
+                "id": "n-t2b",
+                "section": "sec-1",
+                "round": "精修",
+                "kind": "mod",
+                "title": "标题4",
+                "anchors": ["丁"],
+                "action": "旧句B → 新句B",
+                "reason": "具体理由三",
+                "thread": "t-conflict",
+                "threadLabel": "逻辑闭环加固",
+            },
+        ]
+        warns = gd.audit_notes_and_rules(drift_notes, [], {"sec-1"})
+        joined = "\n".join(warns)
+        self.assertIn("不应以 'rule-' 开头", joined)
+        self.assertIn("缺少必填字段 section", joined)
+        self.assertIn("空泛模板话术", joined)
+        self.assertIn("填写了 threadLabel/threadSummary 但未填写 thread", joined)
+        self.assertIn("未提供可读的 threadLabel", joined)
+        self.assertIn("threadLabel 在不同旁注中不一致", joined)
+
+        # 2. CLI guardrails: in-place review-state auto-inherit, non-list notes rejection,
+        # unresolved file binding rejection, and --archive-milestone unresolved-items gate
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            v1 = td / "v1.md"
+            v2 = td / "v2.md"
+            v1.write_text("# 引言\n\n旧文段落。\n", encoding="utf-8")
+            v2.write_text("# 引言\n\n新文段落。\n", encoding="utf-8")
+            out_html = td / "review.html"
+
+            # Non-list JSON for --notes must exit cleanly with clear error
+            bad_json = td / "bad_notes.json"
+            bad_json.write_text('{"notes": []}', encoding="utf-8")
+            res_bad = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--old", str(v1), "--new", str(v2),
+                    "--notes", str(bad_json), "--no-update-check", "-o", str(out_html),
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_bad.returncode, 0)
+            self.assertIn("顶层必须是 JSON 数组", res_bad.stderr)
+
+            # Unresolved "file" field in notes.json must fail under --strict
+            bad_file_notes = td / "bad_file_notes.json"
+            bad_file_notes.write_text(
+                json.dumps([
+                    {
+                        "id": "n-1",
+                        "file": "nonexistent_chapter.qmd",
+                        "section": "sec-1",
+                        "round": "精修",
+                        "kind": "mod",
+                        "title": "更新段落",
+                        "anchors": ["新文段落"],
+                        "action": "旧文段落 → 新文段落",
+                        "reason": "测试错误 file 字段拦截。",
+                    }
+                ], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            res_bf = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--old", str(v1), "--new", str(v2),
+                    "--notes", str(bad_file_notes), "--strict", "--no-update-check", "-o", str(out_html),
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_bf.returncode, 0)
+            self.assertIn("未匹配任何输入文件", res_bf.stderr)
+
+            # In-place overwrite without --prev-review preserves embedded #review-state
+            state_json = td / "state.json"
+            state_json.write_text(
+                json.dumps({
+                    "version": 1,
+                    "updatedAt": "2026-12-27T10:00:00Z",
+                    "notes": {
+                        "n-1": {"status": "revise", "comment": "需要更具体", "title": "更新段落", "section": "sec-1"},
+                    },
+                    "sections": {},
+                    "customNotes": [],
+                }, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            self._run_cli(
+                "--old", str(v1), "--new", str(v2),
+                "--prev-review", str(state_json),
+                "--no-update-check", "-o", str(out_html),
+            )
+            # Regenerate in place WITHOUT --prev-review
+            res_inplace = self._run_cli(
+                "--old", str(v1), "--new", str(v2),
+                "--no-update-check", "-o", str(out_html),
+            )
+            self.assertIn("自动继承审阅状态", res_inplace.stderr)
+            rr = json.loads(self._run_cli("--read-review", str(out_html)).stdout)
+            self.assertEqual(rr["counts"]["revise"], 1)
+
+            # --archive-milestone must refuse while revise items remain unless --force-archive
+            res_arch_block = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--archive-milestone", str(out_html),
+                    "--milestone-label", "误归档测试",
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_arch_block.returncode, 0)
+            self.assertIn("仍存在未结清项", res_arch_block.stderr)
+
+            # --force-archive overrides when explicitly requested
+            res_arch_force = self._run_cli(
+                "--archive-milestone", str(out_html),
+                "--milestone-label", "强制归档测试",
+                "--force-archive",
+            )
+            self.assertTrue(json.loads(res_arch_force.stdout)["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

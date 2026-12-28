@@ -99,7 +99,7 @@
         `<div class="hist-menu-head">${isEn ? 'Milestone archive' : '历史定稿与版本对照'}</div>` +
         `<div class="hist-empty-tip">${isEn
           ? 'No archived milestones yet. After finishing this review, choose "Finalize milestone" in the AI handoff panel—past snapshots and cross-version comparisons will appear here.'
-          : '尚无已归档的阶段定稿。完成本轮审校后，在底部「确认本轮审校 · 复制给 AI」中选择「阶段定稿」模式，AI 会自动归档当前版本；之后即可在此切换查阅历史节点或做跨版本对比。'
+          : '尚无已归档的阶段定稿。完成本轮审校后，在顶部「AI 交接指令」中选择「阶段定稿」模式，AI 会自动归档当前版本；之后即可在此切换查阅历史节点或做跨版本对比。'
         }</div>` +
         `<button type="button" class="hist-cross-btn hist-empty-cta" id="btn-hist-open-handoff">${isEn ? 'Open AI handoff →' : '查看「阶段定稿」交接入口 →'}</button>`;
     } else {

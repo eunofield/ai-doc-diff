@@ -17,19 +17,46 @@ def audit_notes_and_rules(
     warnings: List[str] = []
     note_by_id: Dict[str, Dict[str, object]] = {}
     seen_reasons: Dict[str, str] = {}
+    thread_labels: Dict[str, Dict[str, str]] = {}  # tid -> {label: first_nid}
+    thread_members: Dict[str, List[str]] = {}
     valid_kinds = {"style", "mod", "del", "ins", "move", "method", "data"}
+    boilerplate_phrases = {
+        "局部措辞与衔接微调",
+        "局部微调",
+        "微调措辞",
+        "措辞微调",
+        "优化表达",
+        "润色表达",
+        "调整表述",
+        "略",
+        "待补充",
+        "[待补充]",
+        "tbd",
+        "todo",
+        "...",
+        "…",
+        "minor edits",
+        "minor wording adjustment",
+    }
 
     for idx, note in enumerate(notes):
         if not isinstance(note, dict):
             warnings.append(f"旁注 #{idx + 1} 必须是 JSON 对象")
             continue
-        nid = str(note.get("id", "")).strip() or f"note#{idx + 1}"
+        raw_nid = str(note.get("id", "")).strip()
+        nid = raw_nid or f"note#{idx + 1}"
+        if not raw_nid:
+            warnings.append(f"旁注 #{idx + 1} 缺少必填字段 id（跨轮继承审阅状态需要稳定唯一的 id）")
+        elif raw_nid.startswith("rule-"):
+            warnings.append(f"旁注 {nid} 的 id 不应以 'rule-' 开头（'rule-' 前缀保留给全局规则，否则会破坏跨轮审阅状态继承）")
         if nid in note_by_id:
             warnings.append(f"重复旁注 ID: {nid}")
         note_by_id[nid] = note
 
         sec = str(note.get("section", "")).strip()
-        if sec and valid_section_ids and sec not in valid_section_ids:
+        if not sec:
+            warnings.append(f"旁注 {nid} 缺少必填字段 section（省略 section 会导致旁注广播匹配到全篇所有章节）")
+        elif valid_section_ids and sec not in valid_section_ids:
             suggestions = difflib.get_close_matches(sec, sorted(valid_section_ids), n=2, cutoff=0.35)
             hint = f"（建议改用：{', '.join(suggestions)}）" if suggestions else f"（可用章节：{', '.join(sorted(valid_section_ids)[:6])}）"
             warnings.append(f"旁注 {nid} 指向未知章节 section='{sec}'{hint}")
@@ -43,6 +70,10 @@ def audit_notes_and_rules(
         for req_key, req_label in (("title", "标题"), ("round", "类别标签"), ("kind", "修改类型"), ("action", "改动说明")):
             if not str(note.get(req_key, "")).strip():
                 warnings.append(f"旁注 {nid} 缺少必填字段 {req_key}（{req_label}），会导致卡片内容空白")
+
+        action_txt = str(note.get("action", "")).strip()
+        if action_txt and action_txt.lower() in boilerplate_phrases:
+            warnings.append(f"旁注 {nid} 的 action='{action_txt}' 属于空泛模板话术，请写明具体「原表达 → 改后表达」")
 
         kind = str(note.get("kind", "")).strip().lower()
         if kind and kind not in valid_kinds:
@@ -60,10 +91,22 @@ def audit_notes_and_rules(
         reason = str(note.get("reason", "")).strip()
         if not reason:
             warnings.append(f"旁注 {nid} 缺少修改理由 (reason)")
+        elif reason.lower() in boilerplate_phrases:
+            warnings.append(f"旁注 {nid} 的 reason='{reason}' 属于空泛模板话术，请写明本处改动的具体论证或行文理由")
         elif reason in seen_reasons:
             warnings.append(f"旁注 {nid} 与 {seen_reasons[reason]} 的 reason 文案完全重复")
         else:
             seen_reasons[reason] = nid
+
+        tid = str(note.get("thread", "")).strip()
+        tlabel = str(note.get("threadLabel", "")).strip()
+        tsummary = str(note.get("threadSummary", "")).strip()
+        if (tlabel or tsummary) and not tid:
+            warnings.append(f"旁注 {nid} 填写了 threadLabel/threadSummary 但未填写 thread，前端无法归入脉络")
+        if tid:
+            thread_members.setdefault(tid, []).append(nid)
+            if tlabel:
+                thread_labels.setdefault(tid, {}).setdefault(tlabel, nid)
 
         raw_prov = note.get("provenance")
         if raw_prov is not None and not isinstance(raw_prov, str):
@@ -73,6 +116,14 @@ def audit_notes_and_rules(
             warnings.append(
                 f"旁注 {nid} (kind='{kind}') 未填写 provenance（建议明确标注整段删除、全新撰写或移入/移出来源）"
             )
+
+    for tid, members in thread_members.items():
+        labels_map = thread_labels.get(tid, {})
+        if not labels_map:
+            warnings.append(f"修改脉络 '{tid}'（涉及 {members[0]} 等 {len(members)} 条旁注）未提供可读的 threadLabel，界面将直接暴露内部 ID")
+        elif len(labels_map) > 1:
+            pairs = " vs ".join(f"「{lbl}」({first_id})" for lbl, first_id in labels_map.items())
+            warnings.append(f"修改脉络 '{tid}' 的 threadLabel 在不同旁注中不一致：{pairs}")
 
     for nid, note in note_by_id.items():
         def _extract_targets(n_obj: Dict[str, object]) -> List[str]:

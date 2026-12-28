@@ -279,6 +279,7 @@ def main() -> None:
     parser.add_argument("--milestone-label", default="", help="与 --archive-milestone 搭配：本次阶段定稿的简短命名（4–8 字）")
     parser.add_argument("--milestone-commit", default="", help="与 --archive-milestone 搭配：关联的 Git commit 短哈希（省略时如传 --repo 自动读取 HEAD）")
     parser.add_argument("--milestone-range", default="", help="与 --archive-milestone 搭配：覆盖记录的 Git 对比区间")
+    parser.add_argument("--force-archive", action="store_true", help="与 --archive-milestone 搭配：即使存在未处理的需修改/拒绝/人工批注也强制归档")
     parser.add_argument("--strict", action="store_true", help="开启严格旁注质检（存在缺项、重复、断链或批注/脉络意外清空时退出报错）")
     parser.add_argument("--list-sections", action="store_true", help="仅以 JSON 输出对齐后的章节编号与标题（供生成 notes.json 前定位 section），不生成 HTML")
     parser.add_argument(
@@ -422,6 +423,18 @@ def main() -> None:
     if args.archive_milestone:
         if not args.archive_milestone.exists():
             sys.exit(f"Error: 找不到待归档的审阅文件 {args.archive_milestone}")
+        if not args.force_archive:
+            arch_state = extract_review_state(args.archive_milestone)
+            arch_sum = format_review_summary(arch_state)
+            arch_counts = arch_sum.get("counts", {}) if isinstance(arch_sum, dict) else {}
+            rev_n = int(arch_counts.get("revise", 0) or 0)
+            rej_n = int(arch_counts.get("rejected", 0) or 0)
+            cust_n = int(arch_counts.get("custom_notes", 0) or 0)
+            if rev_n > 0 or rej_n > 0 or cust_n > 0:
+                sys.exit(
+                    f"Error: 待归档审阅文件仍存在未结清项（需修改 {rev_n} 项、已拒绝 {rej_n} 项、人工批注与待定修改 {cust_n} 项），"
+                    "按审阅规范禁止提前归档并推进基线（如确需强制归档，请显式加 --force-archive）"
+                )
         hist_dir = args.archive_dir or default_archive_dir_for(args.archive_milestone)
         res = archive_milestone_html(
             args.archive_milestone,
@@ -654,16 +667,25 @@ def main() -> None:
     prev_rules = extract_embedded_json_list(prev_html_source, "reusable-rules-data", "{{REUSABLE_RULES_JSON}}")
     prev_threads = {str(n.get("thread")) for n in prev_notes if n.get("thread")}
 
+    def _load_json_list_file(path: Path, kind_label: str) -> List[Dict[str, object]]:
+        try:
+            parsed = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            sys.exit(f"Error: 无法解析 {kind_label} 文件 {path}：{exc}")
+        if not isinstance(parsed, list):
+            sys.exit(f"Error: {kind_label} 文件 {path} 顶层必须是 JSON 数组 [...]，而不是 {type(parsed).__name__}")
+        return parsed
+
     if args.clear_notes:
         notes: List[Dict[str, object]] = []
         rules: List[Dict[str, object]] = []
     else:
         if args.notes:
-            notes = json.loads(args.notes.read_text(encoding="utf-8"))
+            notes = _load_json_list_file(args.notes, "--notes")
         else:
             sidecar_notes = find_sidecar_notes_path(args.out) if args.out else None
             if sidecar_notes:
-                notes = json.loads(sidecar_notes.read_text(encoding="utf-8"))
+                notes = _load_json_list_file(sidecar_notes, "侧车 .notes.json")
                 print(f"[notes] 自动加载侧车批注文件：{sidecar_notes}", file=sys.stderr)
             elif prev_notes:
                 notes = prev_notes
@@ -675,7 +697,7 @@ def main() -> None:
                 notes = []
 
         if args.rules:
-            rules = json.loads(args.rules.read_text(encoding="utf-8"))
+            rules = _load_json_list_file(args.rules, "--rules")
         elif prev_rules:
             rules = prev_rules
             print(f"[rules] 未传 --rules，已从旧审阅 HTML 自动继承 {len(prev_rules)} 条全局规则", file=sys.stderr)
@@ -691,7 +713,19 @@ def main() -> None:
         if args.strict:
             sys.exit(f"Error: --strict 拦截到批注与修改脉络骤降为零：{warn_msg}")
 
-    review_state = extract_review_state(args.prev_review) if args.prev_review else empty_review_state()
+    if args.prev_review:
+        review_state = extract_review_state(args.prev_review)
+    elif prev_html_source and not args.clear_notes:
+        review_state = extract_review_state(prev_html_source)
+        inherited_n = len(review_state.get("notes") or {}) if isinstance(review_state.get("notes"), dict) else 0
+        inherited_c = len(review_state.get("customNotes") or []) if isinstance(review_state.get("customNotes"), list) else 0
+        if inherited_n or inherited_c:
+            print(
+                f"[review-state] 未传 --prev-review，已从现有输出 HTML 自动继承审阅状态（{inherited_n} 条旁注状态 / {inherited_c} 条人工批注；如需清空请加 --clear-notes）",
+                file=sys.stderr,
+            )
+    else:
+        review_state = empty_review_state()
     if args.clear_custom_notes or args.resolve_custom_notes:
         prev_custom = review_state.get("customNotes") if isinstance(review_state.get("customNotes"), list) else []
         if args.clear_custom_notes:
@@ -720,7 +754,9 @@ def main() -> None:
                 return sec_prefix
         return None
 
-    for note in notes:
+    file_binding_warnings: List[str] = []
+    known_file_names = [f_lbl for f_lbl, _, _ in file_prefix_map]
+    for idx_n, note in enumerate(notes):
         if not isinstance(note, dict):
             continue
         n_file = str(note.get("file", "")).strip()
@@ -730,8 +766,13 @@ def main() -> None:
             if sec_prefix is not None:
                 base_sec = re.sub(r"^f\d+-", "", n_sec)
                 note["section"] = f"{sec_prefix}{base_sec}"
+            else:
+                nid = str(note.get("id", "")).strip() or f"note#{idx_n + 1}"
+                file_binding_warnings.append(
+                    f"旁注 {nid} 的 file='{n_file}' 未匹配任何输入文件（可用文件：{', '.join(known_file_names)}）"
+                )
 
-    audit_warnings = audit_notes_and_rules(notes, rules, valid_section_ids)
+    audit_warnings = file_binding_warnings + audit_notes_and_rules(notes, rules, valid_section_ids)
     for w in audit_warnings:
         print(f"[audit warning] {w}", file=sys.stderr)
     if args.strict and audit_warnings:
@@ -917,7 +958,9 @@ def main() -> None:
     out_html = render_template(tpl, replacements)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(out_html, encoding="utf-8")
+    tmp_out = args.out.with_name(f".{args.out.name}.tmp")
+    tmp_out.write_text(out_html, encoding="utf-8")
+    tmp_out.replace(args.out)
     threads = {str(n.get("thread")) for n in notes if n.get("thread")}
     jumps = sum(
         (
