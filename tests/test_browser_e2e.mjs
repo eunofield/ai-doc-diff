@@ -364,9 +364,10 @@ async function main() {
     console.log('[OK] P0-3 margin-note search & P0-4 unified body search (+ fold expand) passed.');
 
     // Review Status filter (all / pending / revise / approved) + reset
+    await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); document.querySelector('[data-status-filter="all"]').click(); })()`);
     const totalCards = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
-    await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); })()`);
-    await cdp.eval(`(() => { document.querySelector('[data-status-filter="approved"]').click(); })()`);
+    assert(totalCards >= 4, `Expected >= 4 total cards under status=all, got ${totalCards}`);
+    await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); document.querySelector('[data-status-filter="approved"]').click(); })()`);
     const appFiltered = await cdp.eval('document.querySelectorAll("#mn-search-list .mn-card").length');
     assert(appFiltered === 1, `Expected 1 approved card under status filter, got ${appFiltered}`);
     await cdp.eval(`(() => { document.getElementById('btn-mn-status-toggle').click(); document.querySelector('[data-status-filter="revise"]').click(); })()`);
@@ -453,6 +454,8 @@ async function main() {
     await verifyTab.cdp.eval(`(() => {
       document.getElementById('btn-mn-view-toggle').click();
       document.querySelector('.mn-view-btn[data-view="list"]').click();
+      document.getElementById('btn-mn-status-toggle').click();
+      document.querySelector('[data-status-filter="all"]').click();
     })()`);
     await verifyTab.cdp.waitFor('document.querySelectorAll("#mn-search-list .mn-card").length >= 4');
     const persistedState = await verifyTab.cdp.eval(`(() => {
@@ -482,10 +485,13 @@ async function main() {
       };
     })()`);
     assert(homeInfo.sandbox.includes('allow-scripts') && !homeInfo.sandbox.includes('allow-same-origin'), `Unexpected iframe sandbox: ${homeInfo.sandbox}`);
+    assert(homeInfo.lang === 'en', `Expected English-first homepage default, got ${homeInfo.lang}`);
+    await homeTab.cdp.eval(`document.querySelector('.lang-option[data-lang="zh"]').click();`);
+    const zhLang = await homeTab.cdp.eval('document.documentElement.lang');
+    assert(zhLang === 'zh-Hans', `ZH toggle failed, got ${zhLang}`);
     await homeTab.cdp.eval(`document.querySelector('.lang-option[data-lang="en"]').click();`);
     const enLang = await homeTab.cdp.eval('document.documentElement.lang');
     assert(enLang === 'en', `EN toggle failed, got ${enLang}`);
-    await homeTab.cdp.eval(`document.querySelector('.lang-option[data-lang="zh"]').click();`);
     await homeTab.cdp.eval(`document.querySelector('.stage-tab[data-demo-idx="1"]').click();`);
     const src1 = await homeTab.cdp.eval('document.getElementById("live-demo-frame").getAttribute("src")');
     assert(src1 === './demo-business.html' || src1.startsWith('./demo-business.html?embed=1'), `Expected ./demo-business.html (optionally with ?embed=1), got ${src1}`);
