@@ -47,17 +47,17 @@
 
   const drawerElForDock = document.getElementById('mn-search-drawer');
   function syncBottomDockOffset() {
-    const isNarrow = window.innerWidth <= 980;
+    const isNarrow = window.innerWidth <= 720;
     if (isNarrow && railVisible && drawerElForDock) {
       const h = Math.round(drawerElForDock.getBoundingClientRect().height || 0);
-      document.documentElement.style.setProperty('--mn-bottom-dock-h', (h > 0 ? h : 250) + 'px');
+      document.documentElement.style.setProperty('--mn-bottom-dock-h', (h > 0 ? h : 220) + 'px');
     } else {
       document.documentElement.style.setProperty('--mn-bottom-dock-h', '0px');
     }
   }
 
   function applyRailVisibility() {
-    const isNarrow = window.innerWidth <= 980;
+    const isNarrow = window.innerWidth <= 720;
     document.body.classList.toggle('margin-notes-on', railVisible);
     document.body.classList.toggle('margin-notes-off', !railVisible);
     document.body.classList.toggle('mn-mobile-drawer-open', isNarrow && railVisible);
@@ -73,7 +73,7 @@
   }
 
   function closeMobileRail() {
-    if (window.innerWidth <= 980 && railVisible) {
+    if (window.innerWidth <= 720 && railVisible) {
       railVisible = false;
       try { localStorage.setItem(PREF_KEY, '0'); } catch (_) {}
       applyRailVisibility();

@@ -179,7 +179,7 @@
       highlightPair(noteId, false, null);
     }
     if (card && searchListEl) {
-      if (window.innerWidth <= 980) {
+      if (window.innerWidth <= 720) {
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       } else {
         const listRect = searchListEl.getBoundingClientRect();

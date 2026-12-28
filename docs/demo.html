@@ -88,7 +88,7 @@ html {
   overflow-x: clip;
 }
 :root {
-  --mn-rail-w: 340px;
+  --mn-rail-w: clamp(232px, 28vw, 340px);
   --mn-gap: 22px;
   --mn-sticky-top: 74px;
   --mn-del-line: #dc2626;
@@ -118,9 +118,9 @@ html {
   min-height: 100vh;
   transition: padding-left 0.2s ease, padding-right 0.2s ease;
 }
-@media (min-width: 981px) {
+@media (min-width: 721px) {
   body.margin-notes-on .layout {
-    padding-right: calc(var(--mn-rail-w, 340px) + 28px);
+    padding-right: calc(var(--mn-rail-w, 340px) + 24px);
   }
 }
 .sidebar-backdrop {
@@ -5272,11 +5272,29 @@ article.mn-search-item {
 .mn-search-empty-reset:hover {
   border-color: var(--accent);
 }
-/* Narrow-screen / mobile bottom-docked horizontal margin-note deck (never hides or crushes body diff) */
-@media (max-width: 980px) {
+/* Mid-narrow desktop/tablet (721px–1040px): keep right sidebar with dynamically scaled width & graceful control wrapping */
+@media (max-width: 1040px) and (min-width: 721px) {
+  .mn-drawer-controls {
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px;
+  }
+  .mn-drawer-controls .mn-module-wrap {
+    flex: 1 1 100%;
+  }
+  .mn-drawer-controls .mn-module-menu {
+    width: min(260px, calc(var(--mn-rail-w, 260px) - 12px));
+    min-width: 196px;
+  }
+}
+
+/* Last-resort ultra-narrow / mobile (<= 720px): true horizontal-axis bottom dock
+   [Left Vertical Filter Column] | [Right Horizontal Scrolling Cards] */
+@media (max-width: 720px) {
   body.margin-notes-on #mn-search-drawer {
     display: flex !important;
-    flex-direction: column !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
     position: fixed !important;
     top: auto !important;
     right: 0 !important;
@@ -5284,7 +5302,8 @@ article.mn-search-item {
     left: 0 !important;
     width: 100% !important;
     max-width: none !important;
-    max-height: min(44vh, 300px) !important;
+    height: min(36vh, 232px) !important;
+    max-height: min(38vh, 248px) !important;
     z-index: 952 !important;
     border: none !important;
     border-top: 1px solid var(--border) !important;
@@ -5293,31 +5312,90 @@ article.mn-search-item {
     overflow: visible !important;
   }
   body.margin-notes-on main {
-    padding-bottom: calc(var(--mn-bottom-dock-h, 250px) + 28px) !important;
+    padding-bottom: calc(var(--mn-bottom-dock-h, 232px) + 28px) !important;
   }
-  .mn-drawer-mobile-close {
+  /* Left vertical control column: rotates all top filters to vertical stack at the leading edge */
+  #mn-search-drawer .mn-drawer-controls {
+    flex: 0 0 118px;
+    width: 118px;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start;
+    flex-wrap: nowrap !important;
+    gap: 5px;
+    padding: 8px 6px;
+    border-bottom: none !important;
+    border-right: 1px solid var(--border) !important;
+    border-radius: 14px 0 0 0;
+    overflow: visible !important;
+  }
+  #mn-search-drawer .mn-drawer-controls .tb-layout-wrap,
+  #mn-search-drawer .mn-drawer-controls .tb-filter-wrap,
+  #mn-search-drawer .mn-drawer-controls .mn-module-wrap {
+    flex: 0 0 auto !important;
+    width: 100%;
+  }
+  #mn-search-drawer .mn-drawer-controls .mn-view-trigger,
+  #mn-search-drawer .mn-drawer-controls .mn-status-trigger,
+  #mn-search-drawer .mn-drawer-controls .mn-module-trigger,
+  #mn-search-drawer .mn-drawer-controls .mn-filter-toggle-btn {
+    width: 100%;
+    height: 27px;
+    padding: 0 7px;
+    font-size: 11.5px;
+    justify-content: space-between;
+  }
+  #mn-search-drawer .mn-drawer-controls .mn-drawer-mobile-close {
     display: inline-flex;
+    margin-top: auto;
+    width: 100%;
+    height: 24px;
+    font-size: 11.5px;
+    border-radius: 6px;
   }
-  .mn-drawer-controls {
-    border-radius: 14px 14px 0 0;
-    padding: 6px 10px;
-  }
-  /* Open filter dropdowns upward so they are never clipped at the bottom edge */
-  .mn-drawer-controls .tb-layout-menu,
-  .mn-drawer-controls .mn-rail-expandable,
-  .mn-drawer-controls .search-dropdown {
+  /* Open filter dropdowns upward & left-aligned so they are never clipped */
+  #mn-search-drawer .mn-drawer-controls .tb-layout-menu,
+  #mn-search-drawer .mn-drawer-controls .mn-rail-expandable,
+  #mn-search-drawer .mn-drawer-controls .search-dropdown {
+    left: 0 !important;
+    right: auto !important;
     top: auto !important;
     bottom: calc(100% + 6px) !important;
-    max-width: calc(100vw - 20px);
-    max-height: min(50vh, 340px);
+    max-width: calc(100vw - 16px);
+    max-height: min(52vh, 340px);
   }
-  .mn-drawer-controls .mn-module-menu {
-    left: auto;
+  #mn-search-drawer .mn-drawer-controls .mn-module-menu {
+    left: 0 !important;
+    right: auto !important;
+    width: min(290px, calc(100vw - 16px));
+  }
+  /* Float active-thread & batch bars cleanly above the bottom dock so the row axis stays intact */
+  #mn-search-drawer #mn-active-thread-bar {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: calc(100% + 6px);
+    margin: 0 !important;
+    z-index: 35;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  }
+  #mn-search-drawer #mn-batch-bar.is-open {
+    position: absolute;
+    left: 0;
     right: 0;
-    width: min(300px, calc(100vw - 20px));
+    bottom: 100%;
+    border-radius: 10px 10px 0 0;
+    z-index: 36;
   }
-  /* Horizontal scrolling card deck */
+  /* Hide standalone user-notes dock inside horizontal strip (custom notes still appear in thread view) */
+  #mn-search-drawer #mn-user-notes-dock {
+    display: none !important;
+  }
+  /* Right horizontal scrolling card stream */
   #mn-search-drawer .mn-search-list {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: 100% !important;
     flex-direction: row !important;
     align-items: stretch !important;
     overflow-x: auto !important;
@@ -5325,7 +5403,8 @@ article.mn-search-item {
     scroll-snap-type: x proximity;
     -webkit-overflow-scrolling: touch;
     gap: 10px !important;
-    padding: 8px 12px 10px !important;
+    padding: 8px 10px !important;
+    border-radius: 0 14px 0 0;
   }
   #mn-search-drawer.show-index-list .mn-search-list {
     padding-top: 8px !important;
@@ -5333,9 +5412,10 @@ article.mn-search-item {
   #mn-search-drawer .mn-search-list .mn-card,
   #mn-search-drawer .mn-search-list .mn-search-item,
   #mn-search-drawer .mn-search-list .mn-user-card {
-    flex: 0 0 min(320px, 84vw) !important;
-    width: min(320px, 84vw) !important;
-    max-height: min(32vh, 215px);
+    flex: 0 0 min(290px, 72vw) !important;
+    width: min(290px, 72vw) !important;
+    height: 100%;
+    max-height: none;
     overflow-y: auto;
     overscroll-behavior: contain;
     scroll-snap-align: start;
@@ -5343,13 +5423,12 @@ article.mn-search-item {
   }
   #mn-search-drawer .mn-search-list .mn-rail-sec-head {
     flex: 0 0 auto;
-    writing-mode: horizontal-tb;
     align-self: stretch;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: flex-start;
-    max-width: 150px;
+    max-width: 136px;
     margin: 0;
     padding: 8px 10px;
     border: 1px dashed var(--border);
@@ -5361,9 +5440,10 @@ article.mn-search-item {
   #mn-search-drawer .mn-tl-wrap {
     flex-direction: row !important;
     align-items: stretch !important;
-    gap: 12px !important;
+    gap: 10px !important;
     padding-left: 0 !important;
     flex: 0 0 auto;
+    height: 100%;
   }
   #mn-search-drawer .mn-tl-wrap::before,
   #mn-search-drawer .mn-tl-dot {
@@ -5376,15 +5456,17 @@ article.mn-search-item {
     align-items: stretch !important;
     gap: 8px !important;
     flex: 0 0 auto;
+    height: 100%;
   }
   #mn-search-drawer .mn-mod-sticky-head {
     position: static !important;
-    flex: 0 0 min(210px, 64vw);
-    width: min(210px, 64vw);
-    max-height: min(32vh, 215px);
+    flex: 0 0 min(190px, 56vw);
+    width: min(190px, 56vw);
+    height: 100%;
+    max-height: none;
     overflow-y: auto;
     margin: 0 !important;
-    padding: 8px 10px !important;
+    padding: 8px 9px !important;
     border: 1px solid var(--border) !important;
     border-radius: 9px !important;
     background: var(--surface-2) !important;
@@ -5401,22 +5483,11 @@ article.mn-search-item {
   }
   #mn-search-drawer .mn-search-empty {
     flex: 1 0 100%;
-    padding: 14px 12px;
-  }
-  /* Compact horizontal user-notes dock when shown above list */
-  #mn-user-notes-dock {
-    max-height: 92px;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  #mn-user-notes-dock .mn-un-dock-list {
     display: flex;
-    flex-direction: row;
-    gap: 8px;
-    overflow-x: auto;
-  }
-  #mn-user-notes-dock .mn-user-card {
-    flex: 0 0 min(280px, 78vw);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
   }
   /* Lift floating bottom bars above the bottom margin-note dock */
   body.margin-notes-on .mn-thread-stepper {
@@ -5439,15 +5510,8 @@ article.mn-search-item {
   }
 }
 
-/* Mobile clamp for popover, drawer controls & floating bottom bars */
+/* Mobile clamp for popover & floating bottom bars */
 @media (max-width: 640px) {
-  .mn-drawer-controls {
-    flex-wrap: wrap;
-    padding: 6px 8px;
-  }
-  .mn-drawer-controls .tb-mn-search {
-    flex: 1 1 140px;
-  }
   .mn-thread-stepper {
     left: 8px;
     right: 8px;
@@ -9450,17 +9514,17 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
 
   const drawerElForDock = document.getElementById('mn-search-drawer');
   function syncBottomDockOffset() {
-    const isNarrow = window.innerWidth <= 980;
+    const isNarrow = window.innerWidth <= 720;
     if (isNarrow && railVisible && drawerElForDock) {
       const h = Math.round(drawerElForDock.getBoundingClientRect().height || 0);
-      document.documentElement.style.setProperty('--mn-bottom-dock-h', (h > 0 ? h : 250) + 'px');
+      document.documentElement.style.setProperty('--mn-bottom-dock-h', (h > 0 ? h : 220) + 'px');
     } else {
       document.documentElement.style.setProperty('--mn-bottom-dock-h', '0px');
     }
   }
 
   function applyRailVisibility() {
-    const isNarrow = window.innerWidth <= 980;
+    const isNarrow = window.innerWidth <= 720;
     document.body.classList.toggle('margin-notes-on', railVisible);
     document.body.classList.toggle('margin-notes-off', !railVisible);
     document.body.classList.toggle('mn-mobile-drawer-open', isNarrow && railVisible);
@@ -9476,7 +9540,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   }
 
   function closeMobileRail() {
-    if (window.innerWidth <= 980 && railVisible) {
+    if (window.innerWidth <= 720 && railVisible) {
       railVisible = false;
       try { localStorage.setItem(PREF_KEY, '0'); } catch (_) {}
       applyRailVisibility();
@@ -11314,7 +11378,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       highlightPair(noteId, false, null);
     }
     if (card && searchListEl) {
-      if (window.innerWidth <= 980) {
+      if (window.innerWidth <= 720) {
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
       } else {
         const listRect = searchListEl.getBoundingClientRect();

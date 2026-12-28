@@ -81,7 +81,7 @@ html {
   overflow-x: clip;
 }
 :root {
-  --mn-rail-w: 340px;
+  --mn-rail-w: clamp(232px, 28vw, 340px);
   --mn-gap: 22px;
   --mn-sticky-top: 74px;
   --mn-del-line: #dc2626;
