@@ -15218,6 +15218,16 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     return lines;
   }
 
+  function formatApprovedSummaryLines(exp) {
+    const items = (exp && Array.isArray(exp.approvedItems)) ? exp.approvedItems : [];
+    if (!items.length) return [];
+    const refs = items.map(it => {
+      const idTag = (it.key && !String(it.key).startsWith('rule-') && !/-g\d+$/.test(String(it.key))) ? (' [ID: ' + it.key + ']') : '';
+      return '#' + it.num + ' ' + it.title + idTag;
+    });
+    return ['', '【已「接受」锁定清单（请勿回改，共 ' + items.length + ' 项）】', '- ' + refs.join('；')];
+  }
+
   function buildPrompts(stats) {
     const reviewPath = getReviewPathLabel();
     const targetFile = getTargetFileLabel();
@@ -15233,6 +15243,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     const reviseLines = formatReviseSummaryLines(exp);
     const rejectedLines = formatRejectedSummaryLines(exp);
     const customLines = formatCustomNotesSummaryLines(exp);
+    const approvedLines = formatApprovedSummaryLines(exp);
     const reqLines = [
       '请按以下要求处理：',
       rejectedCount > 0
@@ -15241,10 +15252,10 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     ];
     if (customCount > 0) {
       reqLines.push('2. 对于所有「人工考虑删除」「人工考虑改写」「人工划词批注」与「人工引用已删旧文」，请先以参谋视角核对「上下文定位」并评估逻辑连贯性、术语口径、前后呼应及公式/标记语法边界：若无明显风险，再按我的考量落实并在下一轮旁注中写明评估结论供我最终确认，同时在重生成时传入 --clear-custom-notes（或按 [ID: ...] 传 --resolve-custom-note）清理已落实条目；若发现潜在风险（如误删后文依赖的前提、破坏论证连贯或破坏语法结构），请勿盲目删除或硬改，保留原句并在旁注中明确预警风险与给出替代方案待我裁定；');
-      reqLines.push('3. 已标记「接受」的段落保持锁定，不要回改；');
+      reqLines.push('3. 上方「已接受锁定清单」对应的段落保持锁定，不要回改；');
       reqLines.push('4. 本轮尚未全部审完，请保持原对比起点不变，同步更新旁注文件并用 --strict 与 --prev-review 将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。');
     } else {
-      reqLines.push('2. 已标记「接受」的段落保持锁定，不要回改；');
+      reqLines.push('2. 上方「已接受锁定清单」对应的段落保持锁定，不要回改；');
       reqLines.push('3. 本轮尚未全部审完，请保持原对比起点不变，同步更新旁注文件并用 --strict 与 --prev-review 将修改结果继续合并回这份累积审阅页面（保留已有审阅进度），切勿删除未审完的旧审阅文件。');
     }
     const reviseText = [
@@ -15254,6 +15265,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       ...reviseLines,
       ...rejectedLines,
       ...customLines,
+      ...approvedLines,
       '',
       ...reqLines
     ].join('\n');

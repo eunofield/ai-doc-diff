@@ -19,6 +19,7 @@ def audit_notes_and_rules(
     seen_reasons: Dict[str, str] = {}
     thread_labels: Dict[str, Dict[str, str]] = {}  # tid -> {label: first_nid}
     thread_members: Dict[str, List[str]] = {}
+    thread_summaries: set[str] = set()
     valid_kinds = {"style", "mod", "del", "ins", "move", "method", "data"}
     boilerplate_phrases = {
         "局部措辞与衔接微调",
@@ -107,6 +108,8 @@ def audit_notes_and_rules(
             thread_members.setdefault(tid, []).append(nid)
             if tlabel:
                 thread_labels.setdefault(tid, {}).setdefault(tlabel, nid)
+            if tsummary:
+                thread_summaries.add(tid)
 
         raw_prov = note.get("provenance")
         if raw_prov is not None and not isinstance(raw_prov, str):
@@ -124,6 +127,8 @@ def audit_notes_and_rules(
         elif len(labels_map) > 1:
             pairs = " vs ".join(f"「{lbl}」({first_id})" for lbl, first_id in labels_map.items())
             warnings.append(f"修改脉络 '{tid}' 的 threadLabel 在不同旁注中不一致：{pairs}")
+        if len(members) >= 2 and tid not in thread_summaries:
+            warnings.append(f"修改脉络 '{tid}'（共 {len(members)} 条旁注）缺少 threadSummary 跨节整合说明")
 
     for nid, note in note_by_id.items():
         def _extract_targets(n_obj: Dict[str, object]) -> List[str]:
@@ -140,7 +145,14 @@ def audit_notes_and_rules(
                 t_ids.append(single)
             return t_ids
 
-        for target in _extract_targets(note):
+        extracted_targets = _extract_targets(note)
+        if str(note.get("kind", "")).strip().lower() == "move" and not extracted_targets and not str(note.get("jumpTo", "")).strip():
+            warnings.append(f"旁注 {nid} (kind='move') 未设置 jumpToNotes/jumpToNote 双向跳转链接")
+
+        for target in extracted_targets:
+            if target == nid:
+                warnings.append(f"旁注 {nid} 的跳转目标指向了自身，请修正为关联条目 ID")
+                continue
             if target not in note_by_id:
                 suggestions = difflib.get_close_matches(target, sorted(note_by_id.keys()), n=2, cutoff=0.45)
                 hint = f"（是否指：{', '.join(suggestions)}？）" if suggestions else ""

@@ -430,9 +430,20 @@ def main() -> None:
             rev_n = int(arch_counts.get("revise", 0) or 0)
             rej_n = int(arch_counts.get("rejected", 0) or 0)
             cust_n = int(arch_counts.get("custom_notes", 0) or 0)
-            if rev_n > 0 or rej_n > 0 or cust_n > 0:
+            arch_notes = extract_embedded_json_list(args.archive_milestone, "margin-notes-data", "{{MARGIN_NOTES_JSON}}")
+            curated_ids = [
+                str(n.get("id", "")).strip()
+                for n in arch_notes
+                if isinstance(n, dict) and str(n.get("id", "")).strip()
+            ]
+            state_notes_map = arch_state.get("notes") if isinstance(arch_state.get("notes"), dict) else {}
+            pending_n = sum(
+                1 for cid in curated_ids
+                if not isinstance(state_notes_map.get(cid), dict) or str((state_notes_map.get(cid) or {}).get("status", "")) == ""
+            )
+            if rev_n > 0 or rej_n > 0 or cust_n > 0 or pending_n > 0:
                 sys.exit(
-                    f"Error: 待归档审阅文件仍存在未结清项（需修改 {rev_n} 项、已拒绝 {rej_n} 项、人工批注与待定修改 {cust_n} 项），"
+                    f"Error: 待归档审阅文件仍存在未结清项（未审 {pending_n} 项、需修改 {rev_n} 项、已拒绝 {rej_n} 项、人工批注与待定修改 {cust_n} 项），"
                     "按审阅规范禁止提前归档并推进基线（如确需强制归档，请显式加 --force-archive）"
                 )
         hist_dir = args.archive_dir or default_archive_dir_for(args.archive_milestone)
@@ -732,6 +743,18 @@ def main() -> None:
             next_custom = []
         else:
             drop_ids = {str(x).strip() for x in args.resolve_custom_notes if str(x).strip()}
+            existing_custom_ids = {
+                str(item.get("id", "")).strip()
+                for item in prev_custom
+                if isinstance(item, dict) and str(item.get("id", "")).strip()
+            }
+            missing_drop_ids = sorted(drop_ids - existing_custom_ids)
+            if missing_drop_ids:
+                avail_hint = f"（当前可用 ID：{', '.join(sorted(existing_custom_ids))}）" if existing_custom_ids else "（当前无待处理人工批注）"
+                miss_msg = f"--resolve-custom-note 指定的 ID 不存在：{', '.join(missing_drop_ids)}{avail_hint}"
+                print(f"[WARNING] {miss_msg}", file=sys.stderr)
+                if args.strict:
+                    sys.exit(f"Error: --strict 拦截到无效人工批注 ID：{miss_msg}")
             next_custom = [item for item in prev_custom if not (isinstance(item, dict) and str(item.get("id", "")).strip() in drop_ids)]
         if len(next_custom) != len(prev_custom):
             review_state["customNotes"] = next_custom
@@ -862,6 +885,13 @@ def main() -> None:
             )
     nav_items = "\n".join(nav_lines)
     changed_count = sum(1 for _, _, ob, nb, _ in all_aligned if ob != nb)
+    if changed_count > 0 and not notes and not rules and not args.clear_notes:
+        no_notes_msg = (
+            f"正文共有 {changed_count} 节改动，但未提供任何旁注或规则（请补充 --notes，或如确需无旁注纯对照请显式传 --clear-notes）"
+        )
+        if args.strict:
+            print(f"[WARNING] {no_notes_msg}", file=sys.stderr)
+            sys.exit(f"Error: --strict 拦截到缺少旁注的差异对比：{no_notes_msg}")
     if changed_count == 0 and notes:
         wt_hint = ""
         if args.repo and args.git_range and ".." in args.git_range:

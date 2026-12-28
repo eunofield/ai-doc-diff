@@ -1730,6 +1730,104 @@ class MultiFormatTests(unittest.TestCase):
             )
             self.assertTrue(json.loads(res_arch_force.stdout)["ok"])
 
+            # 3. Additional AI-agent guardrails:
+            # - --strict blocks 0-note diff when sections changed (unless --clear-notes)
+            out_zero_notes = td / "zero_notes.html"
+            res_zero = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--old", str(v1), "--new", str(v2),
+                    "--strict", "--no-update-check", "-o", str(out_zero_notes),
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_zero.returncode, 0)
+            self.assertIn("缺少旁注", res_zero.stderr)
+
+            # - --archive-milestone blocks unreviewed (pending) curated notes even when revise=0/rejected=0
+            pending_notes = td / "pending_notes.json"
+            pending_notes.write_text(
+                json.dumps([
+                    {
+                        "id": "n-pending",
+                        "section": "sec-1",
+                        "round": "精修",
+                        "kind": "mod",
+                        "title": "待审条目",
+                        "anchors": ["新文段落"],
+                        "action": "旧文段落 → 新文段落",
+                        "reason": "验证未审旁注不可提前归档。",
+                    }
+                ], ensure_ascii=False),
+                encoding="utf-8",
+            )
+            out_pending = td / "pending_review.html"
+            self._run_cli(
+                "--old", str(v1), "--new", str(v2),
+                "--notes", str(pending_notes),
+                "--strict", "--no-update-check", "-o", str(out_pending),
+            )
+            res_arch_pending = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--archive-milestone", str(out_pending),
+                    "--milestone-label", "未审误归档",
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_arch_pending.returncode, 0)
+            self.assertIn("未审 1 项", res_arch_pending.stderr)
+
+            # - --resolve-custom-note with unknown ID fails under --strict
+            res_bad_resolve = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--old", str(v1), "--new", str(v2),
+                    "--notes", str(pending_notes),
+                    "--prev-review", str(out_pending),
+                    "--resolve-custom-note", "nonexistent-cn-99",
+                    "--strict", "--no-update-check", "-o", str(out_pending),
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(res_bad_resolve.returncode, 0)
+            self.assertIn("无效人工批注 ID", res_bad_resolve.stderr)
+
+            # - audit_notes_and_rules catches self-loop jump, move without jump, and multi-note thread missing summary
+            extra_bad = [
+                {
+                    "id": "n-self",
+                    "section": "sec-1",
+                    "round": "结构",
+                    "kind": "move",
+                    "title": "自环与缺摘要A",
+                    "anchors": ["甲段"],
+                    "action": "移动甲段",
+                    "provenance": "已移至他处",
+                    "jumpToNote": "n-self",
+                    "reason": "验证自环跳转拦截。",
+                    "thread": "t-nosum",
+                    "threadLabel": "缺摘要脉络",
+                },
+                {
+                    "id": "n-move-nolink",
+                    "section": "sec-1",
+                    "round": "结构",
+                    "kind": "move",
+                    "title": "缺跳转的移动项B",
+                    "anchors": ["乙段"],
+                    "action": "移动乙段",
+                    "provenance": "由他处移入",
+                    "reason": "验证 move 类型缺少双向跳转拦截。",
+                    "thread": "t-nosum",
+                    "threadLabel": "缺摘要脉络",
+                },
+            ]
+            extra_warns = "\n".join(gd.audit_notes_and_rules(extra_bad, [], {"sec-1"}))
+            self.assertIn("跳转目标指向了自身", extra_warns)
+            self.assertIn("未设置 jumpToNotes/jumpToNote 双向跳转链接", extra_warns)
+            self.assertIn("缺少 threadSummary 跨节整合说明", extra_warns)
+
 
 if __name__ == "__main__":
     unittest.main()
