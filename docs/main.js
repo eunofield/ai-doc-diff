@@ -267,7 +267,7 @@
     }
   };
 
-  var currentLang = "zh";
+  var currentLang = "en";
   var currentDemo = 0;
   var currentScenario = 0;
 
@@ -429,7 +429,7 @@
     try {
       saved = localStorage.getItem(STORAGE_KEY);
     } catch (_) {}
-    var initial = (qLang === "en" || qLang === "zh") ? qLang : ((saved === "en" || saved === "zh") ? saved : "zh");
+    var initial = (qLang === "en" || qLang === "zh") ? qLang : ((saved === "en" || saved === "zh") ? saved : "en");
     applyLang(initial);
 
     var btns = document.querySelectorAll(".lang-option");

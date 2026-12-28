@@ -1,8 +1,8 @@
 {
   "name": "ai-doc-diff",
-  "version": "1.2.0",
-  "released": "2026-12-27",
-  "summary": "划词考虑删除与改写、人类主导评估门禁、顶栏统一搜索与旁注栏单行三下拉",
+  "version": "1.3.0",
+  "released": "2026-12-28",
+  "summary": "Bidirectional SVG guide lines with 1/2/3 jump badges, resizable bottom dock, persistent side-by-side split view, hardened AI-agent guardrails, and streamlined homepage",
   "releaseUrl": "https://github.com/eunofield/ai-doc-diff",
   "homepageUrl": "https://diff.eunofield.com",
   "upgradeCmd": "git pull --ff-only"

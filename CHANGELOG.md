@@ -5,6 +5,37 @@ All notable changes to **ai-doc-diff** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-28
+
+Bidirectional SVG guide lines with numbered jump badges, resizable bottom margin dock, persistent side-by-side split view, hardened AI-agent guardrails, and English-first homepage defaults.
+
+### Added
+- **Bidirectional SVG guide lines & `1 / 2 / 3` jump badges**: Selecting a margin note or body highlight now draws guide lines pointing to every linked edit or note, including off-screen indicators with clickable `1 / 2 / 3` badges to jump straight to each item.
+- **Resizable bottom margin dock & dynamic AI handoff button**: Added drag-to-resize support for the bottom-docked margin rail on narrow viewports and clearer active/pending state cues on the AI Handoff button.
+- **Single-row toolbar & draggable rail resizer**: Compressed toolbar spacing to prevent button overlap, added a font-size popover, and kept single-row card actions.
+
+### Changed
+- **Always respect user-selected side-by-side split view**: Removed automatic stacking on narrow viewports so Side-by-Side remains side-by-side at any width unless the user manually switches to Top-Bottom.
+- **Hardened AI-agent collaboration guardrails**: Tightened review, archive, and handoff checks across `ai_doc_diff/audit.py`, `ai_doc_diff/cli.py`, and `frontend/js/10-ai-handoff.js` with new unit tests.
+- **English-first homepage & streamlined navigation**: Defaulted the homepage and release manifest to English with a prominent language toggle on the far right (`EN / 中文`), refined top-bar labels and spacing, and removed redundant footer links.
+
+### Fixed
+- Cleared the `user-select` drag lock reliably after resizing the margin rail so body text selection always works immediately.
+- Restored horizontal scroll chaining when the pointer hovers inside bottom-docked margin cards.
+- Improved daylight readability of pre-edit deletion highlights across all 6 hues and removed highlight outer borders.
+- Unified the idempotent onboarding/setup/update prompt across `SKILL.md`, `README.md`, and the homepage.
+
+<details>
+<summary>中文说明</summary>
+
+双向 SVG 引导线与 `1 / 2 / 3` 跳转角标、可拖拽调整高度的底部旁注栏、全程保持左右分栏、AI 协作门禁加固，以及默认英文的发布页与精简导航。
+
+- **新增**：双向 SVG 引导线与可点击 `1 / 2 / 3` 跳转角标（含视窗外修改提示）、底部旁注栏拖拽调高、动态「AI 交接指令」状态提示、单行顶栏防重叠压缩与字号调节弹窗。
+- **调整**：移除窄屏自动切换上下对照的规则，全程尊重用户选择的左右分栏；加固 AI 协作审查/归档/交接门禁并补充单元测试；项目主页与版本清单默认使用英文，语言切换移至顶栏最右侧（`EN / 中文`），精简顶栏表述与页尾冗余入口。
+- **修复**：拖拽调整旁注栏宽度结束时可靠清除 `user-select` 锁定；修复鼠标悬停底部旁注卡内时横向滚动失效；提升 6 色删除高亮在日间阅读下的辨识度；统一 `SKILL.md`、`README.md` 与主页的一键启用/更新指令。
+
+</details>
+
 ## [1.2.0] - 2026-12-27
 
 划词「考虑删除 / 批注改写」、人类主导评估门禁、顶栏统一搜索与旁注栏单行紧凑控制栏。
