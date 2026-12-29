@@ -90,8 +90,8 @@ def main() -> None:
     print("  3. 运行 python3 tests/smoke_test.py 校验同步、构建一致性与浏览器 E2E 回归")
     print(
         "  4. 审阅差异后显式暂存提交并打标签："
-        "git add VERSION ai_doc_diff/version.py docs/version.json docs/index.html README.md CHANGELOG.md "
-        "template.html docs/demo.html docs/demo-business.html docs/demo-academic.html "
+        "git add VERSION ai_doc_diff/version.py docs/version.json docs/index.html README.md README.zh-CN.md CHANGELOG.md "
+        "template.html docs/demo.html docs/demo-business.html docs/demo-academic.html docs/SKILL.md docs/ai-doc-diff.zip "
         f"&& git commit -m 'release: v{ver}' && git tag -a v{ver} -m 'Release v{ver}' "
         f"&& git push origin main && git push origin v{ver}"
     )

@@ -9,7 +9,9 @@ import subprocess
 import sys
 import time
 import urllib.parse
+import io
 import urllib.request
+import zipfile
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -17,6 +19,7 @@ from .version import REPO_ROOT, __version__, get_app_version, is_newer_version, 
 
 UPDATE_BASE_URL = "https://diff.eunofield.com"
 UPDATE_MANIFEST_URL = f"{UPDATE_BASE_URL}/version.json"
+MIRROR_ZIP_URL = f"{UPDATE_BASE_URL}/ai-doc-diff.zip"
 UPDATE_CHECK_TTL_SECONDS = 86400
 UPDATE_CACHE_PATH = Path.home() / ".cache" / "ai-doc-diff" / "update_check.json"
 DEFAULT_RELEASE_URL = "https://github.com/eunofield/ai-doc-diff"
@@ -57,8 +60,8 @@ def build_ai_upgrade_prompt(latest_version: str, release_url: str = DEFAULT_RELE
     safe_url = _sanitize_release_url(release_url)
     return (
         f"请帮我将本机的 ai-doc-diff 工具更新到最新版本{ver_part}："
-        "进入 ai-doc-diff 独立工具目录执行 `git pull --ff-only`（不要改动我的文章仓库），"
-        f"然后重新阅读最新的 SKILL.md 和 CHANGELOG.md（{safe_url}），后续请按新版本规范执行。"
+        "在 ai-doc-diff 独立工具目录执行 `python3 generate_diff.py --upgrade`（自动兼容 git pull --ff-only 或国内镜像包更新，不要改动我的文章仓库），"
+        f"然后重新阅读本地最新的 SKILL.md 和 CHANGELOG.md（{safe_url}），后续请按新版本规范执行。"
     )
 
 
@@ -141,16 +144,63 @@ def check_for_update_cli(
     return None
 
 
-def run_self_upgrade() -> int:
-    """Safely fast-forward the local ai-doc-diff git repository without touching user files."""
-    tool_dir = REPO_ROOT
-    if not (tool_dir / ".git").exists():
+def _extract_mirror_zip_safely(zip_bytes: bytes, tool_dir: Path) -> int:
+    """Extract trusted runtime ZIP into tool_dir with strict anti-zip-slip validation."""
+    resolved_root = tool_dir.resolve()
+    extracted = 0
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
+        for info in zf.infolist():
+            name = info.filename
+            if not name or name.endswith("/"):
+                continue
+            rel = Path(name)
+            if rel.is_absolute() or ".." in rel.parts or ".git" in rel.parts:
+                raise ValueError(f"Unsafe archive entry blocked: {name!r}")
+            dest = (resolved_root / rel).resolve()
+            if resolved_root != dest and resolved_root not in dest.parents:
+                raise ValueError(f"Archive path escape blocked: {name!r}")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            tmp = dest.with_name(f".{dest.name}.upgrade.tmp")
+            tmp.write_bytes(zf.read(info))
+            tmp.replace(dest)
+            extracted += 1
+    return extracted
+
+
+def _upgrade_from_mirror_zip(tool_dir: Path, zip_url: str = MIRROR_ZIP_URL, timeout: float = 20.0) -> int:
+    """Update a non-git ZIP installation directly from the official mirror archive."""
+    safe_zip_url = _sanitize_release_url(zip_url)
+    old_ver = get_app_version()
+    try:
+        req = urllib.request.Request(
+            safe_zip_url,
+            headers={"User-Agent": f"ai-doc-diff/{old_ver}"},
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            zip_bytes = resp.read()
+        count = _extract_mirror_zip_safely(zip_bytes, tool_dir)
+    except Exception as exc:
         print(
-            f"[upgrade] 当前目录 {tool_dir} 不是 Git 仓库，无法自动执行 git pull。\n"
-            f"请前往 {DEFAULT_RELEASE_URL} 下载最新版，或让你的 AI 助手重新拉取配置。",
+            f"[upgrade] 镜像压缩包更新失败（{exc}）。\n"
+            f"可继续使用当前本地版本，或手动下载：{MIRROR_ZIP_URL}（或 {DEFAULT_RELEASE_URL}）。",
             file=sys.stderr,
         )
         return 1
+
+    new_ver = (tool_dir / "VERSION").read_text(encoding="utf-8").strip() if (tool_dir / "VERSION").is_file() else old_ver
+    if new_ver == old_ver:
+        print(f"[upgrade] 已通过镜像包同步 {count} 个运行时文件，当前版本：v{new_ver}（已是最新）。")
+    else:
+        print(f"[upgrade] 已通过镜像包完成更新：v{old_ver} → v{new_ver}（共更新 {count} 个文件）")
+        print("[upgrade] 如通过 AI 助手调用本工具，建议让 AI 助手重新阅读最新的 SKILL.md。")
+    return 0
+
+
+def run_self_upgrade(tool_dir: Optional[Path] = None, zip_url: str = MIRROR_ZIP_URL) -> int:
+    """Safely update the standalone ai-doc-diff directory via git pull --ff-only or mirror ZIP."""
+    tool_dir = (tool_dir or REPO_ROOT).resolve()
+    if not (tool_dir / ".git").exists():
+        return _upgrade_from_mirror_zip(tool_dir, zip_url=zip_url)
 
     try:
         head_check = subprocess.run(

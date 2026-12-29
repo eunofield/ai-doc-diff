@@ -49,6 +49,8 @@ from .figures import (
 from .git_ops import (
     build_git_blame_map,
     format_meta_attrs,
+    init_local_baseline,
+    stage_and_commit_milestone,
     load_git_bytes,
     load_git_text,
     lookup_block_meta,
@@ -85,6 +87,7 @@ from .review_state import (
     format_review_summary,
 )
 from .updates import (
+    MIRROR_ZIP_URL,
     UPDATE_BASE_URL,
     UPDATE_CACHE_PATH,
     UPDATE_CHECK_TTL_SECONDS,

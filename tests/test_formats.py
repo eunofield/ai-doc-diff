@@ -1829,5 +1829,125 @@ class MultiFormatTests(unittest.TestCase):
             self.assertIn("缺少 threadSummary 跨节整合说明", extra_warns)
 
 
+    def test_init_baseline_checkpoint_and_mirror_zip_upgrade(self):
+        import io
+        import re
+        import zipfile
+        from unittest import mock
+        from ai_doc_diff.updates import _extract_mirror_zip_safely, run_self_upgrade
+
+        with tempfile.TemporaryDirectory() as td:
+            work = Path(td) / "manuscript_proj"
+            work.mkdir()
+            draft = work / "draft.md"
+            draft.write_text("# 第一节\n\n初稿内容。\n", encoding="utf-8")
+
+            # 1. --init-baseline initializes local-only git repo + .gitignore + initial commit
+            init_proc = subprocess.run(
+                [sys.executable, str(ROOT / "generate_diff.py"), "--init-baseline", str(work)],
+                capture_output=True, text=True, check=True,
+            )
+            init_data = json.loads(init_proc.stdout)
+            self.assertEqual(init_data["mode"], "git")
+            self.assertEqual(init_data["status"], "initialized")
+            self.assertTrue((work / ".git").is_dir())
+            self.assertTrue((work / ".gitignore").is_file())
+
+            # 2. Edit draft + add unrelated scratch file, generate diff HTML
+            draft.write_text("# 第一节\n\n修订后的新内容。\n", encoding="utf-8")
+            (work / "scratch_untracked.txt").write_text("do not stage me", encoding="utf-8")
+            notes_path = work / "review_notes.json"
+            notes_path.write_text(json.dumps([{
+                "id": "n-cp-1",
+                "section": "sec-1",
+                "round": "精修",
+                "kind": "mod",
+                "title": "润色首段",
+                "anchors": ["修订后的新内容"],
+                "action": "将「初稿内容」改为「修订后的新内容」",
+                "reason": "明确首段表述。",
+            }], ensure_ascii=False), encoding="utf-8")
+            rev_html = work / "review.html"
+            subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--repo", str(work), "--git-range", "HEAD..WORKTREE", "--file", "draft.md",
+                    "--notes", str(notes_path), "--strict", "--no-update-check", "-o", str(rev_html),
+                ],
+                capture_output=True, text=True, check=True,
+            )
+
+            # 3. Re-running --init-baseline reports already_initialized & dirty_files without overwriting
+            init2 = json.loads(subprocess.run(
+                [sys.executable, str(ROOT / "generate_diff.py"), "--init-baseline", str(work)],
+                capture_output=True, text=True, check=True,
+            ).stdout)
+            self.assertEqual(init2["status"], "already_initialized")
+            self.assertTrue(any("draft.md" in f for f in init2["dirty_files"]))
+
+            # 4. --checkpoint must block while note is still pending
+            blocked = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--checkpoint", str(rev_html), "--milestone-label", "首轮精修",
+                    "--repo", str(work), "--file", "draft.md",
+                ],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(blocked.returncode, 0)
+
+            # 5. Mark note approved, then --checkpoint commits ONLY draft.md & archives milestone
+            approved_state = {"version": 1, "notes": {"n-cp-1": {"status": "approved", "comment": ""}}, "sections": {}, "customNotes": []}
+            html_txt = rev_html.read_text(encoding="utf-8")
+            rev_html.write_text(
+                re.sub(
+                    r'(<script\s+id="review-state"\s+type="application/json">)([\s\S]*?)(</script>)',
+                    lambda m: m.group(1) + "\n" + json.dumps(approved_state, ensure_ascii=False) + "\n" + m.group(3),
+                    html_txt, count=1,
+                ),
+                encoding="utf-8",
+            )
+            cp_proc = subprocess.run(
+                [
+                    sys.executable, str(ROOT / "generate_diff.py"),
+                    "--checkpoint", str(rev_html), "--milestone-label", "首轮精修",
+                    "--repo", str(work), "--file", "draft.md",
+                ],
+                capture_output=True, text=True, check=True,
+            )
+            cp_data = json.loads(cp_proc.stdout)
+            self.assertTrue(cp_data["checkpoint"]["committed"])
+            self.assertEqual(cp_data["archive"]["milestone"]["commit"], cp_data["checkpoint"]["commit"])
+            # Unrelated file must NOT have been committed
+            tracked = subprocess.check_output(["git", "-C", str(work), "ls-files"], text=True).splitlines()
+            self.assertNotIn("scratch_untracked.txt", tracked)
+
+            # 6. Mirror ZIP upgrade in non-git dir + zip-slip rejection
+            tool_dir = Path(td) / "zip_tool"
+            tool_dir.mkdir()
+            (tool_dir / "VERSION").write_text("1.2.0\n", encoding="utf-8")
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as zf:
+                zf.writestr("VERSION", "1.3.9\n")
+                zf.writestr("SKILL.md", "# updated\n")
+            zip_payload = buf.getvalue()
+
+            class _FakeResp:
+                def __enter__(self_r): return self_r
+                def __exit__(self_r, *a): return False
+                def read(self_r): return zip_payload
+
+            with mock.patch("urllib.request.urlopen", return_value=_FakeResp()):
+                rc = run_self_upgrade(tool_dir=tool_dir)
+            self.assertEqual(rc, 0)
+            self.assertEqual((tool_dir / "VERSION").read_text(encoding="utf-8").strip(), "1.3.9")
+
+            evil_buf = io.BytesIO()
+            with zipfile.ZipFile(evil_buf, "w") as zf:
+                zf.writestr("../escape.txt", "bad")
+            with self.assertRaises(ValueError):
+                _extract_mirror_zip_safely(evil_buf.getvalue(), tool_dir)
+
+
 if __name__ == "__main__":
     unittest.main()

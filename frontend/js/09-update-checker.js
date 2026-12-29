@@ -65,8 +65,8 @@
     const safeUrl = sanitizeReleaseUrl(releaseUrl);
     return (
       '请帮我将本机的 ai-doc-diff 工具更新到最新版本' + (safeVer ? ' v' + safeVer : '') +
-      '：进入 ai-doc-diff 独立工具目录执行 `git pull --ff-only`（不要改动我的文章仓库），' +
-      '然后重新阅读最新的 SKILL.md 和 CHANGELOG.md（' + safeUrl + '），后续请按新版本规范执行。'
+      '：在 ai-doc-diff 独立工具目录中运行 `python3 generate_diff.py --upgrade`（自动兼容 git pull --ff-only 或国内镜像压缩包更新，不要改动我的文章仓库），' +
+      '然后重新阅读本地最新的 SKILL.md 和 CHANGELOG.md（' + safeUrl + '），后续请按新版本规范执行。'
     );
   }
 

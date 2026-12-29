@@ -472,8 +472,8 @@ async function main() {
     await closeTab(debugOrigin, verifyTab);
     console.log('[OK] P0-1 & P0-2 self-save round-trip (cleared localStorage, complete scripts, $$/$&/$3/XSS immunity, CLI read-review) passed.');
 
-    // 3. Homepage docs/index.html + sandboxed iframe check
-    const homeTab = await openTab(debugOrigin, `${siteUrl}/index.html`);
+    // 3. Homepage docs/index.html + sandboxed iframe check (locale-independent)
+    const homeTab = await openTab(debugOrigin, `${siteUrl}/index.html?lang=en`);
     await homeTab.cdp.waitFor('document.readyState === "complete"');
     await new Promise((r) => setTimeout(r, 350));
     const homeInfo = await homeTab.cdp.eval(`(() => {
@@ -485,7 +485,7 @@ async function main() {
       };
     })()`);
     assert(homeInfo.sandbox.includes('allow-scripts') && !homeInfo.sandbox.includes('allow-same-origin'), `Unexpected iframe sandbox: ${homeInfo.sandbox}`);
-    assert(homeInfo.lang === 'en', `Expected English-first homepage default, got ${homeInfo.lang}`);
+    assert(homeInfo.lang === 'en', `Expected English homepage via ?lang=en, got ${homeInfo.lang}`);
     await homeTab.cdp.eval(`document.querySelector('.lang-option[data-lang="zh"]').click();`);
     const zhLang = await homeTab.cdp.eval('document.documentElement.lang');
     assert(zhLang === 'zh-Hans', `ZH toggle failed, got ${zhLang}`);

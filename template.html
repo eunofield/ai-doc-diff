@@ -14519,8 +14519,8 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     const safeUrl = sanitizeReleaseUrl(releaseUrl);
     return (
       '请帮我将本机的 ai-doc-diff 工具更新到最新版本' + (safeVer ? ' v' + safeVer : '') +
-      '：进入 ai-doc-diff 独立工具目录执行 `git pull --ff-only`（不要改动我的文章仓库），' +
-      '然后重新阅读最新的 SKILL.md 和 CHANGELOG.md（' + safeUrl + '），后续请按新版本规范执行。'
+      '：在 ai-doc-diff 独立工具目录中运行 `python3 generate_diff.py --upgrade`（自动兼容 git pull --ff-only 或国内镜像压缩包更新，不要改动我的文章仓库），' +
+      '然后重新阅读本地最新的 SKILL.md 和 CHANGELOG.md（' + safeUrl + '），后续请按新版本规范执行。'
     );
   }
 
@@ -14923,15 +14923,14 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     const checkpointText = [
       '我已在本审阅页中逐条审阅针对文稿（' + targetFile + '）的全部改动，并已全部点过「✓ 接受」（共 ' + stats.total + ' 项，已接受 ' + stats.approved + ' 项）。',
       '请帮我完成以下阶段定稿与历史归档操作：',
-      '1. 将当前定稿的文稿在电脑本地保存为一个阶段存档（仅暂存本轮实际修改的文稿文件，切勿整目录 git add -A 或把临时审阅 HTML/JSON 混入存档，也不要上传或推送到远程）；',
-      '2. 根据本轮主要改动自动拟一个简短的阶段名称（4–8 字），用 ai-doc-diff 的 --archive-milestone 把这份已审完的审校网页归档到历史目录（保留供日后回溯查阅与局部恢复，不要直接删除）；',
-      '3. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容，并自动挂上「历史版本」入口。完成后告诉我阶段名称与存档已存好即可。'
+      '1. 根据本轮主要改动自动拟一个简短的阶段名称（4–8 字），直接运行 ai-doc-diff 的 `--checkpoint` 一键完成本轮阶段定稿：仅暂存本轮实际修改的文稿文件做本地存档（绝不整目录 git add -A、不推送远程；非 Git 目录则自动保存到 .review-baselines/），并同步把这份已审完的审校网页归档到历史目录（保留供日后回溯查阅与局部恢复，不要直接删除）；',
+      '2. 将下一轮审阅的对比起点推进到这份新存档，这样下次修改时审阅页只显示新改的内容，并自动挂上「历史版本」入口。完成后告诉我阶段名称与存档已存好即可。'
     ].join('\n');
 
     const initText = [
-      '请帮我检查当前文稿（' + targetFile + '）所在文件夹是否已经开启「本地版本存档」：',
-      '1. 如果尚未开启，请在电脑本地帮我自动设置好版本存档，忽略临时审阅文件，并把修改前的原稿存为初始存档（全程仅保存在本地，不上传也不推送到任何远程）；',
-      '2. 如果所在目录不适合开启常规版本库（例如云盘同步的单文件目录），请改用本地备份目录（.review-baselines/）帮我保存带时间戳的原稿副本。'
+      '请帮我用 ai-doc-diff 的 `--init-baseline` 检查并开启当前文稿（' + targetFile + '）所在文件夹的「本地版本存档」：',
+      '1. 如果尚未开启，自动在电脑本地初始化版本存档、写入 .gitignore 忽略临时审阅文件，并把修改前的原稿存为初始存档（全程仅保存在本地，不上传也不推送到任何远程）；',
+      '2. 如果所在环境或目录不适合开启常规版本库（例如无 Git 或云盘同步的单文件目录），请自动改用本地备份目录（.review-baselines/）保存带时间戳的原稿副本。'
     ].join('\n');
 
     return { reviseText, checkpointText, initText };

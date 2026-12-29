@@ -36,9 +36,11 @@ from .git_ops import (
     build_git_blame_map,
     describe_git_ref,
     has_worktree_changes,
+    init_local_baseline,
     is_worktree_ref,
     load_git_bytes,
     reload_browser_tab,
+    stage_and_commit_milestone,
 )
 from .parsers import (
     BINARY_FORMATS,
@@ -274,6 +276,8 @@ def main() -> None:
     parser.add_argument("--clear-custom-notes", action="store_true", help="与 --prev-review 搭配：清空已全部落实到源文件的作者划词批注与手改建议（并刷新时间戳以防浏览器缓存回滚）")
     parser.add_argument("--resolve-custom-note", action="append", dest="resolve_custom_notes", default=[], help="与 --prev-review 搭配：按 ID 移除已落实的特定作者划词批注/手改建议（可重复传入）")
     parser.add_argument("--read-review", type=Path, help="仅读取已保存 HTML 中的审阅状态并输出供 AI 读取的 JSON 摘要，不生成新 HTML")
+    parser.add_argument("--init-baseline", type=Path, help="为文稿目录一键初始化纯本地版本存档（自动 git init、写 .gitignore 并存下初始底稿，绝不推送远端；无 Git 时自动改用 .review-baselines/）")
+    parser.add_argument("--checkpoint", type=Path, help="阶段定稿一键命令：校验审阅全部通过后，仅暂存 --file 指定的文稿做本地 commit（非 Git 则存快照）并同步归档该审阅 HTML 至历史目录")
     parser.add_argument("--archive-milestone", type=Path, help="将已定稿的审阅 HTML 归档至历史目录（默认 <stem>.history/）并更新 history.json，不生成新 HTML")
     parser.add_argument("--archive-dir", type=Path, help="可选：指定历史定稿归档目录（默认与输出 HTML 同级 <stem>.history/）")
     parser.add_argument("--milestone-label", default="", help="与 --archive-milestone 搭配：本次阶段定稿的简短命名（4–8 字）")
@@ -418,6 +422,65 @@ def main() -> None:
             sys.exit(f"Error: 找不到审阅文件 {args.read_review}")
         state = extract_review_state(args.read_review)
         print(json.dumps(format_review_summary(state), ensure_ascii=False, indent=2))
+        return
+
+    if args.init_baseline:
+        try:
+            init_res = init_local_baseline(args.init_baseline, files=args.git_files)
+        except Exception as exc:
+            sys.exit(f"Error: 本地版本存档初始化失败：{exc}")
+        print(json.dumps(init_res, ensure_ascii=False, indent=2))
+        return
+
+    def _assert_review_cleared_for_archive(review_html: Path) -> None:
+        arch_state = extract_review_state(review_html)
+        arch_sum = format_review_summary(arch_state)
+        arch_counts = arch_sum.get("counts", {}) if isinstance(arch_sum, dict) else {}
+        rev_n = int(arch_counts.get("revise", 0) or 0)
+        rej_n = int(arch_counts.get("rejected", 0) or 0)
+        cust_n = int(arch_counts.get("custom_notes", 0) or 0)
+        arch_notes = extract_embedded_json_list(review_html, "margin-notes-data", "{{MARGIN_NOTES_JSON}}")
+        curated_ids = [
+            str(n.get("id", "")).strip()
+            for n in arch_notes
+            if isinstance(n, dict) and str(n.get("id", "")).strip()
+        ]
+        state_notes_map = arch_state.get("notes") if isinstance(arch_state.get("notes"), dict) else {}
+        pending_n = sum(
+            1 for cid in curated_ids
+            if not isinstance(state_notes_map.get(cid), dict) or str((state_notes_map.get(cid) or {}).get("status", "")) == ""
+        )
+        if rev_n > 0 or rej_n > 0 or cust_n > 0 or pending_n > 0:
+            sys.exit(
+                f"Error: 待归档审阅文件仍存在未结清项（未审 {pending_n} 项、需修改 {rev_n} 项、已拒绝 {rej_n} 项、人工批注与待定修改 {cust_n} 项），"
+                "按审阅规范禁止提前归档并推进基线（如确需强制归档，请显式加 --force-archive）"
+            )
+
+    if args.checkpoint:
+        if not args.checkpoint.exists():
+            sys.exit(f"Error: 找不到待定稿归档的审阅文件 {args.checkpoint}")
+        if not args.force_archive:
+            _assert_review_cleared_for_archive(args.checkpoint)
+        commit_res = None
+        commit_sha = args.milestone_commit
+        if args.repo:
+            try:
+                commit_res = stage_and_commit_milestone(args.repo, args.git_files, args.milestone_label)
+            except Exception as exc:
+                sys.exit(f"Error: 阶段定稿本地存档失败：{exc}")
+            if not commit_sha and commit_res.get("commit"):
+                commit_sha = str(commit_res["commit"])
+        hist_dir = args.archive_dir or default_archive_dir_for(args.checkpoint)
+        arch_res = archive_milestone_html(
+            args.checkpoint,
+            hist_dir,
+            label=args.milestone_label,
+            commit=commit_sha,
+            git_range=args.milestone_range,
+            repo=args.repo,
+            active_review_path=args.out or args.checkpoint,
+        )
+        print(json.dumps({"checkpoint": commit_res, "archive": arch_res}, ensure_ascii=False, indent=2))
         return
 
     if args.archive_milestone:

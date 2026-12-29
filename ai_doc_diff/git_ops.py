@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import html
 import re
+import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -14,6 +15,20 @@ from typing import Dict, List, Optional, Tuple
 from .parsers import decode_text_bytes
 
 _TRANSFORMED_TEXT_FORMATS = {"html", "rtf", "rst", "adoc", "org"}
+_DEFAULT_GITIGNORE_LINES = [
+    "*_notes*.json",
+    "*_rules*.json",
+    "*diff*.html",
+    "*.review.html",
+    "*.history/",
+    ".review-baselines/",
+    ".DS_Store",
+    "~$*",
+    "*.aux",
+    "*.log",
+    "*.out",
+    "*.synctex.gz",
+]
 
 
 def _esc(text: str) -> str:
@@ -387,3 +402,205 @@ end run
         who = f"（{browsers}）" if browsers else ""
         return (count, f"[reload-tab] 已原地刷新 {count} 个浏览器标签页{who}")
     return (0, f"[reload-tab] 未在已打开的 Chrome / Safari / Arc / Brave 中找到匹配标签页：{target_uri}")
+
+
+def _ensure_local_git_identity(repo: Path) -> None:
+    """Configure repo-local fallback Git identity only when unset, so non-dev machines can commit locally."""
+    for key, fallback in (("user.name", "Author"), ("user.email", "author@local")):
+        try:
+            res = subprocess.run(
+                ["git", "-C", str(repo), "config", "--get", key],
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            if res.returncode != 0 or not res.stdout.strip():
+                subprocess.run(
+                    ["git", "-C", str(repo), "config", "--local", key, fallback],
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=True,
+                )
+        except Exception:
+            pass
+
+
+def _ensure_gitignore(repo: Path) -> bool:
+    """Ensure temporary review artifacts are listed in .gitignore; return True if modified."""
+    gi = repo / ".gitignore"
+    existing = gi.read_text(encoding="utf-8").splitlines() if gi.exists() else []
+    existing_set = {ln.strip() for ln in existing}
+    missing = [pat for pat in _DEFAULT_GITIGNORE_LINES if pat not in existing_set]
+    if not missing:
+        return False
+    lines = list(existing)
+    if lines and lines[-1].strip():
+        lines.append("")
+    lines.append("# ai-doc-diff temporary review artifacts")
+    lines.extend(missing)
+    gi.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return True
+
+
+def _save_snapshot_files(base_dir: Path, files: Optional[List[str]]) -> List[str]:
+    """Copy manuscript files into .review-baselines/ with timestamp suffix for non-Git fallback."""
+    snap_dir = base_dir / ".review-baselines"
+    snap_dir.mkdir(parents=True, exist_ok=True)
+    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+    saved: List[str] = []
+    for rel in (files or []):
+        src = (base_dir / rel).resolve()
+        if not src.is_file():
+            continue
+        dst = snap_dir / f"{src.stem}_{ts}{src.suffix}"
+        shutil.copy2(src, dst)
+        saved.append(str(dst.relative_to(base_dir)))
+    return saved
+
+
+def init_local_baseline(target_dir: Path, files: Optional[List[str]] = None) -> Dict[str, object]:
+    """Idempotently initialize local-only Git archiving (or .review-baselines/ fallback) for a manuscript folder."""
+    base_dir = target_dir.resolve()
+    if not base_dir.is_dir():
+        raise ValueError(f"目标目录不存在：{base_dir}")
+
+    if not shutil.which("git"):
+        snaps = _save_snapshot_files(base_dir, files)
+        return {
+            "mode": "snapshot",
+            "status": "initialized",
+            "dir": str(base_dir),
+            "snapshots": snaps,
+            "note": "未检测到 git，已自动改用 .review-baselines/ 本地快照存档。",
+        }
+
+    # Check if already inside a Git repository
+    probe = subprocess.run(
+        ["git", "-C", str(base_dir), "rev-parse", "--show-toplevel"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    if probe.returncode == 0 and probe.stdout.strip():
+        repo_root = Path(probe.stdout.strip()).resolve()
+        head_proc = subprocess.run(
+            ["git", "-C", str(repo_root), "rev-parse", "--short", "HEAD"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        head_sha = head_proc.stdout.strip() if head_proc.returncode == 0 else ""
+        dirty_proc = subprocess.run(
+            ["git", "-C", str(repo_root), "status", "--porcelain"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        dirty_files = [ln[3:].strip() for ln in dirty_proc.stdout.splitlines() if ln.strip()]
+        return {
+            "mode": "git",
+            "status": "already_initialized",
+            "repo": str(repo_root),
+            "head": head_sha,
+            "dirty_files": dirty_files,
+        }
+
+    # Initialize a purely local Git repository (never adds remotes or pushes)
+    subprocess.run(["git", "-C", str(base_dir), "init"], capture_output=True, text=True, timeout=15, check=True)
+    _ensure_local_git_identity(base_dir)
+    _ensure_gitignore(base_dir)
+
+    if files:
+        to_stage = [".gitignore"] + [f for f in files if (base_dir / f).exists()]
+        subprocess.run(["git", "-C", str(base_dir), "add", "--", *to_stage], capture_output=True, text=True, timeout=15, check=True)
+    else:
+        subprocess.run(["git", "-C", str(base_dir), "add", "--", "."], capture_output=True, text=True, timeout=15, check=True)
+
+    subprocess.run(
+        ["git", "-C", str(base_dir), "commit", "-m", "初始版本存档"],
+        capture_output=True,
+        text=True,
+        timeout=15,
+        check=True,
+    )
+    head_sha = subprocess.check_output(
+        ["git", "-C", str(base_dir), "rev-parse", "--short", "HEAD"],
+        text=True,
+        timeout=10,
+    ).strip()
+    return {
+        "mode": "git",
+        "status": "initialized",
+        "repo": str(base_dir),
+        "head": head_sha,
+        "dirty_files": [],
+    }
+
+
+def stage_and_commit_milestone(
+    repo: Path,
+    files: Optional[List[str]],
+    label: str,
+) -> Dict[str, object]:
+    """Commit ONLY the explicitly listed manuscript files locally (never git add -A, never push)."""
+    base_dir = repo.resolve()
+    clean_label = " ".join(str(label or "").split()).strip() or "阶段定稿"
+
+    if not shutil.which("git") or not (base_dir / ".git").exists():
+        # Check if base_dir is inside a parent git repo
+        in_git = False
+        repo_root = base_dir
+        if shutil.which("git"):
+            probe = subprocess.run(
+                ["git", "-C", str(base_dir), "rev-parse", "--show-toplevel"],
+                capture_output=True,
+                text=True,
+                timeout=10,
+            )
+            if probe.returncode == 0 and probe.stdout.strip():
+                in_git = True
+                repo_root = Path(probe.stdout.strip()).resolve()
+        if not in_git:
+            snaps = _save_snapshot_files(base_dir, files)
+            return {
+                "mode": "snapshot",
+                "committed": bool(snaps),
+                "commit": "",
+                "snapshots": snaps,
+            }
+        base_dir = repo_root
+
+    if not files:
+        raise ValueError("阶段定稿提交必须通过 --file 明确指定本轮修改的文稿路径（禁止整目录 git add -A）")
+
+    _ensure_local_git_identity(base_dir)
+    subprocess.run(["git", "-C", str(base_dir), "add", "--", *files], capture_output=True, text=True, timeout=15, check=True)
+    diff_cached = subprocess.run(
+        ["git", "-C", str(base_dir), "diff", "--cached", "--quiet", "--", *files],
+        capture_output=True,
+        timeout=10,
+    )
+    committed = False
+    if diff_cached.returncode != 0:
+        subprocess.run(
+            ["git", "-C", str(base_dir), "commit", "-m", f"阶段定稿：{clean_label}", "--", *files],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=True,
+        )
+        committed = True
+
+    head_sha = subprocess.check_output(
+        ["git", "-C", str(base_dir), "rev-parse", "--short", "HEAD"],
+        text=True,
+        timeout=10,
+    ).strip()
+    return {
+        "mode": "git",
+        "committed": committed,
+        "commit": head_sha,
+        "repo": str(base_dir),
+        "files": list(files),
+    }
