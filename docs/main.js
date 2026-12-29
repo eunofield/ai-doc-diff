@@ -28,7 +28,7 @@
 
   var COPY = {
     zh: {
-      page_title: "AI Doc Diff · 文稿对照：让 AI 改稿走出黑箱，每一轮推进都清晰可控",
+      page_title: "AI Doc Diff · 文稿审校：让 AI 改稿走出黑箱，每一轮推进都清晰可控",
       meta_desc: "把 AI 修改前后的 Word、Markdown、LaTeX、网页或 PDF 变成一个本机审校网页：左看正文增删，右看修改理由，改对的一键确认保留，不满意的直接标出发回重改。",
       skip_link: "跳至主要内容",
       iframe_title: "AI Doc Diff 交互审校演示",
@@ -128,8 +128,8 @@
       faq5_q: "对比 PDF 有什么限制？",
       faq5_a: "支持提取并对比文字型 PDF；如本机尚未安装解析组件，首次对比 PDF 时 AI 会自动提醒安装。纯图片扫描版 PDF 需先做文字识别（OCR）。",
       faq6_q: "以后有新功能怎么更新？",
-      faq6_a: "点击审校网页左上角「AI Doc Diff | 文稿对照 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；也可以直接在任意对话里重发上面的通用启用指令，或告诉 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响已有的文稿和批注。",
-      footer_copy: "© 2026 Eunofield · 晴旷之野 · 文稿对照 (PolyForm Noncommercial 1.0.0)",
+      faq6_a: "点击审校网页左上角「AI Doc Diff | 文稿审校 ▾」可随时检查更新，联网检测到新版本时左下角也会自动提示；也可以直接在任意对话里重发上面的通用启用指令，或告诉 AI 助手“帮我更新 AI Doc Diff”即可自动升级，不会影响已有的文稿和批注。",
+      footer_copy: "© 2026 Eunofield · 晴旷之野 · 文稿审校 (PolyForm Noncommercial 1.0.0)",
       footer_demo: "全屏交互演示",
       footer_skill: "AI 操作说明 (SKILL.md)",
       footer_version: "版本清单",

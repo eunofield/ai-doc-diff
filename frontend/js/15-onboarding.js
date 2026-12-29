@@ -422,7 +422,7 @@
     `<div class="ob-modal">` +
       `<div class="ob-head">` +
         `<div>` +
-          `<h2 class="ob-title" id="ob-welcome-title">${isEn ? 'Welcome to AI Doc Diff' : '欢迎使用 AI Doc Diff · 文稿对照'}</h2>` +
+          `<h2 class="ob-title" id="ob-welcome-title">${isEn ? 'Welcome to AI Doc Diff' : '欢迎使用 AI Doc Diff · 文稿审校'}</h2>` +
           `<p class="ob-sub">${isEn
             ? 'Review every AI edit clearly side-by-side with margin notes, add your own hand-edits, and hand feedback back in one click.'
             : '用清晰排版核验 AI 的每一处修改，随时划词批注或手改，并一键交接给 AI 继续改稿或阶段定稿。'
