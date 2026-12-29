@@ -9156,14 +9156,14 @@ details.file-card.is-sec-done > summary {
       </div>
       <div class="ss-divider" aria-hidden="true"></div>
       <div class="ss-section">
-        <h3 class="ss-sec-title" id="about-sec2-title" style="margin-bottom:6px;">源码公开可查，可直接交给你的 AI 助手核查</h3>
-        <p class="ss-desc" id="about-sec2-desc">本工具的全部代码公开托管在 GitHub（个人及非商业使用免费，PolyForm Noncommercial 1.0.0 协议）。如果你不熟悉代码，又担心是否存在隐蔽上传或后门，可以把下面这段核查指令直接发给你的 AI 助手，让它逐文件替你检查：</p>
+        <h3 class="ss-sec-title" id="about-sec2-title" style="margin-bottom:6px;">本工具本身的源码公开可查，可直接交给你的 AI 助手核查</h3>
+        <p class="ss-desc" id="about-sec2-desc">本工具本身的全部源代码公开托管在 GitHub（个人及非商业使用免费，PolyForm Noncommercial 1.0.0 协议）。如果你不熟悉代码，又担心是否存在隐蔽上传或后门，可以把下面这段核查指令直接发给你的 AI 助手，让它逐文件替你检查：</p>
         <div class="ss-blurb-head">
-          <span class="ss-blurb-label" id="about-audit-label">给 AI 助手的源码安全核查指令</span>
+          <span class="ss-blurb-label" id="about-audit-label">给 AI 助手的工具源码安全核查指令</span>
           <button type="button" class="ss-copy-btn" id="btn-copy-audit-prompt">一键复制核查指令</button>
         </div>
         <div class="ss-blurb" id="about-audit-prompt-text">请检查 https://github.com/eunofield/ai-doc-diff 仓库的全部代码（包括 Python 脚本与前端 HTML/JS）：核实它是否会上传、收集或泄露用户的文稿内容、文件路径或个人信息，是否存在任何未声明的联网请求、追踪统计或后门，并列出所有涉及网络访问的代码位置和用途。</div>
-        <p class="ss-star-hint" id="about-repo-link-wrap" style="margin:8px 0 0;display:block;">代码仓库：<a class="ss-inline-link" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">github.com/eunofield/ai-doc-diff ↗</a></p>
+        <p class="ss-star-hint" id="about-repo-link-wrap" style="margin:8px 0 0;display:block;">工具代码仓库：<a class="ss-inline-link" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">github.com/eunofield/ai-doc-diff ↗</a></p>
       </div>
     </div>
     <div id="ss-pane-share">
@@ -16011,14 +16011,14 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
       '<li>Generated review pages omit local folder paths by default and work offline for reading and commenting.</li>' +
       '<li>Only two read-only network requests exist: (1) loading MathJax on demand when a document contains math equations, and (2) checking <code>version.json</code> for updates (read-only GET with no user or document data; disable with <code>--no-update-check</code>).</li>';
   }
-  setText('#about-sec2-title', 'Publicly readable code: ask your AI assistant to audit it');
-  setText('#about-sec2-desc', 'The full source code is publicly readable on GitHub (free for personal & noncommercial use under PolyForm Noncommercial 1.0.0). If you do not read code and want to verify there are no hidden uploads or backdoors, copy the prompt below and send it to your AI assistant:');
-  setText('#about-audit-label', 'Security audit prompt for your AI assistant');
+  setText('#about-sec2-title', 'This tool\'s own source code is public: ask your AI assistant to audit it');
+  setText('#about-sec2-desc', 'This tool\'s own full source code is publicly readable on GitHub (free for personal & noncommercial use under PolyForm Noncommercial 1.0.0). If you do not read code and want to verify there are no hidden uploads or backdoors, copy the prompt below and send it to your AI assistant:');
+  setText('#about-audit-label', 'Tool source-code audit prompt for your AI assistant');
   setText('#btn-copy-audit-prompt', 'Copy audit prompt');
   setText('#about-audit-prompt-text', 'Please audit the full source code of https://github.com/eunofield/ai-doc-diff (both Python scripts and frontend HTML/JS). Check whether it uploads, collects, or leaks any user document content, file paths, or personal information, or contains any undisclosed network calls, telemetry, or backdoors, and list every place in the code that makes a network request and why.');
   const repoWrap = document.getElementById('about-repo-link-wrap');
   if (repoWrap) {
-    repoWrap.innerHTML = 'Source repository: <a class="ss-inline-link" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">github.com/eunofield/ai-doc-diff ↗</a>';
+    repoWrap.innerHTML = 'Tool source repository: <a class="ss-inline-link" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">github.com/eunofield/ai-doc-diff ↗</a>';
   }
   const sharePane = document.getElementById('ss-pane-share');
   if (sharePane) {

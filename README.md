@@ -43,7 +43,7 @@ Supports **Word (`.docx` / `.doc`), OpenDocument (`.odt`), RTF (`.rtf`), HTML (`
 
 - **100% local execution**: Diffing, HTML generation, review state, and copy exports run entirely on your computer. Local directory paths are omitted by default, and generated review pages work offline.
 - **Only two read-only network requests**: (1) loading MathJax on demand when a document contains math formulas; (2) a read-only check against `version.json` for newer releases (24-hour throttle, carries no user or document data, and can be disabled via `--no-update-check` or `AI_DOC_DIFF_NO_UPDATE_CHECK=1`).
-- **Auditable source code**: All code is public on GitHub. Even if you do not read code, you can send this repository URL to your AI assistant and ask it to audit every file:
+- **Auditable tool source code**: All of this tool's own source code is publicly hosted on GitHub. Even if you do not read code, you can send this tool repository URL to your AI assistant and ask it to audit every file:
 
 > Please inspect all source code in `https://github.com/eunofield/ai-doc-diff` (Python scripts and frontend HTML/JS): verify whether it uploads, collects, or leaks manuscript content, local file paths, or personal data, whether there are any undeclared network requests, analytics, or backdoors, and list every place where network access occurs and why.
 
@@ -167,7 +167,7 @@ python3 generate_diff.py \
 
 ## License & Commercial Use
 
-Source code is publicly available under the [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`):
+This tool's own source code is publicly available under the [PolyForm Noncommercial License 1.0.0](LICENSE) (`PolyForm-Noncommercial-1.0.0`):
 
 - **Free for personal & noncommercial use**: Individual writing, academic research, education, and noncommercial use are free (retaining the copyright notice and license link).
 - **Commercial use**: For enterprise deployment, commercial product integration, or other commercial licensing, please contact `hello@eunofield.com`.
