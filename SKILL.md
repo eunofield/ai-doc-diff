@@ -15,15 +15,15 @@ Whenever the user asks to set up, enable, or update `ai-doc-diff`, follow this d
 
 1. **Detect an existing local installation first (never re-clone)**:
    - Check the canonical standalone tool directory `~/.tools/ai-doc-diff` first, then common standalone paths (`~/Projects/ai-doc-diff`, `~/dev_projects/ai-doc-diff`) or any path already saved in your rules/memory.
-   - **Do not** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
+   - If your environment or sandbox cannot access `~/.tools/ai-doc-diff`, ask the user to grant folder access or use another available standalone directory—**never** copy `generate_diff.py` or `template.html` into the user's manuscript repository unless explicitly requested.
 2. **Install or safely upgrade**:
-   - **If not installed**: Clone `https://github.com/eunofield/ai-doc-diff` into `~/.tools/ai-doc-diff` (if GitHub is unreachable, ask the user to download and unzip the archive locally and point you to that folder), then run:
+   - **If not installed**: Clone `https://github.com/eunofield/ai-doc-diff` into `~/.tools/ai-doc-diff`. If GitHub is unreachable (e.g., restricted networks), download and extract the lightweight runtime archive directly from `https://diff.eunofield.com/ai-doc-diff.zip` into the standalone tool directory (or ask the user to download and share the extracted folder path if all network access is blocked). Then run:
      ```bash
      python3 <tool_dir>/generate_diff.py --check-env
      ```
      - **If `python3` is missing or `< 3.9`**: Explain briefly in plain language (no technical jargon) and offer to help install Python 3.9+ after user confirmation.
      - **If optional tools are missing** (e.g., `pdftotext` for `.pdf` comparison): **Do not** interrupt setup to force-install them. Core formats (Word `.docx`, Markdown, LaTeX, HTML, EPUB, RTF, TXT, etc.) work right away; only offer to install `pdftotext` on demand when the user actually compares a `.pdf` file.
-   - **If already installed**: Reuse `<tool_dir>` directly and run `python3 <tool_dir>/generate_diff.py --check-update`. If a newer version is available, run `python3 <tool_dir>/generate_diff.py --upgrade` (`git pull --ff-only` strictly inside `<tool_dir>`) and re-read `<tool_dir>/SKILL.md` so new flags and rules take effect immediately. If offline or already up to date, continue directly with the local copy.
+   - **If already installed**: Reuse `<tool_dir>` directly and run `python3 <tool_dir>/generate_diff.py --check-update`. If a newer version is available, run `python3 <tool_dir>/generate_diff.py --upgrade` (`git pull --ff-only` strictly inside `<tool_dir>`) and re-read `<tool_dir>/SKILL.md` so new flags and rules take effect immediately. If offline, already up to date, or if upgrading fails (e.g., non-git ZIP install or network error), continue directly with the local copy and notify the user briefly instead of retrying in a loop.
 3. **Bind to the current writing project**:
    - Confirm the comparison baseline for the current manuscript folder per the *Version Checkpointing & Baseline Progression* protocol (`.git` or `.review-baselines/`).
    - Optional: record `<tool_dir>` in local rules, memory, or custom instructions so future sessions reuse it automatically.

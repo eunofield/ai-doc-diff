@@ -30,7 +30,7 @@ def check_public_hygiene():
     allowed_examples = {"/Users/yourname/", "/Users/username/", "/Users/alice/"}
     violations = []
     for fpath in tracked:
-        if fpath.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".woff2"}:
+        if fpath.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".woff2", ".zip"}:
             continue
         if not fpath.is_file():
             continue

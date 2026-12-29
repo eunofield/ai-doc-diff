@@ -54,7 +54,7 @@
 
 本仓库根目录内置面向 AI Agent 的标准操作协议 [`SKILL.md`](SKILL.md)。**无需另开配置窗口**，在任意写作项目的 AI 对话框（Antigravity / Claude Code / Cursor / Codex / WorkBuddy / CodeBuddy / Trae 等）里直接发送下面这段通用指令：未安装时会自动安装到独立目录并检测环境，已安装时会自动复用并检查更新，若当前对话已有改稿还会直接生成审校网页。
 
-> 请为当前写作项目启用 `ai-doc-diff`（协议文档：`https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md`）：1）**安装或复用并保持最新**：先检查本机是否已安装 `ai-doc-diff`（优先查找 `~/.tools/ai-doc-diff` 等独立工具目录，不要把工具文件混入我的文章项目）。尚未安装则克隆到 `~/.tools/ai-doc-diff` 并运行 `--check-env`（无法直连 GitHub 时请提醒我下载压缩包后指定本地目录）；已安装则直接复用并运行 `--check-update`，有新版本时执行 `--upgrade` 升级并重读最新 `SKILL.md`（离线时直接沿用本机版本）。2）**接入当前项目并立即协作**：按 `SKILL.md` 确认当前项目的对比起点。若本轮对话或工作区已有改动文稿，请立即用 `--list-sections` 核对章节 ID、撰写 `notes.json` 并通过 `--strict` 质检，直接生成单文件 HTML 审校网页发给我（macOS 下可加 `--reload-tab` 原地刷新）；若尚未开始改稿，简短确认已就绪即可。此后每次改稿后自动重生成审校页，并按 `SKILL.md` 读取我的「接受 / 需修改 / 拒绝」与「考虑删除 / 考虑改写」批注（落盘前先评估风险，保留已接受段落不动），用 `--prev-review` 继承进度。
+> 请为当前写作项目启用 ai-doc-diff（协议文档：https://diff.eunofield.com/SKILL.md）：1）安装、复用与更新：优先检查本机独立工具目录（如 ~/.tools/ai-doc-diff，切勿混入文章项目；若无权访问请提醒我授权或改用可用独立目录）。已安装则直接复用并检查更新，有新版时升级并重读本地最新 SKILL.md（离线或升级失败时直接沿用本机版本并告知）；未安装则克隆 https://github.com/eunofield/ai-doc-diff 到独立工具目录并完成环境自检（若无法直连 GitHub，直接下载解压 https://diff.eunofield.com/ai-doc-diff.zip）。2）接入项目并持续协作：严格按本地 SKILL.md 确认对比起点、核对章节并通过严格质检。若当前已有改稿，立即生成单文件 HTML 审校页发给我（macOS 下原地刷新标签页）；若尚未改稿，简短确认已就绪即可。此后每次改稿后自动重生成审校页并继承审校进度，处理我的批注前先评估修改风险，并保留已接受段落不动。
 
 ## 日常使用指南（按场景发指令）
 

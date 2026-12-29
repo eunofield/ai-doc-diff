@@ -34,3 +34,11 @@
 /version.json
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300, must-revalidate
+
+/SKILL.md
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate
+
+/ai-doc-diff.zip
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300, must-revalidate

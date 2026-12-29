@@ -1,8 +1,8 @@
 (function () {
   var STORAGE_KEY = "ai_doc_diff_site_lang";
   var PROMPTS = {
-    zh: "请为当前写作项目启用 ai-doc-diff（协议文档：https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md）：1）安装或复用并保持最新：先检查本机是否已安装 ai-doc-diff（优先查找 ~/.tools/ai-doc-diff 等独立工具目录，不要把工具文件混入我的文章项目）。尚未安装则克隆到 ~/.tools/ai-doc-diff 并运行 --check-env（无法直连 GitHub 时请提醒我下载压缩包后指定本地目录）；已安装则直接复用并运行 --check-update，有新版本时执行 --upgrade 升级并重读最新 SKILL.md（离线时直接沿用本机版本）。2）接入当前项目并立即协作：按 SKILL.md 确认当前项目的对比起点。若本轮对话或工作区已有改动文稿，请立即用 --list-sections 核对章节 ID、撰写 notes.json 并通过 --strict 质检，直接生成单文件 HTML 审校网页发给我（macOS 下可加 --reload-tab 原地刷新）；若尚未开始改稿，简短确认已就绪即可。此后每次改稿后自动重生成审校页，并按 SKILL.md 读取我的「接受 / 需修改 / 拒绝」与「考虑删除 / 考虑改写」批注（落盘前先评估风险，保留已接受段落不动），用 --prev-review 继承进度。",
-    en: "Please enable ai-doc-diff for this writing project (protocol: https://github.com/eunofield/ai-doc-diff/blob/main/SKILL.md): 1) Install or reuse and keep current: first check whether ai-doc-diff is already installed on this machine (prefer ~/.tools/ai-doc-diff or another standalone tool directory; never mix tool files into my manuscript repo). If missing, clone into ~/.tools/ai-doc-diff and run --check-env (if GitHub is unreachable, let me download the ZIP and share the folder path). If already installed, reuse it, run --check-update, and if a newer release exists run --upgrade and re-read SKILL.md (continue with the local copy if offline). 2) Bind to this project and act immediately: confirm the comparison baseline per SKILL.md. If this conversation or workspace already has revised text, run --list-sections, author notes.json, pass --strict, and generate the standalone HTML review page right away (add --reload-tab on macOS); otherwise confirm briefly that it is ready. After every future edit, auto-regenerate the review page, read my Accept / Revise / Reject marks and Consider Deleting / Consider Rewriting notes (evaluating risks before applying, leaving approved passages intact), and carry progress forward with --prev-review."
+    zh: "请为当前写作项目启用 ai-doc-diff（协议文档：https://diff.eunofield.com/SKILL.md）：1）安装、复用与更新：优先检查本机独立工具目录（如 ~/.tools/ai-doc-diff，切勿混入文章项目；若无权访问请提醒我授权或改用可用独立目录）。已安装则直接复用并检查更新，有新版时升级并重读本地最新 SKILL.md（离线或升级失败时直接沿用本机版本并告知）；未安装则克隆 https://github.com/eunofield/ai-doc-diff 到独立工具目录并完成环境自检（若无法直连 GitHub，直接下载解压 https://diff.eunofield.com/ai-doc-diff.zip）。2）接入项目并持续协作：严格按本地 SKILL.md 确认对比起点、核对章节并通过严格质检。若当前已有改稿，立即生成单文件 HTML 审校页发给我（macOS 下原地刷新标签页）；若尚未改稿，简短确认已就绪即可。此后每次改稿后自动重生成审校页并继承审校进度，处理我的批注前先评估修改风险，并保留已接受段落不动。",
+    en: "Please enable ai-doc-diff for this writing project (protocol: https://diff.eunofield.com/SKILL.md): 1) Install, reuse, and keep updated: first check for an existing standalone tool directory (such as ~/.tools/ai-doc-diff; never mix tool files into my manuscript folder, and if access is blocked, ask me to grant permission or use another standalone directory). If installed, reuse it, check for updates, upgrade when a newer release exists, and re-read the local SKILL.md (if offline or if upgrading fails, keep using the local copy and let me know). If missing, clone https://github.com/eunofield/ai-doc-diff into the standalone tool directory and run the environment check (if GitHub is unreachable, download and extract https://diff.eunofield.com/ai-doc-diff.zip instead). 2) Bind and collaborate continuously: follow the local SKILL.md strictly to confirm the comparison baseline, verify sections, and pass strict quality checks. If revised text already exists, generate the standalone HTML review page right away (reloading the open tab in place on macOS); otherwise confirm briefly that it is ready. After every future edit, auto-regenerate the review page carrying prior review progress forward, evaluate risks before applying my notes, and leave approved passages untouched."
   };
 
   var DEMOS = [
@@ -59,7 +59,7 @@
       howto_title: "不用懂代码，在写稿对话里把这段话发给 AI 助手就行",
       howto_lead: "只需要一个能读写本机文件的 AI 助手（例如 Cursor、Claude Code、Codex、WorkBuddy、Trae、通义灵码等）。无需另开配置窗口，直接在当前写稿对话里发送下面这段通用指令：未安装时自动安装并检测环境，已安装时直接复用并检查更新，刚改完稿还会直接生成审校网页。",
       prompt_label: "通用启用指令（适用于首次安装、新项目接入与版本更新）",
-      prompt_hint: "换新项目或新对话时直接重发同一段，不会重复安装；方框里的参数是写给 AI 看的，原样复制发送即可。如无法直连 GitHub，可先下载压缩包解压并把文件夹路径告诉 AI。",
+      prompt_hint: "换新项目或新对话时直接重发同一段，不会重复安装；无法直连 GitHub 时会自动改用本站镜像包安装。",
       btn_copy: "一键复制这段话",
       btn_copy_short: "复制",
       copied: "已复制 ✓",
@@ -178,7 +178,7 @@
       howto_title: "No coding required: paste this prompt right inside your writing chat",
       howto_lead: "Works with any AI assistant that can read and write local files (Cursor, Claude Code, Codex, WorkBuddy, Trae, Tongyi Lingma, and more). No separate setup window needed: if not yet installed it sets up the local tool, if already installed it reuses the tool and checks for updates, and if edits already exist it builds the review page immediately.",
       prompt_label: "Universal enable prompt (first-time setup, new projects, or updates)",
-      prompt_hint: "Reuse this same prompt in any new writing project or chat without re-installing. The flags inside are for your AI assistant, so copy and send as-is. If GitHub is unreachable, download the ZIP and share the folder path.",
+      prompt_hint: "Reuse this same prompt in any new writing project or chat without re-installing; if GitHub is unreachable, your AI will automatically fall back to the direct mirror package.",
       btn_copy: "Copy Message",
       btn_copy_short: "Copy",
       copied: "Copied ✓",
