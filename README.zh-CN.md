@@ -4,7 +4,7 @@
 
 > **制作**：[Eunofield · 晴旷之野](https://eunofield.com) · **官网**：[diff.eunofield.com](https://diff.eunofield.com) · **许可协议**：[PolyForm Noncommercial 1.0.0](LICENSE)（个人及非商业使用免费 · 商业使用欢迎联系）
 
-在 AI 辅助长文写作中，最常见的痛点是“改稿在黑箱里发生”：每一轮 AI 究竟动了哪些词句、是否顺手改乱了本不想动的术语或段落，作者很难一眼看清。**AI Doc Diff · 文稿审校** 是一个零第三方依赖的本地审校工具，把修改前后的文稿生成为单个双击即可打开的 HTML 审校网页：左看正文逐字增删，右看每处修改理由；改对的一键确认保留，不满意的直接标出发回重改，把决定权留在作者手里（Human-in-the-loop），让每一轮 AI 改稿都清晰可控。
+在 AI 辅助长文写作中，最常见的痛点是“改稿在黑箱里发生”：每一轮 AI 究竟动了哪些词句、是否顺手改乱了本不想动的术语或段落，作者很难一眼看清。**AI Doc Diff · 文稿审校** 是零第三方依赖的本地审校工具，把修改前后的文稿生成为单个双击即可打开的 HTML 审校网页：左看正文逐字增删，右看每处修改理由；改对的一键确认保留，不满意的直接标出发回重改；每轮全部确认定稿后自动在本地留好阶段底稿，设为下一轮对比起点，把决定权留在作者手里，让多轮 AI 改稿稳步推进、不怕改乱。
 
 支持 **Word（`.docx` / `.doc`）、OpenDocument（`.odt`）、RTF（`.rtf`）、HTML（`.html` / `.htm`）、EPUB（`.epub`）、Markdown / Quarto（`.md` / `.qmd` / `.rmd`，含 `_quarto.yml` 多文件整书自动编号）、LaTeX（`.tex`，含 BibTeX 文献引用解析与对比）、reST / AsciiDoc / Org（`.rst` / `.adoc` / `.org`）、纯文本（`.txt`，自动识别 UTF-8 / UTF-16 / GB18030）与可选 PDF（`.pdf`）**，并支持跨格式对照（如 `.docx` 与 `.md`）及多文件合并审阅（重复传 `--file`）。
 
