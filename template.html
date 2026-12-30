@@ -8823,7 +8823,7 @@ details.file-card.is-sec-done > summary {
           <span class="ss-blurb-label">推荐语（含主页链接）</span>
           <button type="button" class="ss-copy-btn" id="btn-copy-share-blurb">一键复制推荐语</button>
         </div>
-        <div class="ss-blurb" id="share-blurb-text">推荐本地工具「AI Doc Diff · 文稿审校」：AI 协作改稿常会出现不符合预期的改动，甚至顺手改乱不想动的地方。把修改前后的文稿生成审校网页，逐字对照变动并用旁注说明理由，可按修改脉络联动审阅，帮你高效判断每一轮改动是否符合预期；每轮定稿自动留存阶段底稿，多轮修改清楚可控。文档不上传，个人及非商业使用免费：https://diff.eunofield.com</div>
+        <div class="ss-blurb" id="share-blurb-text">推荐本地工具「AI Doc Diff · 文稿审校」：AI 协作改稿常会出现不符合预期的改动，甚至顺手改乱原本想保留的段落。把修改前后的文稿生成审校网页，逐字对照变动并用旁注说明理由，可按修改脉络联动审阅，帮你高效判断每一轮改动是否符合预期；每轮定稿自动留存阶段底稿，多轮修改清楚可控。只在自己电脑运行，稿子不会发到网上，个人及非商业使用免费：https://diff.eunofield.com</div>
       </div>
     </div>
     <div id="ss-pane-support">
@@ -15674,11 +15674,11 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   if (sharePane) {
     const desc = sharePane.querySelector('.ss-desc');
     const lbl = sharePane.querySelector('.ss-blurb-label');
-    if (desc) desc.textContent = 'Runs locally with no uploads or ads, and free for personal & noncommercial use. Safe to share: this only copies the tool blurb and homepage link below, with none of your document content or personal information.';
+    if (desc) desc.textContent = 'Runs only on your computer with no ads, never sends your drafts online, and is free for personal & noncommercial use. Safe to share: this only copies the tool blurb and homepage link below, with none of your document content or personal information.';
     if (lbl) lbl.textContent = 'Shareable blurb (with homepage link)';
   }
   setText('#btn-copy-share-blurb', 'Copy blurb & link');
-  setText('#share-blurb-text', 'Check out AI Doc Diff: AI edits do not always match what you intended—and can alter passages you wanted to keep. This local tool turns before-and-after drafts into a single review page pairing word-level changes with margin reasons linked by revision thread, so you can quickly judge whether each round meets your expectations and save a local checkpoint when approved. No uploads; free for personal and noncommercial use: https://diff.eunofield.com');
+  setText('#share-blurb-text', 'Check out AI Doc Diff: AI edits do not always match what you intended—and can alter passages you wanted to keep. This tool runs only on your computer and turns before-and-after drafts into a single review page pairing word-level changes with margin reasons linked by revision thread, so you can quickly judge whether each round meets your expectations and save a local checkpoint when approved. Never sends your drafts online; free for personal and noncommercial use: https://diff.eunofield.com');
   const supportSections = document.querySelectorAll('#ss-pane-support .ss-section');
   if (supportSections[0]) {
     const h3 = supportSections[0].querySelector('.ss-sec-title');
