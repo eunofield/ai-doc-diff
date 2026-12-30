@@ -145,6 +145,9 @@
       support_sec_title: "免费使用与支持",
       support_sec_body: "本项目免费提供，不设付费门槛（限个人及非商业使用），不希望费用成为思考、学习与创作的阻碍。如果对你有所帮助，欢迎分享给有需要的人，也感谢你的支持与赞赏，支持作者持续开发和维护更多免费作品，让更多人受益。",
       share_sec_cta: "分享给朋友",
+      share_copied: "已复制推荐语，欢迎分享。",
+      share_failed: "当前环境限制自动复制，可直接转发本页链接。",
+      share_text: "推荐《文稿审校 · AI Doc Diff》（Eunofield 晴旷之野）：把 AI 修改前后的文稿生成单文件本地审校网页，逐字对照增删并用旁注说明理由，个人及非商业使用免费：https://diff.eunofield.com",
       support_sec_cta: "支持项目 →"
     },
     en: {
@@ -166,7 +169,7 @@
       nav_share: "Share",
       nav_support: "Support",
       hero_title: "Keep AI writing out of the black box. Review every round with confidence.",
-      hero_subtitle: "AI edits do not always match what you intended—and can alter passages you wanted to keep. AI Doc Diff turns before-and-after drafts into a local review page pairing word-level changes with margin reasons, so you can quickly judge whether each round meets your expectations, keep what works, flag what does not, and lock in each approved round with a local checkpoint.",
+      hero_subtitle: "AI edits do not always match what you intended, and can alter passages you wanted to keep. AI Doc Diff turns before-and-after drafts into a local review page pairing word-level changes with margin reasons, so you can quickly judge whether each round meets your expectations, keep what works, flag what does not, and lock in each approved round with a local checkpoint.",
       hero_trust: "Runs only on your computer and never sends your drafts online · Free for personal & noncommercial use",
       cta_howto: "Enable with your AI ↓",
       demo1_t: "Long-Form Essay",
@@ -265,6 +268,9 @@
       support_sec_title: "Free Access & Support",
       support_sec_body: "This project is free to use with no paywalls (for personal and noncommercial use), so that cost does not get in the way of thinking, learning, or creative work. If you find it helpful, please share it with others. Any support or sponsorship is genuinely appreciated: it helps the author continue developing and maintaining quality work so that more people can benefit.",
       share_sec_cta: "Share with Friends",
+      share_copied: "Copied share note; feel free to pass it along.",
+      share_failed: "Could not copy automatically; please share the page link.",
+      share_text: "Check out AI Doc Diff (by Eunofield): turns before-and-after AI edits into a single local HTML review page with side-by-side diffs and margin reasons, free for personal & noncommercial use: https://diff.eunofield.com",
       support_sec_cta: "Support →"
     }
   };
@@ -343,6 +349,11 @@
     var item = DEMOS[currentDemo] || DEMOS[0];
     if (caption && dict[item.capKey]) {
       caption.textContent = dict[item.capKey];
+    }
+
+    var supportLinks = document.querySelectorAll('a[href^="https://eunofield.com/support"]');
+    for (var sIdx = 0; sIdx < supportLinks.length; sIdx++) {
+      supportLinks[sIdx].setAttribute("href", lang === "zh" ? "https://eunofield.com/support?lang=zh" : "https://eunofield.com/support?lang=en");
     }
 
     var btns = document.querySelectorAll(".lang-option");
@@ -481,8 +492,7 @@
     var ta = document.createElement("textarea");
     ta.value = text;
     ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
+    ta.className = "sr-only";
     document.body.appendChild(ta);
     ta.select();
     var ok = false;
@@ -629,6 +639,8 @@
       frame.addEventListener("load", flushPendingTour);
     }
     window.addEventListener("message", function (ev) {
+      var liveFrame = document.getElementById("live-demo-frame");
+      if (!liveFrame || ev.source !== liveFrame.contentWindow) return;
       var d = ev && ev.data;
       if (!d) return;
       if (d.type === "ai-doc-diff-demo-ready") {
@@ -656,6 +668,32 @@
   initStageTabs();
   initScenarioTabs();
   initLang();
+  function initShareButtons() {
+    var shareBtns = document.querySelectorAll("[data-open-share]");
+    var feedbackEl = document.getElementById("share-feedback");
+    for (var i = 0; i < shareBtns.length; i++) {
+      shareBtns[i].addEventListener("click", function () {
+        var btn = this;
+        var dict = COPY[currentLang] || COPY.zh;
+        copyText(dict.share_text, function (ok) {
+          var statusMsg = ok ? dict.share_copied : dict.share_failed;
+          if (feedbackEl) feedbackEl.textContent = statusMsg;
+          announceLive(statusMsg);
+          if (ok) {
+            var key = btn.getAttribute("data-i18n") || "nav_share";
+            btn.textContent = dict.copied;
+            if (btn._shareTimer) clearTimeout(btn._shareTimer);
+            btn._shareTimer = setTimeout(function () {
+              btn.textContent = (COPY[currentLang] && COPY[currentLang][key]) || dict.nav_share;
+              btn._shareTimer = null;
+            }, 1600);
+          }
+        });
+      });
+    }
+  }
+
   initCopyButtons();
+  initShareButtons();
   initDemoJumpLinks();
 })();

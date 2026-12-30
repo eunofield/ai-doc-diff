@@ -141,6 +141,7 @@ a {
 }
 
 .wordmark-emblem {
+  display: block;
   height: 0.62em;
   width: auto;
   flex-shrink: 0;
@@ -275,21 +276,6 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .hero-copy {
   text-align: center;
   max-width: 780px;
-}
-
-.hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--accent);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 4px 12px;
-  margin-bottom: 1rem;
-  transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
 }
 
 .hero-eyebrow:hover {
@@ -499,7 +485,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   gap: 4px;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--surface);
 }
 
@@ -511,7 +497,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   font-size: var(--text-sm);
   font-weight: 600;
   padding: 5px 12px;
-  border-radius: 7px;
+  border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
 }
@@ -726,7 +712,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 .prompt-box {
   margin: 0;
   padding: 1rem 1.1rem;
-  border-radius: 8px;
+  border-radius: 4px;
   background: var(--bg);
   border: 1px solid var(--border);
   font-family: var(--font-sans);
@@ -772,7 +758,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   gap: 4px;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 4px;
   background: var(--surface);
 }
 
@@ -784,7 +770,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
   font-size: var(--text-sm);
   font-weight: 600;
   padding: 5px 12px;
-  border-radius: 7px;
+  border-radius: 6px;
   cursor: pointer;
   transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
 }
@@ -987,6 +973,7 @@ html[lang="zh-Hans"] .wordmark-en::before {
 }
 
 .footer-emblem {
+  display: block;
   height: 0.66em;
   width: auto;
   flex-shrink: 0;
@@ -1102,4 +1089,18 @@ html[lang="zh-Hans"] .wordmark-en::before {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* High-contrast focus ring on deep-pine surfaces & button parity */
+.site-header :focus-visible,
+.site-footer :focus-visible {
+  outline: 2px solid var(--sand, #C8B898);
+  outline-offset: 2px;
+}
+
+button.nav-share {
+  background: transparent;
+  border: 0;
+  font: inherit;
+  cursor: pointer;
 }

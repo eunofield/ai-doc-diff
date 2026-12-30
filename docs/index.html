@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI Doc Diff: Keep AI Writing Out of the Black Box</title>
+  <title>文稿审校 · AI Doc Diff：让 AI 改稿走出黑箱</title>
   <meta name="description" content="Turn before-and-after Word docs, Markdown, LaTeX, web pages, or PDFs into a local review web page: see exact edits on the left, reasons on the right, keep what works, and send back only what needs revision.">
   <meta property="og:title" content="AI Doc Diff | Eunofield">
   <meta property="og:description" content="Keep AI-assisted writing out of the black box: side-by-side edits, margin notes, faded approved items, and self-contained AI handoff prompts.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="AI Doc Diff">
   <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
   <meta property="og:url" content="https://diff.eunofield.com/">
   <meta name="twitter:card" content="summary">
   <meta name="theme-color" content="#174536">
   <link rel="canonical" href="https://diff.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261230d">
-  <link rel="stylesheet" href="./support-qr.css?v=20261227a">
+  <link rel="stylesheet" href="./styles.css?v=20261230r1">
 </head>
 <body>
   <a class="skip-link" href="#stage" data-i18n="skip_link">跳至主要内容</a>
@@ -34,11 +34,11 @@
         <a href="#formats" data-i18n="nav_formats">支持格式</a>
       </nav>
       <div class="header-actions">
-        <a class="nav-share" href="#share" data-open-share data-i18n="nav_share">分享</a>
-        <a class="nav-support" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support data-i18n="nav_support">支持</a>
+        <button type="button" class="nav-share" data-open-share data-i18n="nav_share">分享</button>
+        <a class="nav-support" href="https://eunofield.com/support?lang=zh" target="_blank" rel="noopener noreferrer" data-i18n="nav_support">支持</a>
         <div class="lang-switch" role="group" aria-label="Language">
-          <button type="button" class="lang-option is-active" data-lang="en" aria-pressed="true">EN</button>
-          <button type="button" class="lang-option" data-lang="zh" aria-pressed="false">中文</button>
+          <button type="button" class="lang-option" data-lang="en" aria-pressed="false">EN</button>
+          <button type="button" class="lang-option is-active" data-lang="zh" aria-pressed="true">中文</button>
         </div>
       </div>
     </div>
@@ -310,7 +310,7 @@
         </div>
         <div class="support-actions">
           <button type="button" class="btn btn-primary" data-open-share data-i18n="share_sec_cta">分享给朋友</button>
-          <a class="btn btn-secondary" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-i18n="support_sec_cta">支持项目 →</a>
+          <a class="btn btn-secondary" href="https://eunofield.com/support?lang=zh" target="_blank" rel="noopener noreferrer" data-i18n="support_sec_cta">支持项目 →</a>
         </div>
       </div>
     </section>
@@ -332,7 +332,6 @@
     </div>
   </footer>
 
-  <script src="./main.js?v=20261230d"></script>
-  <script src="./support-qr.js?v=20261230e" data-qr="./" defer></script>
+  <script src="./main.js?v=20261230r1"></script>
 </body>
 </html>
