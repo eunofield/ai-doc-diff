@@ -44,7 +44,7 @@
       nav_features: "核心功能",
       nav_formats: "支持格式",
       nav_share: "分享",
-      nav_support: "♡ 支持",
+      nav_support: "支持",
       hero_title: "让 AI 改稿走出黑箱，每一轮推进都清晰可控。",
       hero_subtitle: "AI 协作改稿常会出现不符合预期的改动，甚至顺手改乱原本想保留的段落。AI Doc Diff 把修改前后的文稿生成一份本地审校网页，逐字对照变动并用旁注说明理由，帮你高效判断每一轮改动是否符合预期；改对的一键确认保留，不满意的直接标出重来，每轮定稿自动留存阶段底稿，多轮修改清楚可控。",
       hero_trust: "只在自己电脑运行，稿子不会发到网上 · 个人及非商业使用免费",
@@ -164,7 +164,7 @@
       nav_features: "Features",
       nav_formats: "Formats",
       nav_share: "Share",
-      nav_support: "♡ Support",
+      nav_support: "Support",
       hero_title: "Keep AI writing out of the black box. Review every round with confidence.",
       hero_subtitle: "AI edits do not always match what you intended—and can alter passages you wanted to keep. AI Doc Diff turns before-and-after drafts into a local review page pairing word-level changes with margin reasons, so you can quickly judge whether each round meets your expectations, keep what works, flag what does not, and lock in each approved round with a local checkpoint.",
       hero_trust: "Runs only on your computer and never sends your drafts online · Free for personal & noncommercial use",
@@ -312,7 +312,7 @@
     if (metaDesc && dict.meta_desc) metaDesc.setAttribute("content", dict.meta_desc);
     var frame = document.getElementById("live-demo-frame");
     if (frame && dict.iframe_title) frame.setAttribute("title", dict.iframe_title);
-    var brand = document.querySelector(".brand-group");
+    var brand = document.querySelector(".wordmark");
     if (brand && dict.aria_home) brand.setAttribute("aria-label", dict.aria_home);
     var nav = document.querySelector(".site-nav");
     if (nav && dict.aria_nav) nav.setAttribute("aria-label", dict.aria_nav);

@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#174536">
   <link rel="canonical" href="https://diff.eunofield.com/">
   <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=20261228a">
+  <link rel="stylesheet" href="./styles.css?v=20261230d">
   <link rel="stylesheet" href="./support-qr.css?v=20261227a">
 </head>
 <body>
@@ -23,9 +23,9 @@
   <div class="sr-only" id="a11y-live" role="status" aria-live="polite"></div>
   <header class="site-header" id="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand-group" aria-label="AI Doc Diff 首页">
-        <img class="brand-icon" src="./favicon.svg" alt="" width="26" height="26">
-        <span class="wordmark"><span class="wordmark-en">AI Doc Diff</span><span class="wordmark-zh">文稿审校</span></span>
+      <a href="#top" class="wordmark" aria-label="AI Doc Diff 首页">
+        <img class="wordmark-emblem" src="./eunofield-emblem-white-inline.svg" alt="" aria-hidden="true">
+        <span class="wordmark-en">AI Doc Diff</span><span class="wordmark-zh">文稿审校</span>
       </a>
       <nav class="site-nav" aria-label="主导航">
         <a href="#stage" data-i18n="nav_stage">在线演示</a>
@@ -34,9 +34,8 @@
         <a href="#formats" data-i18n="nav_formats">支持格式</a>
       </nav>
       <div class="header-actions">
-        <a class="nav-link" href="https://github.com/eunofield/ai-doc-diff" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-        <a class="nav-link" href="#share" data-open-share data-i18n="nav_share">分享</a>
-        <a class="nav-support" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support data-i18n="nav_support">♡ 支持</a>
+        <a class="nav-share" href="#share" data-open-share data-i18n="nav_share">分享</a>
+        <a class="nav-support" href="https://eunofield.com/support" target="_blank" rel="noopener noreferrer" data-open-support data-i18n="nav_support">支持</a>
         <div class="lang-switch" role="group" aria-label="Language">
           <button type="button" class="lang-option is-active" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" class="lang-option" data-lang="zh" aria-pressed="false">中文</button>
@@ -319,7 +318,10 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span><span data-i18n="footer_copy">© 2026 Eunofield · 晴旷之野 · 文稿审校 (PolyForm Noncommercial 1.0.0)</span> · <span data-app-version>v1.3.0</span></span>
+      <span class="footer-meta">
+        <img class="footer-emblem" src="./eunofield-emblem-white-inline.svg" alt="" aria-hidden="true">
+        <span><span data-i18n="footer_copy">© 2026 Eunofield · 晴旷之野 · 文稿审校 (PolyForm Noncommercial 1.0.0)</span> · <span data-app-version>v1.3.0</span></span>
+      </span>
       <div class="footer-links">
         <a href="./demo.html" target="_blank" rel="noopener noreferrer" data-i18n="footer_demo">全屏交互演示</a>
         <a href="./SKILL.md" target="_blank" rel="noopener noreferrer" data-i18n="footer_skill">AI 操作说明 (SKILL.md)</a>
@@ -330,7 +332,7 @@
     </div>
   </footer>
 
-  <script src="./main.js?v=20261230c"></script>
+  <script src="./main.js?v=20261230d"></script>
   <script src="./support-qr.js?v=20261230e" data-qr="./" defer></script>
 </body>
 </html>
