@@ -42,3 +42,9 @@
 /ai-doc-diff.zip
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300, must-revalidate
+
+/styles.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/main.js
+  Cache-Control: public, max-age=0, must-revalidate

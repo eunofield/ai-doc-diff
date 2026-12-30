@@ -578,6 +578,7 @@
       payload.isLast = stepIdx >= TOUR_STEPS.length - 1;
     }
     try {
+      // Demo iframe uses opaque-origin sandbox (no allow-same-origin), so "*" is required here; incoming replies verify ev.source === liveFrame.contentWindow.
       frame.contentWindow.postMessage(payload, "*");
     } catch (_) {}
   }
