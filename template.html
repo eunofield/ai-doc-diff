@@ -8823,7 +8823,7 @@ details.file-card.is-sec-done > summary {
           <span class="ss-blurb-label">推荐语（含主页链接）</span>
           <button type="button" class="ss-copy-btn" id="btn-copy-share-blurb">一键复制推荐语</button>
         </div>
-        <div class="ss-blurb" id="share-blurb-text">推荐本地运行的免费工具「AI Doc Diff · 文稿审校」：用 AI 改论文或长文时，最怕黑箱改乱不想动的地方。它把改稿前后生成一份本地审校网页，左看逐字增删、右看修改理由，每轮确认定稿自动留好本地底稿，让多轮改稿稳步推进、不怕改乱。文档不上传，个人及非商业使用免费：https://diff.eunofield.com</div>
+        <div class="ss-blurb" id="share-blurb-text">推荐本地工具「AI Doc Diff · 文稿审校」：用 AI 改论文或长文时，最怕暗中改乱不想动的地方。把修改前后的文稿生成审校网页，逐字对照变动并用旁注写清每处修改理由，可按修改脉络联动审阅；每轮定稿自动留存阶段底稿，多轮修改清楚可控。文档不上传，个人及非商业使用免费：https://diff.eunofield.com</div>
       </div>
     </div>
     <div id="ss-pane-support">
@@ -15678,7 +15678,7 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
     if (lbl) lbl.textContent = 'Shareable blurb (with homepage link)';
   }
   setText('#btn-copy-share-blurb', 'Copy blurb & link');
-  setText('#share-blurb-text', 'Check out AI Doc Diff, a local review tool for AI-assisted writing: instead of guessing what AI changed in a long draft, open one local web page to see word-level edits on the left, margin reasons on the right, and lock in each approved round with a local checkpoint so multi-round revisions stay steady. No uploads, free for personal & noncommercial use: https://diff.eunofield.com');
+  setText('#share-blurb-text', 'Check out AI Doc Diff, a local review tool for AI-assisted writing. Instead of guessing what AI changed in a long draft, open a single review page that pairs word-level edits with margin notes explaining why each change was made, linked by revision thread. Each approved round saves a checkpoint on your machine, so later revisions build cleanly without undoing settled text. No uploads; free for personal and noncommercial use: https://diff.eunofield.com');
   const supportSections = document.querySelectorAll('#ss-pane-support .ss-section');
   if (supportSections[0]) {
     const h3 = supportSections[0].querySelector('.ss-sec-title');
