@@ -244,7 +244,7 @@
     if (lbl) lbl.textContent = 'Shareable blurb (with homepage link)';
   }
   setText('#btn-copy-share-blurb', 'Copy blurb & link');
-  setText('#share-blurb-text', 'Check out AI Doc Diff, a local review tool for AI-assisted writing. Instead of guessing what AI changed in a long draft, open a single review page that pairs word-level edits with margin notes explaining why each change was made, linked by revision thread. Each approved round saves a checkpoint on your machine, so later revisions build cleanly without undoing settled text. No uploads; free for personal and noncommercial use: https://diff.eunofield.com');
+  setText('#share-blurb-text', 'Check out AI Doc Diff: AI edits do not always match what you intended—and can alter passages you wanted to keep. This local tool turns before-and-after drafts into a single review page pairing word-level changes with margin reasons linked by revision thread, so you can quickly judge whether each round meets your expectations and save a local checkpoint when approved. No uploads; free for personal and noncommercial use: https://diff.eunofield.com');
   const supportSections = document.querySelectorAll('#ss-pane-support .ss-section');
   if (supportSections[0]) {
     const h3 = supportSections[0].querySelector('.ss-sec-title');
