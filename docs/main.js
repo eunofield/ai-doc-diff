@@ -45,6 +45,9 @@
       nav_formats: "支持格式",
       nav_share: "分享",
       nav_support: "支持",
+      nav_menu: "菜单",
+      aria_menu_open: "展开导航菜单",
+      aria_menu_close: "收起导航菜单",
       hero_title: "让 AI 改稿走出黑箱，每一轮推进都清晰可控。",
       hero_subtitle: "AI 协作改稿常会出现不符合预期的改动，甚至顺手改乱原本想保留的段落。AI Doc Diff 把修改前后的文稿生成一份本地审校网页，逐字对照变动并用旁注说明理由，帮你高效判断每一轮改动是否符合预期；改对的一键确认保留，不满意的直接标出重来，每轮定稿自动留存阶段底稿，多轮修改清楚可控。",
       hero_trust: "只在自己电脑运行，稿子不会发到网上 · 个人及非商业使用免费",
@@ -168,6 +171,9 @@
       nav_formats: "Formats",
       nav_share: "Share",
       nav_support: "Support",
+      nav_menu: "Menu",
+      aria_menu_open: "Open navigation menu",
+      aria_menu_close: "Close navigation menu",
       hero_title: "Keep AI writing out of the black box. Review every round with confidence.",
       hero_subtitle: "AI edits do not always match what you intended, and can alter passages you wanted to keep. AI Doc Diff turns before-and-after drafts into a local review page pairing word-level changes with margin reasons, so you can quickly judge whether each round meets your expectations, keep what works, flag what does not, and lock in each approved round with a local checkpoint.",
       hero_trust: "Runs only on your computer and never sends your drafts online · Free for personal & noncommercial use",
@@ -363,10 +369,52 @@
       btns[j].setAttribute("aria-pressed", active ? "true" : "false");
     }
 
+    var navToggle = document.getElementById("nav-toggle");
+    var siteHeader = document.getElementById("site-header");
+    if (navToggle && siteHeader) {
+      var isOpen = siteHeader.classList.contains("nav-open");
+      navToggle.setAttribute("aria-label", isOpen ? dict.aria_menu_close : dict.aria_menu_open);
+    }
     if (typeof renderTourBar === "function") renderTourBar();
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch (_) {}
+  }
+
+  function initMobileNav() {
+    var header = document.getElementById("site-header");
+    var toggle = document.getElementById("nav-toggle");
+    var nav = document.getElementById("primary-nav");
+    if (!header || !toggle || !nav) return;
+    function setOpen(open) {
+      header.classList.toggle("nav-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      var dict = COPY[currentLang] || COPY.zh;
+      toggle.setAttribute("aria-label", open ? dict.aria_menu_close : dict.aria_menu_open);
+    }
+    toggle.addEventListener("click", function (e) {
+      e.stopPropagation();
+      setOpen(!header.classList.contains("nav-open"));
+    });
+    nav.addEventListener("click", function (e) {
+      if (e.target && e.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (header.classList.contains("nav-open") && !header.contains(e.target)) {
+        setOpen(false);
+      }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && header.classList.contains("nav-open")) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth > 820 && header.classList.contains("nav-open")) {
+        setOpen(false);
+      }
+    });
   }
 
   function initHeaderScroll() {
@@ -666,6 +714,7 @@
   }
 
   initHeaderScroll();
+  initMobileNav();
   initStageTabs();
   initScenarioTabs();
   initLang();
