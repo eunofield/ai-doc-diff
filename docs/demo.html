@@ -18429,82 +18429,88 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
   }
 
   // Collect deduplicated logical body targets for a noteId in the currently active view.
-  // In split view, prefer the post-edit column (.mp-split-new / right side), falling back to old side only if pure deletion.
+  // Each .mn-scope in the active view represents 1 logical contiguous edit region (never split
+  // into separate targets for .mn-scope/.mn-pin header vs. inner <p>/<li>/<ins>/<del>).
+  // In split view, prefer the post-edit column (.mp-split-new / .sp-cell-new), falling back to old side only if pure deletion.
   function collectBodyTargetsForNote(noteId) {
     const esc = cssEsc(noteId);
     const isSplit = document.body.classList.contains('layout-split');
     const isCleanRead = document.body.classList.contains('clean-read');
     const modeSel = document.body.classList.contains('show-full') ? '.mode-full' : '.mode-compact';
 
-    let rawEls = [];
     const matchScope = (sc) => {
-      const ids = sc.dataset.noteIds ? sc.dataset.noteIds.split(',') : [sc.dataset.noteId];
-      return ids.includes(noteId);
+      const ids = sc.dataset.noteIds ? sc.dataset.noteIds.split(',').map(s => s.trim()) : [String(sc.dataset.noteId || '').trim()];
+      return ids.includes(String(noteId));
     };
+    const isNotDrawer = (el) => !el.closest('#mn-search-drawer, .mn-float-pop, .mn-card, .mn-search-item');
+    const isOldSplitCol = (el) => !!el.closest('.mp-split-old, .sp-cell-old, .diff-old-col, .split-old');
+    const CONTENT_MARK_SEL = `ins[data-note-id="${esc}"], del[data-note-id="${esc}"], .mn-inline-mark[data-note-id="${esc}"], .mp-math-ins[data-note-id="${esc}"], .mp-math-del[data-note-id="${esc}"], .sp-ins[data-note-id="${esc}"], .sp-del[data-note-id="${esc}"]`;
 
+    let rootSels = [];
     if (isCleanRead) {
-      const rootSel = isSplit ? '.math-preview .mp-split' : '.math-preview .mp-unified';
-      const marks = Array.from(document.querySelectorAll(`${rootSel} [data-note-id="${esc}"]`)).filter(isElVisible);
-      const scopes = Array.from(document.querySelectorAll(`${rootSel} .mn-scope`)).filter(el => matchScope(el) && isElVisible(el));
-      rawEls = marks.length ? marks : scopes;
+      rootSels = [isSplit ? '.math-preview .mp-split' : '.math-preview .mp-unified'];
     } else if (isSplit) {
-      const marks = Array.from(document.querySelectorAll(`.mode-split [data-note-id="${esc}"]`)).filter(isElVisible);
-      const scopes = Array.from(document.querySelectorAll('.mode-split .mn-scope')).filter(el => matchScope(el) && isElVisible(el));
-      rawEls = marks.length ? marks : scopes;
-      if (document.body.classList.contains('show-math') && !rawEls.length) {
-        const mMarks = Array.from(document.querySelectorAll(`.math-preview .mp-split [data-note-id="${esc}"]`)).filter(isElVisible);
-        rawEls = mMarks;
-      }
+      rootSels = ['.mode-split'];
+      if (document.body.classList.contains('show-math')) rootSels.push('.math-preview .mp-split');
     } else {
-      const marks = Array.from(document.querySelectorAll(`${modeSel} [data-note-id="${esc}"]`)).filter(isElVisible);
-      const scopes = Array.from(document.querySelectorAll(`${modeSel} .mn-scope`)).filter(el => matchScope(el) && isElVisible(el));
-      rawEls = marks.length ? marks : scopes;
-      if (!rawEls.length) {
-        rawEls = Array.from(document.querySelectorAll(`.mn-inline-mark[data-note-id="${esc}"], .mn-scope`)).filter(el => {
-          if (!isElVisible(el)) return false;
-          return el.classList.contains('mn-scope') ? matchScope(el) : true;
-        });
+      rootSels = [modeSel];
+    }
+
+    let scopes = [];
+    for (const rootSel of rootSels) {
+      const found = Array.from(document.querySelectorAll(`${rootSel} .mn-scope`))
+        .filter(el => isNotDrawer(el) && matchScope(el) && isElVisible(el));
+      if (found.length) {
+        scopes = found;
+        break;
       }
     }
-
-    // Exclude rail cards / drawer elements / pins inside cards
-    rawEls = rawEls.filter(el => !el.closest('#mn-search-drawer, .mn-float-pop, .mn-card, .mn-search-item'));
-    if (!rawEls.length) return [];
-
-    // In split view, prefer post-edit column (.mp-split-new / .split-col-new / second column) when available
-    if (isSplit) {
-      const postEditEls = rawEls.filter(el => !el.closest('.mp-split-old, .diff-old-col, .split-old'));
-      if (postEditEls.length) rawEls = postEditEls;
+    if (!scopes.length && !isCleanRead && !isSplit) {
+      scopes = Array.from(document.querySelectorAll('.mn-scope'))
+        .filter(el => isNotDrawer(el) && matchScope(el) && isElVisible(el));
     }
-
-    // Group fragmented inline marks into 1 logical block per paragraph/row
-    const groups = new Map();
-    rawEls.forEach(el => {
-      const anchor = el.closest('.mp-split-new, .mp-split-row, .mp-block, .mn-scope, p, li, tr, blockquote, .diff-row, .hunk-line') || el;
-      if (!groups.has(anchor)) groups.set(anchor, []);
-      groups.get(anchor).push(el);
-    });
 
     const targets = [];
-    groups.forEach((els, anchor) => {
-      // Compute combined bounding box of the matched elements inside this block
-      let top = Infinity, bottom = -Infinity, right = -Infinity, left = Infinity;
-      els.forEach(el => {
+    const coveredScopes = new Set(scopes);
+
+    // 1 target per matched .mn-scope; measure its inner content marks (excluding .mn-pin / scope bar)
+    scopes.forEach(scope => {
+      let innerMarks = Array.from(scope.querySelectorAll(CONTENT_MARK_SEL))
+        .filter(el => isElVisible(el) && !el.closest('.mn-split-scope-bar'));
+      if (isSplit && innerMarks.length) {
+        const postMarks = innerMarks.filter(el => !isOldSplitCol(el));
+        if (postMarks.length) innerMarks = postMarks;
+      }
+
+      let measureEls = innerMarks;
+      if (!measureEls.length) {
+        // Fallback to non-header content children of .mn-scope (e.g. .mp-block / .mp-split-row / .sp-row)
+        let contentKids = Array.from(scope.children).filter(ch => !ch.classList.contains('mn-split-scope-bar') && !ch.classList.contains('mn-pin') && isElVisible(ch));
+        if (isSplit && contentKids.length) {
+          const postCells = [];
+          contentKids.forEach(ch => {
+            ch.querySelectorAll('.mp-split-new, .sp-cell-new').forEach(c => { if (isElVisible(c)) postCells.push(c); });
+          });
+          if (postCells.length) contentKids = postCells;
+        }
+        measureEls = contentKids.length ? contentKids : [scope];
+      }
+
+      let top = Infinity, bottom = -Infinity, right = -Infinity;
+      measureEls.forEach(el => {
         const r = el.getBoundingClientRect();
         if (r.width === 0 && r.height === 0) return;
         if (r.top < top) top = r.top;
         if (r.bottom > bottom) bottom = r.bottom;
         if (r.right > right) right = r.right;
-        if (r.left < left) left = r.left;
       });
       if (!isFinite(top)) return;
-      const anchorRect = anchor.getBoundingClientRect();
-      // Anchor the line to the right vertical edge of the post-edit block
-      const edgeX = Math.max(right, anchorRect.right);
+      const scopeRect = scope.getBoundingClientRect();
+      const edgeX = Math.max(right, scopeRect.right);
       const docY = window.scrollY + top;
       targets.push({
-        el: anchor,
-        focusEl: els[0] || anchor,
+        el: scope,
+        focusEl: innerMarks[0] || measureEls[0] || scope,
         top,
         bottom,
         centerY: (top + bottom) / 2,
@@ -18512,6 +18518,50 @@ wireModalCopyBtn(btnCopyAuditPrompt, aboutAuditPromptText, '已复制，可直�
         docY,
       });
     });
+
+    // Fallback: collect any orphan content marks not inside a matched .mn-scope
+    const primaryRoot = rootSels[0] || '';
+    let orphanMarks = Array.from(document.querySelectorAll(primaryRoot ? `${primaryRoot} [data-note-id="${esc}"]` : `[data-note-id="${esc}"]`))
+      .filter(el => isNotDrawer(el) && isElVisible(el)
+        && !el.classList.contains('mn-scope')
+        && !el.classList.contains('mn-pin')
+        && !el.closest('.mn-split-scope-bar')
+        && !coveredScopes.has(el.closest('.mn-scope')));
+    if (isSplit && orphanMarks.length) {
+      const postOrphans = orphanMarks.filter(el => !isOldSplitCol(el));
+      if (postOrphans.length) orphanMarks = postOrphans;
+    }
+    if (orphanMarks.length) {
+      const orphanGroups = new Map();
+      orphanMarks.forEach(el => {
+        const anchor = el.closest('.mn-scope, .mp-split-new, .mp-split-row, .mp-block, p, li, tr, blockquote, .diff-row, .hunk-line') || el;
+        if (!orphanGroups.has(anchor)) orphanGroups.set(anchor, []);
+        orphanGroups.get(anchor).push(el);
+      });
+      orphanGroups.forEach((els, anchor) => {
+        let top = Infinity, bottom = -Infinity, right = -Infinity;
+        els.forEach(el => {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 && r.height === 0) return;
+          if (r.top < top) top = r.top;
+          if (r.bottom > bottom) bottom = r.bottom;
+          if (r.right > right) right = r.right;
+        });
+        if (!isFinite(top)) return;
+        const anchorRect = anchor.getBoundingClientRect();
+        const edgeX = Math.max(right, anchorRect.right);
+        const docY = window.scrollY + top;
+        targets.push({
+          el: anchor,
+          focusEl: els[0] || anchor,
+          top,
+          bottom,
+          centerY: (top + bottom) / 2,
+          edgeX,
+          docY,
+        });
+      });
+    }
 
     // Sort top-to-bottom in reading order & merge targets within 14px vertically (same line)
     targets.sort((a, b) => a.docY - b.docY);
